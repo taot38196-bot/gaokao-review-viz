@@ -1662,1066 +1662,135 @@ renderRound1();
 render();
 
 </script>
-<!-- ==================== AI 娘桌宠天团（拖拽物理版） START ==================== -->
+<!-- AI 娘桌宠天团（图片素材版）START -->
 <style>
-  .ai-pets-stage {
-    position: fixed;
-    inset: 0;
-    z-index: 950;
-    pointer-events: none;
-    overflow: hidden;
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-  }
-
-  .ai-pet-card {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: clamp(56px, 16vw, 76px);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    pointer-events: auto;
-    cursor: grab;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
-    -webkit-tap-highlight-color: transparent;
-    touch-action: none;
-    will-change: transform;
-  }
-
-  .ai-pet-card.is-dragging {
-    cursor: grabbing;
-    z-index: 30;
-  }
-
-  .ai-pet-body {
-    width: 100%;
-    height: auto;
-    overflow: visible;
-    will-change: transform;
-    filter: drop-shadow(0 3px 5px rgba(45, 35, 70, 0.16));
-    pointer-events: none;
-  }
-
-  /* 各自不同步的待机浮动 */
-  .ai-pet-card[data-pet="gemini"] .ai-pet-body { animation: aiPetFloatA 3.3s ease-in-out -0.4s infinite; }
-  .ai-pet-card[data-pet="gpt"] .ai-pet-body    { animation: aiPetFloatB 3.7s ease-in-out -1.8s infinite; }
-  .ai-pet-card[data-pet="muse"] .ai-pet-body   { animation: aiPetFloatA 3.1s ease-in-out -2.5s infinite; }
-  .ai-pet-card[data-pet="deepseek"].is-sleeping .ai-pet-body { animation: aiPetBreathe 3.8s ease-in-out -0.9s infinite; }
-  .ai-pet-card[data-pet="deepseek"]:not(.is-sleeping) .ai-pet-body { animation: aiPetFloatB 3.2s ease-in-out 0s infinite; }
-  .ai-pet-card[data-pet="claude"] .ai-pet-body { animation: aiPetFloatB 3.5s ease-in-out -1.1s infinite; }
-
-  /* 溜达摇摆 */
-  .ai-pet-card.is-walking .ai-pet-body {
-    animation: aiPetWaddle 0.56s ease-in-out infinite !important;
-  }
-
-  /* 被拎起摇晃（像拎后颈皮） */
-  .ai-pet-card.is-dragging .ai-pet-body {
-    transform-origin: 50% 10%;
-    animation: aiPetDangle 0.82s ease-in-out infinite !important;
-    filter: drop-shadow(0 10px 12px rgba(45, 35, 70, 0.24));
-  }
-
-  /* 下落中保持轻盈姿态 */
-  .ai-pet-card.is-falling .ai-pet-body {
-    animation: none !important;
-    transform: scale(0.96, 1.04);
-  }
-
-  /* 单击跳跃 */
-  .ai-pet-card.is-jumping .ai-pet-body {
-    animation: aiPetJump 0.56s cubic-bezier(0.28, 0.84, 0.42, 1) !important;
-  }
-
-  /* 眨眼控制 */
-  .ai-pet-card .pet-eye-closed { opacity: 0; }
-  .ai-pet-card .pet-eye-open { opacity: 1; }
-  .ai-pet-card.is-blinking .pet-eye-open,
-  .ai-pet-card.is-sleeping .pet-eye-open { opacity: 0; }
-  .ai-pet-card.is-blinking .pet-eye-closed,
-  .ai-pet-card.is-sleeping .pet-eye-closed { opacity: 1; }
-
-  /* DeepSeek 睡眠与清醒姿态切换 */
-  .ai-pet-card[data-pet="deepseek"] .pet-awake-pose { display: none; }
-  .ai-pet-card[data-pet="deepseek"]:not(.is-sleeping) .pet-awake-pose { display: block; }
-  .ai-pet-card[data-pet="deepseek"]:not(.is-sleeping) .pet-sleep-pose { display: none; }
-
-  .ai-pet-zzz {
-    position: absolute;
-    top: -4px;
-    right: 6px;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.25s ease;
-  }
-
-  .ai-pet-card.is-sleeping .ai-pet-zzz {
-    opacity: 1;
-  }
-
-  .ai-pet-zzz span {
-    position: absolute;
-    font-size: 11px;
-    font-weight: 800;
-    color: #5b7cfa;
-    text-shadow: 0 1px 0 #fff, 0 -1px 0 #fff, 1px 0 0 #fff, -1px 0 0 #fff;
-    opacity: 0;
-    animation: aiPetZzz 2.6s ease-out infinite;
-  }
-
-  .ai-pet-zzz span:nth-child(2) { font-size: 9px; left: 7px; animation-delay: 0.85s; }
-  .ai-pet-zzz span:nth-child(3) { font-size: 8px; left: 13px; animation-delay: 1.7s; }
-
-  /* 尾巴与手臂微动 */
-  .pet-tail { transform-box: fill-box; transform-origin: right center; animation: aiPetTail 2.8s ease-in-out infinite; }
-  .pet-tail-right { transform-box: fill-box; transform-origin: left center; animation: aiPetTail 2.6s ease-in-out -1.1s infinite; }
-  .pet-arm-wave { transform-box: fill-box; transform-origin: top center; animation: aiPetWave 4.6s ease-in-out infinite; }
-  .ai-pet-card[data-pet="gpt"] .pet-arm-wave { animation-delay: -1.7s; animation-duration: 5.2s; }
-  .ai-pet-card[data-pet="muse"] .pet-arm-wave { animation-delay: -3.1s; animation-duration: 4.9s; }
-
-  /* 白色圆角说话气泡 */
-  .ai-pet-bubble {
-    position: absolute;
-    bottom: calc(100% + 6px);
-    left: 50%;
-    transform: translateX(-50%) translateY(6px) scale(0.92);
-    width: max-content;
-    max-width: min(176px, 48vw);
-    padding: 6px 10px;
-    background: rgba(255, 255, 255, 0.96);
-    color: #2b2738;
-    font-size: 11.5px;
-    line-height: 1.4;
-    font-weight: 500;
-    border-radius: 12px;
-    border: 1px solid rgba(130, 120, 180, 0.18);
-    box-shadow: 0 6px 16px rgba(34, 28, 60, 0.14);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-    z-index: 40;
-    word-break: break-word;
-  }
-
-  .ai-pet-bubble::after {
-    content: "";
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    border: 5px solid transparent;
-    border-top-color: rgba(255, 255, 255, 0.96);
-  }
-
-  .ai-pet-card.is-talking .ai-pet-bubble {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0) scale(1);
-  }
-
-  /* 贴近屏幕左右边缘时自动避让对齐 */
-  .ai-pet-card.bubble-left .ai-pet-bubble { left: 0; transform: translateX(0) translateY(6px) scale(0.92); }
-  .ai-pet-card.bubble-left.is-talking .ai-pet-bubble { transform: translateX(0) translateY(0) scale(1); }
-  .ai-pet-card.bubble-left .ai-pet-bubble::after { left: 22px; transform: none; }
-
-  .ai-pet-card.bubble-right .ai-pet-bubble { left: auto; right: 0; transform: translateX(0) translateY(6px) scale(0.92); }
-  .ai-pet-card.bubble-right.is-talking .ai-pet-bubble { transform: translateX(0) translateY(0) scale(1); }
-  .ai-pet-card.bubble-right .ai-pet-bubble::after { left: auto; right: 22px; transform: none; }
-
-  /* 窄屏 < 380px 只显示 3 个角色 */
-  @media (max-width: 379px) {
-    .ai-pet-card[data-pet="muse"],
-    .ai-pet-card[data-pet="claude"] {
-      display: none;
-    }
-  }
-
-  @keyframes aiPetFloatA {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(-3.5px) rotate(1.2deg); }
-  }
-  @keyframes aiPetFloatB {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(-3px) rotate(-1.3deg); }
-  }
-  @keyframes aiPetBreathe {
-    0%, 100% { transform: scaleY(1) scaleX(1); }
-    50% { transform: scaleY(0.96) scaleX(1.03); }
-  }
-  @keyframes aiPetWaddle {
-    0%, 100% { transform: translateY(0) rotate(-3.5deg); }
-    25% { transform: translateY(-3px) rotate(0deg); }
-    50% { transform: translateY(0) rotate(3.5deg); }
-    75% { transform: translateY(-3px) rotate(0deg); }
-  }
-  @keyframes aiPetDangle {
-    0%, 100% { transform: rotate(-7deg) scale(0.97, 1.05); }
-    50% { transform: rotate(7deg) scale(0.97, 1.05); }
-  }
-  @keyframes aiPetJump {
-    0%   { transform: translateY(0) scale(1, 1); }
-    16%  { transform: translateY(3px) scale(1.08, 0.9); }
-    48%  { transform: translateY(-16px) scale(0.96, 1.05); }
-    76%  { transform: translateY(2px) scale(1.04, 0.95); }
-    100% { transform: translateY(0) scale(1, 1); }
-  }
-  @keyframes aiPetTail {
-    0%, 100% { transform: rotate(-4deg); }
-    50% { transform: rotate(7deg); }
-  }
-  @keyframes aiPetWave {
-    0%, 72%, 100% { transform: rotate(0deg); }
-    80% { transform: rotate(-18deg); }
-    88% { transform: rotate(-6deg); }
-    94% { transform: rotate(-15deg); }
-  }
-  @keyframes aiPetZzz {
-    0%   { transform: translate(0, 4px) scale(0.75); opacity: 0; }
-    25%  { opacity: 0.95; }
-    80%  { opacity: 0.7; }
-    100% { transform: translate(8px, -16px) scale(1.1); opacity: 0; }
-  }
+#ai-pets{position:fixed;left:0;right:0;bottom:0;height:0;z-index:9990;pointer-events:none}
+.ai-pet{position:fixed;bottom:0;pointer-events:auto;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;will-change:transform}
+.ai-pet:active{cursor:grabbing}
+.ai-pet img{display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(30,30,60,.25))}
+.ai-pet .ai-bubble{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%) scale(.8);background:#fff;color:#334155;font-size:12px;line-height:1.35;padding:5px 9px;border-radius:12px;box-shadow:0 4px 14px rgba(30,30,60,.18);white-space:nowrap;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
+.ai-pet .ai-bubble.show{opacity:1;transform:translateX(-50%) scale(1)}
+.ai-pet .ai-bubble:after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#fff;border-bottom:0}
 </style>
-
-<div id="ai-pets-stage" class="ai-pets-stage" aria-label="AI学习陪伴桌宠">
-  <!-- 1. Gemini 娘：蓝粉渐变长发、猫耳、粉金异色瞳、四角星发饰 -->
-  <div class="ai-pet-card" data-pet="gemini" role="button" tabindex="0" aria-label="Gemini娘">
-    <div class="ai-pet-bubble"></div>
-    <svg class="ai-pet-body" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="gem-hair" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#6b8cff"/>
-          <stop offset="52%" stop-color="#a678f2"/>
-          <stop offset="100%" stop-color="#ff8ec7"/>
-        </linearGradient>
-        <linearGradient id="gem-star" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#6ee7ff"/>
-          <stop offset="55%" stop-color="#b78bfa"/>
-          <stop offset="100%" stop-color="#ff84c6"/>
-        </linearGradient>
-        <linearGradient id="gem-tail" x1="1" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#6b8cff"/>
-          <stop offset="50%" stop-color="#5ce1e6"/>
-          <stop offset="100%" stop-color="#ff99cc"/>
-        </linearGradient>
-      </defs>
-      <path class="pet-tail" d="M31,94 C14,96 7,82 14,72 C19,65 27,70 25,78 C24,83 28,87 33,88 Z" fill="url(#gem-tail)" stroke="#3d3154" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M25,44 C18,62 17,84 24,99 C34,104 66,104 76,99 C83,84 82,62 75,44 Z" fill="url(#gem-hair)" stroke="#3d3154" stroke-width="2"/>
-      <rect x="38" y="99" width="7" height="12" rx="3.5" fill="#fff0e8" stroke="#3d3154" stroke-width="1.8"/>
-      <rect x="55" y="99" width="7" height="12" rx="3.5" fill="#fff0e8" stroke="#3d3154" stroke-width="1.8"/>
-      <rect x="37" y="103" width="9" height="7" rx="3" fill="#ffffff" stroke="#3d3154" stroke-width="1.5"/>
-      <rect x="54" y="103" width="9" height="7" rx="3" fill="#ffffff" stroke="#3d3154" stroke-width="1.5"/>
-      <ellipse cx="41.5" cy="112" rx="5.5" ry="3.2" fill="#232952" stroke="#3d3154" stroke-width="1.6"/>
-      <ellipse cx="58.5" cy="112" rx="5.5" ry="3.2" fill="#232952" stroke="#3d3154" stroke-width="1.6"/>
-      <path d="M35,84 L65,84 L71,100 Q50,104 29,100 Z" fill="#232b59" stroke="#3d3154" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M31,98 Q50,102 69,98" fill="none" stroke="#f6c85f" stroke-width="1.5"/>
-      <path d="M38,68 L62,68 L65,85 L35,85 Z" fill="#283166" stroke="#3d3154" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M47,68 L50,75 L53,68" fill="#fff4eb" stroke="#f6c85f" stroke-width="1.2"/>
-      <g class="pet-arm-wave">
-        <path d="M37,70 C28,74 26,84 31,87 C35,89 39,83 39,75 Z" fill="#283166" stroke="#3d3154" stroke-width="1.8"/>
-        <circle cx="30.5" cy="86" r="3.4" fill="#fff0e8" stroke="#3d3154" stroke-width="1.6"/>
-      </g>
-      <path d="M63,70 C72,74 74,84 69,87 C65,89 61,83 61,75 Z" fill="#283166" stroke="#3d3154" stroke-width="1.8"/>
-      <circle cx="69.5" cy="86" r="3.4" fill="#fff0e8" stroke="#3d3154" stroke-width="1.6"/>
-      <ellipse cx="50" cy="45" rx="25" ry="22" fill="#fff2ea" stroke="#3d3154" stroke-width="2"/>
-      <path d="M28,31 L25,13 L41,23 Z" fill="#6f87f7" stroke="#3d3154" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M29,28 L27.5,17.5 L37.5,24 Z" fill="#ffb8d4"/>
-      <path d="M72,31 L75,13 L59,23 Z" fill="#6f87f7" stroke="#3d3154" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M71,28 L72.5,17.5 L62.5,24 Z" fill="#ffb8d4"/>
-      <path d="M49,23 C49,13 58,10 61,15 C57,15 53,18 52,23 Z" fill="#6b8cff" stroke="#3d3154" stroke-width="1.7" stroke-linejoin="round"/>
-      <ellipse cx="34" cy="52" rx="4.2" ry="2.2" fill="#ff9bb8" opacity="0.72"/>
-      <ellipse cx="66" cy="52" rx="4.2" ry="2.2" fill="#ff9bb8" opacity="0.72"/>
-      <g class="pet-eye-open">
-        <ellipse cx="39" cy="46" rx="4.5" ry="5.5" fill="#e84a8a"/>
-        <circle cx="37.5" cy="44" r="1.7" fill="#ffffff"/>
-        <circle cx="40.5" cy="48.5" r="0.9" fill="#ffffff"/>
-        <ellipse cx="61" cy="46" rx="4.5" ry="5.5" fill="#f3a428"/>
-        <circle cx="59.5" cy="44" r="1.7" fill="#ffffff"/>
-        <circle cx="62.5" cy="48.5" r="0.9" fill="#ffffff"/>
-      </g>
-      <g class="pet-eye-closed" fill="none" stroke="#3d3154" stroke-width="2.2" stroke-linecap="round">
-        <path d="M34.5,46.5 Q39,42.5 43.5,46.5"/>
-        <path d="M56.5,46.5 Q61,42.5 65.5,46.5"/>
-      </g>
-      <path d="M46.5,53.5 Q48.2,55.5 50,53.5 Q51.8,55.5 53.5,53.5" fill="none" stroke="#3d3154" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M25,44 C24,25 40,20 50,21 C60,20 76,25 75,44 C73,35 67,30 61,36 C57,30 53,36 50,31 C47,36 42,30 38,36 C33,31 27,36 25,44 Z" fill="url(#gem-hair)" stroke="#3d3154" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M66,22 L68,28 L74,30 L68,32 L66,38 L64,32 L58,30 L64,28 Z" fill="url(#gem-star)" stroke="#3d3154" stroke-width="1.5" stroke-linejoin="round"/>
-    </svg>
-  </div>
-
-  <!-- 2. GPT 龙娘：银白长发、龙角、紫瞳、白裙 -->
-  <div class="ai-pet-card" data-pet="gpt" role="button" tabindex="0" aria-label="GPT龙娘">
-    <div class="ai-pet-bubble"></div>
-    <svg class="ai-pet-body" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="gpt-hair" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#ffffff"/>
-          <stop offset="65%" stop-color="#e4e8f3"/>
-          <stop offset="100%" stop-color="#cbd4e6"/>
-        </linearGradient>
-        <linearGradient id="gpt-horn" x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0%" stop-color="#9e8ce8"/>
-          <stop offset="100%" stop-color="#e5e0ff"/>
-        </linearGradient>
-      </defs>
-      <path class="pet-tail-right" d="M67,92 C82,91 90,82 85,73 C82,77 77,79 75,75 C78,83 73,87 66,87 Z" fill="#d9dcf0" stroke="#423b56" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M24,42 C18,62 19,86 27,100 C38,104 62,104 73,100 C81,86 82,62 76,42 Z" fill="url(#gpt-hair)" stroke="#423b56" stroke-width="2"/>
-      <rect x="39" y="99" width="6.5" height="12" rx="3" fill="#fff2ea" stroke="#423b56" stroke-width="1.8"/>
-      <rect x="54.5" y="99" width="6.5" height="12" rx="3" fill="#fff2ea" stroke="#423b56" stroke-width="1.8"/>
-      <ellipse cx="42" cy="112" rx="5.2" ry="3" fill="#f7f9fc" stroke="#423b56" stroke-width="1.6"/>
-      <ellipse cx="58" cy="112" rx="5.2" ry="3" fill="#f7f9fc" stroke="#423b56" stroke-width="1.6"/>
-      <path d="M36,68 L64,68 L72,100 Q50,104 28,100 Z" fill="#ffffff" stroke="#423b56" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M31,96 Q50,100 69,96" fill="none" stroke="#cfd8ea" stroke-width="1.6"/>
-      <circle cx="50" cy="75" r="3" fill="#19c37d" stroke="#423b56" stroke-width="1.3"/>
-      <g class="pet-arm-wave">
-        <path d="M36,70 C27,73 26,82 31,85 C35,87 38,81 38,74 Z" fill="#ffffff" stroke="#423b56" stroke-width="1.8"/>
-        <circle cx="30.5" cy="84.5" r="3.3" fill="#fff2ea" stroke="#423b56" stroke-width="1.6"/>
-      </g>
-      <path d="M64,70 C73,73 74,82 69,85 C65,87 62,81 62,74 Z" fill="#ffffff" stroke="#423b56" stroke-width="1.8"/>
-      <circle cx="69.5" cy="84.5" r="3.3" fill="#fff2ea" stroke="#423b56" stroke-width="1.6"/>
-      <ellipse cx="50" cy="45" rx="24.5" ry="21.5" fill="#fff2ea" stroke="#423b56" stroke-width="2"/>
-      <path d="M32,27 C24,20 23,11 28,8 C29,14 33,19 38,22 Z" fill="url(#gpt-horn)" stroke="#423b56" stroke-width="1.8" stroke-linejoin="round"/>
-      <path d="M68,27 C76,20 77,11 72,8 C71,14 67,19 62,22 Z" fill="url(#gpt-horn)" stroke="#423b56" stroke-width="1.8" stroke-linejoin="round"/>
-      <ellipse cx="34.5" cy="52" rx="4" ry="2" fill="#ffa3b8" opacity="0.65"/>
-      <ellipse cx="65.5" cy="52" rx="4" ry="2" fill="#ffa3b8" opacity="0.65"/>
-      <g class="pet-eye-open">
-        <ellipse cx="39" cy="46" rx="4.4" ry="5.3" fill="#8b5cf6"/>
-        <circle cx="37.6" cy="44" r="1.6" fill="#ffffff"/>
-        <circle cx="40.4" cy="48.4" r="0.85" fill="#ffffff"/>
-        <ellipse cx="61" cy="46" rx="4.4" ry="5.3" fill="#8b5cf6"/>
-        <circle cx="59.6" cy="44" r="1.6" fill="#ffffff"/>
-        <circle cx="62.4" cy="48.4" r="0.85" fill="#ffffff"/>
-      </g>
-      <g class="pet-eye-closed" fill="none" stroke="#423b56" stroke-width="2.2" stroke-linecap="round">
-        <path d="M34.5,46.5 Q39,42.5 43.5,46.5"/>
-        <path d="M56.5,46.5 Q61,42.5 65.5,46.5"/>
-      </g>
-      <path d="M47,54 Q50,56.5 53,54" fill="none" stroke="#423b56" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M25.5,44 C25,24 40,20 50,21 C60,20 75,24 74.5,44 C71,35 66,31 61,37 C56,31 52,37 50,31 C47,37 42,31 38,37 C34,31 29,35 25.5,44 Z" fill="url(#gpt-hair)" stroke="#423b56" stroke-width="2" stroke-linejoin="round"/>
-    </svg>
-  </div>
-
-  <!-- 3. Muse 娘：白蓝渐变发、羊驼耳、∞发夹、圆眼镜 -->
-  <div class="ai-pet-card" data-pet="muse" role="button" tabindex="0" aria-label="Muse娘">
-    <div class="ai-pet-bubble"></div>
-    <svg class="ai-pet-body" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="muse-hair" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#ffffff"/>
-          <stop offset="55%" stop-color="#d5f0ff"/>
-          <stop offset="100%" stop-color="#6fc5ff"/>
-        </linearGradient>
-      </defs>
-      <path d="M25,44 C20,62 21,82 28,94 C38,98 62,98 72,94 C79,82 80,62 75,44 Z" fill="url(#muse-hair)" stroke="#38435a" stroke-width="2"/>
-      <rect x="39" y="99" width="6.5" height="12" rx="3" fill="#fff2ea" stroke="#38435a" stroke-width="1.8"/>
-      <rect x="54.5" y="99" width="6.5" height="12" rx="3" fill="#fff2ea" stroke="#38435a" stroke-width="1.8"/>
-      <ellipse cx="42" cy="112" rx="5.2" ry="3" fill="#4f86c6" stroke="#38435a" stroke-width="1.6"/>
-      <ellipse cx="58" cy="112" rx="5.2" ry="3" fill="#4f86c6" stroke="#38435a" stroke-width="1.6"/>
-      <path d="M36,84 L64,84 L68,100 Q50,103 32,100 Z" fill="#64a8e8" stroke="#38435a" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M38,68 L62,68 L64,85 L36,85 Z" fill="#ffffff" stroke="#38435a" stroke-width="2"/>
-      <path d="M45,69 L50,76 L55,69" fill="#64a8e8" stroke="#38435a" stroke-width="1.4"/>
-      <path d="M36,70 C28,74 27,82 32,85 C35,86 38,81 38,74 Z" fill="#ffffff" stroke="#38435a" stroke-width="1.8"/>
-      <circle cx="31.5" cy="84.5" r="3.2" fill="#fff2ea" stroke="#38435a" stroke-width="1.6"/>
-      <g class="pet-arm-wave">
-        <path d="M64,70 C72,74 73,82 68,85 C65,86 62,81 62,74 Z" fill="#ffffff" stroke="#38435a" stroke-width="1.8"/>
-        <circle cx="68.5" cy="84.5" r="3.2" fill="#fff2ea" stroke="#38435a" stroke-width="1.6"/>
-      </g>
-      <ellipse cx="50" cy="45" rx="24.5" ry="21.5" fill="#fff2ea" stroke="#38435a" stroke-width="2"/>
-      <path d="M29,28 C23,17 28,9 35,12 C39,14 40,21 39,26 Z" fill="#ffffff" stroke="#38435a" stroke-width="2"/>
-      <path d="M30.5,24 C27.5,17 30,13 33.5,14.5 C36,15.5 36.5,20 36,24 Z" fill="#ffc4d6"/>
-      <path d="M71,28 C77,17 72,9 65,12 C61,14 60,21 61,26 Z" fill="#ffffff" stroke="#38435a" stroke-width="2"/>
-      <path d="M69.5,24 C72.5,17 70,13 66.5,14.5 C64,15.5 63.5,20 64,24 Z" fill="#ffc4d6"/>
-      <ellipse cx="34" cy="52" rx="4" ry="2" fill="#ff9fb6" opacity="0.65"/>
-      <ellipse cx="66" cy="52" rx="4" ry="2" fill="#ff9fb6" opacity="0.65"/>
-      <g class="pet-eye-open">
-        <ellipse cx="39" cy="46" rx="4.2" ry="5" fill="#3898ec"/>
-        <circle cx="37.6" cy="44.2" r="1.5" fill="#ffffff"/>
-        <ellipse cx="61" cy="46" rx="4.2" ry="5" fill="#3898ec"/>
-        <circle cx="59.6" cy="44.2" r="1.5" fill="#ffffff"/>
-      </g>
-      <g class="pet-eye-closed" fill="none" stroke="#38435a" stroke-width="2.1" stroke-linecap="round">
-        <path d="M35,46.5 Q39,43 43,46.5"/>
-        <path d="M57,46.5 Q61,43 65,46.5"/>
-      </g>
-      <circle cx="39" cy="46" r="7.5" fill="rgba(215, 244, 255, 0.28)" stroke="#4c5d7a" stroke-width="1.6"/>
-      <circle cx="61" cy="46" r="7.5" fill="rgba(215, 244, 255, 0.28)" stroke="#4c5d7a" stroke-width="1.6"/>
-      <path d="M46.5,46 Q50,44.5 53.5,46" fill="none" stroke="#4c5d7a" stroke-width="1.6"/>
-      <path d="M47,54.5 Q50,56.5 53,54.5" fill="none" stroke="#38435a" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M25.5,43 C26,24 41,20 50,21 C59,20 74,24 74.5,43 C70,34 65,30 60,36 C55,30 52,35 50,30 C47,35 43,30 39,36 C34,30 29,34 25.5,43 Z" fill="url(#muse-hair)" stroke="#38435a" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M62,28 C60,26 57,28 59,30.5 C61,32.5 64,29 66,27.5 C68,26 71,28 69,30.5 C67,32.5 64,29.5 62,28 Z" fill="none" stroke="#1890ff" stroke-width="2.2" stroke-linecap="round"/>
-    </svg>
-  </div>
-
-  <!-- 4. DeepSeek 鲸鱼娘：蓝发、女仆装、鲸鱼尾巴（默认趴着睡觉冒 Zzz） -->
-  <div class="ai-pet-card is-sleeping" data-pet="deepseek" role="button" tabindex="0" aria-label="DeepSeek鲸鱼娘">
-    <div class="ai-pet-bubble"></div>
-    <div class="ai-pet-zzz" aria-hidden="true"><span>Z</span><span>z</span><span>z</span></div>
-    <svg class="ai-pet-body" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="ds-hair" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#4e7cff"/>
-          <stop offset="100%" stop-color="#2c53d6"/>
-        </linearGradient>
-        <linearGradient id="ds-whale" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#5d8eff"/>
-          <stop offset="100%" stop-color="#2a4ec7"/>
-        </linearGradient>
-      </defs>
-      <g class="pet-sleep-pose">
-        <path class="pet-tail-right" d="M69,96 C80,93 87,84 85,73 C91,71 95,66 91,62 C86,61 82,66 80,69 C78,65 73,61 69,63 C66,67 71,72 76,75 C77,82 72,88 64,90 Z" fill="url(#ds-whale)" stroke="#263159" stroke-width="2" stroke-linejoin="round"/>
-        <ellipse cx="52" cy="96" rx="22" ry="13" fill="#232946" stroke="#263159" stroke-width="2"/>
-        <path d="M36,93 Q52,88 68,94 L66,106 Q52,109 38,106 Z" fill="#ffffff" stroke="#263159" stroke-width="1.6"/>
-        <path d="M58,86 L65,82 L63,90 Z M65,86 L72,82 L70,90 Z" fill="#ffffff" stroke="#263159" stroke-width="1.4" stroke-linejoin="round"/>
-        <ellipse cx="34" cy="103" rx="10" ry="5" fill="#ffffff" stroke="#263159" stroke-width="1.8"/>
-        <ellipse cx="48" cy="105" rx="9" ry="4.5" fill="#fff2ea" stroke="#263159" stroke-width="1.7"/>
-        <ellipse cx="40" cy="83" rx="22" ry="18.5" fill="#fff2ea" stroke="#263159" stroke-width="2"/>
-        <path d="M18,82 C18,64 31,59 42,60 C55,61 64,70 62,86 C58,76 52,72 46,76 C41,71 36,76 31,72 C25,74 21,78 18,82 Z" fill="url(#ds-hair)" stroke="#263159" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M23,68 Q39,58 55,68" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
-        <path d="M23,68 Q39,58 55,68" fill="none" stroke="#263159" stroke-width="1.4" stroke-dasharray="3 2" stroke-linecap="round"/>
-        <ellipse cx="29" cy="89" rx="3.8" ry="1.9" fill="#ff9fb6" opacity="0.7"/>
-        <ellipse cx="49" cy="89" rx="3.8" ry="1.9" fill="#ff9fb6" opacity="0.7"/>
-        <path d="M28,84 Q32,87 36,84" fill="none" stroke="#263159" stroke-width="2" stroke-linecap="round"/>
-        <path d="M44,84 Q48,87 52,84" fill="none" stroke="#263159" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="40" cy="91" r="1.5" fill="#e87a90"/>
-      </g>
-      <g class="pet-awake-pose">
-        <path class="pet-tail-right" d="M66,94 C80,92 88,82 85,71 C90,69 93,65 89,62 C85,61 81,65 80,68 C78,64 74,61 70,63 C68,67 72,71 76,74 C77,81 73,87 65,89 Z" fill="url(#ds-whale)" stroke="#263159" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M24,44 C19,63 20,86 27,99 C38,103 62,103 73,99 C80,86 81,63 76,44 Z" fill="url(#ds-hair)" stroke="#263159" stroke-width="2"/>
-        <rect x="39" y="99" width="6.5" height="12" rx="3" fill="#fff2ea" stroke="#263159" stroke-width="1.8"/>
-        <rect x="54.5" y="99" width="6.5" height="12" rx="3" fill="#fff2ea" stroke="#263159" stroke-width="1.8"/>
-        <ellipse cx="42" cy="112" rx="5.2" ry="3" fill="#232946" stroke="#263159" stroke-width="1.6"/>
-        <ellipse cx="58" cy="112" rx="5.2" ry="3" fill="#232946" stroke="#263159" stroke-width="1.6"/>
-        <path d="M34,84 L66,84 L72,100 Q50,104 28,100 Z" fill="#232946" stroke="#263159" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M40,84 L60,84 L63,99 Q50,102 37,99 Z" fill="#ffffff" stroke="#263159" stroke-width="1.5"/>
-        <path d="M37,68 L63,68 L65,85 L35,85 Z" fill="#232946" stroke="#263159" stroke-width="2"/>
-        <path d="M44,68 L50,76 L56,68 Z" fill="#ffffff"/>
-        <path d="M36,70 C26,68 23,76 28,80 C32,82 36,78 37,74 Z" fill="#232946" stroke="#263159" stroke-width="1.8"/>
-        <circle cx="27" cy="77" r="3.2" fill="#fff2ea" stroke="#263159" stroke-width="1.6"/>
-        <path d="M64,70 C74,68 77,76 72,80 C68,82 64,78 63,74 Z" fill="#232946" stroke="#263159" stroke-width="1.8"/>
-        <circle cx="73" cy="77" r="3.2" fill="#fff2ea" stroke="#263159" stroke-width="1.6"/>
-        <ellipse cx="50" cy="45" rx="24.5" ry="21.5" fill="#fff2ea" stroke="#263159" stroke-width="2"/>
-        <ellipse cx="34" cy="52" rx="4" ry="2" fill="#ff9fb6" opacity="0.7"/>
-        <ellipse cx="66" cy="52" rx="4" ry="2" fill="#ff9fb6" opacity="0.7"/>
-        <ellipse cx="39" cy="46" rx="4.4" ry="5.3" fill="#3b66f5"/>
-        <circle cx="37.6" cy="44" r="1.6" fill="#ffffff"/>
-        <ellipse cx="61" cy="46" rx="4.4" ry="5.3" fill="#3b66f5"/>
-        <circle cx="59.6" cy="44" r="1.6" fill="#ffffff"/>
-        <circle cx="50" cy="54" r="2.2" fill="#e87a90" stroke="#263159" stroke-width="1.2"/>
-        <path d="M25.5,44 C25,24 40,20 50,21 C60,20 75,24 74.5,44 C70,35 65,31 60,37 C56,31 52,36 50,31 C47,36 43,31 39,37 C34,31 29,35 25.5,44 Z" fill="url(#ds-hair)" stroke="#263159" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M31,24 Q50,16 69,24" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
-        <path d="M31,24 Q50,16 69,24" fill="none" stroke="#263159" stroke-width="1.4" stroke-dasharray="3 2" stroke-linecap="round"/>
-      </g>
-    </svg>
-  </div>
-
-  <!-- 5. Claude 娘：橘发、向日葵发饰、白长裙、捧书 -->
-  <div class="ai-pet-card" data-pet="claude" role="button" tabindex="0" aria-label="Claude娘">
-    <div class="ai-pet-bubble"></div>
-    <svg class="ai-pet-body" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="cl-hair" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#ffa764"/>
-          <stop offset="100%" stop-color="#e36d2d"/>
-        </linearGradient>
-      </defs>
-      <path d="M24,44 C18,64 19,88 26,102 C37,106 63,106 74,102 C81,88 82,64 76,44 Z" fill="url(#cl-hair)" stroke="#4f3326" stroke-width="2"/>
-      <ellipse cx="42" cy="112" rx="5" ry="3" fill="#c77b48" stroke="#4f3326" stroke-width="1.6"/>
-      <ellipse cx="58" cy="112" rx="5" ry="3" fill="#c77b48" stroke="#4f3326" stroke-width="1.6"/>
-      <path d="M37,68 L63,68 L74,109 Q50,113 26,109 Z" fill="#fffdf6" stroke="#4f3326" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M31,105 Q50,109 69,105" fill="none" stroke="#e8dcc8" stroke-width="1.6"/>
-      <path d="M36,76 L50,79 L64,76 L63,92 L50,95 L37,92 Z" fill="#b86b3d" stroke="#4f3326" stroke-width="1.7" stroke-linejoin="round"/>
-      <path d="M38,77.5 L50,80 L62,77.5 L61.5,90 L50,92.5 L38.5,90 Z" fill="#fffaf0"/>
-      <line x1="50" y1="80" x2="50" y2="92.5" stroke="#d4c4ae" stroke-width="1.3"/>
-      <circle cx="37" cy="84" r="3.4" fill="#fff2ea" stroke="#4f3326" stroke-width="1.6"/>
-      <circle cx="63" cy="84" r="3.4" fill="#fff2ea" stroke="#4f3326" stroke-width="1.6"/>
-      <ellipse cx="50" cy="45" rx="24.5" ry="21.5" fill="#fff2ea" stroke="#4f3326" stroke-width="2"/>
-      <ellipse cx="34" cy="52" rx="4" ry="2" fill="#ff9f9f" opacity="0.65"/>
-      <ellipse cx="66" cy="52" rx="4" ry="2" fill="#ff9f9f" opacity="0.65"/>
-      <g class="pet-eye-open">
-        <ellipse cx="39" cy="46" rx="4.3" ry="5.2" fill="#d97706"/>
-        <circle cx="37.6" cy="44" r="1.6" fill="#ffffff"/>
-        <circle cx="40.4" cy="48.3" r="0.85" fill="#ffffff"/>
-        <ellipse cx="61" cy="46" rx="4.3" ry="5.2" fill="#d97706"/>
-        <circle cx="59.6" cy="44" r="1.6" fill="#ffffff"/>
-        <circle cx="62.4" cy="48.3" r="0.85" fill="#ffffff"/>
-      </g>
-      <g class="pet-eye-closed" fill="none" stroke="#4f3326" stroke-width="2.1" stroke-linecap="round">
-        <path d="M34.8,46.5 Q39,42.5 43.2,46.5"/>
-        <path d="M56.8,46.5 Q61,42.5 65.2,46.5"/>
-      </g>
-      <path d="M47,54 Q50,56.5 53,54" fill="none" stroke="#4f3326" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M25.5,44 C25,24 40,20 50,21 C60,20 75,24 74.5,44 C70,35 66,31 61,37 C56,31 53,35 50,30 C47,35 43,31 39,37 C34,31 29,35 25.5,44 Z" fill="url(#cl-hair)" stroke="#4f3326" stroke-width="2" stroke-linejoin="round"/>
-      <g transform="translate(30, 27)">
-        <circle cx="0" cy="-6" r="3" fill="#ffd43b" stroke="#4f3326" stroke-width="1.1"/>
-        <circle cx="5.5" cy="-2.5" r="3" fill="#ffd43b" stroke="#4f3326" stroke-width="1.1"/>
-        <circle cx="4" cy="4.5" r="3" fill="#ffd43b" stroke="#4f3326" stroke-width="1.1"/>
-        <circle cx="-4" cy="4.5" r="3" fill="#ffd43b" stroke="#4f3326" stroke-width="1.1"/>
-        <circle cx="-5.5" cy="-2.5" r="3" fill="#ffd43b" stroke="#4f3326" stroke-width="1.1"/>
-        <circle cx="0" cy="0" r="3.6" fill="#7c4a21" stroke="#4f3326" stroke-width="1.2"/>
-      </g>
-    </svg>
-  </div>
-</div>
-
+<div id="ai-pets"></div>
 <script>
-(function () {
-  var stage = document.getElementById('ai-pets-stage');
-  if (!stage) return;
-
-  var cards = Array.prototype.slice.call(stage.querySelectorAll('.ai-pet-card'));
-  var EDGE_MARGIN = 6;
-  var BOTTOM_MARGIN = 6;
-  var GRAVITY = 1850;
-  var DRAG_THRESHOLD = 7;
-
-  var ambientLines = [
-    '机械波还没复习哦～',
-    '喝口水休息一下吧！',
-    '月考倒计时，冲！',
-    '导数大题记得先看定义域！',
-    '英语阅读盯紧同义替换～',
-    '一轮复习稳住节奏就是胜利！',
-    '错题本今天翻过一遍了吗？',
-    '活动一下脖子，别久坐低头哦',
-    '一诊也不远了，今天也要扎实推进！'
+(function(){
+  var PETS=[
+    {id:'gemini',src:'./assets/pet-gemini.png',name:'Gemini娘',
+     click:['星星会指引你上岸的✨','几何自检做了没？','喵～继续冲！'],
+     drag:'放我下来啦！',idle:['月考倒计时，稳住！','错题本翻一翻～']},
+    {id:'gpt',src:'./assets/pet-gpt.png',name:'龙娘',
+     click:['哼，本龙盯着你学习。','圆锥曲线，拿下它。'],
+     drag:'大胆！敢拎本龙？',idle:['别摸鱼，刷题去。','英语单词背了没？']},
+    {id:'muse',src:'./assets/pet-muse.png',name:'Muse娘',
+     click:['我在呢，陪你复习。','累了就休息五分钟。'],
+     drag:'哎呀，轻一点嘛。',idle:['活动一下脖子哦。','喝口水再继续。']},
+    {id:'deepseek',src:'./assets/pet-deepseek.png',name:'鲸鱼娘',
+     click:['吃饭饭，补充能量！','大肥鱼陪你刷题。'],
+     drag:'呜哇，我的饭碗！',idle:['Zzz…喵…','饿了就吃点东西。']},
+    {id:'claude',src:'./assets/pet-claude.png',name:'Claude娘',
+     click:['书里自有答案。','慢慢来，比较快。'],
+     drag:'请、请放我下来…',idle:['语文默写复习了吗？','静下心来读题。']}
   ];
-
-  var exclusiveLines = {
-    gemini: [
-      '星光不负赶路人！本喵陪你拿下高分☆',
-      '异色瞳已锁定：这个考点月考必考！',
-      '思路卡壳随时叫我，一起拆穿出题人套路～'
-    ],
-    gpt: [
-      '本龙罩着你，区区压轴题不在话下！',
-      '龙角感应到你在认真刷题，状态超棒！',
-      '整理完这道错题的破题口再往下走哦～'
-    ],
-    muse: [
-      '扶一下圆眼镜…逻辑链我已经看穿啦！',
-      '灵感像 ∞ 一样源源不断，换个角度试试？',
-      '效率拉满！做完这组奖励自己歇 5 分钟～'
-    ],
-    deepseek: [
-      '呼噜…哇！没睡着！我在脑内推演物理模型呢！',
-      '深海潜游式学习：静下心一口气吃透它！',
-      '鲸鱼尾巴甩一甩，困意统统赶跑！'
-    ],
-    claude: [
-      '书页里藏着答案，别急，我们一步一步来～',
-      '温柔而坚定地推进，时间会给你回响的。',
-      '写完这页笔记，记得喝口温水润润喉哦。'
-    ]
-  };
-
-  var dragLines = {
-    gemini: '喵呀！放我下来啦！后颈皮不能随便拎！',
-    gpt: '大胆！居然敢拎龙娘，快松手！',
-    muse: '哇哇哇眼镜要掉啦，轻点拎我～',
-    deepseek: '呜哇…别拎我起来呀，我还要再睡五分钟…',
-    claude: '呀！手里的书差点滑掉了，快放我落地～'
-  };
-
-  var pets = [];
-  var bubbleTimer = null;
-  var rotateTimer = null;
-  var lastSpeakerIndex = -1;
-  var rafId = null;
-  var lastFrameTime = 0;
-
-  function isVisible(p) {
-    return p.el.offsetParent !== null;
-  }
-
-  function measurePet(p) {
-    var rect = p.el.getBoundingClientRect();
-    if (rect.width > 0 && rect.height > 0) {
-      p.w = rect.width;
-      p.h = rect.height;
-    }
-  }
-
-  function getFloorY(p) {
-    return Math.max(0, window.innerHeight - p.h - BOTTOM_MARGIN);
-  }
-
-  function getMaxX(p) {
-    return Math.max(EDGE_MARGIN, window.innerWidth - p.w - EDGE_MARGIN);
-  }
-
-  function syncBubbleAlign(p) {
-    var centerX = p.x + p.w * 0.5;
-    p.el.classList.remove('bubble-left', 'bubble-right');
-    if (centerX < 102) {
-      p.el.classList.add('bubble-left');
-    } else if (centerX > window.innerWidth - 102) {
-      p.el.classList.add('bubble-right');
-    }
-  }
-
-  function renderPet(p) {
-    p.el.style.transform = 'translate3d(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px,0)';
-  }
-
-  function clearAllBubbles() {
-    pets.forEach(function (p) {
-      p.el.classList.remove('is-talking');
-    });
-  }
-
-  function showBubble(p, text, duration) {
-    clearTimeout(bubbleTimer);
-    clearAllBubbles();
-    var bubble = p.el.querySelector('.ai-pet-bubble');
-    if (!bubble) return;
-    syncBubbleAlign(p);
-    bubble.textContent = text;
-    p.el.classList.add('is-talking');
-    if (duration > 0) {
-      bubbleTimer = setTimeout(function () {
-        p.el.classList.remove('is-talking');
-      }, duration);
-    }
-  }
-
-  function scheduleRotateBubble() {
-    clearTimeout(rotateTimer);
-    var delay = 5400 + Math.floor(Math.random() * 2600);
-    rotateTimer = setTimeout(function () {
-      var anyDragging = pets.some(function (p) { return p.state === 'drag'; });
-      if (!document.hidden && !anyDragging) {
-        var visible = pets.filter(isVisible);
-        if (visible.length > 0) {
-          var idx;
-          do {
-            idx = Math.floor(Math.random() * visible.length);
-          } while (visible.length > 1 && idx === lastSpeakerIndex);
-          lastSpeakerIndex = idx;
-          var line = ambientLines[Math.floor(Math.random() * ambientLines.length)];
-          showBubble(visible[idx], line, 3600);
-        }
-      }
-      scheduleRotateBubble();
-    }, delay);
-  }
-
-  function schedulePetBlink(p) {
-    var wait = 2200 + Math.floor(Math.random() * 3400);
-    setTimeout(function () {
-      if (!document.hidden && !p.el.classList.contains('is-sleeping') && p.state !== 'drag') {
-        p.el.classList.add('is-blinking');
-        setTimeout(function () {
-          p.el.classList.remove('is-blinking');
-          if (Math.random() < 0.2) {
-            setTimeout(function () {
-              p.el.classList.add('is-blinking');
-              setTimeout(function () {
-                p.el.classList.remove('is-blinking');
-              }, 110);
-            }, 140);
-          }
-        }, 125);
-      }
-      schedulePetBlink(p);
-    }, wait);
-  }
-
-  function scheduleNextWalk(p, now) {
-    p.nextWalkTime = now + 4500 + Math.random() * 7500;
-  }
-
-  function pickWalkTarget(p) {
-    var minX = EDGE_MARGIN;
-    var maxX = getMaxX(p);
-    var bestX = p.x;
-    var bestScore = -1;
-
-    for (var tries = 0; tries < 6; tries++) {
-      var step = (46 + Math.random() * 88) * (Math.random() < 0.5 ? -1 : 1);
-      var candidate = Math.max(minX, Math.min(maxX, p.x + step));
-      if (Math.abs(candidate - p.x) < 28) continue;
-
-      var minDist = 9999;
-      for (var i = 0; i < pets.length; i++) {
-        var other = pets[i];
-        if (other === p || !isVisible(other)) continue;
-        var dist = Math.abs(candidate - other.x);
-        if (dist < minDist) minDist = dist;
-      }
-
-      if (minDist >= p.w * 0.88) {
-        return candidate;
-      }
-      if (minDist > bestScore) {
-        bestScore = minDist;
-        bestX = candidate;
-      }
-    }
-    return bestScore > p.w * 0.55 ? bestX : null;
-  }
-
-  function scheduleDeepSeekSleep(p, delay) {
-    if (p.id !== 'deepseek') return;
-    clearTimeout(p.sleepTimer);
-    p.sleepTimer = setTimeout(function () {
-      if (p.state === 'idle') {
-        p.el.classList.add('is-sleeping');
-      }
-    }, delay);
-  }
-
-  function distributeInitialPositions() {
-    var visible = pets.filter(isVisible);
-    var count = visible.length;
-    if (count === 0) return;
-
-    visible.forEach(measurePet);
-    var vw = window.innerWidth;
-    var sidePad = Math.max(EDGE_MARGIN, Math.min(28, vw * 0.04));
-    var totalWidth = visible.reduce(function (sum, p) { return sum + p.w; }, 0);
-    var usable = Math.max(0, vw - sidePad * 2 - totalWidth);
-    var gap = count > 1 ? usable / (count - 1) : 0;
-    var cursor = count === 1 ? (vw - visible[0].w) * 0.5 : sidePad;
-
-    visible.forEach(function (p) {
-      p.x = Math.max(EDGE_MARGIN, Math.min(getMaxX(p), cursor));
-      p.y = getFloorY(p);
-      p.vx = 0;
-      p.vy = 0;
-      p.state = 'idle';
-      p.initialized = true;
-      renderPet(p);
-      cursor += p.w + gap;
-    });
-  }
-
-  function handleResize() {
-    var visible = pets.filter(isVisible);
-    visible.forEach(function (p) {
-      measurePet(p);
-      var maxX = getMaxX(p);
-      var floorY = getFloorY(p);
-      if (!p.initialized) {
-        p.x = Math.max(EDGE_MARGIN, Math.min(maxX, Math.random() * maxX));
-        p.y = floorY;
-        p.initialized = true;
-      } else {
-        p.x = Math.max(EDGE_MARGIN, Math.min(maxX, p.x));
-        if (p.state === 'idle' || p.state === 'walk' || p.y > floorY) {
-          p.y = floorY;
-        }
-      }
-      if (p.el.classList.contains('is-talking')) {
-        syncBubbleAlign(p);
-      }
-      renderPet(p);
-    });
-  }
-
-  function triggerTap(p, index) {
-    var pool = exclusiveLines[p.id] || ambientLines;
-    var line = pool[Math.floor(Math.random() * pool.length)];
-
-    if (p.id === 'deepseek') {
-      clearTimeout(p.sleepTimer);
-      p.el.classList.remove('is-sleeping');
-      scheduleDeepSeekSleep(p, 4600);
-    }
-
-    p.el.classList.remove('is-jumping');
-    void p.el.offsetWidth;
-    p.el.classList.add('is-jumping');
-
-    showBubble(p, line, 3600);
-    lastSpeakerIndex = index;
-    scheduleRotateBubble();
-  }
-
-  cards.forEach(function (card, index) {
-    var pet = {
-      el: card,
-      id: card.getAttribute('data-pet'),
-      index: index,
-      x: 0,
-      y: 0,
-      vx: 0,
-      vy: 0,
-      w: 66,
-      h: 79,
-      state: 'idle',
-      bounces: 0,
-      walkTargetX: 0,
-      nextWalkTime: performance.now() + 3500 + Math.random() * 6500,
-      sleepTimer: null,
-      initialized: false,
-      pointerId: null,
-      startClientX: 0,
-      startClientY: 0,
-      dragOffsetX: 0,
-      dragOffsetY: 0,
-      lastClientX: 0,
-      lastClientY: 0,
-      lastMoveTime: 0,
-      moved: false
-    };
-    pets.push(pet);
-    schedulePetBlink(pet);
-
-    card.addEventListener('pointerdown', function (e) {
-      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
-      e.preventDefault();
-      measurePet(pet);
-
-      pet.pointerId = e.pointerId;
-      pet.startClientX = e.clientX;
-      pet.startClientY = e.clientY;
-      pet.lastClientX = e.clientX;
-      pet.lastClientY = e.clientY;
-      pet.lastMoveTime = performance.now();
-      pet.dragOffsetX = e.clientX - pet.x;
-      pet.dragOffsetY = e.clientY - pet.y;
-      pet.moved = false;
-      pet.vx = 0;
-      pet.vy = 0;
-
-      if (card.setPointerCapture) {
-        try { card.setPointerCapture(e.pointerId); } catch (err) {}
-      }
-    });
-
-    card.addEventListener('pointermove', function (e) {
-      if (pet.pointerId !== e.pointerId) return;
-      e.preventDefault();
-
-      var dxTotal = e.clientX - pet.startClientX;
-      var dyTotal = e.clientY - pet.startClientY;
-
-      if (!pet.moved && Math.hypot(dxTotal, dyTotal) > DRAG_THRESHOLD) {
-        pet.moved = true;
-        pet.state = 'drag';
-        card.classList.remove('is-walking', 'is-jumping', 'is-falling');
-        card.classList.add('is-dragging');
-        if (pet.id === 'deepseek') {
-          clearTimeout(pet.sleepTimer);
-          card.classList.remove('is-sleeping');
-        }
-        showBubble(pet, dragLines[pet.id] || '放我下来啦！', 0);
-      }
-
-      if (pet.moved) {
-        var now = performance.now();
-        var dt = Math.max(0.008, (now - pet.lastMoveTime) / 1000);
-        var instVx = (e.clientX - pet.lastClientX) / dt;
-        var instVy = (e.clientY - pet.lastClientY) / dt;
-        pet.vx = pet.vx * 0.45 + Math.max(-1100, Math.min(1100, instVx)) * 0.55;
-        pet.vy = pet.vy * 0.45 + Math.max(-900, Math.min(900, instVy)) * 0.55;
-
-        var floorY = getFloorY(pet);
-        pet.x = Math.max(EDGE_MARGIN, Math.min(getMaxX(pet), e.clientX - pet.dragOffsetX));
-        pet.y = Math.max(0, Math.min(floorY, e.clientY - pet.dragOffsetY));
-        pet.lastClientX = e.clientX;
-        pet.lastClientY = e.clientY;
-        pet.lastMoveTime = now;
-
-        syncBubbleAlign(pet);
-        renderPet(pet);
-      }
-    });
-
-    function finishPointer(e) {
-      if (pet.pointerId !== e.pointerId) return;
-      if (card.releasePointerCapture) {
-        try { card.releasePointerCapture(e.pointerId); } catch (err) {}
-      }
-      pet.pointerId = null;
-
-      if (!pet.moved) {
-        triggerTap(pet, index);
-        return;
-      }
-
-      card.classList.remove('is-dragging');
-      clearTimeout(bubbleTimer);
-      bubbleTimer = setTimeout(function () {
-        card.classList.remove('is-talking');
-      }, 1100);
-
-      // 若手指停住太久再松手，清空残留甩出速度
-      if (performance.now() - pet.lastMoveTime > 90) {
-        pet.vx = 0;
-        pet.vy = 0;
-      }
-
-      pet.bounces = 0;
-      pet.state = 'fall';
-      card.classList.add('is-falling');
-      if (pet.y < getFloorY(pet) - 2 && pet.vy < 40) {
-        pet.vy = 40;
-      }
-      scheduleRotateBubble();
-    }
-
-    card.addEventListener('pointerup', finishPointer);
-    card.addEventListener('pointercancel', finishPointer);
-
-    card.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        triggerTap(pet, index);
-      }
-    });
+  var box=document.getElementById('ai-pets');
+  function petW(){return Math.max(56,Math.min(84,window.innerWidth/5.2));}
+  var pets=PETS.map(function(cfg,i){
+    var el=document.createElement('div');el.className='ai-pet';
+    el.innerHTML='<div class="ai-bubble"></div><img src="'+cfg.src+'" alt="'+cfg.name+'" draggable="false">';
+    box.appendChild(el);
+    var w=petW();
+    var p={cfg:cfg,el:el,bubble:el.querySelector('.ai-bubble'),img:el.querySelector('img'),
+      x:(i+0.5)*(window.innerWidth/PETS.length)-w/2,y:0,vx:0,vy:0,w:w,
+      state:'idle',phase:Math.random()*6.28,blink:2+Math.random()*4,
+      wanderT:3+Math.random()*8,walkDir:0,bubbleT:0,dragging:false};
+    el.style.width=w+'px';
+    return p;
   });
-
-  function stepPhysics(now) {
-    if (document.hidden) {
-      rafId = null;
-      return;
-    }
-
-    var dt = lastFrameTime ? Math.min(0.05, (now - lastFrameTime) / 1000) : 0.016;
-    lastFrameTime = now;
-
-    for (var i = 0; i < pets.length; i++) {
-      var p = pets[i];
-      if (!isVisible(p) || p.state === 'drag') continue;
-
-      var minX = EDGE_MARGIN;
-      var maxX = getMaxX(p);
-      var floorY = getFloorY(p);
-
-      if (p.state === 'fall') {
-        p.vy += GRAVITY * dt;
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-
-        if (p.x <= minX) {
-          p.x = minX;
-          p.vx = Math.abs(p.vx) * 0.62;
-        } else if (p.x >= maxX) {
-          p.x = maxX;
-          p.vx = -Math.abs(p.vx) * 0.62;
-        }
-
-        if (p.y < 0) {
-          p.y = 0;
-          p.vy = Math.abs(p.vy) * 0.25;
-        }
-
-        if (p.y >= floorY) {
-          p.y = floorY;
-          if (p.bounces < 2 && Math.abs(p.vy) > 150) {
-            p.bounces += 1;
-            p.vy = -Math.abs(p.vy) * (p.bounces === 1 ? 0.44 : 0.26);
-            p.vx *= 0.82;
-          } else {
-            p.vy = 0;
-            p.el.classList.remove('is-falling');
-            p.vx *= Math.pow(0.03, dt);
-            if (Math.abs(p.vx) < 14) {
-              p.vx = 0;
-              p.state = 'idle';
-              scheduleNextWalk(p, now);
-              scheduleDeepSeekSleep(p, 1600);
-            }
-          }
-        }
-
-        if (p.el.classList.contains('is-talking')) {
-          syncBubbleAlign(p);
-        }
-        renderPet(p);
-      } else if (p.state === 'walk') {
-        var diff = p.walkTargetX - p.x;
-        var speed = 34;
-        var step = Math.sign(diff) * speed * dt;
-
-        // 避开与其他小人过度重叠
-        var blocked = false;
-        for (var j = 0; j < pets.length; j++) {
-          var other = pets[j];
-          if (other === p || !isVisible(other) || other.state === 'drag') continue;
-          var nextX = p.x + step;
-          var curDist = Math.abs(p.x - other.x);
-          var nextDist = Math.abs(nextX - other.x);
-          if (nextDist < p.w * 0.68 && nextDist < curDist) {
-            blocked = true;
-            break;
-          }
-        }
-
-        if (blocked || Math.abs(diff) <= Math.abs(step) + 1) {
-          if (!blocked) p.x = Math.max(minX, Math.min(maxX, p.walkTargetX));
-          p.y = floorY;
-          p.state = 'idle';
-          p.el.classList.remove('is-walking');
-          scheduleNextWalk(p, now);
-        } else {
-          p.x = Math.max(minX, Math.min(maxX, p.x + step));
-          p.y = floorY;
-        }
-
-        if (p.el.classList.contains('is-talking')) {
-          syncBubbleAlign(p);
-        }
-        renderPet(p);
-      } else if (p.state === 'idle') {
-        if (Math.abs(p.y - floorY) > 1) {
-          p.y = floorY;
-          renderPet(p);
-        }
-        // DeepSeek 趴睡时不主动溜达，其余小人定时小范围溜达
-        if (!p.el.classList.contains('is-sleeping') && now >= p.nextWalkTime) {
-          var target = pickWalkTarget(p);
-          if (target !== null) {
-            p.walkTargetX = target;
-            p.state = 'walk';
-            p.el.classList.add('is-walking');
-          } else {
-            scheduleNextWalk(p, now);
-          }
-        }
-      }
-    }
-
-    rafId = requestAnimationFrame(stepPhysics);
+  function say(p,text,ms){
+    p.bubble.textContent=text;p.bubble.classList.add('show');
+    clearTimeout(p.bubbleT);
+    p.bubbleT=setTimeout(function(){p.bubble.classList.remove('show');},ms||2600);
   }
-
-  function startLoop() {
-    if (rafId === null && !document.hidden) {
-      lastFrameTime = performance.now();
-      rafId = requestAnimationFrame(stepPhysics);
+  function pick(a){return a[Math.floor(Math.random()*a.length)];}
+  pets.forEach(function(p){
+    var startX=0,startY=0,offX=0,offY=0,moved=0,lastX=0,lastT=0;
+    p.el.addEventListener('pointerdown',function(e){
+      p.dragging=true;p.state='drag';moved=0;
+      startX=e.clientX;startY=e.clientY;
+      offX=e.clientX-p.x;offY=e.clientY-(window.innerHeight-p.y-p.el.offsetHeight);
+      lastX=e.clientX;lastT=performance.now();p.vx=0;p.vy=0;
+      p.el.setPointerCapture(e.pointerId);
+      say(p,p.cfg.drag,1800);
+      e.preventDefault();
+    });
+    p.el.addEventListener('pointermove',function(e){
+      if(!p.dragging)return;
+      moved=Math.max(moved,Math.hypot(e.clientX-startX,e.clientY-startY));
+      p.x=Math.max(0,Math.min(window.innerWidth-p.w,e.clientX-offX));
+      var top=e.clientY-offY;
+      p.y=Math.max(0,window.innerHeight-p.el.offsetHeight-top);
+      var now=performance.now(),dt=Math.max(1,now-lastT);
+      p.vx=(e.clientX-lastX)/dt*16;lastX=e.clientX;lastT=now;
+    });
+    function up(e){
+      if(!p.dragging)return;p.dragging=false;
+      if(moved<6){p.state='idle';p.vy=-7;say(p,pick(p.cfg.click));}
+      else{p.state='fall';}
     }
-  }
-
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) {
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-    } else {
-      startLoop();
-    }
+    p.el.addEventListener('pointerup',up);
+    p.el.addEventListener('pointercancel',up);
   });
-
-  window.addEventListener('resize', handleResize);
-
-  distributeInitialPositions();
-  startLoop();
-
-  setTimeout(function () {
-    var visible = pets.filter(isVisible);
-    if (!document.hidden && visible[0]) {
-      showBubble(visible[0], '月考倒计时，今天也要元气开刷！', 3400);
-      lastSpeakerIndex = 0;
-    }
-    scheduleRotateBubble();
-  }, 1800);
+  var last=performance.now(),bubbleTimer=4;
+  function frame(now){
+    var dt=Math.min(50,now-last)/16.7;last=now;
+    var W=window.innerWidth;
+    pets.forEach(function(p){
+      var h=p.el.offsetHeight||p.w*1.7;
+      if(p.state==='fall'||(p.state==='idle'&&p.y>0&&p.vy!==0)){
+        p.vy-=0.55*dt;p.y+=p.vy*dt;p.x+=p.vx*dt;
+        if(p.x<0){p.x=0;p.vx=Math.abs(p.vx)*0.6;}
+        if(p.x>W-p.w){p.x=W-p.w;p.vx=-Math.abs(p.vx)*0.6;}
+        if(p.y<=0){p.y=0;
+          if(Math.abs(p.vy)>3){p.vy=-p.vy*0.45;p.vx*=0.7;}
+          else{p.vy=0;p.vx=0;p.state='idle';}
+        }
+      }else if(p.state==='idle'){
+        p.wanderT-=dt/60;
+        if(p.wanderT<=0){p.wanderT=4+Math.random()*9;
+          p.walkDir=Math.random()<0.55?(Math.random()<0.5?-1:1):0;}
+        if(p.walkDir!==0){
+          p.x+=p.walkDir*0.45*dt;
+          if(p.x<2){p.x=2;p.walkDir=1;}
+          if(p.x>W-p.w-2){p.x=W-p.w-2;p.walkDir=-1;}
+        }
+      }
+      p.phase+=0.045*dt;
+      var bob=p.state==='idle'?Math.sin(p.phase)*2.2:0;
+      var sway=p.state==='drag'?Math.sin(now/90)*7:(p.walkDir!==0&&p.state==='idle'?Math.sin(p.phase*2.4)*3:Math.sin(p.phase)*1.2);
+      p.blink-=dt/60;
+      var squash=1;
+      if(p.blink<=0){p.blink=2.2+Math.random()*3.5;p.blinkAnim=0.14;}
+      if(p.blinkAnim>0){p.blinkAnim-=dt/60;squash=0.94;}
+      var flip=(p.walkDir<0&&p.state==='idle')?-1:1;
+      p.el.style.transform='translate('+p.x+'px,'+(-p.y-bob)+'px) rotate('+sway+'deg)';
+      p.img.style.transform='scale('+(flip*(2-squash)*0.5+flip*0.5)+','+squash+')';
+      p.img.style.transformOrigin='50% 100%';
+    });
+    bubbleTimer-=dt/60;
+    if(bubbleTimer<=0){bubbleTimer=5+Math.random()*6;
+      var cands=pets.filter(function(p){return p.state==='idle';});
+      if(cands.length){var p=pick(cands);say(p,pick(p.cfg.idle));}}
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  window.addEventListener('resize',function(){
+    pets.forEach(function(p){p.w=petW();p.el.style.width=p.w+'px';
+      p.x=Math.max(0,Math.min(window.innerWidth-p.w,p.x));});
+  });
 })();
 </script>
-<!-- ==================== AI 娘桌宠天团（拖拽物理版） END ==================== -->
+<!-- AI 娘桌宠天团（图片素材版）END -->
+
 
 
 <!-- Live2D 看板娘 (stevenjoezhang/live2d-widget, drag enabled) -->
