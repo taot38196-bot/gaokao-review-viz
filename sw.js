@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gaokao-viz-v13';
+const CACHE_NAME = 'gaokao-viz-v14';
 const CORE_URLS = ['./', './index.html', './manifest.json', './icon.svg', './assets/gemini-rig.js'];
 
 self.addEventListener('install', (event) => {
