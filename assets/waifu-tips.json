@@ -1,0 +1,131 @@
+{
+  "mouseover": [
+    {
+      "selector": "#waifu-tool-switch-model",
+      "text": [
+        "要换个伙伴陪你复习吗？",
+        "换我姐姐来陪你刷题？"
+      ]
+    },
+    {
+      "selector": "#waifu-tool-switch-texture",
+      "text": [
+        "换装！今天也要元气满满。",
+        "新造型，新状态。"
+      ]
+    },
+    {
+      "selector": "#waifu-tool-photo",
+      "text": [
+        "拍照啦，一二三，茄子～"
+      ]
+    },
+    {
+      "selector": "#waifu-tool-quit",
+      "text": [
+        "要先休息了吗？记得回来刷题哦。",
+        "拜拜，月考加油！"
+      ]
+    }
+  ],
+  "click": [],
+  "seasons": [
+    {
+      "date": "01/01",
+      "text": "<span>元旦</span>快乐！新的一年，冲刺开始～"
+    },
+    {
+      "date": "06/07",
+      "text": "今天是<span>高考</span>第一天，稳住，你可以的！"
+    },
+    {
+      "date": "09/10",
+      "text": "<span>教师节</span>，记得跟老师说声谢谢呀。"
+    },
+    {
+      "date": "10/01",
+      "text": "<span>国庆节</span>快乐，假期也别忘了复习哦。"
+    }
+  ],
+  "time": [
+    {
+      "hour": "6-7",
+      "text": "早上好！一日之计在于晨，先背几个单词吧～"
+    },
+    {
+      "hour": "8-11",
+      "text": "上午好！刷题别久坐，起来活动一下脖子。"
+    },
+    {
+      "hour": "12-13",
+      "text": "中午啦，先吃饭，午休一下再战。"
+    },
+    {
+      "hour": "14-17",
+      "text": "下午容易犯困，站起来走走再继续。"
+    },
+    {
+      "hour": "18-19",
+      "text": "傍晚了，今天的作战清单完成多少啦？"
+    },
+    {
+      "hour": "20-21",
+      "text": "晚上好，错题复盘时间到。"
+    },
+    {
+      "hour": "22-23",
+      "text": "已经不早啦，早点休息，明天继续冲。"
+    },
+    {
+      "hour": "0-5",
+      "text": "这么晚还没睡？熬夜伤身，快去休息！"
+    }
+  ],
+  "message": {
+    "default": [
+      "月考倒计时，稳住节奏！",
+      "错题本翻一翻，比刷新题更重要。",
+      "喝口水，活动一下肩膀。",
+      "数学英语优先，理化生稳步推进。",
+      "累了就休息五分钟，别硬撑。"
+    ],
+    "console": "打开控制台啦，是想研究我的代码吗？",
+    "copy": "复制了什么好东西呀？记得整理到笔记里。",
+    "visibilitychange": "欢迎回来，继续作战！",
+    "changeSuccess": "新造型好看吗？",
+    "changeFail": "暂时没有其他衣服啦。",
+    "photo": "拍好啦，是不是很可爱？",
+    "goodbye": "愿你考上心仪的大学。",
+    "hitokoto": "这句一言来自 <span>「$1」</span>，是 <span>$2</span> 投稿的。",
+    "welcome": "欢迎来到<span>「$1」</span>",
+    "referrer": "Hello！来自 <span>$1</span> 的朋友",
+    "hoverBody": [
+      "别闹啦，专心刷题～",
+      "痒痒的！",
+      "我在盯着你学习哦。",
+      "喵？"
+    ],
+    "tapBody": [
+      "戳我干嘛，快去做题！",
+      "好啦好啦，陪你一起复习。",
+      "再戳我要生气啦。",
+      "加油加油！"
+    ]
+  },
+  "models": [
+    {
+      "name": "Potion-Maker/Pio",
+      "paths": [
+        "https://fastly.jsdelivr.net/gh/fghrsh/live2d_api/model/Potion-Maker/Pio/index.json"
+      ],
+      "message": "我是 Pio，陪你冲刺月考～"
+    },
+    {
+      "name": "Potion-Maker/Tia",
+      "paths": [
+        "https://fastly.jsdelivr.net/gh/fghrsh/live2d_api/model/Potion-Maker/Tia/index.json"
+      ],
+      "message": "我是 Tia，今天也要加油哦～"
+    }
+  ]
+}
