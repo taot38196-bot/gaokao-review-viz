@@ -128,79 +128,132 @@
   .empty { text-align: center; padding: 36px 12px; color: var(--muted); font-size: 14px; }
   footer { text-align: center; margin-top: 22px; font-size: 12px; color: #94a3b8; }
 
-  /* Gemini-chan Mascot Widget */
+  /* Gemini-chan Pro Desktop Pet */
   .mascot-wrap {
-    position: fixed; right: 10px; bottom: 14px; z-index: 9999;
-    display: flex; flex-direction: column; align-items: flex-end;
-    pointer-events: none;
+    position: fixed; left: 0; top: 0; z-index: 9999;
+    display: flex; flex-direction: column; align-items: center;
+    pointer-events: none; will-change: transform;
   }
   .mascot-bubble {
     pointer-events: auto;
-    max-width: 225px; margin-bottom: 6px; margin-right: 4px;
-    background: rgba(15, 23, 42, 0.9); color: #f8fafc;
-    border: 1px solid rgba(167, 139, 250, 0.55);
-    border-radius: 14px 14px 4px 14px;
+    max-width: 235px; min-width: 90px; margin-bottom: 5px;
+    background: rgba(15, 23, 42, 0.92); color: #f8fafc;
+    border: 1px solid rgba(167, 139, 250, 0.6);
+    border-radius: 14px;
     padding: 8px 11px; font-size: 12.5px; line-height: 1.45;
-    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.28);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.3);
     backdrop-filter: blur(8px);
-    opacity: 0; transform: translateY(6px) scale(0.95);
-    transition: opacity .22s ease, transform .22s ease;
+    opacity: 0; transform: translateY(6px) scale(0.94);
+    transition: opacity .2s ease, transform .2s ease;
+    text-align: left; word-break: break-word;
   }
   .mascot-bubble.show { opacity: 1; transform: translateY(0) scale(1); }
   .mascot-stage {
     position: relative; width: 92px; height: 92px;
-    pointer-events: auto; cursor: pointer; user-select: none;
-    -webkit-user-select: none;
-    touch-action: none;
+    pointer-events: auto; cursor: grab; user-select: none;
+    -webkit-user-select: none; touch-action: none;
   }
+  .mascot-stage:active { cursor: grabbing; }
   .mascot-img {
     width: 100%; height: 100%; object-fit: contain; display: block;
-    filter: drop-shadow(0 6px 12px rgba(99, 102, 241, 0.28));
-    will-change: transform;
-    transform-origin: bottom center;
-    transition: transform .15s;
+    filter: drop-shadow(0 6px 12px rgba(99, 102, 241, 0.3));
+    transform-origin: bottom center; will-change: transform;
+    pointer-events: none;
   }
-  .mascot-stage.hop .mascot-img {
-    animation: geminiHop 0.48s cubic-bezier(.22,1.25,.36,1) 1;
+  .mascot-tools {
+    pointer-events: auto; display: flex; gap: 4px; margin-top: -4px;
   }
-  .mascot-hide-btn {
-    position: absolute; top: -2px; right: -2px;
-    width: 20px; height: 20px; border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.4);
-    background: rgba(15, 23, 42, 0.65); color: #e2e8f0;
-    font-size: 12px; line-height: 18px; text-align: center;
-    padding: 0; cursor: pointer;
+  .m-dot {
+    border: 1px solid rgba(167,139,250,0.45);
+    background: rgba(15, 23, 42, 0.78); color: #e2e8f0;
+    border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 700;
+    cursor: pointer; backdrop-filter: blur(6px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
   }
   .mascot-mini {
-    pointer-events: auto; display: none;
+    position: fixed; right: 12px; bottom: 14px; z-index: 9999;
+    display: none;
     border: 1px solid rgba(167, 139, 250, 0.7);
     background: linear-gradient(135deg, #4f46e5, #9333ea);
     color: #fff; border-radius: 999px; padding: 7px 12px;
     font-size: 12.5px; font-weight: 700; cursor: pointer;
     box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
   }
-  .mascot-wrap.minimized .mascot-stage,
-  .mascot-wrap.minimized .mascot-bubble { display: none; }
-  .mascot-wrap.minimized .mascot-mini { display: inline-flex; align-items: center; gap: 4px; }
+  .mascot-mini.show { display: inline-flex; align-items: center; gap: 4px; }
   .mascot-spark {
-    position: absolute; pointer-events: none; font-size: 14px;
-    animation: sparkFly 0.85s ease-out forwards;
-  }
-  @keyframes geminiFloat {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-5px); }
-  }
-  @keyframes geminiHop {
-    0% { transform: translateY(0) scale(1); }
-    35% { transform: translateY(-14px) scale(1.06, 0.96); }
-    65% { transform: translateY(0) scale(0.95, 1.05); }
-    100% { transform: translateY(0) scale(1); }
+    position: absolute; pointer-events: none; font-size: 15px;
+    animation: sparkFly 0.9s ease-out forwards;
   }
   @keyframes sparkFly {
     0% { opacity: 1; transform: translate(0, 0) scale(0.8); }
     100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.3); }
   }
 
+  /* Pet Pro Drawer */
+  .pet-mask {
+    position: fixed; inset: 0; z-index: 10000;
+    background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(3px);
+    display: none; align-items: flex-end; justify-content: center;
+    padding: 10px;
+  }
+  .pet-mask.open { display: flex; }
+  .pet-panel {
+    width: 100%; max-width: 440px; max-height: 82vh; overflow-y: auto;
+    background: #0f172a; color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 18px; padding: 14px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+  }
+  .pet-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .pet-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .pet-lv {
+    font-size: 11px; background: linear-gradient(135deg, #6366f1, #ec4899);
+    padding: 2px 8px; border-radius: 999px; font-weight: 700;
+  }
+  .pet-close {
+    border: none; background: rgba(255,255,255,0.1); color: #cbd5e1;
+    width: 28px; height: 28px; border-radius: 999px; font-size: 16px; cursor: pointer;
+  }
+  .pet-bar-wrap { margin-bottom: 12px; }
+  .pet-bar-meta { display: flex; justify-content: space-between; font-size: 11.5px; color: #94a3b8; margin-bottom: 4px; }
+  .pet-bar { height: 6px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden; }
+  .pet-bar-fill { height: 100%; background: linear-gradient(90deg, #a78bfa, #f472b6); width: 10%; transition: width .25s; }
+  .pet-sec-title { font-size: 12px; font-weight: 700; color: #94a3b8; margin: 10px 0 6px; }
+  .pet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .pet-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .p-btn {
+    border: 1px solid rgba(148,163,184,0.25); background: rgba(30,41,59,0.9);
+    color: #e2e8f0; border-radius: 10px; padding: 7px 6px;
+    font-size: 12px; font-weight: 600; cursor: pointer; text-align: center;
+  }
+  .p-btn.active {
+    background: rgba(99,102,241,0.3); border-color: #818cf8; color: #fff;
+  }
+  .pet-chat-box {
+    display: flex; gap: 6px; margin-top: 6px;
+  }
+  .pet-input {
+    flex: 1; padding: 8px 10px; border-radius: 10px;
+    border: 1px solid rgba(148,163,184,0.3); background: #1e293b; color: #f8fafc;
+    font-size: 13px; outline: none;
+  }
+  .pet-send {
+    border: none; background: #6366f1; color: #fff;
+    border-radius: 10px; padding: 0 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .pet-api-box {
+    margin-top: 8px; padding: 8px; border-radius: 10px;
+    background: rgba(30,41,59,0.7); border: 1px dashed rgba(148,163,184,0.25);
+    display: none; font-size: 12px;
+  }
+  .pet-api-box.show { display: block; }
+  .pet-api-box input {
+    width: 100%; margin-top: 5px; padding: 6px 8px; border-radius: 8px;
+    border: 1px solid rgba(148,163,184,0.3); background: #0f172a; color: #f8fafc; font-size: 12px;
+  }
 </style>
 </head>
 <body>
@@ -249,13 +302,72 @@
   
 <div id="mascot-wrap" class="mascot-wrap">
   <div id="mascot-bubble" class="mascot-bubble"></div>
-  <div id="mascot-stage" class="mascot-stage" title="点我互动">
-    <img id="mascot-img" class="mascot-img" src="./assets/gemini-idle.png" alt="Gemini娘看板娘">
-    <button id="mascot-hide" class="mascot-hide-btn" title="收起看板娘">×</button>
+  <div id="mascot-stage" class="mascot-stage" title="拖拽移动 / 单击互动 / 双击打开桌宠菜单">
+    <img id="mascot-img" class="mascot-img" src="./assets/gemini-idle.png" alt="Gemini娘桌宠">
   </div>
-  <button id="mascot-mini" class="mascot-mini">✨ 召唤 Gemini 娘</button>
+  <div class="mascot-tools">
+    <button id="pet-menu-btn" class="m-dot">☰ 互动</button>
+    <button id="mascot-hide" class="m-dot">收起</button>
+  </div>
 </div>
+<button id="mascot-mini" class="mascot-mini">✨ 召唤 Gemini 娘</button>
 
+<div id="pet-mask" class="pet-mask">
+  <div class="pet-panel">
+    <div class="pet-head">
+      <div class="pet-title">✨ Gemini 娘桌宠 Pro <span id="pet-lv" class="pet-lv">Lv.1 刚领养</span></div>
+      <button id="pet-close" class="pet-close">×</button>
+    </div>
+
+    <div class="pet-bar-wrap">
+      <div class="pet-bar-meta">
+        <span id="pet-aff-text">亲密度 0</span>
+        <span id="pet-mood-label">当前人格：傲娇毒舌</span>
+      </div>
+      <div class="pet-bar"><div id="pet-aff-fill" class="pet-bar-fill"></div></div>
+    </div>
+
+    <div class="pet-sec-title">🍪 投喂零食（涨亲密度）</div>
+    <div class="pet-grid">
+      <button class="p-btn" data-feed="fish">🐟 小鱼干</button>
+      <button class="p-btn" data-feed="latiao">🌶️ 辣条</button>
+      <button class="p-btn" data-feed="chips">🥔 薯片</button>
+      <button class="p-btn" data-feed="wafer">🧇 威化饼</button>
+      <button class="p-btn" data-feed="tea">🧋 冰奶茶</button>
+      <button class="p-btn" data-feed="ramen">🍜 拌面</button>
+    </div>
+
+    <div class="pet-sec-title">🎭 人格 & 行动模式</div>
+    <div class="pet-grid-2">
+      <button id="btn-p-tsundere" class="p-btn" data-persona="tsundere">😈 傲娇毒舌版</button>
+      <button id="btn-p-gentle" class="p-btn" data-persona="gentle">🌸 温柔鼓励版</button>
+      <button id="btn-m-walk" class="p-btn" data-move="walk">🚶 底部自由散步</button>
+      <button id="btn-m-stay" class="p-btn" data-move="stay">📌 原地待着</button>
+    </div>
+
+    <div class="pet-sec-title">🌤️ 桌宠小助手</div>
+    <div class="pet-grid-2">
+      <button id="btn-weather" class="p-btn">🌤️ 今日天气播报</button>
+      <button id="btn-countdown" class="p-btn">⏳ 月考 / 一诊倒计时</button>
+    </div>
+
+    <div class="pet-sec-title" style="display:flex;justify-content:space-between;align-items:center;">
+      <span>💬 跟 Gemini 娘聊两句</span>
+      <button id="btn-api-toggle" style="border:none;background:none;color:#818cf8;font-size:11.5px;cursor:pointer;">⚙ 可选接真AI</button>
+    </div>
+    <div class="pet-chat-box">
+      <input id="pet-chat-input" class="pet-input" type="text" placeholder="说点什么：比如“好累”“夸夸我”“外接球咋找”">
+      <button id="pet-chat-send" class="pet-send">发送</button>
+    </div>
+    <div id="pet-api-box" class="pet-api-box">
+      <div style="color:#cbd5e1;">可选：填入你自己的 OpenAI 兼容接口地址与 Key（仅保存在手机本地浏览器，绝不上传）。留空则使用内置智能词库。</div>
+      <input id="api-url" type="text" placeholder="接口 URL（如 https://api.deepseek.com/chat/completions）">
+      <input id="api-model" type="text" placeholder="模型名（如 deepseek-chat）">
+      <input id="api-key" type="password" placeholder="API Key（sk-...）">
+      <button id="api-save" class="p-btn active" style="width:100%;margin-top:6px;">保存本地配置</button>
+    </div>
+  </div>
+</div>
   <footer>提示：浏览器菜单点「添加到主屏幕」+ 顶部点「离线缓存全站」，断网/关 VPN 也能秒开</footer>
 </div>
 
@@ -975,10 +1087,10 @@ cacheBtn.addEventListener('click', async () => {
     return;
   }
   cacheBtn.disabled = true;
-  const urls = ['./', './index.html', './manifest.json', './icon.svg', './assets/gemini-idle.png', './assets/gemini-blink.png', './assets/gemini-cheer.png', './assets/gemini-shy.png', ...ITEMS.map(x => './' + x.href)];
+  const urls = ['./', './index.html', './manifest.json', './icon.svg', './assets/gemini-idle.png', './assets/gemini-blink.png', './assets/gemini-cheer.png', './assets/gemini-shy.png', './assets/gemini-walk.png', './assets/gemini-eat.png', ...ITEMS.map(x => './' + x.href)];
   let ok = 0;
   try {
-    const cache = await caches.open('gaokao-viz-v4');
+    const cache = await caches.open('gaokao-viz-v5');
     for (const u of urls) {
       try {
         const res = await fetch(u, { cache: 'no-cache' });
@@ -999,7 +1111,7 @@ cacheBtn.addEventListener('click', async () => {
 
 render();
 
-// ===== Gemini-chan Live2D-Style Animated Mascot =====
+// ===== Gemini-chan Pro Desktop Pet Engine =====
 (function() {
   const wrap = document.getElementById('mascot-wrap');
   const stage = document.getElementById('mascot-stage');
@@ -1007,74 +1119,157 @@ render();
   const bubble = document.getElementById('mascot-bubble');
   const hideBtn = document.getElementById('mascot-hide');
   const miniBtn = document.getElementById('mascot-mini');
+  const menuBtn = document.getElementById('pet-menu-btn');
+  const mask = document.getElementById('pet-mask');
+  const closeBtn = document.getElementById('pet-close');
 
   const SPRITES = {
     idle: './assets/gemini-idle.png',
     blink: './assets/gemini-blink.png',
     cheer: './assets/gemini-cheer.png',
-    shy: './assets/gemini-shy.png'
+    shy: './assets/gemini-shy.png',
+    walk: './assets/gemini-walk.png',
+    eat: './assets/gemini-eat.png'
   };
   Object.values(SPRITES).forEach(src => { const i = new Image(); i.src = src; });
 
-  const IDLE_LINES = [
-    '今天准备先拿哪一科开刀？数学、物理还是有机？✨',
-    '点一下右上角「离线缓存全站」，教室断网也能秒开哦～',
-    '外接球记住了吗：球心一定在底面外心的垂线上！',
-    '刷完记得点「✓ 打卡」涨进度条，我会跳起来夸你=OwO=',
-    '弹簧分离瞬间记死：加速度相等、弹力刚好为零！',
-    '有机检验卤素前，千万别忘了先加稀硝酸酸化！',
-    '手指按住我头顶轻轻揉一揉，试试看会怎样～',
-    '真 3D 图解可以双指缩放转着看，空间想象直接开挂✨'
-  ];
-  const POKE_LINES = [
-    '呜哇别连戳啦，呆毛都要歪了=OwO=',
-    '再戳就把 2022 全国乙卷外接球压轴题塞你手里！',
-    '唔……脸都红了啦，快去刷题！'
-  ];
-  const PET_LINES = [
-    '呼噜呼噜……摸头很舒服，但复习也不能偷懒哦💕',
-    '诶嘿嘿，被夸得尾巴都要翘上天啦✨',
-    '好啦好啦，摸完头就去拿下一个考点吧=OwO='
-  ];
-  const CHEER_LINES = [
-    '漂亮！又稳稳拿下一个考点✨',
-    '进度条 +1！这波手感火热，继续冲！',
-    '太稳了，这个模型已经焊进你脑子里啦！',
-    '算你有眼光，又啃掉一块硬骨头✨'
-  ];
+  const PET_KEY = 'gaokao_gemini_pet_pro_v1';
+  let pet = (() => {
+    try {
+      const s = JSON.parse(localStorage.getItem(PET_KEY) || '{}');
+      return {
+        affection: typeof s.affection === 'number' ? s.affection : 10,
+        persona: s.persona || 'tsundere', // 'tsundere' | 'gentle'
+        moveMode: s.moveMode || 'walk',   // 'walk' | 'stay'
+        minimized: !!s.minimized,
+        apiUrl: s.apiUrl || '',
+        apiModel: s.apiModel || '',
+        apiKey: s.apiKey || ''
+      };
+    } catch {
+      return { affection: 10, persona: 'tsundere', moveMode: 'walk', minimized: false, apiUrl: '', apiModel: '', apiKey: '' };
+    }
+  })();
+  function savePet() { try { localStorage.setItem(PET_KEY, JSON.stringify(pet)); } catch {} }
 
-  let currentMood = 'idle'; // 'idle' | 'cheer' | 'shy'
+  const LINES = {
+    tsundere: {
+      idle: [
+        '又来戳我摸鱼？外接球球心找明白了吗就在这儿晃= =',
+        '进度条才推了这么点，还好意思看我？快去刷两道动量！',
+        '哼，这 3D 模型我可是费老劲画的，你敢不看懂试试看！',
+        '弹簧分离瞬间背下来没？加速度相等、弹力为零，错一次罚你喂我辣条！',
+        '双击我或者点下面「互动」可以喂零食……才不是我饿了呢！',
+        '有机检验卤素不先稀硝酸酸化，考场直接白给，记死！'
+      ],
+      poke: [
+        '呜哇别连戳啦！呆毛都被你戳歪了，赔我两包小鱼干=OwO=',
+        '再戳我就把 2022 全国乙卷压轴题贴你脸上！',
+        '烦死了烦死了，手这么闲不如去把「待复习」清一清！'
+      ],
+      cheer: [
+        '哼，算你有点长进！勉强给你记一功✨',
+        '才掌握这么一道别得意太早，下一道继续冲！',
+        '可以啊，这波手感不错，离高分又近了一步～'
+      ]
+    },
+    gentle: {
+      idle: [
+        '今天准备先拿哪一科开刀呀？数学、物理还是有机？✨',
+        '累了就歇两分钟，按住我拖着玩或者喂点小零食吧～',
+        '记得点右上角「离线缓存全站」，教室断网也能秒开哦✨',
+        '外接球总纲：先找底面外心 O₁，再沿垂线用勾股锁死 R！',
+        '稳扎稳打比熬夜硬撑管用多啦，我一直陪着你呢💕',
+        '双击我打开小菜单，还能看今日天气和考试倒计时哦～'
+      ],
+      poke: [
+        '呼噜呼噜……再戳我脸都要红成番茄啦=OwO=',
+        '诶嘿嘿，好痒呀，是不是刷题累了想找我玩一会儿？',
+        '摸完头充满电啦，我们一起去拿下下一个模型吧✨'
+      ],
+      cheer: [
+        '太棒啦！又稳稳拿下一个核心考点✨',
+        '进度条 +1！你今天状态超稳，继续保持～',
+        '漂亮！这个模型已经牢牢焊进你脑子里啦💕'
+      ]
+    }
+  };
+
+  const SNACKS = {
+    fish:   { name: '酥脆小鱼干', pts: 8,  icon: '🐟', tsundere: '咔哧咔哧……勉强算你懂事，猫猫最爱小鱼干了！', gentle: '哇是脆脆的小鱼干！超好吃，谢谢你投喂💕' },
+    latiao: { name: '魔鬼辣条',   pts: 10, icon: '🌶️', tsundere: '嘶哈——好辣好过瘾！算你小子会挑零食，加 10 分！', gentle: '香香辣辣的真解压！吃完咱们接着刷题✨' },
+    chips:  { name: '咸香薯片',   pts: 8,  icon: '🥔', tsundere: '咔嚓咔嚓！行吧看在薯片这么脆的份上，不骂你摸鱼了。', gentle: '咔嚓咔嚓超解压～分你一半，边吃边看 3D 图！' },
+    wafer:  { name: '威化脆饼',   pts: 8,  icon: '🧇', tsundere: '唔，松松脆脆的还不腻，比那些软趴趴的糕点强多了！', gentle: '香脆威化饼干！能量瞬间回满啦✨' },
+    tea:    { name: '冰镇奶茶',   pts: 12, icon: '🧋', tsundere: '咕噜咕噜……居然舍得请我喝奶茶？那今天破例多夸你两句！', gentle: '冰冰凉凉超好喝！学习辛苦啦，补充点快乐糖分💕' },
+    ramen:  { name: '香辣拌面',   pts: 10, icon: '🍜', tsundere: '吸溜——夜宵级待遇啊！吃完这碗必须把今天计划清完！', gentle: '热腾腾的干拌面最治愈了，吃饱才有力气冲高分✨' }
+  };
+
+  function getLevelInfo(aff) {
+    if (aff >= 300) return { lv: 'Lv.5 满级本命', next: 500, pct: 100 };
+    if (aff >= 180) return { lv: 'Lv.4 灵魂战友', next: 300, pct: Math.round(((aff - 180) / 120) * 100) };
+    if (aff >= 90)  return { lv: 'Lv.3 心有灵犀', next: 180, pct: Math.round(((aff - 90) / 90) * 100) };
+    if (aff >= 35)  return { lv: 'Lv.2 刷题搭子', next: 90,  pct: Math.round(((aff - 35) / 55) * 100) };
+    return { lv: 'Lv.1 刚领养', next: 35, pct: Math.round((aff / 35) * 100) };
+  }
+
+  function updatePanelUI() {
+    const info = getLevelInfo(pet.affection);
+    document.getElementById('pet-lv').textContent = info.lv;
+    document.getElementById('pet-aff-text').textContent = `亲密度 ${pet.affection} / ${info.next}`;
+    document.getElementById('pet-aff-fill').style.width = `${Math.min(100, info.pct)}%`;
+    document.getElementById('pet-mood-label').textContent = `当前人格：${pet.persona === 'tsundere' ? '傲娇毒舌' : '温柔鼓励'}`;
+    document.getElementById('btn-p-tsundere').classList.toggle('active', pet.persona === 'tsundere');
+    document.getElementById('btn-p-gentle').classList.toggle('active', pet.persona === 'gentle');
+    document.getElementById('btn-m-walk').classList.toggle('active', pet.moveMode === 'walk');
+    document.getElementById('btn-m-stay').classList.toggle('active', pet.moveMode === 'stay');
+    document.getElementById('api-url').value = pet.apiUrl;
+    document.getElementById('api-model').value = pet.apiModel;
+    document.getElementById('api-key').value = pet.apiKey;
+  }
+
+  // Position & 60fps physics
+  const W_BOX = 120;
+  let posX = Math.max(12, window.innerWidth - 115);
+  let posY = Math.max(80, window.innerHeight - 135);
+  let facing = -1; // 1 = right, -1 = left
+  let walkState = 'pause'; // 'walk' | 'pause'
+  let walkTimer = 120;
+  let walkPhase = 0;
+
+  let currentMood = 'idle'; // 'idle' | 'cheer' | 'shy' | 'eat'
   let isBlinking = false;
   let hideTimer = null;
   let moodTimer = null;
   let lineIdx = 0;
   let pokeStreak = 0;
   let lastPoke = 0;
+  let lastTapTime = 0;
 
-  // 60fps spring physics state
   let t = 0;
-  let sx = 1, sy = 1, tx = 1, ty = 1; // scale & target scale
-  let vy = 0, py = 0;                 // vertical hop spring
-  let rot = 0, trot = 0;              // tilt angle (deg)
+  let sx = 1, sy = 1, tx = 1, ty = 1;
+  let vy = 0, py = 0;
+  let rot = 0, trot = 0;
   let lastScrollY = window.scrollY;
+  let isDragging = false;
+  let dragMoved = false;
 
   function applySprite() {
-    if (currentMood === 'idle') {
-      img.src = isBlinking ? SPRITES.blink : SPRITES.idle;
-    } else {
+    if (currentMood !== 'idle') {
       img.src = SPRITES[currentMood];
+    } else if (pet.moveMode === 'walk' && walkState === 'walk' && !isDragging) {
+      img.src = SPRITES.walk;
+    } else {
+      img.src = isBlinking ? SPRITES.blink : SPRITES.idle;
     }
   }
 
-  // Natural random blinking loop (single + occasional double blink)
   function scheduleBlink() {
-    const delay = 2600 + Math.random() * 2800;
     setTimeout(() => {
-      if (currentMood === 'idle' && !wrap.classList.contains('minimized')) {
+      if (currentMood === 'idle' && !(pet.moveMode === 'walk' && walkState === 'walk') && !pet.minimized) {
         isBlinking = true; applySprite();
         setTimeout(() => {
           isBlinking = false; applySprite();
-          if (Math.random() < 0.28 && currentMood === 'idle') {
+          if (Math.random() < 0.25 && currentMood === 'idle') {
             setTimeout(() => {
               if (currentMood !== 'idle') return;
               isBlinking = true; applySprite();
@@ -1084,60 +1279,86 @@ render();
         }, 150);
       }
       scheduleBlink();
-    }, delay);
+    }, 2600 + Math.random() * 2800);
   }
   scheduleBlink();
 
-  // Scroll inertia tilt
   window.addEventListener('scroll', () => {
     const dy = window.scrollY - lastScrollY;
     lastScrollY = window.scrollY;
     trot = Math.max(-7, Math.min(7, dy * 0.22));
   }, { passive: true });
 
+  window.addEventListener('resize', () => {
+    posX = Math.min(Math.max(8, posX), Math.max(8, window.innerWidth - 110));
+    posY = Math.min(Math.max(60, posY), Math.max(60, window.innerHeight - 130));
+  });
+
   function tick() {
     t += 0.045;
-    // Organic breathing + gentle idle sway
-    const breathY = Math.sin(t) * 0.022;
-    const breathX = -breathY * 0.6;
-    const floatY = Math.sin(t * 0.9) * 3.2;
-    const swayRot = Math.sin(t * 0.65) * 2.2;
+    const maxX = Math.max(10, window.innerWidth - 112);
+    const floorY = Math.max(80, window.innerHeight - 132);
 
-    // Spring towards targets
+    // Autonomous bottom strolling
+    let walkBob = 0;
+    if (!pet.minimized && !isDragging && pet.moveMode === 'walk' && currentMood === 'idle') {
+      posY += (floorY - posY) * 0.08;
+      walkTimer--;
+      if (walkTimer <= 0) {
+        if (walkState === 'walk') {
+          walkState = 'pause';
+          walkTimer = 110 + Math.floor(Math.random() * 140);
+        } else {
+          walkState = 'walk';
+          if (Math.random() < 0.45) facing = -facing;
+          walkTimer = 100 + Math.floor(Math.random() * 160);
+        }
+        applySprite();
+      }
+      if (walkState === 'walk') {
+        posX += facing * 0.85;
+        if (posX <= 8) { posX = 8; facing = 1; }
+        if (posX >= maxX) { posX = maxX; facing = -1; }
+        walkPhase += 0.19;
+        walkBob = -Math.abs(Math.sin(walkPhase)) * 5.5;
+      }
+    }
+
+    const breathY = Math.sin(t) * 0.02;
+    const breathX = -breathY * 0.6;
+    const floatY = (pet.moveMode === 'walk' && walkState === 'walk') ? walkBob : Math.sin(t * 0.9) * 2.8;
+    const swayRot = Math.sin(t * 0.65) * 2.0;
+
     sx += (tx - sx) * 0.18;
     sy += (ty - sy) * 0.18;
     tx += (1 - tx) * 0.14;
     ty += (1 - ty) * 0.14;
 
-    // Vertical hop spring
     vy += (-py) * 0.22;
     vy *= 0.72;
     py += vy;
 
-    // Tilt decay
     rot += (trot - rot) * 0.16;
     trot *= 0.88;
 
-    const finalSX = sx + breathX;
-    const finalSY = sy + breathY;
-    const finalY = floatY + py;
-    const finalRot = swayRot + rot;
-    img.style.transform = `translate3d(0, ${finalY.toFixed(2)}px, 0) rotate(${finalRot.toFixed(2)}deg) scale(${finalSX.toFixed(3)}, ${finalSY.toFixed(3)})`;
+    const flipX = (pet.moveMode === 'walk' && walkState === 'walk' && currentMood === 'idle') ? facing : 1;
+    wrap.style.transform = `translate3d(${posX.toFixed(1)}px, ${posY.toFixed(1)}px, 0)`;
+    img.style.transform = `translate3d(0, ${(floatY + py).toFixed(2)}px, 0) rotate(${(swayRot + rot).toFixed(2)}deg) scale(${(flipX * (sx + breathX)).toFixed(3)}, ${(sy + breathY).toFixed(3)})`;
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
 
-  function spawnParticles(icons, count = 3) {
+  function spawnParticles(icons, count = 4) {
     for (let i = 0; i < count; i++) {
       const sp = document.createElement('span');
       sp.className = 'mascot-spark';
       sp.textContent = icons[i % icons.length];
-      sp.style.left = (22 + Math.random() * 50) + 'px';
-      sp.style.top = (12 + Math.random() * 32) + 'px';
-      sp.style.setProperty('--dx', ((Math.random() - 0.5) * 68).toFixed(0) + 'px');
-      sp.style.setProperty('--dy', (-38 - Math.random() * 36).toFixed(0) + 'px');
+      sp.style.left = (22 + Math.random() * 48) + 'px';
+      sp.style.top = (10 + Math.random() * 32) + 'px';
+      sp.style.setProperty('--dx', ((Math.random() - 0.5) * 72).toFixed(0) + 'px');
+      sp.style.setProperty('--dy', (-38 - Math.random() * 38).toFixed(0) + 'px');
       stage.appendChild(sp);
-      setTimeout(() => sp.remove(), 880);
+      setTimeout(() => sp.remove(), 900);
     }
   }
 
@@ -1154,25 +1375,27 @@ render();
     }
   }
 
-  function say(text, mood = 'idle', duration = 4200) {
-    if (wrap.classList.contains('minimized')) return;
+  function say(text, mood = 'idle', duration = 4500, particles = null) {
+    if (pet.minimized) return;
     bubble.textContent = text;
     bubble.classList.add('show');
     clearTimeout(hideTimer);
     hideTimer = setTimeout(() => bubble.classList.remove('show'), duration);
 
-    // Jelly hop impulse
-    vy = -11.5;
+    vy = -10.5;
     tx = 1.09; ty = 0.91;
 
     if (mood === 'cheer') {
       setMood('cheer', 3200);
-      spawnParticles(['✨', '⭐', '✦'], 5);
+      spawnParticles(particles || ['✨', '⭐', '✦'], 5);
     } else if (mood === 'shy') {
       setMood('shy', 2800);
-      spawnParticles(['💕', '✨', '💗'], 4);
+      spawnParticles(particles || ['💕', '✨', '💗'], 4);
+    } else if (mood === 'eat') {
+      setMood('eat', 3400);
+      spawnParticles(particles || ['✨', '😋', '💕'], 5);
     } else {
-      spawnParticles(['✨', '✦'], 2);
+      spawnParticles(particles || ['✨', '✦'], 2);
     }
   }
 
@@ -1181,83 +1404,234 @@ render();
     say(text, m, dur || 4200);
   };
 
-  // Touch / pointer petting & squish interaction
-  let isDown = false;
-  let petDist = 0;
-  let lastPX = 0, lastPY = 0;
-  let didPet = false;
+  function applyMinState() {
+    wrap.style.display = pet.minimized ? 'none' : 'flex';
+    miniBtn.classList.toggle('show', pet.minimized);
+  }
+  applyMinState();
 
+  // Drag + Tap + Double-tap handler
+  let startX = 0, startY = 0, origPosX = 0, origPosY = 0;
   stage.addEventListener('pointerdown', (e) => {
-    if (e.target === hideBtn) return;
-    isDown = true;
-    petDist = 0;
-    didPet = false;
-    lastPX = e.clientX;
-    lastPY = e.clientY;
-    tx = 1.13; ty = 0.87; // instant squishy press
+    isDragging = true;
+    dragMoved = false;
+    startX = e.clientX; startY = e.clientY;
+    origPosX = posX; origPosY = posY;
+    tx = 1.12; ty = 0.88;
     stage.setPointerCapture(e.pointerId);
   });
 
   stage.addEventListener('pointermove', (e) => {
-    if (!isDown) return;
-    const dx = e.clientX - lastPX;
-    const dy = e.clientY - lastPY;
-    lastPX = e.clientX; lastPY = e.clientY;
-    petDist += Math.hypot(dx, dy);
-    trot = Math.max(-10, Math.min(10, dx * 0.9));
-    tx = 1.12; ty = 0.88;
-    if (petDist > 42 && !didPet) {
-      didPet = true;
-      say(PET_LINES[Math.floor(Math.random() * PET_LINES.length)], 'shy', 3800);
+    if (!isDragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (Math.hypot(dx, dy) > 10) dragMoved = true;
+    if (dragMoved) {
+      posX = Math.min(Math.max(4, origPosX + dx), window.innerWidth - 104);
+      posY = Math.min(Math.max(40, origPosY + dy), window.innerHeight - 120);
+      trot = Math.max(-14, Math.min(14, dx * 0.12));
     }
   });
 
-  stage.addEventListener('pointerup', (e) => {
-    if (!isDown) return;
-    isDown = false;
-    if (didPet) return;
+  stage.addEventListener('pointerup', () => {
+    if (!isDragging) return;
+    isDragging = false;
+    if (dragMoved) {
+      say(pet.persona === 'tsundere' ? '喂！别揪着我后脖颈乱甩啊=OwO=' : '哇飞起来啦～放稳我哦✨', 'shy', 2600);
+      return;
+    }
     const now = Date.now();
+    if (now - lastTapTime < 280) {
+      lastTapTime = 0;
+      openDrawer();
+      return;
+    }
+    lastTapTime = now;
+
     if (now - lastPoke < 1800) pokeStreak++;
     else pokeStreak = 1;
     lastPoke = now;
 
+    const pool = LINES[pet.persona];
     if (pokeStreak >= 3) {
-      say(POKE_LINES[pokeStreak % POKE_LINES.length], 'shy', 3600);
+      say(pool.poke[pokeStreak % pool.poke.length], 'shy', 3800);
     } else {
-      say(IDLE_LINES[lineIdx % IDLE_LINES.length], 'idle', 4000);
+      say(pool.idle[lineIdx % pool.idle.length], 'idle', 4200);
       lineIdx++;
     }
   });
+  stage.addEventListener('pointercancel', () => { isDragging = false; });
 
-  stage.addEventListener('pointercancel', () => { isDown = false; });
+  function openDrawer() {
+    updatePanelUI();
+    mask.classList.add('open');
+  }
+  function closeDrawer() {
+    mask.classList.remove('open');
+  }
 
-  hideBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    wrap.classList.add('minimized');
-    try { localStorage.setItem('gaokao_viz_mascot_min', '1'); } catch {}
+  menuBtn.addEventListener('click', openDrawer);
+  closeBtn.addEventListener('click', closeDrawer);
+  mask.addEventListener('click', (e) => { if (e.target === mask) closeDrawer(); });
+
+  hideBtn.addEventListener('click', () => {
+    pet.minimized = true; savePet(); applyMinState();
   });
   miniBtn.addEventListener('click', () => {
-    wrap.classList.remove('minimized');
-    try { localStorage.setItem('gaokao_viz_mascot_min', '0'); } catch {}
-    say('我回来啦！接下来刷哪个专题？✨', 'cheer', 3500);
+    pet.minimized = false; savePet(); applyMinState();
+    say(pet.persona === 'tsundere' ? '叫我干嘛？题目都刷完了？' : '我回来啦！接下来刷哪个专题？✨', 'cheer', 3500);
   });
 
-  try {
-    if (localStorage.getItem('gaokao_viz_mascot_min') === '1') {
-      wrap.classList.add('minimized');
-    }
-  } catch {}
+  // Feeding snacks
+  document.querySelectorAll('[data-feed]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const s = SNACKS[btn.dataset.feed];
+      if (!s) return;
+      pet.affection += s.pts;
+      savePet();
+      updatePanelUI();
+      closeDrawer();
+      say(`${s[pet.persona]}（亲密度 +${s.pts}）`, 'eat', 4400, [s.icon, '✨', '💕']);
+    });
+  });
 
+  // Persona & move mode toggles
+  document.querySelectorAll('[data-persona]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      pet.persona = btn.dataset.persona;
+      savePet();
+      updatePanelUI();
+      say(pet.persona === 'tsundere' ? '切回傲娇毒舌模式了，再摸鱼我真要损你了哈= =' : '切回温柔鼓励模式啦，我会好好陪你复习的✨', 'cheer', 3500);
+    });
+  });
+  document.querySelectorAll('[data-move]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      pet.moveMode = btn.dataset.move;
+      savePet();
+      updatePanelUI();
+      if (pet.moveMode === 'walk') {
+        walkState = 'walk'; walkTimer = 140; applySprite();
+        say('自由散步开启！我在底边遛个弯～', 'idle', 3000);
+      } else {
+        walkState = 'pause'; applySprite();
+        say('好的，我乖乖原地待命，你可以随便拖我到任何角落～', 'idle', 3200);
+      }
+    });
+  });
+
+  // Weather & Exam Countdown
+  document.getElementById('btn-weather').addEventListener('click', async () => {
+    closeDrawer();
+    say('正在帮你瞄一眼外面的天气……', 'idle', 2500);
+    try {
+      const res = await fetch('https://wttr.in/Chongqing?format=j1');
+      if (!res.ok) throw new Error('net');
+      const data = await res.json();
+      const cur = data.current_condition[0];
+      const temp = cur.temp_C;
+      const feels = cur.FeelsLikeC;
+      const desc = (cur.lang_zh && cur.lang_zh[0] && cur.lang_zh[0].value) || cur.weatherDesc[0].value;
+      const tip = Number(temp) <= 12 ? '挺冷的记得多穿件外套！' : (Number(temp) >= 26 ? '有点热记得多喝水！' : '温度挺舒服，适合高效刷题～');
+      say(`今日天气：${desc}，${temp}°C（体感 ${feels}°C），${tip}`, 'cheer', 6000, ['🌤️', '✨']);
+    } catch {
+      say('现在断网或天气接口开小差啦，等连上网再点我查天气哦～', 'shy', 4000);
+    }
+  });
+
+  document.getElementById('btn-countdown').addEventListener('click', () => {
+    closeDrawer();
+    const now = new Date();
+    const dMonth = Math.max(0, Math.ceil((new Date('2026-12-18T00:00:00+08:00') - now) / 86400000));
+    const dYizhen = Math.max(0, Math.ceil((new Date('2027-01-25T00:00:00+08:00') - now) / 86400000));
+    const dGaokao = Math.max(0, Math.ceil((new Date('2027-06-07T00:00:00+08:00') - now) / 86400000));
+    const msg = pet.persona === 'tsundere'
+      ? `醒醒！距月考只剩 ${dMonth} 天、一诊剩 ${dYizhen} 天、高考剩 ${dGaokao} 天，还不赶紧刷题！`
+      : `倒计时提醒：距月考 ${dMonth} 天 · 一诊 ${dYizhen} 天 · 2027 高考 ${dGaokao} 天，每天稳推一点点就超棒✨`;
+    say(msg, 'cheer', 6200, ['⏳', '✨']);
+  });
+
+  // Mini Chat (Built-in smart replies + optional local API Key)
+  const apiToggle = document.getElementById('btn-api-toggle');
+  const apiBox = document.getElementById('pet-api-box');
+  apiToggle.addEventListener('click', () => apiBox.classList.toggle('show'));
+  document.getElementById('api-save').addEventListener('click', () => {
+    pet.apiUrl = document.getElementById('api-url').value.trim();
+    pet.apiModel = document.getElementById('api-model').value.trim();
+    pet.apiKey = document.getElementById('api-key').value.trim();
+    savePet();
+    apiBox.classList.remove('show');
+    say(pet.apiKey ? '本地 AI 接口已保存！现在可以跟我自由聊天啦✨' : '已切回内置离线词库模式～', 'cheer', 3500);
+  });
+
+  const chatHistory = [];
+  async function handleChat() {
+    const inp = document.getElementById('pet-chat-input');
+    const q = inp.value.trim();
+    if (!q) return;
+    inp.value = '';
+    pet.affection += 2;
+    savePet();
+    updatePanelUI();
+    closeDrawer();
+
+    if (pet.apiUrl && pet.apiKey) {
+      say('思考中……', 'idle', 8000);
+      try {
+        chatHistory.push({ role: 'user', content: q });
+        const sys = pet.persona === 'tsundere'
+          ? '你是傲娇带点小毒舌但内心很关心人的猫娘桌宠 Gemini 娘，回复简短（40字以内）、俏皮有梗、会顺便催高三学生去复习。'
+          : '你是温柔元气的猫娘桌宠 Gemini 娘，回复简短（40字以内）、温暖鼓励高三学生复习。';
+        const res = await fetch(pet.apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${pet.apiKey}` },
+          body: JSON.stringify({
+            model: pet.apiModel || 'deepseek-chat',
+            messages: [{ role: 'system', content: sys }, ...chatHistory.slice(-10)],
+            max_tokens: 120
+          })
+        });
+        const data = await res.json();
+        const ans = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+        if (ans) {
+          chatHistory.push({ role: 'assistant', content: ans });
+          say(ans.trim(), 'cheer', 6500);
+          return;
+        }
+      } catch {}
+    }
+
+    // Built-in offline smart keyword replies
+    const ts = pet.persona === 'tsundere';
+    let reply = ts ? '少跟我扯淡，快说今天刷了几个可视化模型！' : '收到啦！不管遇到啥难题，挑一个模型点开看看吧✨';
+    if (/累|困|不想学|摆烂/.test(q)) {
+      reply = ts ? '行行行准你趴五分钟，五分钟后还不起来看题我可要咬你了=OwO=' : '辛苦啦～闭眼歇 5 分钟喝口水，等会儿挑个最简单的 3D 模型当热身吧💕';
+    } else if (/夸|厉害|棒|爱|喜欢/.test(q)) {
+      reply = ts ? '哼、少来这套糖衣炮弹……不过看你这么诚恳，算你有眼光✨' : '嘿嘿被你夸得尾巴都要翘起来啦，你认真复习的样子也超帅✨';
+    } else if (/外接球|立体几何|建系|数学/.test(q)) {
+      reply = ts ? '搜“外接球”点开那个 Three.js 真 3D 转两圈，球心就在底面外心垂线上，笨蛋！' : '点上面「数学」标签，先看 Three.js 外接球真 3D 或 6 大题型图鉴，直观很多哦✨';
+    } else if (/物理|弹簧|动量|碰撞/.test(q)) {
+      reply = ts ? '动量守恒先看合外力为零，弹簧分离记死 a 相等且弹力为零，点物理栏直接看动图！' : '去「物理」栏点开弹簧或动量专题，拖一拖滑块看能量变化秒懂～';
+    } else if (/化学|有机|同分异构|氢谱/.test(q)) {
+      reply = ts ? '碳四价别数错！去化学栏玩两把“手性碳找茬”和“模拟氢谱”就记住啦！' : '点「化学」栏里有手性碳点选找茬和模拟氢谱联动，刷两遍超扎实✨';
+    }
+    say(reply, /夸|爱|喜欢/.test(q) ? 'shy' : 'cheer', 5200);
+  }
+
+  document.getElementById('pet-chat-send').addEventListener('click', handleChat);
+  document.getElementById('pet-chat-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleChat();
+  });
+
+  // Welcome greeting
   setTimeout(() => {
-    const h = new Date().getHours();
     const doneCnt = ITEMS.filter(x => userState.done[x.href]).length;
-    let greet = '欢迎回来！试试戳我或按住头顶摸一摸✨';
-    if (h < 9) greet = '早安！趁头脑清醒，先过一个 3D 模型热热身✨';
-    else if (h >= 22 || h < 5) greet = '这么晚还在刷题呀，看完这份记得早点睡～';
-    else if (doneCnt > 0) greet = `欢迎回来！你已经拿下 ${doneCnt}/${ITEMS.length} 份啦，继续稳推✨`;
-    say(greet, 'idle', 4600);
+    const greet = pet.persona === 'tsundere'
+      ? `桌宠 Pro 上线啦！已掌握 ${doneCnt}/${ITEMS.length}，双击我能喂零食、切人格、看天气！`
+      : `Gemini 娘桌宠 Pro 上线啦✨ 可以拖着我满屏跑、双击喂零食、查天气和倒计时哦！`;
+    say(greet, 'cheer', 5200);
   }, 600);
 
+  // Hook into mastery / star buttons
   const origContentEl = document.getElementById('content');
   origContentEl.addEventListener('click', (e) => {
     const actBtn = e.target.closest('[data-act]');
@@ -1266,11 +1640,12 @@ render();
     const act = actBtn.dataset.act;
     setTimeout(() => {
       if (act === 'done' && userState.done[href]) {
+        pet.affection += 6; savePet();
         const doneCnt = ITEMS.filter(x => userState.done[x.href]).length;
-        const msg = CHEER_LINES[Math.floor(Math.random() * CHEER_LINES.length)];
-        say(`${msg}（已掌握 ${doneCnt}/${ITEMS.length}）`, 'cheer', 4000);
+        const pool = LINES[pet.persona].cheer;
+        say(`${pool[Math.floor(Math.random() * pool.length)]}（已掌握 ${doneCnt}/${ITEMS.length} · 亲密度+6）`, 'cheer', 4400);
       } else if (act === 'star' && userState.star[href]) {
-        say('已加入「★ 考前必看」清单，回头我盯着你二刷～', 'idle', 3500);
+        say(pet.persona === 'tsundere' ? '标星了就别吃灰，考前我盯着你二刷！' : '已加入「★ 考前必看」，考前我提醒你二刷～', 'idle', 3600);
       }
     }, 30);
   });
