@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#0f172a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="高考可视化">
+<meta name="apple-mobile-web-app-title" content="高考作战台">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>高考复习可视化合集（39 份）</title>
+<title>2027 高三冲刺作战台 · 高考复习可视化合集</title>
 <style>
   :root {
     --bg: #f8fafc;
@@ -30,26 +30,210 @@
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     line-height: 1.5;
   }
-  .wrap { max-width: 680px; margin: 0 auto; padding: 14px 12px 52px; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 14px 12px 128px; }
   .hero {
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-    color: #fff; border-radius: 16px; padding: 16px; margin-bottom: 12px;
+    color: #fff; border-radius: 16px; padding: 15px 16px; margin-bottom: 10px;
     box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
   }
   .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-  .hero h1 { margin: 0 0 4px; font-size: 19px; letter-spacing: -0.2px; }
-  .hero p { margin: 0; font-size: 12.5px; color: #cbd5e1; }
+  .hero h1 { margin: 0 0 3px; font-size: 18.5px; letter-spacing: -0.2px; }
+  .hero p { margin: 0; font-size: 12px; color: #cbd5e1; }
   .cache-btn {
     border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.14);
     color: #fff; border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 600;
     cursor: pointer; white-space: nowrap; flex-shrink: 0;
   }
   .cache-btn.done { background: rgba(16,185,129,0.28); border-color: rgba(110,231,183,0.6); color: #d1fae5; }
-  .progress-wrap { margin-top: 12px; }
-  .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: #cbd5e1; margin-bottom: 5px; }
+  .progress-wrap { margin-top: 11px; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 11.5px; color: #cbd5e1; margin-bottom: 5px; }
   .progress-bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.18); overflow: hidden; }
   .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #34d399); border-radius: 999px; transition: width .25s; }
 
+  /* Top Dual Main Tabs */
+  .main-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    background: #e2e8f0; padding: 4px; border-radius: 13px;
+    margin-bottom: 12px;
+  }
+  .main-tab {
+    border: none; background: transparent; color: #475569;
+    border-radius: 10px; padding: 9px 10px; font-size: 13.5px; font-weight: 700;
+    cursor: pointer; transition: all .18s; text-align: center;
+  }
+  .main-tab.active {
+    background: #ffffff; color: #0f172a;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+  }
+  .view-panel { display: none; }
+  .view-panel.active { display: block; }
+
+  /* Milestone Countdown Cards */
+  .ms-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    margin-bottom: 12px;
+  }
+  .ms-card {
+    position: relative; overflow: hidden;
+    background: var(--card); border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 13px; padding: 10px 8px 9px;
+    text-align: center; box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+    cursor: pointer; transition: transform .12s;
+  }
+  .ms-card:active { transform: scale(0.97); }
+  .ms-card.ms-month { border-top-color: #f59e0b; }
+  .ms-card.ms-yizhen { border-top-color: #6366f1; }
+  .ms-card.ms-gaokao { border-top-color: #e11d48; }
+  .ms-name { font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ms-days { font-size: 23px; font-weight: 800; line-height: 1.15; color: var(--ink); letter-spacing: -0.5px; }
+  .ms-days small { font-size: 11px; font-weight: 600; color: var(--muted); margin-left: 2px; }
+  .ms-date { font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+  .ms-date-input {
+    position: absolute; inset: 0; opacity: 0;
+    width: 100%; height: 100%; cursor: pointer;
+    font-size: 16px;
+  }
+  .ms-hint { font-size: 11px; color: var(--muted); margin: -6px 0 12px 2px; }
+
+  /* Dashboard Cards */
+  .dash-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 15px; padding: 13px 13px 14px; margin-bottom: 12px;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+  }
+  .dash-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 8px;
+  }
+  .dash-title { font-size: 15px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+  .dash-meta { font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .mini-bar { height: 5px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-bottom: 10px; }
+  .mini-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2563eb, #10b981); border-radius: 999px; transition: width .25s; }
+
+  /* Daily Tasks */
+  .task-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
+  .task-item {
+    display: flex; align-items: flex-start; gap: 9px;
+    padding: 9px 10px; border-radius: 11px;
+    border: 1px solid var(--border); background: #fff;
+    transition: background .15s, opacity .15s;
+  }
+  .task-item.is-prio { border-left: 3px solid #f59e0b; }
+  .task-item.is-done { background: #f8fafc; opacity: 0.68; }
+  .task-check {
+    flex-shrink: 0; width: 22px; height: 22px; margin-top: 1px;
+    border-radius: 7px; border: 2px solid #cbd5e1; background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; color: #fff; cursor: pointer;
+    transition: all .15s; padding: 0;
+  }
+  .task-item.is-done .task-check {
+    background: var(--done); border-color: var(--done);
+  }
+  .task-body { flex: 1; min-width: 0; cursor: pointer; }
+  .task-badges { display: flex; align-items: center; gap: 5px; margin-bottom: 2px; flex-wrap: wrap; }
+  .s-badge { font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 5px; }
+  .sb-math { background: #eff6ff; color: #1d4ed8; }
+  .sb-english { background: #fef3c7; color: #b45309; }
+  .sb-physics { background: #ecfdf5; color: #047857; }
+  .sb-chem { background: #faf5ff; color: #7e22ce; }
+  .sb-bio { background: #ecfeff; color: #0e7490; }
+  .sb-chinese { background: #fff1f2; color: #be123c; }
+  .prio-badge { font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 5px; background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+  .task-text { font-size: 13.5px; font-weight: 600; color: var(--ink); word-break: break-word; }
+  .task-item.is-done .task-text { text-decoration: line-through; color: var(--muted); }
+  .task-del {
+    flex-shrink: 0; border: none; background: transparent; color: #94a3b8;
+    font-size: 16px; line-height: 1; padding: 2px 5px; cursor: pointer; border-radius: 6px;
+  }
+  .task-del:hover { background: #fee2e2; color: #dc2626; }
+
+  .task-add-row { display: flex; gap: 6px; align-items: center; }
+  .task-sub-sel {
+    border: 1px solid var(--border); background: #f8fafc; color: var(--ink);
+    border-radius: 9px; padding: 8px 6px; font-size: 12.5px; font-weight: 600;
+    outline: none; flex-shrink: 0;
+  }
+  .task-add-input {
+    flex: 1; min-width: 0; padding: 8px 10px; border-radius: 9px;
+    border: 1px solid var(--border); background: #fff; font-size: 13px; color: var(--ink);
+    outline: none;
+  }
+  .task-add-input:focus { border-color: var(--accent); }
+  .task-add-btn {
+    border: none; background: var(--accent); color: #fff;
+    border-radius: 9px; padding: 8px 12px; font-size: 13px; font-weight: 700;
+    cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  }
+
+  /* 6-Subject Round-1 Progress */
+  .sub-ov-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
+    margin-bottom: 10px;
+  }
+  .sub-ov-btn {
+    border: 1px solid var(--border); background: #f8fafc;
+    border-radius: 11px; padding: 8px 8px 7px; text-align: left;
+    cursor: pointer; transition: all .15s;
+  }
+  .sub-ov-btn.active {
+    background: var(--accent-soft); border-color: #60a5fa;
+    box-shadow: 0 0 0 2px rgba(37,99,235,0.12);
+  }
+  .sub-ov-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .sub-ov-name { font-size: 12.5px; font-weight: 800; color: var(--ink); }
+  .sub-ov-cnt { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .sub-ov-bar { height: 4px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+  .sub-ov-fill { height: 100%; border-radius: 999px; background: var(--done); transition: width .2s; }
+
+  .prog-legend { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .mod-list { display: flex; flex-direction: column; gap: 6px; }
+  .mod-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 10px; border-radius: 10px;
+    border: 1px solid var(--border); background: #fff;
+    cursor: pointer; user-select: none; transition: all .14s;
+  }
+  .mod-item.st-1 { background: #fffbeb; border-color: #fde68a; }
+  .mod-item.st-2 { background: #ecfdf5; border-color: #a7f3d0; }
+  .mod-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+  .mod-pill {
+    flex-shrink: 0; font-size: 11px; font-weight: 700;
+    padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+    background: #f1f5f9; color: #64748b;
+  }
+  .mod-item.st-1 .mod-pill { background: #fef3c7; color: #b45309; }
+  .mod-item.st-2 .mod-pill { background: #d1fae5; color: #047857; }
+  .mod-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .mod-jump {
+    flex-shrink: 0; border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8;
+    border-radius: 8px; padding: 4px 8px; font-size: 11.5px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .mod-jump:active { background: #dbeafe; }
+
+  /* Backup Box */
+  .backup-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .bk-btn {
+    border: 1px solid var(--border); background: #f8fafc; color: var(--ink);
+    border-radius: 10px; padding: 9px 10px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; text-align: center;
+  }
+  .bk-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .backup-area {
+    width: 100%; min-height: 76px; padding: 8px 10px; border-radius: 10px;
+    border: 1px solid var(--border); background: #f8fafc; color: var(--ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+    resize: vertical; outline: none; display: none; margin-bottom: 6px;
+  }
+  .backup-area.show { display: block; }
+  .backup-import-row { display: none; gap: 8px; align-items: center; }
+  .backup-import-row.show { display: flex; }
+  .backup-msg { font-size: 12px; color: var(--done); font-weight: 600; min-height: 18px; margin-top: 4px; }
+  .backup-msg.err { color: #dc2626; }
+
+  /* Visualization Collection Styles */
   .recent-sec { margin-bottom: 12px; display: none; }
   .recent-sec.show { display: block; }
   .sec-label { font-size: 12.5px; font-weight: 700; color: var(--muted); margin: 0 0 6px 2px; }
@@ -261,113 +445,178 @@
   <div class="hero">
     <div class="hero-top">
       <div>
-        <h1>高考复习可视化合集</h1>
-        <p>数学 · 物理 · 化学 交互式 3D / 动图复习站</p>
+        <h1>2027 高三冲刺作战台</h1>
+        <p>每日作战 · 六科一轮进度 · 39 份交互可视化</p>
       </div>
       <button id="cache-btn" class="cache-btn">离线缓存全站</button>
     </div>
     <div class="progress-wrap">
       <div class="progress-meta">
-        <span id="prog-text">已掌握 0 / 39</span>
+        <span id="prog-text">可视化已掌握 0 / 39</span>
         <span id="star-text">★ 考前必看 0</span>
       </div>
       <div class="progress-bar"><div id="prog-fill" class="progress-fill"></div></div>
     </div>
   </div>
 
-  <div id="recent-sec" class="recent-sec">
-    <div class="sec-label">最近刚看</div>
-    <div id="recent-row" class="recent-row"></div>
+  <div class="main-tabs" id="main-tabs">
+    <button class="main-tab active" data-view="dash">📋 今日作战 &amp; 进度</button>
+    <button class="main-tab" data-view="viz">🧊 可视化合集 (39)</button>
   </div>
 
-  <div class="search-wrap">
-    <input id="search" type="search" placeholder="搜索知识点：外接球 / 弹簧 / 动量 / 同分异构体 / 卤代烃…">
-  </div>
+  <!-- VIEW 1: 2027 高三冲刺作战台 -->
+  <div id="view-dash" class="view-panel active">
+    <div id="ms-grid" class="ms-grid"></div>
+    <div class="ms-hint">💡 点击任意倒计时卡片可直接修改日期（自动同步至 Gemini 娘）</div>
 
-  <div class="tabs" id="tabs">
-    <button class="tab active" data-sub="all">全部 (39)</button>
-    <button class="tab" data-sub="math">数学 (16)</button>
-    <button class="tab" data-sub="physics">物理 (16)</button>
-    <button class="tab" data-sub="chem">化学 (7)</button>
-  </div>
-
-  <div class="status-tabs" id="status-tabs">
-    <button class="stab active" data-st="all">全部状态</button>
-    <button class="stab" data-st="star">★ 考前必看</button>
-    <button class="stab" data-st="todo">待复习</button>
-    <button class="stab" data-st="done">✓ 已掌握</button>
-  </div>
-
-  <div id="content"></div>
-  
-<div id="mascot-wrap" class="mascot-wrap">
-  <div id="mascot-bubble" class="mascot-bubble"></div>
-  <div id="mascot-stage" class="mascot-stage" title="拖拽移动 / 单击互动 / 双击打开桌宠菜单">
-    <canvas id="mascot-canvas" class="mascot-img" aria-label="Gemini娘动态桌宠"></canvas>
-  </div>
-  <div class="mascot-tools">
-    <button id="pet-menu-btn" class="m-dot">☰ 互动</button>
-    <button id="mascot-hide" class="m-dot">收起</button>
-  </div>
-</div>
-<button id="mascot-mini" class="mascot-mini">✨ 召唤 Gemini 娘</button>
-
-<div id="pet-mask" class="pet-mask">
-  <div class="pet-panel">
-    <div class="pet-head">
-      <div class="pet-title">✨ Gemini 娘桌宠 Pro <span id="pet-lv" class="pet-lv">Lv.1 刚领养</span></div>
-      <button id="pet-close" class="pet-close">×</button>
-    </div>
-
-    <div class="pet-bar-wrap">
-      <div class="pet-bar-meta">
-        <span id="pet-aff-text">亲密度 0</span>
-        <span id="pet-mood-label">当前人格：傲娇毒舌</span>
+    <div class="dash-card">
+      <div class="dash-head">
+        <div class="dash-title">🔥 今日作战清单 <span id="today-date-tag" style="font-size:11.5px;font-weight:600;color:#64748b;"></span></div>
+        <span id="task-counter" class="dash-meta">0 / 0</span>
       </div>
-      <div class="pet-bar"><div id="pet-aff-fill" class="pet-bar-fill"></div></div>
+      <div class="mini-bar"><div id="task-bar-fill" class="mini-bar-fill"></div></div>
+      <div id="task-list" class="task-list"></div>
+      <div class="task-add-row">
+        <select id="task-sub-sel" class="task-sub-sel" aria-label="选择科目">
+          <option value="math">数学</option>
+          <option value="english">英语</option>
+          <option value="physics">物理</option>
+          <option value="chem">化学</option>
+          <option value="bio">生物</option>
+          <option value="chinese">语文</option>
+        </select>
+        <input id="task-add-input" class="task-add-input" type="text" placeholder="新增今日任务（跨日自动重置勾选）">
+        <button id="task-add-btn" class="task-add-btn">+ 添加</button>
+      </div>
     </div>
 
-    <div class="pet-sec-title">🍪 投喂零食（涨亲密度）</div>
-    <div class="pet-grid">
-      <button class="p-btn" data-feed="fish">🐟 小鱼干</button>
-      <button class="p-btn" data-feed="latiao">🌶️ 辣条</button>
-      <button class="p-btn" data-feed="chips">🥔 薯片</button>
-      <button class="p-btn" data-feed="wafer">🧇 威化饼</button>
-      <button class="p-btn" data-feed="tea">🧋 冰奶茶</button>
-      <button class="p-btn" data-feed="ramen">🍜 拌面</button>
+    <div class="dash-card">
+      <div class="dash-head">
+        <div class="dash-title">🎯 六科一轮复习总进度</div>
+        <span id="round1-counter" class="dash-meta">已通关 0 / 0</span>
+      </div>
+      <div id="sub-ov-grid" class="sub-ov-grid"></div>
+      <div class="prog-legend">
+        <span>点击板块切换：○ 未开始 → ◐ 复习中 → ✓ 已通关</span>
+      </div>
+      <div id="mod-list" class="mod-list"></div>
     </div>
 
-    <div class="pet-sec-title">🎭 人格 & 行动模式</div>
-    <div class="pet-grid-2">
-      <button id="btn-p-tsundere" class="p-btn" data-persona="tsundere">😈 傲娇毒舌版</button>
-      <button id="btn-p-gentle" class="p-btn" data-persona="gentle">🌸 温柔鼓励版</button>
-      <button id="btn-m-walk" class="p-btn" data-move="walk">🚶 底部自由散步</button>
-      <button id="btn-m-stay" class="p-btn" data-move="stay">📌 原地待着</button>
-    </div>
-
-    <div class="pet-sec-title">🌤️ 桌宠小助手</div>
-    <div class="pet-grid-2">
-      <button id="btn-weather" class="p-btn">🌤️ 今日天气播报</button>
-      <button id="btn-countdown" class="p-btn">⏳ 月考 / 一诊倒计时</button>
-    </div>
-
-    <div class="pet-sec-title" style="display:flex;justify-content:space-between;align-items:center;">
-      <span>💬 跟 Gemini 娘聊两句</span>
-      <button id="btn-api-toggle" style="border:none;background:none;color:#818cf8;font-size:11.5px;cursor:pointer;">⚙ 可选接真AI</button>
-    </div>
-    <div class="pet-chat-box">
-      <input id="pet-chat-input" class="pet-input" type="text" placeholder="说点什么：比如“好累”“夸夸我”“外接球咋找”">
-      <button id="pet-chat-send" class="pet-send">发送</button>
-    </div>
-    <div id="pet-api-box" class="pet-api-box">
-      <div style="color:#cbd5e1;">可选：填入你自己的 OpenAI 兼容接口地址与 Key（仅保存在手机本地浏览器，绝不上传）。留空则使用内置智能词库。</div>
-      <input id="api-url" type="text" placeholder="接口 URL（如 https://api.deepseek.com/chat/completions）">
-      <input id="api-model" type="text" placeholder="模型名（如 deepseek-chat）">
-      <input id="api-key" type="password" placeholder="API Key（sk-...）">
-      <button id="api-save" class="p-btn active" style="width:100%;margin-top:6px;">保存本地配置</button>
+    <div class="dash-card">
+      <div class="dash-head">
+        <div class="dash-title">💾 一键进度备份</div>
+        <span class="dash-meta" style="background:#f1f5f9;color:#475569;">作战台 + 可视化</span>
+      </div>
+      <div class="backup-btns">
+        <button id="btn-backup-copy" class="bk-btn primary">📋 一键复制备份码</button>
+        <button id="btn-backup-paste-open" class="bk-btn">📥 粘贴恢复备份</button>
+      </div>
+      <textarea id="backup-area" class="backup-area" placeholder="在此粘贴 JSON 备份码，然后点击下方「确认恢复」…"></textarea>
+      <div id="backup-import-row" class="backup-import-row">
+        <button id="btn-backup-import" class="bk-btn primary" style="flex:1;">✓ 确认导入并覆盖当前进度</button>
+        <button id="btn-backup-close" class="bk-btn">收起</button>
+      </div>
+      <div id="backup-msg" class="backup-msg"></div>
     </div>
   </div>
-</div>
+
+  <!-- VIEW 2: 可视化合集 (39) -->
+  <div id="view-viz" class="view-panel">
+    <div id="recent-sec" class="recent-sec">
+      <div class="sec-label">最近刚看</div>
+      <div id="recent-row" class="recent-row"></div>
+    </div>
+
+    <div class="search-wrap">
+      <input id="search" type="search" placeholder="搜索知识点：外接球 / 弹簧 / 动量 / 同分异构体 / 卤代烃…">
+    </div>
+
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-sub="all">全部 (39)</button>
+      <button class="tab" data-sub="math">数学 (16)</button>
+      <button class="tab" data-sub="physics">物理 (16)</button>
+      <button class="tab" data-sub="chem">化学 (7)</button>
+    </div>
+
+    <div class="status-tabs" id="status-tabs">
+      <button class="stab active" data-st="all">全部状态</button>
+      <button class="stab" data-st="star">★ 考前必看</button>
+      <button class="stab" data-st="todo">待复习</button>
+      <button class="stab" data-st="done">✓ 已掌握</button>
+    </div>
+
+    <div id="content"></div>
+  </div>
+
+  <!-- Gemini-chan 60fps Desktop Pet -->
+  <div id="mascot-wrap" class="mascot-wrap">
+    <div id="mascot-bubble" class="mascot-bubble"></div>
+    <div id="mascot-stage" class="mascot-stage" title="拖拽移动 / 单击互动 / 双击打开桌宠菜单">
+      <canvas id="mascot-canvas" class="mascot-img" aria-label="Gemini娘动态桌宠"></canvas>
+    </div>
+    <div class="mascot-tools">
+      <button id="pet-menu-btn" class="m-dot">☰ 互动</button>
+      <button id="mascot-hide" class="m-dot">收起</button>
+    </div>
+  </div>
+  <button id="mascot-mini" class="mascot-mini">✨ 召唤 Gemini 娘</button>
+
+  <div id="pet-mask" class="pet-mask">
+    <div class="pet-panel">
+      <div class="pet-head">
+        <div class="pet-title">✨ Gemini 娘桌宠 Pro <span id="pet-lv" class="pet-lv">Lv.1 刚领养</span></div>
+        <button id="pet-close" class="pet-close">×</button>
+      </div>
+
+      <div class="pet-bar-wrap">
+        <div class="pet-bar-meta">
+          <span id="pet-aff-text">亲密度 0</span>
+          <span id="pet-mood-label">当前人格：傲娇毒舌</span>
+        </div>
+        <div class="pet-bar"><div id="pet-aff-fill" class="pet-bar-fill"></div></div>
+      </div>
+
+      <div class="pet-sec-title">🍪 投喂零食（涨亲密度）</div>
+      <div class="pet-grid">
+        <button class="p-btn" data-feed="fish">🐟 小鱼干</button>
+        <button class="p-btn" data-feed="latiao">🌶️ 辣条</button>
+        <button class="p-btn" data-feed="chips">🥔 薯片</button>
+        <button class="p-btn" data-feed="wafer">🧇 威化饼</button>
+        <button class="p-btn" data-feed="tea">🧋 冰奶茶</button>
+        <button class="p-btn" data-feed="ramen">🍜 拌面</button>
+      </div>
+
+      <div class="pet-sec-title">🎭 人格 &amp; 行动模式</div>
+      <div class="pet-grid-2">
+        <button id="btn-p-tsundere" class="p-btn" data-persona="tsundere">😈 傲娇毒舌版</button>
+        <button id="btn-p-gentle" class="p-btn" data-persona="gentle">🌸 温柔鼓励版</button>
+        <button id="btn-m-walk" class="p-btn" data-move="walk">🚶 底部自由散步</button>
+        <button id="btn-m-stay" class="p-btn" data-move="stay">📌 原地待着</button>
+      </div>
+
+      <div class="pet-sec-title">🌤️ 桌宠小助手</div>
+      <div class="pet-grid-2">
+        <button id="btn-weather" class="p-btn">🌤️ 今日天气播报</button>
+        <button id="btn-countdown" class="p-btn">⏳ 月考 / 一诊倒计时</button>
+      </div>
+
+      <div class="pet-sec-title" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>💬 跟 Gemini 娘聊两句</span>
+        <button id="btn-api-toggle" style="border:none;background:none;color:#818cf8;font-size:11.5px;cursor:pointer;">⚙ 可选接真AI</button>
+      </div>
+      <div class="pet-chat-box">
+        <input id="pet-chat-input" class="pet-input" type="text" placeholder="说点什么：比如“好累”“夸夸我”“外接球咋找”">
+        <button id="pet-chat-send" class="pet-send">发送</button>
+      </div>
+      <div id="pet-api-box" class="pet-api-box">
+        <div style="color:#cbd5e1;">可选：填入你自己的 OpenAI 兼容接口地址与 Key（仅保存在手机本地浏览器，绝不上传）。留空则使用内置智能词库。</div>
+        <input id="api-url" type="text" placeholder="接口 URL（如 https://api.deepseek.com/chat/completions）">
+        <input id="api-model" type="text" placeholder="模型名（如 deepseek-chat）">
+        <input id="api-key" type="password" placeholder="API Key（sk-...）">
+        <button id="api-save" class="p-btn active" style="width:100%;margin-top:6px;">保存本地配置</button>
+      </div>
+    </div>
+  </div>
   <footer>提示：浏览器菜单点「添加到主屏幕」+ 顶部点「离线缓存全站」，断网/关 VPN 也能秒开</footer>
 </div>
 
@@ -905,6 +1154,7 @@ const ITEMS = [
   }
 ];
 
+// ===== Visualization State =====
 const STORE_KEY = 'gaokao_viz_state_v1';
 function loadState() {
   try {
@@ -940,7 +1190,7 @@ function renderProgress() {
   const total = ITEMS.length;
   const doneCount = ITEMS.filter(x => userState.done[x.href]).length;
   const starCount = ITEMS.filter(x => userState.star[x.href]).length;
-  document.getElementById('prog-text').textContent = `已掌握 ${doneCount} / ${total}`;
+  document.getElementById('prog-text').textContent = `可视化已掌握 ${doneCount} / ${total}`;
   document.getElementById('star-text').textContent = `★ 考前必看 ${starCount}`;
   document.getElementById('prog-fill').style.width = `${Math.round((doneCount / total) * 100)}%`;
 }
@@ -1006,7 +1256,6 @@ function render() {
     return;
   }
 
-  // Group by sub-topic preserving order
   const groups = new Map();
   rows.forEach(r => {
     const key = currentSub === 'all' ? `${r.subjectName.split(' ')[0]} · ${r.topic}` : r.topic;
@@ -1074,6 +1323,499 @@ document.getElementById('search').addEventListener('input', (e) => {
   render();
 });
 
+// ===== Top Dual Tab Switcher =====
+function switchMainTab(view) {
+  document.querySelectorAll('.main-tab').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  document.getElementById('view-dash').classList.toggle('active', view === 'dash');
+  document.getElementById('view-viz').classList.toggle('active', view === 'viz');
+}
+document.querySelectorAll('.main-tab').forEach(btn => {
+  btn.addEventListener('click', () => switchMainTab(btn.dataset.view));
+});
+
+function jumpToViz(sub, query) {
+  currentSub = sub || 'all';
+  currentStatus = 'all';
+  currentQuery = query || '';
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.sub === currentSub));
+  document.querySelectorAll('.stab').forEach(b => b.classList.toggle('active', b.dataset.st === 'all'));
+  document.getElementById('search').value = currentQuery;
+  switchMainTab('viz');
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (window.geminiSay) window.geminiSay('已直达对应可视化专题，趁热把 3D 和动图刷透✨', 'cheer', 3600);
+}
+
+// ===== 2027 高三冲刺作战台 Engine =====
+const DASH_KEY = 'gaokao_sprint_dash_v1';
+
+const SUB_META = {
+  math:    { name: '数学', short: '数', cls: 'sb-math' },
+  english: { name: '英语', short: '英', cls: 'sb-english' },
+  physics: { name: '物理', short: '物', cls: 'sb-physics' },
+  chem:    { name: '化学', short: '化', cls: 'sb-chem' },
+  bio:     { name: '生物', short: '生', cls: 'sb-bio' },
+  chinese: { name: '语文', short: '语', cls: 'sb-chinese' }
+};
+
+const DEFAULT_MILESTONES = [
+  { id: 'month',  name: '12月月考',  date: '2026-12-18', cls: 'ms-month' },
+  { id: 'yizhen', name: '重庆一诊*', date: '2027-01-25', cls: 'ms-yizhen' },
+  { id: 'gaokao', name: '2027 高考', date: '2027-06-07', cls: 'ms-gaokao' }
+];
+
+const DEFAULT_TASKS = [
+  { id: 't_m1', sub: 'math',    prio: true,  text: '数学限时练：立体几何 / 函数核心题型 + 错题复盘（45min）', done: false },
+  { id: 't_e1', sub: 'english', prio: true,  text: '英语精刷：阅读 2 篇 + 完形/七选五与高频词积累（35min）', done: false },
+  { id: 't_e2', sub: 'english', prio: true,  text: '读后续写高频句型汉译英 + 3500 核心词默写（20min）', done: false },
+  { id: 't_p1', sub: 'physics', prio: false, text: '物理模型刷图：能量 / 动量 / 弹簧专题 + 2 道大题（35min）', done: false },
+  { id: 't_c1', sub: 'chem',    prio: false, text: '化学有机一轮：反应机理断键 / 同分异构体速练（25min）', done: false },
+  { id: 't_b1', sub: 'bio',     prio: false, text: '生物主干概念 + 遗传/代谢高频长句规范背诵（20min）', done: false },
+  { id: 't_z1', sub: 'chinese', prio: false, text: '语文古诗文易错字默写 + 作文素材/微写作积累（20min）', done: false }
+];
+
+const SYLLABUS = [
+  {
+    sub: 'math',
+    modules: [
+      { id: 'm1', name: '集合、常用逻辑用语与不等式' },
+      { id: 'm2', name: '函数概念、性质与指对幂函数' },
+      { id: 'm3', name: '导数及其综合应用' },
+      { id: 'm4', name: '三角函数与解三角形' },
+      { id: 'm5', name: '平面向量、复数与数列' },
+      { id: 'm6', name: '立体几何 · 外接球与内切球', viz: { sub: 'math', q: '外接球' } },
+      { id: 'm7', name: '立体几何 · 平行垂直与位置关系', viz: { sub: 'math', q: '位置关系' } },
+      { id: 'm8', name: '几何体图鉴 · 空间向量与大题', viz: { sub: 'math', q: '几何体图鉴' } },
+      { id: 'm9', name: '解析几何（直线圆与圆锥曲线）' },
+      { id: 'm10', name: '概率、计数原理与统计' }
+    ]
+  },
+  {
+    sub: 'english',
+    modules: [
+      { id: 'e1', name: '高考核心 3500 词与熟词生义' },
+      { id: 'e2', name: '语法填空与长难句成分拆解' },
+      { id: 'e3', name: '阅读理解（细节 / 推断 / 主旨）' },
+      { id: 'e4', name: '七选五逻辑衔接与完形填空' },
+      { id: 'e5', name: '应用文写作高频模板与审题' },
+      { id: 'e6', name: '读后续写微技能与黄金句型库' },
+      { id: 'e7', name: '听力精听与考场提速训练' }
+    ]
+  },
+  {
+    sub: 'physics',
+    modules: [
+      { id: 'p1', name: '直线运动与相互作用（牛顿定律）' },
+      { id: 'p2', name: '曲线运动、平抛圆周与万有引力' },
+      { id: 'p3', name: '弹簧连接体与分离临界专题', viz: { sub: 'physics', q: '弹簧连接体专题' } },
+      { id: 'p4', name: '动力学 · 能量与动量综合模型', viz: { sub: 'physics', q: '动力学 · 能量与动量模型' } },
+      { id: 'p5', name: '力学必考实验与名校模拟精讲', viz: { sub: 'physics', q: '必考实验与名校模拟' } },
+      { id: 'p6', name: '静电场与恒定电流电路' },
+      { id: 'p7', name: '磁场、洛伦兹力与电磁感应' },
+      { id: 'p8', name: '热学、机械波、光学与原子物理' }
+    ]
+  },
+  {
+    sub: 'chem',
+    modules: [
+      { id: 'c1', name: '物质的量、离子反应与氧化还原' },
+      { id: 'c2', name: '常见金属与非金属元素化合物' },
+      { id: 'c3', name: '化学反应原理（速率/平衡/电化学）' },
+      { id: 'c4', name: '物质结构、元素周期律与晶体' },
+      { id: 'c5', name: '有机结构、命名与同分异构体', viz: { sub: 'chem', q: '有机结构' } },
+      { id: 'c6', name: '烃、卤代烃、醇与酚反应机理', viz: { sub: 'chem', q: '卤代烃' } },
+      { id: 'c7', name: '醛酮羧酸酯与有机合成推断' },
+      { id: 'c8', name: '化学实验综合与工业流程大题' }
+    ]
+  },
+  {
+    sub: 'bio',
+    modules: [
+      { id: 'b1', name: '细胞的分子组成与基本结构' },
+      { id: 'b2', name: '细胞代谢（酶 / ATP / 呼吸 / 光合）' },
+      { id: 'b3', name: '细胞增殖、分化与减数分裂' },
+      { id: 'b4', name: '遗传定律与遗传的分子基础' },
+      { id: 'b5', name: '变异、育种与现代生物进化' },
+      { id: 'b6', name: '稳态与调节（神经/体液/免疫/植物）' },
+      { id: 'b7', name: '生态系统与生物技术工程' }
+    ]
+  },
+  {
+    sub: 'chinese',
+    modules: [
+      { id: 'z1', name: '现代文阅读 I（信息类文本）' },
+      { id: 'z2', name: '现代文阅读 II（文学类文本）' },
+      { id: 'z3', name: '文言文实词虚词、断句与翻译' },
+      { id: 'z4', name: '古代诗歌鉴赏与名篇名句默写' },
+      { id: 'z5', name: '语言文字运用（成语/病句/补写）' },
+      { id: 'z6', name: '高考议论文审题立意与素材库' }
+    ]
+  }
+];
+
+function getTodayStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function loadDashState() {
+  const today = getTodayStr();
+  try {
+    const raw = JSON.parse(localStorage.getItem(DASH_KEY) || '{}');
+    const msMap = new Map(DEFAULT_MILESTONES.map(x => [x.id, { ...x }]));
+    if (Array.isArray(raw.milestones)) {
+      raw.milestones.forEach(m => {
+        if (m && m.id && msMap.has(m.id) && typeof m.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(m.date)) {
+          msMap.get(m.id).date = m.date;
+        }
+      });
+    }
+    let tasks = Array.isArray(raw.tasks) && raw.tasks.length
+      ? raw.tasks.map(t => ({ ...t, done: !!t.done }))
+      : DEFAULT_TASKS.map(t => ({ ...t }));
+    let lastResetDate = raw.lastResetDate || today;
+    if (lastResetDate !== today) {
+      tasks = tasks.map(t => ({ ...t, done: false }));
+      lastResetDate = today;
+    }
+    return {
+      milestones: Array.from(msMap.values()),
+      tasks,
+      lastResetDate,
+      progress: (raw.progress && typeof raw.progress === 'object') ? raw.progress : {}
+    };
+  } catch {
+    return {
+      milestones: DEFAULT_MILESTONES.map(x => ({ ...x })),
+      tasks: DEFAULT_TASKS.map(t => ({ ...t })),
+      lastResetDate: today,
+      progress: {}
+    };
+  }
+}
+
+let dashState = loadDashState();
+let activeDashSub = 'math';
+
+function saveDashState() {
+  try { localStorage.setItem(DASH_KEY, JSON.stringify(dashState)); } catch {}
+}
+saveDashState();
+
+function calcDaysLeft(dateStr) {
+  const now = new Date();
+  const target = new Date(dateStr + 'T00:00:00+08:00');
+  if (isNaN(target.getTime())) return 0;
+  return Math.max(0, Math.ceil((target - now) / 86400000));
+}
+
+window.getMilestones = () => dashState.milestones.map(m => ({
+  ...m,
+  days: calcDaysLeft(m.date)
+}));
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function renderMilestones() {
+  const grid = document.getElementById('ms-grid');
+  grid.innerHTML = dashState.milestones.map(m => {
+    const days = calcDaysLeft(m.date);
+    return `
+      <div class="ms-card ${m.cls}" title="点击修改${m.name}日期">
+        <div class="ms-name">${escapeHtml(m.name)}</div>
+        <div class="ms-days">${days}<small>天</small></div>
+        <div class="ms-date">${m.date} ✎</div>
+        <input class="ms-date-input" type="date" value="${m.date}" data-ms-id="${m.id}" aria-label="修改${m.name}日期">
+      </div>
+    `;
+  }).join('');
+}
+
+document.getElementById('ms-grid').addEventListener('change', (e) => {
+  const inp = e.target.closest('.ms-date-input');
+  if (!inp || !inp.value) return;
+  const item = dashState.milestones.find(m => m.id === inp.dataset.msId);
+  if (item) {
+    item.date = inp.value;
+    saveDashState();
+    renderMilestones();
+    if (window.geminiSay) {
+      window.geminiSay(`已更新「${item.name}」为 ${item.date}（还剩 ${calcDaysLeft(item.date)} 天），倒计时按钮也同步好啦✨`, 'cheer', 4200);
+    }
+  }
+});
+
+function checkDailyReset() {
+  const today = getTodayStr();
+  if (dashState.lastResetDate !== today) {
+    dashState.tasks = dashState.tasks.map(t => ({ ...t, done: false }));
+    dashState.lastResetDate = today;
+    saveDashState();
+    renderTasks();
+  }
+}
+
+function renderTasks() {
+  const today = getTodayStr();
+  document.getElementById('today-date-tag').textContent = today.slice(5);
+  const total = dashState.tasks.length;
+  const doneCnt = dashState.tasks.filter(t => t.done).length;
+  document.getElementById('task-counter').textContent = `已完成 ${doneCnt} / ${total}`;
+  document.getElementById('task-bar-fill').style.width = total ? `${Math.round((doneCnt / total) * 100)}%` : '0%';
+
+  const listEl = document.getElementById('task-list');
+  if (!total) {
+    listEl.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:12.5px;padding:14px 0;">今日清单空空如也，在下面加一条任务开冲吧～</div>';
+    return;
+  }
+  listEl.innerHTML = dashState.tasks.map(t => {
+    const sm = SUB_META[t.sub] || SUB_META.math;
+    return `
+      <div class="task-item ${t.done ? 'is-done' : ''} ${t.prio ? 'is-prio' : ''}" data-tid="${escapeHtml(t.id)}">
+        <button class="task-check" data-tact="toggle" aria-label="勾选完成">${t.done ? '✓' : ''}</button>
+        <div class="task-body" data-tact="toggle">
+          <div class="task-badges">
+            <span class="s-badge ${sm.cls}">${sm.name}</span>
+            ${t.prio ? '<span class="prio-badge">★ 优先</span>' : ''}
+          </div>
+          <div class="task-text">${escapeHtml(t.text)}</div>
+        </div>
+        <button class="task-del" data-tact="del" title="删除任务">×</button>
+      </div>
+    `;
+  }).join('');
+}
+
+document.getElementById('task-list').addEventListener('click', (e) => {
+  const itemEl = e.target.closest('.task-item');
+  if (!itemEl) return;
+  const tid = itemEl.dataset.tid;
+  const actEl = e.target.closest('[data-tact]');
+  if (!actEl) return;
+  const act = actEl.dataset.tact;
+  if (act === 'del') {
+    dashState.tasks = dashState.tasks.filter(t => t.id !== tid);
+    saveDashState();
+    renderTasks();
+    return;
+  }
+  if (act === 'toggle') {
+    const task = dashState.tasks.find(t => t.id === tid);
+    if (!task) return;
+    const wasDone = task.done;
+    task.done = !task.done;
+    saveDashState();
+    renderTasks();
+    if (!wasDone && task.done && window.geminiCheerTask) {
+      const doneCnt = dashState.tasks.filter(t => t.done).length;
+      window.geminiCheerTask(task.text, doneCnt, dashState.tasks.length);
+    }
+  }
+});
+
+function addTaskFromInput() {
+  const inp = document.getElementById('task-add-input');
+  const sel = document.getElementById('task-sub-sel');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  dashState.tasks.push({
+    id: 't_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    sub: sel.value,
+    prio: sel.value === 'math' || sel.value === 'english',
+    text: txt,
+    done: false
+  });
+  inp.value = '';
+  saveDashState();
+  renderTasks();
+}
+document.getElementById('task-add-btn').addEventListener('click', addTaskFromInput);
+document.getElementById('task-add-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') addTaskFromInput();
+});
+
+function renderRound1() {
+  let totalMods = 0;
+  let totalDone = 0;
+  SYLLABUS.forEach(s => {
+    s.modules.forEach(m => {
+      totalMods++;
+      if ((dashState.progress[m.id] || 0) === 2) totalDone++;
+    });
+  });
+  document.getElementById('round1-counter').textContent = `已通关 ${totalDone} / ${totalMods}`;
+
+  const ovEl = document.getElementById('sub-ov-grid');
+  ovEl.innerHTML = SYLLABUS.map(s => {
+    const sm = SUB_META[s.sub];
+    const cnt = s.modules.length;
+    const done = s.modules.filter(m => (dashState.progress[m.id] || 0) === 2).length;
+    const doing = s.modules.filter(m => (dashState.progress[m.id] || 0) === 1).length;
+    const pct = Math.round(((done + doing * 0.4) / cnt) * 100);
+    return `
+      <button class="sub-ov-btn ${activeDashSub === s.sub ? 'active' : ''}" data-dsub="${s.sub}">
+        <div class="sub-ov-top">
+          <span class="sub-ov-name">${sm.name}</span>
+          <span class="sub-ov-cnt">${done}/${cnt}</span>
+        </div>
+        <div class="sub-ov-bar"><div class="sub-ov-fill" style="width:${pct}%"></div></div>
+      </button>
+    `;
+  }).join('');
+
+  const cur = SYLLABUS.find(s => s.sub === activeDashSub) || SYLLABUS[0];
+  const stLabels = ['○ 未开始', '◐ 复习中', '✓ 已通关'];
+  document.getElementById('mod-list').innerHTML = cur.modules.map(m => {
+    const st = dashState.progress[m.id] || 0;
+    const jumpBtn = m.viz
+      ? `<button class="mod-jump" data-jsub="${m.viz.sub}" data-jq="${escapeHtml(m.viz.q)}">去刷图 →</button>`
+      : '';
+    return `
+      <div class="mod-item st-${st}" data-mid="${m.id}">
+        <div class="mod-left">
+          <span class="mod-pill">${stLabels[st]}</span>
+          <span class="mod-name">${escapeHtml(m.name)}</span>
+        </div>
+        ${jumpBtn}
+      </div>
+    `;
+  }).join('');
+}
+
+document.getElementById('sub-ov-grid').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-dsub]');
+  if (!btn) return;
+  activeDashSub = btn.dataset.dsub;
+  renderRound1();
+});
+
+document.getElementById('mod-list').addEventListener('click', (e) => {
+  const jump = e.target.closest('.mod-jump');
+  if (jump) {
+    e.stopPropagation();
+    jumpToViz(jump.dataset.jsub, jump.dataset.jq);
+    return;
+  }
+  const row = e.target.closest('.mod-item');
+  if (!row) return;
+  const mid = row.dataset.mid;
+  const nextSt = ((dashState.progress[mid] || 0) + 1) % 3;
+  dashState.progress[mid] = nextSt;
+  saveDashState();
+  renderRound1();
+  if (nextSt === 2 && window.geminiSay) {
+    const modName = row.querySelector('.mod-name').textContent;
+    window.geminiSay(`「${modName}」一轮已通关！干得漂亮✨`, 'cheer', 3600);
+  }
+});
+
+// ===== One-Click JSON Backup & Restore =====
+const backupArea = document.getElementById('backup-area');
+const backupImportRow = document.getElementById('backup-import-row');
+const backupMsg = document.getElementById('backup-msg');
+
+function setBackupMsg(text, isErr = false) {
+  backupMsg.textContent = text;
+  backupMsg.classList.toggle('err', isErr);
+}
+
+document.getElementById('btn-backup-copy').addEventListener('click', async () => {
+  const payload = {
+    v: 1,
+    exportedAt: new Date().toISOString(),
+    dash: dashState,
+    viz: userState
+  };
+  const jsonStr = JSON.stringify(payload);
+  backupArea.value = jsonStr;
+  backupArea.classList.add('show');
+  backupImportRow.classList.remove('show');
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(jsonStr);
+      setBackupMsg('✓ 备份码已复制到剪贴板！（作战台 + 可视化记录已打包）');
+    } else {
+      backupArea.select();
+      document.execCommand('copy');
+      setBackupMsg('✓ 备份码已生成并复制（若未复制可长按上方文本框全选复制）');
+    }
+  } catch {
+    backupArea.select();
+    setBackupMsg('备份码已生成在上方文本框，请长按全选复制保存～');
+  }
+});
+
+document.getElementById('btn-backup-paste-open').addEventListener('click', async () => {
+  backupArea.classList.add('show');
+  backupImportRow.classList.add('show');
+  backupArea.value = '';
+  setBackupMsg('请粘贴 JSON 备份码后点「确认导入」');
+  try {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      const txt = await navigator.clipboard.readText();
+      if (txt && txt.trim().startsWith('{')) {
+        backupArea.value = txt.trim();
+        setBackupMsg('已自动读取剪贴板备份码，核对无误后点「确认导入」');
+      }
+    }
+  } catch {}
+  backupArea.focus();
+});
+
+document.getElementById('btn-backup-close').addEventListener('click', () => {
+  backupArea.classList.remove('show');
+  backupImportRow.classList.remove('show');
+  setBackupMsg('');
+});
+
+document.getElementById('btn-backup-import').addEventListener('click', () => {
+  const raw = backupArea.value.trim();
+  if (!raw) {
+    setBackupMsg('请先粘贴 JSON 备份码', true);
+    return;
+  }
+  try {
+    const data = JSON.parse(raw);
+    if (!data || (typeof data.dash !== 'object' && typeof data.viz !== 'object')) {
+      throw new Error('格式不匹配');
+    }
+    if (data.dash) {
+      localStorage.setItem(DASH_KEY, JSON.stringify(data.dash));
+      dashState = loadDashState();
+    }
+    if (data.viz) {
+      userState = {
+        done: data.viz.done || {},
+        star: data.viz.star || {},
+        recent: Array.isArray(data.viz.recent) ? data.viz.recent : []
+      };
+      saveState();
+    }
+    renderMilestones();
+    renderTasks();
+    renderRound1();
+    render();
+    backupArea.classList.remove('show');
+    backupImportRow.classList.remove('show');
+    setBackupMsg('✓ 恢复成功！作战台进度与可视化掌握记录已同步更新');
+    if (window.geminiSay) window.geminiSay('备份数据恢复成功啦，无缝衔接继续冲✨', 'cheer', 4000);
+  } catch {
+    setBackupMsg('✗ 备份码解析失败，请检查是否复制完整 JSON', true);
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    checkDailyReset();
+    renderMilestones();
+  }
+});
+
 // PWA Service Worker + one-tap full-site offline cache
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -1091,7 +1833,7 @@ cacheBtn.addEventListener('click', async () => {
   const urls = ['./', './index.html', './manifest.json', './icon.svg', './assets/gemini-rig.js', ...ITEMS.map(x => './' + x.href)];
   let ok = 0;
   try {
-    const cache = await caches.open('gaokao-viz-v6');
+    const cache = await caches.open('gaokao-viz-v7');
     for (const u of urls) {
       try {
         const res = await fetch(u, { cache: 'no-cache' });
@@ -1110,6 +1852,9 @@ cacheBtn.addEventListener('click', async () => {
   }
 });
 
+renderMilestones();
+renderTasks();
+renderRound1();
 render();
 
 // ===== Gemini-chan Pro Desktop Pet Engine =====
@@ -1125,16 +1870,14 @@ render();
   const mask = document.getElementById('pet-mask');
   const closeBtn = document.getElementById('pet-close');
 
-  // Articulated 60fps skeletal rig driven by GeminiRig
-
   const PET_KEY = 'gaokao_gemini_pet_pro_v1';
   let pet = (() => {
     try {
       const s = JSON.parse(localStorage.getItem(PET_KEY) || '{}');
       return {
         affection: typeof s.affection === 'number' ? s.affection : 10,
-        persona: s.persona || 'tsundere', // 'tsundere' | 'gentle'
-        moveMode: s.moveMode || 'walk',   // 'walk' | 'stay'
+        persona: s.persona || 'tsundere',
+        moveMode: s.moveMode || 'walk',
         minimized: !!s.minimized,
         apiUrl: s.apiUrl || '',
         apiModel: s.apiModel || '',
@@ -1159,17 +1902,17 @@ render();
       poke: [
         '呜哇别连戳啦！呆毛都被你戳歪了，赔我两包小鱼干=OwO=',
         '再戳我就把 2022 全国乙卷压轴题贴你脸上！',
-        '烦死了烦死了，手这么闲不如去把「待复习」清一清！'
+        '烦死了烦死了，手这么闲不如去把今日作战清单清一清！'
       ],
       cheer: [
         '哼，算你有点长进！勉强给你记一功✨',
-        '才掌握这么一道别得意太早，下一道继续冲！',
+        '才完成这一项别得意太早，下一项继续冲！',
         '可以啊，这波手感不错，离高分又近了一步～'
       ]
     },
     gentle: {
       idle: [
-        '今天准备先拿哪一科开刀呀？数学、物理还是有机？✨',
+        '今天准备先拿哪一科开刀呀？数学、英语还是物理？✨',
         '累了就歇两分钟，按住我拖着玩或者喂点小零食吧～',
         '记得点右上角「离线缓存全站」，教室断网也能秒开哦✨',
         '外接球总纲：先找底面外心 O₁，再沿垂线用勾股锁死 R！',
@@ -1179,12 +1922,12 @@ render();
       poke: [
         '呼噜呼噜……再戳我脸都要红成番茄啦=OwO=',
         '诶嘿嘿，好痒呀，是不是刷题累了想找我玩一会儿？',
-        '摸完头充满电啦，我们一起去拿下下一个模型吧✨'
+        '摸完头充满电啦，我们一起去拿下下一个任务吧✨'
       ],
       cheer: [
-        '太棒啦！又稳稳拿下一个核心考点✨',
+        '太棒啦！又稳稳拿下一项任务✨',
         '进度条 +1！你今天状态超稳，继续保持～',
-        '漂亮！这个模型已经牢牢焊进你脑子里啦💕'
+        '漂亮！每天清掉一点点，考场底气就足一分💕'
       ]
     }
   };
@@ -1222,15 +1965,14 @@ render();
   }
 
   // Position & 60fps physics
-  const W_BOX = 120;
   let posX = Math.max(12, window.innerWidth - 115);
   let posY = Math.max(80, window.innerHeight - 135);
-  let facing = -1; // 1 = right, -1 = left
-  let walkState = 'pause'; // 'walk' | 'pause'
+  let facing = -1;
+  let walkState = 'pause';
   let walkTimer = 120;
   let walkPhase = 0;
 
-  let currentMood = 'idle'; // 'idle' | 'cheer' | 'shy' | 'eat'
+  let currentMood = 'idle';
   let isBlinking = false;
   let hideTimer = null;
   let moodTimer = null;
@@ -1248,6 +1990,23 @@ render();
   let dragMoved = false;
 
   function applySprite() {}
+
+  function scheduleBlink() {
+    setTimeout(() => {
+      if (currentMood === 'idle' && !(pet.moveMode === 'walk' && walkState === 'walk') && !pet.minimized) {
+        isBlinking = true; applySprite();
+        setTimeout(() => {
+          isBlinking = false; applySprite();
+          if (Math.random() < 0.25 && currentMood === 'idle') {
+            setTimeout(() => {
+              if (currentMood !== 'idle') return;
+              isBlinking = true; applySprite();
+              setTimeout(() => { isBlinking = false; applySprite(); }, 130);
+            }, 140);
+          }
+        }, 150);
+      }
+      scheduleBlink();
     }, 2600 + Math.random() * 2800);
   }
   scheduleBlink();
@@ -1268,8 +2027,6 @@ render();
     const maxX = Math.max(10, window.innerWidth - 112);
     const floorY = Math.max(80, window.innerHeight - 132);
 
-    // Autonomous bottom strolling
-    let walkBob = 0;
     if (!pet.minimized && !isDragging && pet.moveMode === 'walk' && currentMood === 'idle') {
       posY += (floorY - posY) * 0.08;
       walkTimer--;
@@ -1289,14 +2046,8 @@ render();
         if (posX <= 8) { posX = 8; facing = 1; }
         if (posX >= maxX) { posX = maxX; facing = -1; }
         walkPhase += 0.19;
-        walkBob = -Math.abs(Math.sin(walkPhase)) * 5.5;
       }
     }
-
-    const breathY = Math.sin(t) * 0.02;
-    const breathX = -breathY * 0.6;
-    const floatY = (pet.moveMode === 'walk' && walkState === 'walk') ? walkBob : Math.sin(t * 0.9) * 2.8;
-    const swayRot = Math.sin(t * 0.65) * 2.0;
 
     sx += (tx - sx) * 0.18;
     sy += (ty - sy) * 0.18;
@@ -1384,6 +2135,22 @@ render();
     say(text, m, dur || 4200);
   };
 
+  window.geminiCheerTask = (taskTitle, doneCnt, totalCnt) => {
+    pet.affection += 4;
+    savePet();
+    const allClear = totalCnt > 0 && doneCnt >= totalCnt;
+    if (allClear) {
+      const msg = pet.persona === 'tsundere'
+        ? `居然把今天 ${totalCnt} 项作战清单全清了？！勉强封你为今日卷王，亲密度 +4✨`
+        : `哇塞！！今日 ${totalCnt} 项作战清单全部通关啦！超厉害，奖励小红花和亲密度 +4💕`;
+      say(msg, 'cheer', 5200, ['🎉', '✨', '⭐', '💕']);
+      return;
+    }
+    const pool = LINES[pet.persona].cheer;
+    const base = pool[Math.floor(Math.random() * pool.length)];
+    say(`${base}（今日已完成 ${doneCnt}/${totalCnt} · 亲密度+4）`, 'cheer', 4400, ['✨', '🔥', '⭐']);
+  };
+
   function applyMinState() {
     wrap.style.display = pet.minimized ? 'none' : 'flex';
     miniBtn.classList.toggle('show', pet.minimized);
@@ -1459,7 +2226,7 @@ render();
   });
   miniBtn.addEventListener('click', () => {
     pet.minimized = false; savePet(); applyMinState();
-    say(pet.persona === 'tsundere' ? '叫我干嘛？题目都刷完了？' : '我回来啦！接下来刷哪个专题？✨', 'cheer', 3500);
+    say(pet.persona === 'tsundere' ? '叫我干嘛？今日清单都清完了？' : '我回来啦！接下来攻克哪一科？✨', 'cheer', 3500);
   });
 
   // Feeding snacks
@@ -1499,7 +2266,7 @@ render();
     });
   });
 
-  // Weather & Exam Countdown
+  // Weather & Exam Countdown (synced with dashboard milestones)
   document.getElementById('btn-weather').addEventListener('click', async () => {
     closeDrawer();
     say('正在帮你瞄一眼外面的天气……', 'idle', 2500);
@@ -1520,13 +2287,11 @@ render();
 
   document.getElementById('btn-countdown').addEventListener('click', () => {
     closeDrawer();
-    const now = new Date();
-    const dMonth = Math.max(0, Math.ceil((new Date('2026-12-18T00:00:00+08:00') - now) / 86400000));
-    const dYizhen = Math.max(0, Math.ceil((new Date('2027-01-25T00:00:00+08:00') - now) / 86400000));
-    const dGaokao = Math.max(0, Math.ceil((new Date('2027-06-07T00:00:00+08:00') - now) / 86400000));
+    const list = window.getMilestones ? window.getMilestones() : [];
+    const parts = list.map(m => `${m.name}剩 ${m.days} 天`);
     const msg = pet.persona === 'tsundere'
-      ? `醒醒！距月考只剩 ${dMonth} 天、一诊剩 ${dYizhen} 天、高考剩 ${dGaokao} 天，还不赶紧刷题！`
-      : `倒计时提醒：距月考 ${dMonth} 天 · 一诊 ${dYizhen} 天 · 2027 高考 ${dGaokao} 天，每天稳推一点点就超棒✨`;
+      ? `醒醒！${parts.join('、')}，还不赶紧把今天清单清了！`
+      : `倒计时提醒：${parts.join(' · ')}，每天稳推一点点就超棒✨`;
     say(msg, 'cheer', 6200, ['⏳', '✨']);
   });
 
@@ -1580,19 +2345,18 @@ render();
       } catch {}
     }
 
-    // Built-in offline smart keyword replies
     const ts = pet.persona === 'tsundere';
-    let reply = ts ? '少跟我扯淡，快说今天刷了几个可视化模型！' : '收到啦！不管遇到啥难题，挑一个模型点开看看吧✨';
+    let reply = ts ? '少跟我扯淡，快说今天作战清单清了几个！' : '收到啦！不管遇到啥难题，挑一个任务或 3D 模型开干吧✨';
     if (/累|困|不想学|摆烂/.test(q)) {
       reply = ts ? '行行行准你趴五分钟，五分钟后还不起来看题我可要咬你了=OwO=' : '辛苦啦～闭眼歇 5 分钟喝口水，等会儿挑个最简单的 3D 模型当热身吧💕';
     } else if (/夸|厉害|棒|爱|喜欢/.test(q)) {
       reply = ts ? '哼、少来这套糖衣炮弹……不过看你这么诚恳，算你有眼光✨' : '嘿嘿被你夸得尾巴都要翘起来啦，你认真复习的样子也超帅✨';
     } else if (/外接球|立体几何|建系|数学/.test(q)) {
-      reply = ts ? '搜“外接球”点开那个 Three.js 真 3D 转两圈，球心就在底面外心垂线上，笨蛋！' : '点上面「数学」标签，先看 Three.js 外接球真 3D 或 6 大题型图鉴，直观很多哦✨';
+      reply = ts ? '切到可视化合集搜“外接球”点开 Three.js 真 3D 转两圈，球心就在底面外心垂线上，笨蛋！' : '点数学板块里的「去刷图 →」就能直达外接球 3D 图解，直观很多哦✨';
     } else if (/物理|弹簧|动量|碰撞/.test(q)) {
-      reply = ts ? '动量守恒先看合外力为零，弹簧分离记死 a 相等且弹力为零，点物理栏直接看动图！' : '去「物理」栏点开弹簧或动量专题，拖一拖滑块看能量变化秒懂～';
+      reply = ts ? '动量守恒先看合外力为零，弹簧分离记死 a 相等且弹力为零，点物理「去刷图 →」直接看动图！' : '点物理板块的「去刷图 →」打开弹簧或动量专题，拖一拖滑块看能量变化秒懂～';
     } else if (/化学|有机|同分异构|氢谱/.test(q)) {
-      reply = ts ? '碳四价别数错！去化学栏玩两把“手性碳找茬”和“模拟氢谱”就记住啦！' : '点「化学」栏里有手性碳点选找茬和模拟氢谱联动，刷两遍超扎实✨';
+      reply = ts ? '碳四价别数错！去化学栏玩两把“手性碳找茬”和“模拟氢谱”就记住啦！' : '点化学板块的「去刷图 →」里有手性碳点选找茬和模拟氢谱联动，刷两遍超扎实✨';
     }
     say(reply, /夸|爱|喜欢/.test(q) ? 'shy' : 'cheer', 5200);
   }
@@ -1604,10 +2368,11 @@ render();
 
   // Welcome greeting
   setTimeout(() => {
-    const doneCnt = ITEMS.filter(x => userState.done[x.href]).length;
+    const taskDone = dashState.tasks.filter(t => t.done).length;
+    const taskAll = dashState.tasks.length;
     const greet = pet.persona === 'tsundere'
-      ? `桌宠 Pro 上线啦！已掌握 ${doneCnt}/${ITEMS.length}，双击我能喂零食、切人格、看天气！`
-      : `Gemini 娘桌宠 Pro 上线啦✨ 可以拖着我满屏跑、双击喂零食、查天气和倒计时哦！`;
+      ? `2027 冲刺作战台上线！今日清单 ${taskDone}/${taskAll}，双击我能喂零食、切人格、查倒计时！`
+      : `2027 高三冲刺作战台就位✨ 今日任务 ${taskDone}/${taskAll}，我一直陪你冲刺哦～`;
     say(greet, 'cheer', 5200);
   }, 600);
 
@@ -1630,7 +2395,6 @@ render();
     }, 30);
   });
 })();
-
 </script>
 </body>
 </html>
