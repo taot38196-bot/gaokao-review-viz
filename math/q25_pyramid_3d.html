@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>第25题 3D交互精讲｜四棱锥线面垂直与两平面夹角</title>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --sub: #334155;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --teal: #0f766e;
+    --teal-soft: #f0fdfa;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --purple: #7c3aed;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.62;
+    font-size: 14.5px;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 12px 12px 36px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-soft);
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 17.5px;
+    line-height: 1.35;
+    margin-bottom: 8px;
+  }
+  .problem-box {
+    font-size: 13.5px;
+    background: #f8fafc;
+    border-left: 3px solid var(--primary);
+    padding: 9px 11px;
+    border-radius: 0 8px 8px 0;
+    color: var(--sub);
+  }
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 340px;
+    background: radial-gradient(circle at 50% 35%, #ffffff 0%, #eef2f9 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+  }
+  .canvas-wrap:active { cursor: grabbing; }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .canvas-tip {
+    position: absolute;
+    left: 10px;
+    top: 8px;
+    font-size: 11.5px;
+    color: var(--muted);
+    background: rgba(255,255,255,0.88);
+    padding: 3px 8px;
+    border-radius: 6px;
+    pointer-events: none;
+    border: 1px solid var(--border);
+  }
+  .zoom-btns {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    display: flex;
+    gap: 6px;
+  }
+  .zoom-btns button {
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.92);
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+  .ctrl-section { margin-top: 10px; }
+  .ctrl-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill-btn {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--sub);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .pill-btn.active {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+  }
+  .pill-btn.toggle-on {
+    background: var(--teal-soft);
+    color: var(--teal);
+    border-color: #99f6e4;
+  }
+  .info-bar {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .info-item {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+  }
+  .info-item span {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .info-item strong {
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .sec-title {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sec-tag {
+    width: 4px;
+    height: 15px;
+    border-radius: 2px;
+    background: var(--primary);
+    display: inline-block;
+  }
+  .step-block {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .step-block:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+  .step-head {
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .score-hit {
+    color: var(--danger);
+    font-weight: 700;
+    background: var(--danger-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 11.5px;
+  }
+  .math-line {
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin: 5px 0;
+    font-size: 13.5px;
+    color: var(--ink);
+    word-break: break-word;
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 2px;
+    line-height: 1.15;
+    font-size: 0.92em;
+  }
+  .frac > span:first-child {
+    border-bottom: 1.2px solid var(--ink);
+    padding: 0 3px 1px;
+  }
+  .frac > span:last-child {
+    padding: 1px 3px 0;
+  }
+  .pitfall-item {
+    background: var(--amber-soft);
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 9px 11px;
+    margin-bottom: 8px;
+    font-size: 13.5px;
+    color: #78350f;
+  }
+  .pitfall-item:last-child { margin-bottom: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="badge">立体几何与空间向量 · 3D 交互精讲</div>
+    <h1>第 25 题：四棱锥线面垂直与两平面夹角</h1>
+    <div class="problem-box">
+      在四棱锥 P-ABCD 中，底面 ABCD 是边长为 4 的正方形，AD ⊥ PC，PC = PD，PA = 2√6。<br>
+      (1) 求证：PD ⊥ 平面 PBC；<br>
+      (2) 求平面 PBC 与平面 PAB 所成角的余弦值。
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="geoCanvas"></canvas>
+      <div class="canvas-tip">单指拖拽 360° 旋转 · 点“正视 yOz”秒看 △PCD 直角与 PD ⊥ 面 PBC</div>
+      <div class="zoom-btns">
+        <button id="zoomIn" title="放大">+</button>
+        <button id="zoomOut" title="缩小">−</button>
+        <button id="resetView" title="重置视角">↺</button>
+      </div>
+    </div>
+
+    <div class="legend-row">
+      <span><i class="dot" style="background:#dc2626"></i>PD ⊥ 平面 PBC</span>
+      <span><i class="dot" style="background:#2563eb"></i>平面 PBC</span>
+      <span><i class="dot" style="background:#f59e0b"></i>平面 PAB</span>
+      <span><i class="dot" style="background:#0f766e"></i>n₁=(0,1,1)</span>
+      <span><i class="dot" style="background:#7c3aed"></i>n₂=(1,0,2)</span>
+    </div>
+
+    <div class="ctrl-section">
+      <div class="ctrl-label">一键切换视角（国内教材右手系：x 斜向左前，y 向右，z 竖直向上）</div>
+      <div class="btn-row" id="viewBtns">
+        <button class="pill-btn active" data-view="iso">自由 3D</button>
+        <button class="pill-btn" data-view="yoz">正视 yOz（看 △PCD 直角超爽）</button>
+        <button class="pill-btn" data-view="xoy">俯视 xOy（看正方形底面）</button>
+        <button class="pill-btn" data-view="xoz">侧视 xOz（看平面 PAB 倾角）</button>
+      </div>
+    </div>
+
+    <div class="ctrl-section">
+      <div class="ctrl-label">分步显隐图层（按解题顺序逐层开关）</div>
+      <div class="btn-row" id="layerBtns">
+        <button class="pill-btn toggle-on" data-layer="axes">① 建系三轴与坐标</button>
+        <button class="pill-btn toggle-on" data-layer="perp">② (1) △PCD 直角与 PD⊥PC</button>
+        <button class="pill-btn toggle-on" data-layer="planes">③ (2) 面 PBC 与 面 PAB</button>
+        <button class="pill-btn toggle-on" data-layer="normals">④ 两平面法向量 n₁、n₂</button>
+      </div>
+    </div>
+
+    <div class="info-bar">
+      <div class="info-item">
+        <span>关键棱长核对</span>
+        <strong>PD = PC = 2√2，PO = 2</strong>
+      </div>
+      <div class="info-item">
+        <span>两平面夹角余弦</span>
+        <strong>cosθ = √10 / 5（θ ≈ 50.8°）</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title"><span class="sec-tag"></span>大白话破题抓手</div>
+    <p>正方形底面自带 <strong>AD ⊥ CD</strong>，题干又给了 <strong>AD ⊥ PC</strong>，两条线交于点 C，瞬间锁死 <strong>AD ⊥ 平面 PCD</strong>！</p>
+    <p style="margin-top:6px;">由此一路多米诺骨牌：先得 AD ⊥ PD 算出 PD = 2√2 → 再用勾股逆定理得 PD ⊥ PC → 由 BC ∥ AD 得 BC ⊥ PD → 证出 <strong>PD ⊥ 平面 PBC</strong>！同时平面 PCD ⊥ 底面，取 CD 中点 O 连 PO 就是完美的 <strong>z 轴</strong>！</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-title"><span class="sec-tag"></span>第 (1) 问：证明 PD ⊥ 平面 PBC</div>
+    <div class="step-block">
+      <div class="step-head">1. 先证 AD ⊥ 平面 PCD 并算 PD <span class="score-hit">踩分点：CD∩PC=C</span></div>
+      <p>正方形 ABCD ⇒ AD ⊥ CD；又 AD ⊥ PC，且 CD、PC ⊂ 平面 PCD，CD ∩ PC = C，故 <strong>AD ⊥ 平面 PCD</strong>。</p>
+      <p>因此 AD ⊥ PD。在 Rt△PAD 中，AD = 4，PA = 2√6：</p>
+      <div class="math-line">PD = √(PA² - AD²) = √(24 - 16) = 2√2</div>
+    </div>
+    <div class="step-block">
+      <div class="step-head">2. 勾股逆定理 + 平行传递 <span class="score-hit">踩分点：两垂直+相交</span></div>
+      <div class="math-line">
+        PC = PD = 2√2，CD = 4<br>
+        PD² + PC² = 8 + 8 = 16 = CD² ⇒ <strong>PD ⊥ PC</strong>
+      </div>
+      <p>又 BC ∥ AD 且 AD ⊥ 平面 PCD ⇒ BC ⊥ 平面 PCD ⇒ <strong>BC ⊥ PD</strong>。</p>
+      <p>因 PC、BC ⊂ 平面 PBC 且 PC ∩ BC = C，故 <strong>PD ⊥ 平面 PBC</strong>。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title"><span class="sec-tag"></span>第 (2) 问：建系速算两平面夹角余弦</div>
+    <div class="step-block">
+      <div class="step-head">1. 取 CD 中点 O 建系 <span class="score-hit">踩分点：交代 PO⊥底面</span></div>
+      <p>取 CD 中点 O，因 PC = PD 得 PO ⊥ CD，且 PO = 2。又平面 PCD ⊥ 平面 ABCD（交线 CD），故 <strong>PO ⊥ 平面 ABCD</strong>。</p>
+      <div class="math-line">
+        O(0, 0, 0)　D(0, -2, 0)　C(0, 2, 0)<br>
+        A(4, -2, 0)　B(4, 2, 0)　P(0, 0, 2)
+      </div>
+    </div>
+    <div class="step-block">
+      <div class="step-head">2. 复用第 (1) 问法向量 + 算夹角</div>
+      <div class="math-line">
+        平面 PBC 法向量：直接取 PD = (0, -2, -2) ⇒ <strong>n₁ = (0, 1, 1)</strong><br>
+        平面 PAB：AB = (0, 4, 0)，PA = (4, -2, -2) ⇒ <strong>n₂ = (1, 0, 2)</strong><br>
+        cosθ = <span class="frac"><span>|n₁ · n₂|</span><span>|n₁|·|n₂|</span></span> = <span class="frac"><span>|0 + 0 + 2|</span><span>√2 × √5</span></span> = <span class="frac"><span>2</span><span>√10</span></span> = <strong><span class="frac"><span>√10</span><span>5</span></span></strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title"><span class="sec-tag"></span>避坑红线速查卡</div>
+    <div class="pitfall-item">
+      <strong>红线 1：别忘复用第 (1) 问结论！</strong>既然已经证出 PD ⊥ 平面 PBC，直接拿 PD 化简成 n₁ = (0, 1, 1)，既省时间又杜绝算错。
+    </div>
+    <div class="pitfall-item">
+      <strong>红线 2：两平面夹角余弦恒非负！</strong>“平面 PBC 与平面 PAB 所成角”范围是 [0, π/2]，算出来一定要加绝对值，答案是正数 √10/5。
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('geoCanvas');
+  const wrap = document.getElementById('canvasWrap');
+  const ctx = canvas.getContext('2d');
+
+  // Math coords: O(0,0,0), D(0,-2,0), C(0,2,0), A(4,-2,0), B(4,2,0), P(0,0,2)
+  const PTS = {
+    O: [0, 0, 0],
+    D: [0, -2, 0],
+    C: [0, 2, 0],
+    A: [4, -2, 0],
+    B: [4, 2, 0],
+    P: [0, 0, 2]
+  };
+  const CENTER = [1.8, 0, 0.7];
+
+  // Camera state (Chinese textbook convention: +x front-left, +y right, +z up)
+  let yaw = 0.56;
+  let pitch = 0.34;
+  let zoom = 1.0;
+
+  const layers = { axes: true, perp: true, planes: true, normals: true };
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = wrap.clientWidth;
+    const h = wrap.clientHeight;
+    if (!w || !h) return;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    render();
+  }
+
+  function project(p) {
+    const x = p[0] - CENTER[0];
+    const y = p[1] - CENTER[1];
+    const z = p[2] - CENTER[2];
+
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+
+    const rx = -x * sy + y * cy;
+    const ry =  x * cy + y * sy;
+
+    const py = z * cp - ry * sp;
+    const pz = z * sp + ry * cp;
+
+    const w = wrap.clientWidth;
+    const h = wrap.clientHeight;
+    const scale = Math.min(w, h) * 0.135 * zoom;
+    const persp = 24 / (24 - pz * 0.5);
+
+    return {
+      x: w * 0.50 + rx * scale * persp,
+      y: h * 0.56 - py * scale * persp,
+      z: pz
+    };
+  }
+
+  function drawLine(a, b, color, width, dash) {
+    const pa = project(a), pb = project(b);
+    ctx.save();
+    ctx.beginPath();
+    if (dash) ctx.setLineDash(dash);
+    ctx.moveTo(pa.x, pa.y);
+    ctx.lineTo(pb.x, pb.y);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPoly(pts, fill, stroke, lineWidth) {
+    const proj = pts.map(project);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(proj[0].x, proj[0].y);
+    for (let i = 1; i < proj.length; i++) ctx.lineTo(proj[i].x, proj[i].y);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth || 1.5; ctx.stroke(); }
+    ctx.restore();
+  }
+
+  function drawDot(p, r, color, label, dx, dy, sub) {
+    const pp = project(p);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(pp.x, pp.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    if (label) {
+      ctx.font = '700 12.5px -apple-system, sans-serif';
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText(label, pp.x + (dx || 6), pp.y + (dy || -6));
+      if (sub) {
+        ctx.font = '500 10px -apple-system, sans-serif';
+        ctx.fillStyle = '#475569';
+        ctx.fillText(sub, pp.x + (dx || 6), pp.y + (dy || -6) + 12);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawArrow(a, b, color, width, label, lx, ly) {
+    const pa = project(a), pb = project(b);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(pa.x, pa.y);
+    ctx.lineTo(pb.x, pb.y);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke();
+
+    const ang = Math.atan2(pb.y - pa.y, pb.x - pa.x);
+    const head = 8;
+    ctx.beginPath();
+    ctx.moveTo(pb.x, pb.y);
+    ctx.lineTo(pb.x - head * Math.cos(ang - 0.42), pb.y - head * Math.sin(ang - 0.42));
+    ctx.lineTo(pb.x - head * Math.cos(ang + 0.42), pb.y - head * Math.sin(ang + 0.42));
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+
+    if (label) {
+      ctx.font = '700 12px -apple-system, sans-serif';
+      ctx.fillStyle = color;
+      ctx.fillText(label, pb.x + (lx || 5), pb.y + (ly || -4));
+    }
+    ctx.restore();
+  }
+
+  function drawRightAngle3D(v, u1, u2, size, color) {
+    // v: vertex, u1, u2: unit directions
+    const p1 = [v[0] + u1[0]*size, v[1] + u1[1]*size, v[2] + u1[2]*size];
+    const p2 = [v[0] + u2[0]*size, v[1] + u2[1]*size, v[2] + u2[2]*size];
+    const pm = [v[0] + (u1[0]+u2[0])*size, v[1] + (u1[1]+u2[1])*size, v[2] + (u1[2]+u2[2])*size];
+    drawLine(p1, pm, color, 1.8);
+    drawLine(p2, pm, color, 1.8);
+  }
+
+  function render() {
+    const w = wrap.clientWidth;
+    const h = wrap.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    // 1. Base square ABCD (translucent)
+    drawPoly([PTS.A, PTS.B, PTS.C, PTS.D], 'rgba(148,163,184,0.12)', null);
+
+    // 2. Coordinate axes
+    if (layers.axes) {
+      drawArrow(PTS.O, [5.4, 0, 0], '#94a3b8', 1.4, 'x', -12, 12);
+      drawArrow(PTS.O, [0, 3.6, 0], '#94a3b8', 1.4, 'y', 5, 4);
+      drawArrow(PTS.O, [0, 0, 3.6], '#94a3b8', 1.4, 'z', 5, -4);
+      drawLine(PTS.O, PTS.P, '#0f766e', 1.8, [4, 3]);
+    }
+
+    // 3. Layer (1): Triangle PCD & right angle at P (PD perp PC)
+    if (layers.perp) {
+      drawPoly([PTS.P, PTS.C, PTS.D], 'rgba(220,38,38,0.10)', null);
+      // Right angle at P between PD(0,-1,-1)/sqrt2 and PC(0,1,-1)/sqrt2
+      const invS2 = 1 / Math.sqrt(2);
+      drawRightAngle3D(PTS.P, [0, -invS2, -invS2], [0, invS2, -invS2], 0.42, '#dc2626');
+      // Right angle at O between PO(0,0,1) and OC(0,1,0)
+      drawRightAngle3D(PTS.O, [0, 0, 1], [0, 1, 0], 0.32, '#0f766e');
+    }
+
+    // 4. Layer (2): Plane PBC (blue) & Plane PAB (amber), depth-sorted by centroid z
+    if (layers.planes) {
+      const pbcPts = [PTS.P, PTS.B, PTS.C];
+      const pabPts = [PTS.P, PTS.A, PTS.B];
+      const zPBC = (project(PTS.P).z + project(PTS.B).z + project(PTS.C).z) / 3;
+      const zPAB = (project(PTS.P).z + project(PTS.A).z + project(PTS.B).z) / 3;
+      const drawOrder = zPBC < zPAB
+        ? [
+            { pts: pbcPts, fill: 'rgba(37,99,235,0.22)', stroke: '#2563eb' },
+            { pts: pabPts, fill: 'rgba(245,158,11,0.22)', stroke: '#d97706' }
+          ]
+        : [
+            { pts: pabPts, fill: 'rgba(245,158,11,0.22)', stroke: '#d97706' },
+            { pts: pbcPts, fill: 'rgba(37,99,235,0.22)', stroke: '#2563eb' }
+          ];
+      drawOrder.forEach(f => drawPoly(f.pts, f.fill, f.stroke, 1.8));
+    }
+
+    // 5. Pyramid edges
+    drawLine(PTS.D, PTS.C, '#475569', 1.6, [4, 4]);
+    drawLine(PTS.A, PTS.D, '#1e293b', 1.8);
+    drawLine(PTS.A, PTS.B, '#1e293b', 1.8);
+    drawLine(PTS.B, PTS.C, '#1e293b', 1.8);
+    drawLine(PTS.P, PTS.A, '#1e293b', 1.8);
+    drawLine(PTS.P, PTS.B, '#1e293b', 1.8);
+    drawLine(PTS.P, PTS.C, '#1e293b', 1.8);
+    drawLine(PTS.P, PTS.D, layers.perp ? '#dc2626' : '#1e293b', layers.perp ? 2.6 : 1.8);
+
+    // 6. Layer (4): Normal vectors n1=(0,1,1) and n2=(1,0,2)
+    if (layers.normals) {
+      // Draw n1 from midpoint of PC: (0, 1, 1) along (0, 1, 1)
+      const s1 = [0, 1, 1];
+      const e1 = [0, 1 + 1.15, 1 + 1.15];
+      drawArrow(s1, e1, '#0f766e', 2.4, 'n₁=(0,1,1)', 6, -4);
+
+      // Draw n2 from midpoint of PAB: (2.67, 0, 0.67) along (1, 0, 2) normalized
+      const s2 = [2.4, 0, 0.8];
+      const e2 = [2.4 + 0.72, 0, 0.8 + 1.44];
+      drawArrow(s2, e2, '#7c3aed', 2.4, 'n₂=(1,0,2)', -66, -6);
+    }
+
+    // 7. Vertices & coordinates
+    const sc = layers.axes;
+    drawDot(PTS.O, 3.8, '#0f766e', 'O', -15, 14, sc ? '(0,0,0)' : '');
+    drawDot(PTS.D, 4.0, '#dc2626', 'D', -22, 4, sc ? '(0,-2,0)' : '');
+    drawDot(PTS.C, 4.0, '#1e293b', 'C', 7, 4, sc ? '(0,2,0)' : '');
+    drawDot(PTS.A, 4.0, '#1e293b', 'A', -24, 12, sc ? '(4,-2,0)' : '');
+    drawDot(PTS.B, 4.0, '#1e293b', 'B', 7, 12, sc ? '(4,2,0)' : '');
+    drawDot(PTS.P, 4.5, '#dc2626', 'P', -44, -14, sc ? '(0,0,2)' : '');
+  }
+
+  // Drag rotation
+  let dragging = false, lastX = 0, lastY = 0;
+  wrap.addEventListener('pointerdown', e => {
+    if (e.target.tagName === 'BUTTON') return;
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    wrap.setPointerCapture(e.pointerId);
+  });
+  wrap.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    yaw -= dx * 0.01;
+    pitch = Math.max(-1.45, Math.min(1.45, pitch + dy * 0.01));
+    document.querySelectorAll('#viewBtns .pill-btn').forEach(b => b.classList.remove('active'));
+    render();
+  });
+  wrap.addEventListener('pointerup', () => { dragging = false; });
+  wrap.addEventListener('pointercancel', () => { dragging = false; });
+
+  // View presets
+  const VIEW_PRESETS = {
+    iso: { yaw: 0.56, pitch: 0.34, zoom: 1.0 },
+    yoz: { yaw: 0.0,  pitch: 0.0,  zoom: 1.15 },
+    xoy: { yaw: 0.0,  pitch: 1.55, zoom: 1.05 },
+    xoz: { yaw: 1.57, pitch: 0.0,  zoom: 1.12 }
+  };
+  document.querySelectorAll('#viewBtns .pill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const v = VIEW_PRESETS[btn.dataset.view];
+      yaw = v.yaw; pitch = v.pitch; zoom = v.zoom;
+      document.querySelectorAll('#viewBtns .pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    });
+  });
+
+  // Layer toggles
+  document.querySelectorAll('#layerBtns .pill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.layer;
+      layers[k] = !layers[k];
+      btn.classList.toggle('toggle-on', layers[k]);
+      render();
+    });
+  });
+
+  // Zoom & reset
+  document.getElementById('zoomIn').addEventListener('click', () => { zoom = Math.min(1.8, zoom * 1.15); render(); });
+  document.getElementById('zoomOut').addEventListener('click', () => { zoom = Math.max(0.6, zoom / 1.15); render(); });
+  document.getElementById('resetView').addEventListener('click', () => {
+    yaw = 0.56; pitch = 0.34; zoom = 1.0;
+    document.querySelectorAll('#viewBtns .pill-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'iso'));
+    render();
+  });
+
+  window.addEventListener('resize', resize);
+  resize();
+})();
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

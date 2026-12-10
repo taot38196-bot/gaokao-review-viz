@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>第10题 3D交互精讲｜直三棱柱点面距与动点平行</title>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --accent: #0f766e;
+    --accent-soft: #f0fdfa;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 15px;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 12px 12px 36px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .header-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary);
+    background: var(--primary-soft);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 18px;
+    line-height: 1.35;
+    margin-bottom: 8px;
+    color: #0f172a;
+  }
+  .problem-box {
+    font-size: 14px;
+    background: #f8fafc;
+    border-left: 3px solid var(--primary);
+    padding: 10px 12px;
+    border-radius: 0 8px 8px 0;
+    color: #334155;
+  }
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 330px;
+    background: radial-gradient(circle at 50% 35%, #ffffff 0%, #eef2f9 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+  }
+  .canvas-wrap:active { cursor: grabbing; }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .canvas-tip {
+    position: absolute;
+    left: 10px;
+    top: 8px;
+    font-size: 11px;
+    color: var(--muted);
+    background: rgba(255,255,255,0.85);
+    padding: 3px 8px;
+    border-radius: 6px;
+    pointer-events: none;
+    border: 1px solid rgba(226,232,240,0.8);
+  }
+  .zoom-btns {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    display: flex;
+    gap: 6px;
+  }
+  .zoom-btns button {
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.92);
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .ctrl-section {
+    margin-top: 10px;
+  }
+  .ctrl-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill-btn {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .pill-btn.active {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+  }
+  .pill-btn.toggle-on {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: #99f6e4;
+  }
+  .slider-card {
+    margin-top: 10px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .slider-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+  .slider-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .status-pill {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .status-ok {
+    background: #dcfce7;
+    color: #15803d;
+  }
+  .status-no {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+  .readout-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 12px;
+  }
+  .readout-item {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+  }
+  .readout-item span {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .readout-item strong {
+    color: #0f172a;
+    font-size: 13px;
+  }
+  .sec-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sec-tag {
+    display: inline-block;
+    width: 4px;
+    height: 15px;
+    border-radius: 2px;
+    background: var(--primary);
+  }
+  .step-block {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .step-block:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+  .step-head {
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 4px;
+  }
+  .score-hit {
+    color: var(--danger);
+    font-weight: 700;
+    background: var(--danger-soft);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+  .math-line {
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin: 5px 0;
+    font-size: 14px;
+    color: #0f172a;
+    word-break: break-word;
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 2px;
+    line-height: 1.15;
+    font-size: 0.92em;
+  }
+  .frac > span:first-child {
+    border-bottom: 1.2px solid #0f172a;
+    padding: 0 3px 1px;
+  }
+  .frac > span:last-child {
+    padding: 1px 3px 0;
+  }
+  .alt-box {
+    margin-top: 8px;
+    background: var(--accent-soft);
+    border: 1px solid #99f6e4;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    color: #115e59;
+  }
+  .pitfall-item {
+    background: var(--warn-soft);
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 9px 11px;
+    margin-bottom: 8px;
+    font-size: 13.5px;
+    color: #78350f;
+  }
+  .pitfall-item:last-child { margin-bottom: 0; }
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="header-badge">立体几何与空间向量 · 3D 交互精讲</div>
+    <h1>第 10 题：直三棱柱点面距与动点线面平行</h1>
+    <div class="problem-box">
+      在直三棱柱 ABC-A₁B₁C₁ 中，AC = 2CC₁ = 4√3，BC = 4，AC ⊥ BC，D 为棱 A₁C₁ 的中点。<br>
+      (1) 求点 B₁ 到平面 BCD 的距离；<br>
+      (2) 若点 E 在 AB 上，且 A₁E ∥ 平面 BCD，求 <span class="frac"><span>AE</span><span>AB</span></span> 的值。
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="geoCanvas"></canvas>
+      <div class="canvas-tip">单指拖拽 360° 旋转 · 点下方“正视 xOz”可侧看平面 BCD</div>
+      <div class="zoom-btns">
+        <button id="zoomIn" title="放大">+</button>
+        <button id="zoomOut" title="缩小">−</button>
+        <button id="resetView" title="重置视角">↺</button>
+      </div>
+    </div>
+
+    <div class="legend-row">
+      <span><i class="legend-dot" style="background:#3b82f6"></i>平面 BCD</span>
+      <span><i class="legend-dot" style="background:#0f766e"></i>法向量 n=(1,0,-1)</span>
+      <span><i class="legend-dot" style="background:#dc2626"></i>垂线段 B₁H=√6</span>
+      <span><i class="legend-dot" style="background:#d97706"></i>动线 A₁E</span>
+    </div>
+
+    <div class="ctrl-section">
+      <div class="ctrl-label">一键切换视角（按国内教材右手系：x 斜向左前，y 向右，z 竖直向上）</div>
+      <div class="btn-row" id="viewBtns">
+        <button class="pill-btn active" data-view="iso">自由 3D</button>
+        <button class="pill-btn" data-view="top">俯视 xOy</button>
+        <button class="pill-btn" data-view="front">正视 xOz（看垂直超清晰）</button>
+        <button class="pill-btn" data-view="side">侧视 yOz</button>
+      </div>
+    </div>
+
+    <div class="ctrl-section">
+      <div class="ctrl-label">分步显隐图层（按解题顺序逐层打开）</div>
+      <div class="btn-row" id="layerBtns">
+        <button class="pill-btn toggle-on" data-layer="axes">① 建系三轴与坐标</button>
+        <button class="pill-btn toggle-on" data-layer="plane">② 平面 BCD</button>
+        <button class="pill-btn toggle-on" data-layer="dist">③ (1) 法向量与 B₁H</button>
+        <button class="pill-btn toggle-on" data-layer="move">④ (2) 动点 E 与 A₁E</button>
+      </div>
+    </div>
+
+    <div class="slider-card">
+      <div class="slider-top">
+        <div class="slider-title">拖动动点 E：λ = AE / AB = <span id="lamVal">0.50</span></div>
+        <div class="status-pill status-ok" id="paraStatus">✓ A₁E ∥ 平面 BCD</div>
+      </div>
+      <input type="range" id="lamSlider" min="0" max="1" step="0.01" value="0.50">
+      <div class="btn-row" style="margin-top:6px;">
+        <button class="pill-btn" id="snapHalf">一键定位 λ = 1/2（中点）</button>
+      </div>
+      <div class="readout-grid">
+        <div class="readout-item">
+          <span>动点 E 坐标</span>
+          <strong id="coordE">(2√3, 2, 0)</strong>
+        </div>
+        <div class="readout-item">
+          <span>点乘 A₁E · n（等于 0 即平行）</span>
+          <strong id="dotVal">0.00</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title"><span class="sec-tag"></span>大白话破题抓手</div>
+    <p>拿到这题先扫一眼垂直关系：题目说了“直三棱柱”（侧棱 CC₁ 垂直底面），又给了“AC ⊥ BC”。</p>
+    <p style="margin-top:6px;">这等于直接把三条互相垂直的棱 <strong>CA、CB、CC₁</strong> 端到你面前了！直接以 <strong>C 为原点建系</strong>，(1) 问算点面距、(2) 问算动点比例，共用同一个法向量 <strong>n = (1, 0, -1)</strong>，一套连招全秒。</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-title"><span class="sec-tag"></span>第一步：建系、写坐标、求法向量（两问共用）</div>
+    <div class="step-block">
+      <div class="step-head">1. 建系与关键点坐标 <span class="score-hit">踩分点：交代三线两两垂直</span></div>
+      <p>因为直三棱柱中 CC₁ ⊥ 平面 ABC，且 AC ⊥ BC，所以 CA、CB、CC₁ 两两垂直。</p>
+      <p>以 C 为原点，CA 为 x 轴，CB 为 y 轴，CC₁ 为 z 轴建系。由 AC = 2CC₁ = 4√3，得 CC₁ = 2√3。</p>
+      <div class="math-line">
+        C(0, 0, 0)　A(4√3, 0, 0)　B(0, 4, 0)<br>
+        A₁(4√3, 0, 2√3)　B₁(0, 4, 2√3)　C₁(0, 0, 2√3)<br>
+        D 为 A₁C₁ 中点 ⇒ D(2√3, 0, 2√3)
+      </div>
+    </div>
+    <div class="step-block">
+      <div class="step-head">2. 求平面 BCD 的法向量 n <span class="score-hit">踩分点：列方程组并赋值</span></div>
+      <div class="math-line">
+        向量 CB = (0, 4, 0)<br>
+        向量 CD = (2√3, 0, 2√3)
+      </div>
+      <p>设法向量 n = (x, y, z)，由 n · CB = 0 且 n · CD = 0 得：</p>
+      <div class="math-line">
+        4y = 0 ⇒ y = 0<br>
+        2√3·x + 2√3·z = 0 ⇒ x + z = 0
+      </div>
+      <p>令 x = 1，得 z = -1，所以平面 BCD 的一个法向量为 <strong>n = (1, 0, -1)</strong>。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title"><span class="sec-tag"></span>第二步：第 (1) 问——点 B₁ 到平面 BCD 的距离</div>
+    <div class="step-block">
+      <div class="step-head">空间向量法（最稳） <span class="score-hit">踩分点：选零元素多的斜向量</span></div>
+      <p>在平面 BCD 里挑点 B(0, 4, 0)，连到 B₁(0, 4, 2√3)，斜向量非常干净：</p>
+      <div class="math-line">向量 BB₁ = (0, 0, 2√3)</div>
+      <p>代入点面距公式 d = |BB₁ · n| ÷ |n|：</p>
+      <div class="math-line">
+        分子：|0×1 + 0×0 + 2√3×(-1)| = 2√3<br>
+        分母：|n| = √(1² + 0² + (-1)²) = √2<br>
+        d = <span class="frac"><span>2√3</span><span>√2</span></span> = <span class="frac"><span>2√6</span><span>2</span></span> = <strong>√6</strong>
+      </div>
+      <div class="alt-box">
+        <strong>秒杀备选视角（纯几何等体积法）：</strong><br>
+        用 V(B₁-BCD) = V(D-BB₁C)！<br>
+        ① 算 S(△BB₁C) = <span class="frac"><span>1</span><span>2</span></span>×4×2√3 = 4√3，点 D 到面 BB₁C 的距离就是 D 的横坐标 2√3，所以体积 V = <span class="frac"><span>1</span><span>3</span></span>×4√3×2√3 = 8。<br>
+        ② 因为 BC ⊥ 面 ACC₁A₁，所以 BC ⊥ CD；又 CD = √((2√3)²+(2√3)²) = 2√6，故 S(△BCD) = <span class="frac"><span>1</span><span>2</span></span>×4×2√6 = 4√6。<br>
+        ③ 距离 h = <span class="frac"><span>3V</span><span>S(△BCD)</span></span> = <span class="frac"><span>24</span><span>4√6</span></span> = <strong>√6</strong>。
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title"><span class="sec-tag"></span>第三步：第 (2) 问——动点 E 的比例 AE / AB</div>
+    <div class="step-block">
+      <div class="step-head">1. 单参数 λ 表示动点 E <span class="score-hit">踩分点：设 λ∈[0,1]</span></div>
+      <p>设 <span class="frac"><span>AE</span><span>AB</span></span> = λ（0 ≤ λ ≤ 1），即向量 AE = λ·AB。</p>
+      <div class="math-line">
+        向量 AB = B - A = (-4√3, 4, 0)<br>
+        向量 AE = (-4√3λ, 4λ, 0)<br>
+        E = A + AE = (4√3 - 4√3λ, 4λ, 0)
+      </div>
+    </div>
+    <div class="step-block">
+      <div class="step-head">2. 写向量 A₁E 并利用垂直法向量列方程</div>
+      <p>用 E 减去 A₁(4√3, 0, 2√3)：</p>
+      <div class="math-line">向量 A₁E = (-4√3λ, 4λ, -2√3)</div>
+      <p>因为 A₁E ∥ 平面 BCD（且 A₁E 不在平面内），所以 A₁E ⊥ n，点乘等于 0：</p>
+      <div class="math-line">
+        (-4√3λ)×1 + 4λ×0 + (-2√3)×(-1) = 0<br>
+        -4√3λ + 2√3 = 0<br>
+        4√3λ = 2√3 ⇒ λ = <span class="frac"><span>1</span><span>2</span></span>
+      </div>
+      <p>因此，<strong><span class="frac"><span>AE</span><span>AB</span></span> = <span class="frac"><span>1</span><span>2</span></span></strong>（点 E 刚好是 AB 的中点）。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title"><span class="sec-tag"></span>避坑红线速查卡</div>
+    <div class="pitfall-item">
+      <strong>红线 1：看清倍数关系！</strong>题干给的是 AC = 2CC₁ = 4√3，CC₁ 是 2√3 不是 4√3，建系前先把每条棱长标清楚。
+    </div>
+    <div class="pitfall-item">
+      <strong>红线 2：法向量检验习惯！</strong>算出 n = (1, 0, -1) 后花 2 秒口算点乘 CB 和 CD，确认都等于 0 再往下算，否则后面全盘皆输。
+    </div>
+    <div class="pitfall-item">
+      <strong>红线 3：正视 xOz 视图的降维直觉！</strong>点一下上方“正视 xOz”按钮，你会发现平面 BCD 压成了一条斜线 CD，B₁H 直接垂直于 CD，而 λ = 0.5 时 A₁E 刚好和 CD 平行——这就是空间想象“降维看平面”的秘诀。
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('geoCanvas');
+  const wrap = document.getElementById('canvasWrap');
+  const ctx = canvas.getContext('2d');
+
+  const S3 = Math.sqrt(3);
+  // Real coordinates (C at origin, CA on +x, CB on +y, CC1 on +z)
+  const PTS = {
+    C:  [0, 0, 0],
+    A:  [4*S3, 0, 0],
+    B:  [0, 4, 0],
+    C1: [0, 0, 2*S3],
+    A1: [4*S3, 0, 2*S3],
+    B1: [0, 4, 2*S3],
+    D:  [2*S3, 0, 2*S3],
+    H:  [S3, 4, S3],         // Foot of perpendicular from B1 to plane BCD (x - z = 0)
+    Pext: [2*S3, 4, 2*S3]    // Extension point on plane BCD to show foot H clearly
+  };
+
+  // Center of prism for camera target
+  const CENTER = [2*S3, 1.8, S3];
+
+  // Camera state: yaw (azim around z), pitch (elev), zoom
+  // Standard Chinese textbook view: +x goes front-left, +y goes right, +z goes up.
+  // We map math (x, y, z) -> view via yaw & pitch.
+  let yaw = 0.55;      // radians
+  let pitch = 0.32;    // radians
+  let zoom = 1.0;
+
+  let lam = 0.50;
+  const layers = { axes: true, plane: true, dist: true, move: true };
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = wrap.clientWidth;
+    const h = wrap.clientHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    render();
+  }
+
+  // Project 3D math point (x, y, z) to 2D canvas
+  // Convention: at yaw=0, pitch=0:
+  //   screenRight = y, screenUp = z, depth(towards camera) = x
+  // Wait: if +x is front-left, +y is right, +z is up:
+  // Let's rotate (x, y) around z by yaw:
+  //   sx = -x * sin(yaw) + y * cos(yaw)
+  //   depth0 = x * cos(yaw) + y * sin(yaw)
+  // When yaw = 0.55 (~31 deg):
+  //   +x -> sx = -0.52 (left), depth0 = +0.85 (front!) -> front-left!
+  //   +y -> sx = +0.85 (right), depth0 = +0.52 (front-right!)
+  //   +z -> sy up!
+  // Let's check presets:
+  //   top (xOy): pitch = PI/2, yaw = 0.0 -> +y right, +x down (front)
+  //   front (xOz): pitch = 0, yaw = PI/2 -> sx = -x, sy = z, looking along -y (edge-on to plane BCD!)
+  //   side (yOz): pitch = 0, yaw = 0 -> sx = y, sy = z, looking along -x
+  function project(p) {
+    const x = p[0] - CENTER[0];
+    const y = p[1] - CENTER[1];
+    const z = p[2] - CENTER[2];
+
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+
+    const rx = -x * sy + y * cy;
+    const ry =  x * cy + y * sy; // forward towards viewer
+
+    const py = z * cp - ry * sp;
+    const pz = z * sp + ry * cp; // depth towards viewer
+
+    const w = wrap.clientWidth;
+    const h = wrap.clientHeight;
+    const scale = Math.min(w, h) * 0.095 * zoom;
+    const persp = 26 / (26 - pz * 0.45);
+
+    return {
+      x: w * 0.5 + rx * scale * persp,
+      y: h * 0.54 - py * scale * persp,
+      z: pz
+    };
+  }
+
+  function drawLine(a, b, color, width, dash) {
+    const pa = project(a), pb = project(b);
+    ctx.save();
+    ctx.beginPath();
+    if (dash) ctx.setLineDash(dash);
+    ctx.moveTo(pa.x, pa.y);
+    ctx.lineTo(pb.x, pb.y);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPoly(pts, fill, stroke, lineWidth) {
+    const proj = pts.map(project);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(proj[0].x, proj[0].y);
+    for (let i = 1; i < proj.length; i++) ctx.lineTo(proj[i].x, proj[i].y);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth || 1.5; ctx.stroke(); }
+    ctx.restore();
+  }
+
+  function drawDot(p, r, color, label, dx, dy, sub) {
+    const pp = project(p);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(pp.x, pp.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    if (label) {
+      ctx.font = '700 12px -apple-system, sans-serif';
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText(label, pp.x + (dx || 6), pp.y + (dy || -6));
+      if (sub) {
+        ctx.font = '500 10px -apple-system, sans-serif';
+        ctx.fillStyle = '#475569';
+        ctx.fillText(sub, pp.x + (dx || 6), pp.y + (dy || -6) + 12);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawArrow(a, b, color, width, label) {
+    const pa = project(a), pb = project(b);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(pa.x, pa.y);
+    ctx.lineTo(pb.x, pb.y);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke();
+
+    const ang = Math.atan2(pb.y - pa.y, pb.x - pa.x);
+    const head = 8;
+    ctx.beginPath();
+    ctx.moveTo(pb.x, pb.y);
+    ctx.lineTo(pb.x - head * Math.cos(ang - 0.42), pb.y - head * Math.sin(ang - 0.42));
+    ctx.lineTo(pb.x - head * Math.cos(ang + 0.42), pb.y - head * Math.sin(ang + 0.42));
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+
+    if (label) {
+      ctx.font = '700 12px -apple-system, sans-serif';
+      ctx.fillStyle = color;
+      ctx.fillText(label, pb.x + 5, pb.y - 4);
+    }
+    ctx.restore();
+  }
+
+  function render() {
+    const w = wrap.clientWidth;
+    const h = wrap.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    // 1. Coordinate axes
+    if (layers.axes) {
+      drawArrow(PTS.C, [8.4, 0, 0], '#94a3b8', 1.4, 'x');
+      drawArrow(PTS.C, [0, 5.6, 0], '#94a3b8', 1.4, 'y');
+      drawArrow(PTS.C, [0, 0, 4.9], '#94a3b8', 1.4, 'z');
+    }
+
+    // 2. Translucent prism faces (depth sorted lightly)
+    const faces = [
+      { pts: [PTS.C, PTS.A, PTS.B], fill: 'rgba(148,163,184,0.10)' },
+      { pts: [PTS.C1, PTS.A1, PTS.B1], fill: 'rgba(148,163,184,0.08)' },
+      { pts: [PTS.C, PTS.A, PTS.A1, PTS.C1], fill: 'rgba(148,163,184,0.06)' },
+      { pts: [PTS.C, PTS.B, PTS.B1, PTS.C1], fill: 'rgba(148,163,184,0.06)' }
+    ];
+    faces.forEach(f => drawPoly(f.pts, f.fill, null));
+
+    // 3. Prism edges
+    // Hidden-ish back edges dashed, front solid
+    drawLine(PTS.C, PTS.A, '#475569', 1.5, [4, 4]);
+    drawLine(PTS.C, PTS.B, '#475569', 1.5, [4, 4]);
+    drawLine(PTS.C, PTS.C1, '#475569', 1.5, [4, 4]);
+    drawLine(PTS.A, PTS.B, '#1e293b', 1.8);
+    drawLine(PTS.A1, PTS.B1, '#1e293b', 1.8);
+    drawLine(PTS.B1, PTS.C1, '#1e293b', 1.8);
+    drawLine(PTS.A1, PTS.C1, '#1e293b', 1.8);
+    drawLine(PTS.A, PTS.A1, '#1e293b', 1.8);
+    drawLine(PTS.B, PTS.B1, '#1e293b', 1.8);
+
+    // 4. Plane BCD (and subtle extension to H when dist layer is on)
+    if (layers.plane) {
+      if (layers.dist) {
+        drawPoly([PTS.C, PTS.B, PTS.Pext, PTS.D], 'rgba(59,130,246,0.08)', 'rgba(59,130,246,0.28)', 1);
+      }
+      drawPoly([PTS.B, PTS.C, PTS.D], 'rgba(59,130,246,0.26)', '#2563eb', 2);
+    }
+
+    // 5. Layer 3: Normal vector n and perpendicular B1H
+    if (layers.dist) {
+      // Draw normal vector starting from midpoint of CD: (S3, 0, S3)
+      const nStart = [S3, 0, S3];
+      const nEnd = [S3 + 1.5, 0, S3 - 1.5];
+      drawArrow(nStart, nEnd, '#0f766e', 2.4, 'n=(1,0,-1)');
+
+      // Perpendicular segment B1 -> H
+      drawLine(PTS.B1, PTS.H, '#dc2626', 2.4, [5, 3]);
+      drawDot(PTS.H, 4, '#dc2626', 'H', 6, 4);
+      // Midpoint label for distance
+      const midBH = [(PTS.B1[0]+PTS.H[0])/2, (PTS.B1[1]+PTS.H[1])/2, (PTS.B1[2]+PTS.H[2])/2];
+      const pm = project(midBH);
+      ctx.save();
+      ctx.font = '700 11.5px -apple-system, sans-serif';
+      ctx.fillStyle = '#dc2626';
+      ctx.fillText('d=√6', pm.x + 6, pm.y - 2);
+      ctx.restore();
+    }
+
+    // 6. Layer 4: Moving point E and segment A1E
+    if (layers.move) {
+      const E = [4*S3*(1 - lam), 4*lam, 0];
+      const isParallel = Math.abs(lam - 0.5) < 0.015;
+      const col = isParallel ? '#16a34a' : '#d97706';
+      drawLine(PTS.A1, E, col, 2.6);
+      drawDot(E, 5, col, 'E', 6, 12);
+    }
+
+    // 7. Vertices & labels
+    const showCoord = layers.axes;
+    drawDot(PTS.C, 3.8, '#1e293b', 'C', -16, 4, showCoord ? '(0,0,0)' : '');
+    drawDot(PTS.A, 3.8, '#1e293b', 'A', -18, 12, showCoord ? '(4√3,0,0)' : '');
+    drawDot(PTS.B, 3.8, '#1e293b', 'B', 7, 10, showCoord ? '(0,4,0)' : '');
+    drawDot(PTS.C1, 3.8, '#1e293b', 'C₁', -20, -6);
+    drawDot(PTS.A1, 3.8, '#1e293b', 'A₁', -22, -6);
+    drawDot(PTS.B1, 4.2, '#dc2626', 'B₁', 7, -4, showCoord ? '(0,4,2√3)' : '');
+    drawDot(PTS.D, 4.2, '#2563eb', 'D', -6, -10, showCoord ? '(2√3,0,2√3)' : '');
+  }
+
+  // Update moving point readouts
+  function updateSliderUI() {
+    document.getElementById('lamVal').textContent = lam.toFixed(2);
+    const dot = -4*S3*lam + 2*S3;
+    const isParallel = Math.abs(lam - 0.5) < 0.015;
+    const status = document.getElementById('paraStatus');
+    if (isParallel) {
+      status.textContent = '✓ A₁E ∥ 平面 BCD';
+      status.className = 'status-pill status-ok';
+    } else {
+      status.textContent = '✗ 尚未平行（继续拖）';
+      status.className = 'status-pill status-no';
+    }
+    const ex = (4*S3*(1 - lam)).toFixed(2);
+    const ey = (4*lam).toFixed(2);
+    document.getElementById('coordE').textContent = isParallel
+      ? '(2√3, 2, 0)'
+      : `(${ex}, ${ey}, 0)`;
+    document.getElementById('dotVal').textContent = isParallel
+      ? '0（完全垂直于法向量）'
+      : dot.toFixed(2);
+  }
+
+  // Pointer drag rotation
+  let dragging = false, lastX = 0, lastY = 0;
+  wrap.addEventListener('pointerdown', e => {
+    if (e.target.tagName === 'BUTTON') return;
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    wrap.setPointerCapture(e.pointerId);
+  });
+  wrap.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    yaw -= dx * 0.01;
+    pitch = Math.max(-1.45, Math.min(1.45, pitch + dy * 0.01));
+    document.querySelectorAll('#viewBtns .pill-btn').forEach(b => b.classList.remove('active'));
+    render();
+  });
+  wrap.addEventListener('pointerup', () => { dragging = false; });
+  wrap.addEventListener('pointercancel', () => { dragging = false; });
+
+  // View presets
+  const VIEW_PRESETS = {
+    iso:   { yaw: 0.55, pitch: 0.32, zoom: 1.0 },
+    top:   { yaw: 0.0,  pitch: 1.55, zoom: 1.05 },
+    front: { yaw: 1.57, pitch: 0.0,  zoom: 1.08 },
+    side:  { yaw: 0.0,  pitch: 0.0,  zoom: 1.08 }
+  };
+  document.querySelectorAll('#viewBtns .pill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const v = VIEW_PRESETS[btn.dataset.view];
+      yaw = v.yaw; pitch = v.pitch; zoom = v.zoom;
+      document.querySelectorAll('#viewBtns .pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    });
+  });
+
+  // Layer toggles
+  document.querySelectorAll('#layerBtns .pill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.layer;
+      layers[k] = !layers[k];
+      btn.classList.toggle('toggle-on', layers[k]);
+      render();
+    });
+  });
+
+  // Zoom & reset
+  document.getElementById('zoomIn').addEventListener('click', () => { zoom = Math.min(1.8, zoom * 1.15); render(); });
+  document.getElementById('zoomOut').addEventListener('click', () => { zoom = Math.max(0.6, zoom / 1.15); render(); });
+  document.getElementById('resetView').addEventListener('click', () => {
+    yaw = 0.55; pitch = 0.32; zoom = 1.0;
+    document.querySelectorAll('#viewBtns .pill-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'iso'));
+    render();
+  });
+
+  // Slider
+  const slider = document.getElementById('lamSlider');
+  slider.addEventListener('input', () => {
+    lam = parseFloat(slider.value);
+    updateSliderUI();
+    render();
+  });
+  document.getElementById('snapHalf').addEventListener('click', () => {
+    lam = 0.50;
+    slider.value = 0.50;
+    updateSliderUI();
+    render();
+  });
+
+  window.addEventListener('resize', resize);
+  updateSliderUI();
+  resize();
+})();
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

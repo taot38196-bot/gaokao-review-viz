@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>有机物的空间结构、同系物与同分异构体 · 一轮可视化交互精讲</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+    --radius: 14px;
+    --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 14px 12px 48px;
+  }
+  .hero {
+    background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #0ea5e9 100%);
+    color: #fff;
+    border-radius: 18px;
+    padding: 18px 16px;
+    box-shadow: 0 8px 22px rgba(79, 70, 229, 0.24);
+    margin-bottom: 14px;
+  }
+  .hero-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.2);
+    padding: 3px 9px;
+    border-radius: 99px;
+    margin-bottom: 8px;
+  }
+  .hero h1 { margin: 0 0 6px; font-size: 19.5px; line-height: 1.3; }
+  .hero p { margin: 0; font-size: 13px; opacity: 0.92; }
+
+  .nav-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(244, 246, 251, 0.95);
+    backdrop-filter: blur(8px);
+    padding: 8px 0;
+    margin-bottom: 10px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .nav-btn {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 9px 3px;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.24);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 15px 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(226, 232, 240, 0.85);
+  }
+  .card-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #0f172a;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    flex-shrink: 0;
+  }
+  .tag.red { background: var(--red-soft); color: var(--red); }
+  .tag.green { background: var(--green-soft); color: var(--green); }
+  .tag.amber { background: var(--amber-soft); color: var(--amber); }
+  .tag.purple { background: var(--purple-soft); color: var(--purple); }
+
+  .plain-box {
+    background: #f8fafc;
+    border-left: 3.5px solid var(--primary);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13.3px;
+    color: #334155;
+    margin-bottom: 11px;
+  }
+  .warn-box {
+    background: var(--red-soft);
+    border-left: 3.5px solid var(--red);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12.8px;
+    color: #7f1d1d;
+    margin-top: 8px;
+  }
+  .tip-box {
+    background: var(--green-soft);
+    border-left: 3.5px solid var(--green);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12.8px;
+    color: #065f46;
+    margin-top: 8px;
+  }
+
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .pill {
+    border: 1px solid var(--line);
+    background: #f8fafc;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .pill.active {
+    background: #0f172a;
+    color: #fff;
+    border-color: #0f172a;
+  }
+  .pill.blue.active {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+
+  .stage {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 8px;
+    margin-bottom: 10px;
+    text-align: center;
+    position: relative;
+  }
+  .stage svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    user-select: none;
+  }
+  .canvas-box {
+    position: relative;
+    width: 100%;
+    height: 290px;
+    background: radial-gradient(circle at 50% 45%, #1e293b 0%, #0f172a 100%);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 10px;
+    touch-action: none;
+  }
+  .canvas-box canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  .canvas-box canvas:active { cursor: grabbing; }
+  .canvas-hud {
+    position: absolute;
+    top: 8px; left: 10px; right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    font-size: 11.5px;
+    color: #e2e8f0;
+  }
+  .hud-pill {
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    padding: 4px 9px;
+    border-radius: 99px;
+    backdrop-filter: blur(4px);
+  }
+  .slider-panel {
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    font-size: 12.5px;
+  }
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0;
+  }
+  .slider-row label { width: 112px; font-weight: 700; color: #334155; flex-shrink: 0; }
+  .slider-row input[type=range] { flex: 1; accent-color: var(--primary); }
+  .slider-val { width: 42px; text-align: right; font-family: monospace; font-weight: 700; color: var(--primary); }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .dot {
+    display: inline-block;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+  .btn {
+    flex: 1;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-ghost { background: #e2e8f0; color: #334155; }
+
+  /* Omega Calculator */
+  .omega-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .omega-cell {
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 7px 4px;
+    text-align: center;
+  }
+  .omega-cell .el { font-size: 13px; font-weight: 800; color: #0f172a; }
+  .omega-ctrl {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    margin-top: 4px;
+  }
+  .omega-ctrl button {
+    width: 22px; height: 22px;
+    border: none;
+    border-radius: 6px;
+    background: #e2e8f0;
+    color: #0f172a;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 0;
+  }
+  .omega-ctrl span { font-size: 13.5px; font-weight: 800; min-width: 16px; color: var(--primary); }
+  .omega-res {
+    background: linear-gradient(135deg, #eff6ff, #f5f3ff);
+    border: 1px solid #c7d2fe;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  /* Homologue cards */
+  .homo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .homo-card {
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 10px;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .homo-card:hover { border-color: var(--primary); }
+  .homo-q { font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+  .homo-hint { font-size: 11.5px; color: var(--primary); }
+  .homo-a { display: none; margin-top: 6px; font-size: 12px; padding-top: 6px; border-top: 1px dashed var(--line); }
+  .homo-card.open .homo-a { display: block; }
+  .homo-card.open .homo-hint { display: none; }
+
+  .hotspot { cursor: pointer; }
+  .peak-bar { cursor: pointer; }
+
+  table.mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.3px;
+    margin-top: 6px;
+  }
+  table.mini-table th, table.mini-table td {
+    border: 1px solid var(--line);
+    padding: 7px 6px;
+    text-align: left;
+    vertical-align: top;
+  }
+  table.mini-table th { background: #f1f5f9; font-weight: 700; color: #0f172a; }
+
+  .exam-q {
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+  .exam-stem { font-size: 13.3px; color: #0f172a; margin-bottom: 8px; }
+  .fix-btn {
+    border: none;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .exam-ans {
+    display: none;
+    margin-top: 10px;
+    background: #f8fafc;
+    border-radius: 9px;
+    padding: 10px 11px;
+    font-size: 12.6px;
+    border-left: 3px solid var(--green);
+  }
+  .exam-ans.show { display: block; }
+
+  .red-list { display: flex; flex-direction: column; gap: 8px; }
+  .red-item {
+    background: #fff;
+    border: 1px solid #fecaca;
+    border-left: 4px solid var(--red);
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-size: 12.8px;
+  }
+  .red-item b { color: #991b1b; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-badge">高考一轮复习 · 有机化学第一章（下）</div>
+    <h1>空间结构、同系物与同分异构体</h1>
+    <p>可拖拽3D球棍模型与单键旋转 · 键线式补氢与手性碳找茬 · 不饱和度速算与同分异构体氢谱联动</p>
+  </div>
+
+  <div class="nav-bar" role="tablist">
+    <button class="nav-btn active" onclick="switchTab(0, this)">① 3D空间与共面</button>
+    <button class="nav-btn" onclick="switchTab(1, this)">② 键线式与手性碳</button>
+    <button class="nav-btn" onclick="switchTab(2, this)">③ 同系物与异构体</button>
+    <button class="nav-btn" onclick="switchTab(3, this)">④ 典例与避坑</button>
+  </div>
+
+  <!-- ==================== TAB 1: 3D 空间结构与共线共面 ==================== -->
+  <section id="tab-0" class="tab-panel active">
+    <div class="card">
+      <div class="card-title"><span class="tag">可拖拽3D</span> 四大母体构型 + 单键旋转动态演示</div>
+      <div class="plain-box">
+        判断共线共面的唯一秘诀：<b>单键可自由旋转，双键/三键/苯环卡死不能转！</b><br>
+        手指按住下方黑色画布可 <b>360° 自由旋转</b> 3D 分子模型。
+      </div>
+
+      <div class="pill-row">
+        <button class="pill blue active" onclick="select3D('ch4', this)">甲烷(四面体)</button>
+        <button class="pill blue" onclick="select3D('c2h4', this)">乙烯(平面)</button>
+        <button class="pill blue" onclick="select3D('c2h2', this)">乙炔(直线)</button>
+        <button class="pill blue" onclick="select3D('c6h6', this)">苯(正六边形)</button>
+        <button class="pill blue" onclick="select3D('pms', this)">🔥 对甲基苯乙烯(单键旋转)</button>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="molCanvas"></canvas>
+        <div class="canvas-hud">
+          <span class="hud-pill" id="hudName">甲烷 CH₄ · 正四面体</span>
+          <span class="hud-pill" id="hudCount">最多共面：3 原子</span>
+        </div>
+      </div>
+
+      <!-- 单键旋转专属控制面板（仅对甲基苯乙烯显示） -->
+      <div class="slider-panel" id="rotPanel" style="display:none;">
+        <div style="font-weight:700; color:#1e40af; margin-bottom:4px;">
+          🎯 拖动滑块旋转单键，体会“一定共面(12)”与“最多共面(17)”的区别：
+        </div>
+        <div class="slider-row">
+          <label>乙烯基旋转角</label>
+          <input type="range" id="rotVinyl" min="0" max="90" value="55" oninput="updateRot()" />
+          <span class="slider-val" id="rotVinylVal">55°</span>
+        </div>
+        <div class="slider-row">
+          <label>甲基旋转角</label>
+          <input type="range" id="rotMethyl" min="0" max="60" value="35" oninput="updateRot()" />
+          <span class="slider-val" id="rotMethylVal">35°</span>
+        </div>
+        <div class="btn-row" style="margin-top:6px;">
+          <button class="btn btn-primary" onclick="snapMaxCoplanar()">一键旋到“最多共面(17原子)”</button>
+          <button class="btn btn-ghost" onclick="resetRot()">打乱角度(仅12原子共面)</button>
+        </div>
+      </div>
+
+      <div class="legend" style="margin-bottom:8px;">
+        <span><i class="dot" style="background:#38bdf8"></i>碳原子 C</span>
+        <span><i class="dot" style="background:#f8fafc;border:1px solid #94a3b8"></i>氢原子 H</span>
+        <span><i class="dot" style="background:#22c55e"></i>当前在苯环基准面内（绿圈高亮）</span>
+      </div>
+
+      <div id="mol3DDesc" class="plain-box" style="margin-bottom:0;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="tag amber">速查表</span> 四大母体空间构型核心数据</div>
+      <table class="mini-table">
+        <thead>
+          <tr><th>母体分子</th><th>空间构型</th><th>键角</th><th>共面/共线结论</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>甲烷 CH₄</b></td><td>正四面体</td><td>109°28'</td><td>最多 <b>3</b> 原子共面（饱和碳最多连2个原子入面）</td></tr>
+          <tr><td><b>乙烯 C₂H₄</b></td><td>平面形</td><td>≈120°</td><td><b>6</b> 原子全部共面（双键锁死）</td></tr>
+          <tr><td><b>乙炔 C₂H₂</b></td><td>直线形</td><td>180°</td><td><b>4</b> 原子全部共线（三键锁死）</td></tr>
+          <tr><td><b>苯 C₆H₆</b></td><td>平面正六边形</td><td>120°</td><td><b>12</b> 原子全部共面；对角线 <b>4</b> 原子共线</td></tr>
+        </tbody>
+      </table>
+      <div class="warn-box">
+        <b>秒杀规律：</b>只要分子里出现 <b>-CH₃、-CH₂-、-CH&lt;</b>（饱和碳，sp³杂化），整个分子的<b>所有原子一定不可能全部共面</b>！
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: 键线式换算与手性碳找茬 ==================== -->
+  <section id="tab-1" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span class="tag">互动补氢</span> 键线式 ⇄ 结构简式 一键透视</div>
+      <div class="plain-box">
+        键线式只画骨架，<b>拐点和端点都是碳</b>，氢原子全部隐身。<br>
+        <b>点击下方键线式中的任意蓝色圆点（碳原子）</b>，立刻算出它还藏着几个 H（规则：<b>隐含 H 数 = 4 − 已连键数</b>）。
+      </div>
+
+      <div class="pill-row">
+        <button class="pill blue active" onclick="setSkeletalMode('line', this)">键线式（点击节点补氢）</button>
+        <button class="pill blue" onclick="setSkeletalMode('full', this)">展开结构简式对照</button>
+      </div>
+
+      <div class="stage">
+        <div style="font-size:13px; font-weight:700; color:#0f172a; margin-bottom:4px;">
+          示例：异戊二烯（2-甲基-1,3-丁二烯）　分子式：<span style="color:var(--primary)">C₅H₈</span>
+        </div>
+        <svg id="skelSvg" viewBox="0 0 600 185" aria-label="异戊二烯键线式补氢交互图"></svg>
+        <div id="skelReadout" class="tip-box" style="text-align:left; margin-top:6px;">
+          👆 点击图中任意一个碳节点（C1~C5），看看它连了几根键、藏了几个 H！
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="tag green">图上找茬</span> 手性碳（*C）点选挑战</div>
+      <div class="plain-box">
+        <b>手性碳判定铁律：</b>必须是<b>饱和碳</b>（连 4 根单键），且所连的 <b>4 个原子或原子团互不相同</b>！<br>
+        双键碳、三键碳、苯环碳、-CH₃、-CH₂- 直接一秒排除！
+      </div>
+      <div style="font-size:13.3px; font-weight:700; color:#0f172a; margin-bottom:7px;">
+        请在下方【苏氨酸】分子图中，点击选中所有的<b>手性碳原子</b>，再点“提交判分”：
+      </div>
+      <div class="stage">
+        <!-- 苏氨酸: CH3(C4) - CH(OH)(C3) - CH(NH2)(C2) - COOH(C1) -->
+        <svg id="chiralSvg" viewBox="0 0 600 220" aria-label="苏氨酸手性碳点选找茬">
+          <!-- Main C-C-C-C bonds -->
+          <line x1="95" y1="110" x2="215" y2="110" stroke="#334155" stroke-width="3"/>
+          <line x1="215" y1="110" x2="345" y2="110" stroke="#334155" stroke-width="3"/>
+          <line x1="345" y1="110" x2="470" y2="110" stroke="#334155" stroke-width="3"/>
+          <!-- Substituents on C3 (215,110) -->
+          <line x1="215" y1="110" x2="215" y2="50" stroke="#dc2626" stroke-width="2.6"/>
+          <text x="215" y="38" text-anchor="middle" fill="#dc2626" font-size="15" font-weight="800">OH</text>
+          <line x1="215" y1="110" x2="215" y2="165" stroke="#64748b" stroke-width="2.2"/>
+          <text x="215" y="184" text-anchor="middle" fill="#475569" font-size="14" font-weight="700">H</text>
+
+          <!-- Substituents on C2 (345,110) -->
+          <line x1="345" y1="110" x2="345" y2="50" stroke="#2563eb" stroke-width="2.6"/>
+          <text x="345" y="38" text-anchor="middle" fill="#2563eb" font-size="15" font-weight="800">NH₂</text>
+          <line x1="345" y1="110" x2="345" y2="165" stroke="#64748b" stroke-width="2.2"/>
+          <text x="345" y="184" text-anchor="middle" fill="#475569" font-size="14" font-weight="700">H</text>
+
+          <!-- Substituents on C1 (470,110): =O and -OH -->
+          <line x1="466" y1="110" x2="466" y2="52" stroke="#dc2626" stroke-width="2.5"/>
+          <line x1="474" y1="110" x2="474" y2="52" stroke="#dc2626" stroke-width="2.5"/>
+          <text x="470" y="38" text-anchor="middle" fill="#dc2626" font-size="15" font-weight="800">O</text>
+          <line x1="470" y1="110" x2="530" y2="110" stroke="#dc2626" stroke-width="2.6"/>
+          <text x="556" y="116" text-anchor="middle" fill="#dc2626" font-size="15" font-weight="800">OH</text>
+
+          <!-- Clickable Carbon Nodes -->
+          <g class="hotspot" data-cid="c4" onclick="toggleChiral('c4')">
+            <circle cx="95" cy="110" r="24" fill="#fff" stroke="#94a3b8" stroke-width="2.2"/>
+            <text x="95" y="115" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">CH₃</text>
+            <text x="95" y="152" text-anchor="middle" fill="#64748b" font-size="11">C4</text>
+          </g>
+          <g class="hotspot" data-cid="c3" onclick="toggleChiral('c3')">
+            <circle cx="215" cy="110" r="22" fill="#fff" stroke="#94a3b8" stroke-width="2.2"/>
+            <text x="215" y="115" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="800">C</text>
+            <text x="246" y="132" text-anchor="middle" fill="#64748b" font-size="11">C3</text>
+          </g>
+          <g class="hotspot" data-cid="c2" onclick="toggleChiral('c2')">
+            <circle cx="345" cy="110" r="22" fill="#fff" stroke="#94a3b8" stroke-width="2.2"/>
+            <text x="345" y="115" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="800">C</text>
+            <text x="376" y="132" text-anchor="middle" fill="#64748b" font-size="11">C2</text>
+          </g>
+          <g class="hotspot" data-cid="c1" onclick="toggleChiral('c1')">
+            <circle cx="470" cy="110" r="22" fill="#fff" stroke="#94a3b8" stroke-width="2.2"/>
+            <text x="470" y="115" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="800">C</text>
+            <text x="470" y="150" text-anchor="middle" fill="#64748b" font-size="11">C1</text>
+          </g>
+        </svg>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="gradeChiral()">提交判分</button>
+        <button class="btn btn-ghost" onclick="resetChiral()">清空重选</button>
+      </div>
+      <div id="chiralFeedback" style="margin-top:8px;"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: 同系物、不饱和度与同分异构体 ==================== -->
+  <section id="tab-2" class="tab-panel">
+    <!-- 不饱和度计算器 -->
+    <div class="card">
+      <div class="card-title"><span class="tag purple">做题第一步</span> 不饱和度 Ω 交互速算器</div>
+      <div class="plain-box">
+        公式：<b>Ω = C + 1 − (H + X − N) ÷ 2</b>（注意：<b>氧原子 O、硫原子 S 直接忽略不算！</b>）
+      </div>
+      <div class="omega-grid">
+        <div class="omega-cell">
+          <div class="el">碳 C</div>
+          <div class="omega-ctrl"><button onclick="chgEl('C',-1)">-</button><span id="valC">7</span><button onclick="chgEl('C',1)">+</button></div>
+        </div>
+        <div class="omega-cell">
+          <div class="el">氢 H</div>
+          <div class="omega-ctrl"><button onclick="chgEl('H',-1)">-</button><span id="valH">8</span><button onclick="chgEl('H',1)">+</button></div>
+        </div>
+        <div class="omega-cell">
+          <div class="el">氧 O</div>
+          <div class="omega-ctrl"><button onclick="chgEl('O',-1)">-</button><span id="valO">1</span><button onclick="chgEl('O',1)">+</button></div>
+        </div>
+        <div class="omega-cell">
+          <div class="el">卤 X</div>
+          <div class="omega-ctrl"><button onclick="chgEl('X',-1)">-</button><span id="valX">0</span><button onclick="chgEl('X',1)">+</button></div>
+        </div>
+        <div class="omega-cell">
+          <div class="el">氮 N</div>
+          <div class="omega-ctrl"><button onclick="chgEl('N',-1)">-</button><span id="valN">0</span><button onclick="chgEl('N',1)">+</button></div>
+        </div>
+      </div>
+      <div class="omega-res" id="omegaOut"></div>
+    </div>
+
+    <!-- 同系物 4 组翻牌辨析 -->
+    <div class="card">
+      <div class="card-title"><span class="tag amber">易混快判</span> 同系物 4 组翻牌测试</div>
+      <div style="font-size:12.5px; color:var(--muted); margin-bottom:8px;">
+        必须同时满足：<b>① 结构相似（官能团种类、数目完全相同）</b> + <b>② 相差 n 个 CH₂</b>。点击卡片翻牌：
+      </div>
+      <div class="homo-grid">
+        <div class="homo-card" onclick="this.classList.toggle('open')">
+          <div class="homo-q">乙烯 (C₂H₄) vs 环丙烷 (C₃H₆)</div>
+          <div class="homo-hint">点击看判定 →</div>
+          <div class="homo-a"><b style="color:var(--red)">❌ 不是同系物</b><br>一个含碳碳双键，一个是脂环，结构不相似！</div>
+        </div>
+        <div class="homo-card" onclick="this.classList.toggle('open')">
+          <div class="homo-q">苯酚 vs 苯甲醇</div>
+          <div class="homo-hint">点击看判定 →</div>
+          <div class="homo-a"><b style="color:var(--red)">❌ 不是同系物</b><br>分别是酚类和醇类，官能团类别不同！</div>
+        </div>
+        <div class="homo-card" onclick="this.classList.toggle('open')">
+          <div class="homo-q">乙醇 vs 乙二醇</div>
+          <div class="homo-hint">点击看判定 →</div>
+          <div class="homo-a"><b style="color:var(--red)">❌ 不是同系物</b><br>羟基数目不同（1个 vs 2个），分子组成也不是差 n 个 CH₂！</div>
+        </div>
+        <div class="homo-card" onclick="this.classList.toggle('open')">
+          <div class="homo-q">甲烷 vs 新戊烷</div>
+          <div class="homo-hint">点击看判定 →</div>
+          <div class="homo-a"><b style="color:var(--green)">✅ 互为同系物</b><br>都是链状烷烃，分子式相差 4 个 CH₂！</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 同分异构体枚举器 + 模拟 1H-NMR 联动 -->
+    <div class="card">
+      <div class="card-title"><span class="tag green">核心联动</span> 同分异构体枚举 + 模拟 ¹H-NMR 氢谱</div>
+      <div class="pill-row">
+        <button class="pill active" onclick="selectIsoTopic(0, this)">① 碳链异构：C₅H₁₂ (3种)</button>
+        <button class="pill" onclick="selectIsoTopic(1, this)">② 酯类异构：C₄H₈O₂ (4种)</button>
+        <button class="pill" onclick="selectIsoTopic(2, this)">③ 顺反异构：2-丁烯</button>
+      </div>
+
+      <!-- 枚举与氢谱联动区 -->
+      <div id="isoEnumZone">
+        <div class="pill-row" id="isoItemPills"></div>
+        <div class="stage">
+          <div id="isoTitleBar" style="font-size:13.5px; font-weight:700; color:#0f172a; margin-bottom:4px;"></div>
+          <svg id="isoMolSvg" viewBox="0 0 600 130"></svg>
+        </div>
+        <div class="stage">
+          <div style="font-size:12px; font-weight:700; color:#5b21b6; margin-bottom:4px;">
+            模拟 ¹H-NMR 吸收峰（点击任意峰柱，反高亮分子中对应的等效氢！）
+          </div>
+          <svg id="isoNmrSvg" viewBox="0 0 600 145"></svg>
+          <div id="isoNmrDesc" style="font-size:12.5px; color:#334155; margin-top:4px; min-height:20px;"></div>
+        </div>
+      </div>
+
+      <!-- 顺反异构专属区 -->
+      <div id="cisTransZone" style="display:none;">
+        <div class="stage">
+          <svg viewBox="0 0 600 205" aria-label="顺-2-丁烯与反-2-丁烯120度键角对比">
+            <!-- Left: 顺-2-丁烯 -->
+            <rect x="12" y="10" width="278" height="185" rx="12" fill="#eff6ff" stroke="#93c5fd"/>
+            <text x="151" y="34" text-anchor="middle" fill="#1e40af" font-size="14" font-weight="800">顺-2-丁烯（同侧）</text>
+            <!-- C=C -->
+            <line x1="115" y1="106" x2="187" y2="106" stroke="#334155" stroke-width="3.2"/>
+            <line x1="115" y1="114" x2="187" y2="114" stroke="#334155" stroke-width="3.2"/>
+            <text x="105" y="115" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="800">C</text>
+            <text x="197" y="115" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="800">C</text>
+            <!-- Top CH3s (120 deg) -->
+            <line x1="98" y1="100" x2="72" y2="66" stroke="#dc2626" stroke-width="2.8"/>
+            <text x="58" y="60" text-anchor="middle" fill="#dc2626" font-size="14" font-weight="800">CH₃</text>
+            <line x1="204" y1="100" x2="230" y2="66" stroke="#dc2626" stroke-width="2.8"/>
+            <text x="244" y="60" text-anchor="middle" fill="#dc2626" font-size="14" font-weight="800">CH₃</text>
+            <!-- Bottom Hs -->
+            <line x1="98" y1="120" x2="72" y2="152" stroke="#64748b" stroke-width="2.2"/>
+            <text x="64" y="168" text-anchor="middle" fill="#475569" font-size="14" font-weight="700">H</text>
+            <line x1="204" y1="120" x2="230" y2="152" stroke="#64748b" stroke-width="2.2"/>
+            <text x="238" y="168" text-anchor="middle" fill="#475569" font-size="14" font-weight="700">H</text>
+            <text x="151" y="184" text-anchor="middle" fill="#1d4ed8" font-size="11.5">两个 -CH₃ 在双键同一侧</text>
+
+            <!-- Right: 反-2-丁烯 -->
+            <rect x="310" y="10" width="278" height="185" rx="12" fill="#ecfdf5" stroke="#6ee7b7"/>
+            <text x="449" y="34" text-anchor="middle" fill="#065f46" font-size="14" font-weight="800">反-2-丁烯（异侧）</text>
+            <line x1="413" y1="106" x2="485" y2="106" stroke="#334155" stroke-width="3.2"/>
+            <line x1="413" y1="114" x2="485" y2="114" stroke="#334155" stroke-width="3.2"/>
+            <text x="403" y="115" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="800">C</text>
+            <text x="495" y="115" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="800">C</text>
+            <!-- Left top CH3, right bottom CH3 -->
+            <line x1="396" y1="100" x2="370" y2="66" stroke="#dc2626" stroke-width="2.8"/>
+            <text x="356" y="60" text-anchor="middle" fill="#dc2626" font-size="14" font-weight="800">CH₃</text>
+            <line x1="502" y1="120" x2="528" y2="152" stroke="#dc2626" stroke-width="2.8"/>
+            <text x="546" y="168" text-anchor="middle" fill="#dc2626" font-size="14" font-weight="800">CH₃</text>
+            <!-- Left bottom H, right top H -->
+            <line x1="396" y1="120" x2="370" y2="152" stroke="#64748b" stroke-width="2.2"/>
+            <text x="362" y="168" text-anchor="middle" fill="#475569" font-size="14" font-weight="700">H</text>
+            <line x1="502" y1="100" x2="528" y2="66" stroke="#64748b" stroke-width="2.2"/>
+            <text x="536" y="60" text-anchor="middle" fill="#475569" font-size="14" font-weight="700">H</text>
+            <text x="449" y="184" text-anchor="middle" fill="#047857" font-size="11.5">两个 -CH₃ 在双键两侧</text>
+          </svg>
+        </div>
+        <div class="tip-box">
+          <b>存在顺反异构的充要条件：</b>碳碳双键两端的<b>每一个碳原子</b>，所连的两个基团必须互不相同（a ≠ b 且 c ≠ d）。像 1-丁烯（CH₂=CH-CH₂CH₃）左端连了两个相同的 H，因此<b>不存在顺反异构</b>！
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: 高考典例与避坑速查卡 ==================== -->
+  <section id="tab-3" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span class="tag green">高考典例</span> 2道母题实战通关</div>
+
+      <div class="exam-q">
+        <div class="exam-stem">
+          <b>【母题 1 · 共面与手性碳综合】</b>关于有机物 CH₃-CH(OH)-CH=CH-C₆H₅（1-苯基-1-丁烯-3-醇），下列说法正确的是（　　）<br>
+          A. 分子式为 C₁₀H₁₀O<br>
+          B. 分子中所有碳原子一定共平面<br>
+          C. 分子中最多有 1 个手性碳原子<br>
+          D. 该分子不存在顺反异构
+        </div>
+        <button class="fix-btn" onclick="toggleExam(this)">展开答案与逐行解析</button>
+        <div class="exam-ans">
+          <b>【答案】C</b><br>
+          <b>【逐行解析】</b><br>
+          A 错：算不饱和度 Ω = 4(苯环) + 1(双键) = 5。10 个碳饱和氢为 22，减去 2×5 = 10 得 12 个 H → 分子式应为 <b>C₁₀H₁₂O</b>。<br>
+          B 错：3号碳 `-CH(OH)-` 是饱和碳，连有 4 个基团（正四面体），甲基碳和双键碳可以通过单键旋转做到“<b>最多</b>共面”，但绝不是“<b>一定</b>共面”！<br>
+          C 对：逐一检查 10 个碳，只有 3 号碳 `-CH(OH)-` 连接 `-CH₃`、`-OH`、`-H`、`-CH=CH-C₆H₅` 四个完全不同的基团，是唯一的手性碳原子。<br>
+          D 错：双键左端连 `-H` 和 `-CH(OH)CH₃`，右端连 `-H` 和 `-C₆H₅`，两端各自不同，<b>存在顺反异构</b>！
+        </div>
+      </div>
+
+      <div class="exam-q">
+        <div class="exam-stem">
+          <b>【母题 2 · 限定条件芳香族同分异构体计数】</b>分子式为 C₈H₈O₂ 的芳香族化合物，能与 NaHCO₃ 溶液反应放出 CO₂ 气体，符合条件的同分异构体共有多少种？（不含立体异构）
+        </div>
+        <button class="fix-btn" onclick="toggleExam(this)">展开答案与逐行解析</button>
+        <div class="exam-ans">
+          <b>【答案】4 种</b><br>
+          <b>【逐行解析】</b><br>
+          ① 算不饱和度：Ω = 8 + 1 − 8÷2 = 5。<br>
+          ② 翻译限定条件：<br>
+          “芳香族” → 含 1 个苯环（占 6C，Ω = 4）；<br>
+          “与 NaHCO₃ 放 CO₂” → 必含 1 个羧基 `-COOH`（占 1C、2O，Ω = 1）。<br>
+          ③ 盘点剩余碎片：总碳 8 − 6(苯环) − 1(羧基) = <b>还剩 1 个饱和碳（-CH₂- 或 -CH₃）</b>。<br>
+          ④ 分类拼装（苯环上排布）：<br>
+          • <b>1 个取代基</b>：`-CH₂COOH`（苯乙酸）→ <b>1 种</b>；<br>
+          • <b>2 个取代基</b>：`-CH₃` 和 `-COOH` 在苯环上有邻、间、对 3 种位置 → <b>3 种</b>。<br>
+          合计：1 + 3 = <b>4 种</b>！
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="tag red">截图收藏</span> 终极一轮避坑红线速查卡</div>
+      <div class="red-list">
+        <div class="red-item"><b>红线 1 · 共面审题盯死两词：</b>分清“<b>一定</b>共面”还是“<b>最多</b>共面”、分清问的是“<b>碳原子</b>”还是“<b>所有原子</b>”。出现饱和碳（-CH₃/-CH₂-），所有原子绝不可能全部共面！</div>
+        <div class="red-item"><b>红线 2 · 键线式防漏氢：</b>先算不饱和度 Ω 再用 `H = 2C + 2 - 2Ω` 反验总氢数，比一个个数拐点快 3 倍且零失误！</div>
+        <div class="red-item"><b>红线 3 · 手性碳一秒排除法：</b>只看连 4 根单键的饱和碳；双键碳、三键碳、苯环碳、-CH₃、-CH₂- 统统不是手性碳。</div>
+        <div class="red-item"><b>红线 4 · 苯环多取代计数口诀：</b>二取代 3 种（邻间对）；三取代：<b>三同 3 种</b>（连偏均），<b>两同一异 6 种</b>（定二移一），<b>三全异 10 种</b>。</div>
+        <div class="red-item"><b>红线 5 · 酯类同分异构体防漏：</b>千万别忘<b>甲酸酯（HCOO-R）</b>！它不仅属于酯类，还自带醛基结构，能发生银镜反应！</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+// ========== 0. Tab Switch ==========
+function switchTab(idx, btn) {
+  document.querySelectorAll('.tab-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (idx === 0) resizeCanvas();
+}
+
+// ========== 1. Pure Canvas 3D Molecule Renderer ==========
+const canvas = document.getElementById('molCanvas');
+const ctx = canvas.getContext('2d');
+let cur3DKey = 'ch4';
+let rotX = 0.35, rotY = 0.55;
+let isDrag = false, lastX = 0, lastY = 0;
+let vinylAngle = 55, methylAngle = 35;
+
+function resizeCanvas() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw3D();
+}
+window.addEventListener('resize', resizeCanvas);
+
+function build3DMol(key) {
+  const atoms = []; // {x,y,z,el,inPlane}
+  const bonds = []; // [i,j,order]
+  if (key === 'ch4') {
+    const a = 1.05;
+    atoms.push({x:0,y:0,z:0,el:'C',inPlane:true});
+    atoms.push({x:a,y:a,z:a,el:'H',inPlane:true});
+    atoms.push({x:a,y:-a,z:-a,el:'H',inPlane:true});
+    atoms.push({x:-a,y:a,z:-a,el:'H',inPlane:false});
+    atoms.push({x:-a,y:-a,z:a,el:'H',inPlane:false});
+    bonds.push([0,1,1],[0,2,1],[0,3,1],[0,4,1]);
+  } else if (key === 'c2h4') {
+    atoms.push({x:-0.75,y:0,z:0,el:'C',inPlane:true});
+    atoms.push({x:0.75,y:0,z:0,el:'C',inPlane:true});
+    atoms.push({x:-1.55,y:0.95,z:0,el:'H',inPlane:true});
+    atoms.push({x:-1.55,y:-0.95,z:0,el:'H',inPlane:true});
+    atoms.push({x:1.55,y:0.95,z:0,el:'H',inPlane:true});
+    atoms.push({x:1.55,y:-0.95,z:0,el:'H',inPlane:true});
+    bonds.push([0,1,2],[0,2,1],[0,3,1],[1,4,1],[1,5,1]);
+  } else if (key === 'c2h2') {
+    atoms.push({x:-0.65,y:0,z:0,el:'C',inPlane:true});
+    atoms.push({x:0.65,y:0,z:0,el:'C',inPlane:true});
+    atoms.push({x:-1.75,y:0,z:0,el:'H',inPlane:true});
+    atoms.push({x:1.75,y:0,z:0,el:'H',inPlane:true});
+    bonds.push([0,1,3],[0,2,1],[1,3,1]);
+  } else if (key === 'c6h6') {
+    const rC = 1.25, rH = 2.15;
+    for (let i = 0; i < 6; i++) {
+      const ang = i * Math.PI / 3;
+      atoms.push({x:rC*Math.cos(ang), y:rC*Math.sin(ang), z:0, el:'C', inPlane:true});
+    }
+    for (let i = 0; i < 6; i++) {
+      const ang = i * Math.PI / 3;
+      atoms.push({x:rH*Math.cos(ang), y:rH*Math.sin(ang), z:0, el:'H', inPlane:true});
+      bonds.push([i, (i+1)%6, i%2===0?2:1]);
+      bonds.push([i, i+6, 1]);
+    }
+  } else if (key === 'pms') {
+    // 对甲基苯乙烯: CH3 - C6H4 - CH=CH2
+    // Benzene ring in z=0 plane, C1 at (+1.1, 0, 0), C4 at (-1.1, 0, 0)
+    const rC = 1.05, rH = 1.8;
+    for (let i = 0; i < 6; i++) {
+      const ang = i * Math.PI / 3;
+      atoms.push({x:rC*Math.cos(ang), y:rC*Math.sin(ang), z:0, el:'C', inPlane:true});
+    }
+    for (let i = 0; i < 6; i++) bonds.push([i, (i+1)%6, i%2===0?2:1]);
+    // 4 ring H on i=1,2,4,5
+    [1,2,4,5].forEach(i => {
+      const ang = i * Math.PI / 3;
+      const idx = atoms.length;
+      atoms.push({x:rH*Math.cos(ang), y:rH*Math.sin(ang), z:0, el:'H', inPlane:true});
+      bonds.push([i, idx, 1]);
+    });
+    // Vinyl group on C0 (+1.05, 0, 0)
+    const cAlphaIdx = atoms.length;
+    const ax = 2.15, ay = 0, az = 0;
+    atoms.push({x:ax, y:ay, z:az, el:'C', inPlane:true});
+    bonds.push([0, cAlphaIdx, 1]);
+
+    const tv = vinylAngle * Math.PI / 180;
+    const vIn = Math.abs(vinylAngle) < 4;
+    // Rotate vinyl substituents around x-axis by tv
+    function rotAroundX(dx, dy, dz, theta) {
+      return {
+        x: ax + dx,
+        y: ay + dy * Math.cos(theta) - dz * Math.sin(theta),
+        z: az + dy * Math.sin(theta) + dz * Math.cos(theta)
+      };
+    }
+    const cBetaPos = rotAroundX(0.62, 0.92, 0, tv);
+    const hAlphaPos = rotAroundX(0.42, -0.78, 0, tv);
+    const hBeta1Pos = rotAroundX(1.52, 0.92, 0, tv);
+    const hBeta2Pos = rotAroundX(0.18, 1.72, 0, tv);
+
+    const cBetaIdx = atoms.length; atoms.push({...cBetaPos, el:'C', inPlane:vIn});
+    const hAlphaIdx = atoms.length; atoms.push({...hAlphaPos, el:'H', inPlane:vIn});
+    const hBeta1Idx = atoms.length; atoms.push({...hBeta1Pos, el:'H', inPlane:vIn});
+    const hBeta2Idx = atoms.length; atoms.push({...hBeta2Pos, el:'H', inPlane:vIn});
+    bonds.push([cAlphaIdx, cBetaIdx, 2], [cAlphaIdx, hAlphaIdx, 1], [cBetaIdx, hBeta1Idx, 1], [cBetaIdx, hBeta2Idx, 1]);
+
+    // Methyl group on C3 (-1.05, 0, 0)
+    const cMetIdx = atoms.length;
+    const mx = -2.15;
+    atoms.push({x:mx, y:0, z:0, el:'C', inPlane:true});
+    bonds.push([3, cMetIdx, 1]);
+
+    const tm = methylAngle * Math.PI / 180;
+    for (let k = 0; k < 3; k++) {
+      const phi = tm + k * (2 * Math.PI / 3);
+      const hy = 0.78 * Math.cos(phi);
+      const hz = 0.78 * Math.sin(phi);
+      const inP = Math.abs(hz) < 0.08;
+      const hi = atoms.length;
+      atoms.push({x: mx - 0.35, y: hy, z: hz, el:'H', inPlane:inP});
+      bonds.push([cMetIdx, hi, 1]);
+    }
+  }
+  return { atoms, bonds };
+}
+
+function project(p, w, h, scale) {
+  // Rotate Y then X
+  const cy = Math.cos(rotY), sy = Math.sin(rotY);
+  const cx = Math.cos(rotX), sx = Math.sin(rotX);
+  const x1 = p.x * cy - p.z * sy;
+  const z1 = p.x * sy + p.z * cy;
+  const y2 = p.y * cx - z1 * sx;
+  const z2 = p.y * sx + z1 * cx;
+  const fov = 7.5;
+  const factor = fov / (fov - z2 * 0.45);
+  return { x: w/2 + x1 * scale * factor, y: h/2 - y2 * scale * factor, z: z2, factor };
+}
+
+function draw3D() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const w = rect.width, h = rect.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const { atoms, bonds } = build3DMol(cur3DKey);
+  const scale = cur3DKey === 'pms' ? Math.min(w, h) * 0.145 : Math.min(w, h) * 0.22;
+  const proj = atoms.map(a => ({ ...a, ...project(a, w, h, scale) }));
+
+  // Update HUD coplanar count for pms
+  if (cur3DKey === 'pms') {
+    const cnt = atoms.filter(a => a.inPlane).length;
+    document.getElementById('hudCount').textContent = `当前在苯环面内：${cnt} / 19 原子`;
+  }
+
+  // Draw bonds
+  bonds.forEach(([i, j, order]) => {
+    const a = proj[i], b = proj[j];
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len, ny = dx / len;
+    ctx.strokeStyle = 'rgba(203, 213, 225, 0.85)';
+    ctx.lineCap = 'round';
+    if (order === 1) {
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    } else if (order === 2) {
+      ctx.lineWidth = 3;
+      [-3.2, 3.2].forEach(off => {
+        ctx.beginPath();
+        ctx.moveTo(a.x + nx*off, a.y + ny*off);
+        ctx.lineTo(b.x + nx*off, b.y + ny*off);
+        ctx.stroke();
+      });
+    } else {
+      ctx.lineWidth = 2.4;
+      [-4.8, 0, 4.8].forEach(off => {
+        ctx.beginPath();
+        ctx.moveTo(a.x + nx*off, a.y + ny*off);
+        ctx.lineTo(b.x + nx*off, b.y + ny*off);
+        ctx.stroke();
+      });
+    }
+  });
+
+  // Sort atoms back-to-front
+  const sorted = proj.map((p, idx) => ({ ...p, idx })).sort((a, b) => a.z - b.z);
+  sorted.forEach(a => {
+    const baseR = a.el === 'C' ? (cur3DKey === 'pms' ? 12 : 16) : (cur3DKey === 'pms' ? 8 : 11);
+    const r = baseR * a.factor;
+    if (cur3DKey === 'pms' && a.inPlane) {
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, r + 4, 0, Math.PI * 2);
+      ctx.strokeStyle = '#22c55e';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+    }
+    const grad = ctx.createRadialGradient(a.x - r*0.32, a.y - r*0.32, r*0.1, a.x, a.y, r);
+    if (a.el === 'C') {
+      grad.addColorStop(0, '#7dd3fc');
+      grad.addColorStop(1, '#0284c7');
+    } else {
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(1, '#cbd5e1');
+    }
+    ctx.beginPath();
+    ctx.arc(a.x, a.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.fillStyle = a.el === 'C' ? '#ffffff' : '#0f172a';
+    ctx.font = `bold ${Math.round(r * 0.95)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(a.el, a.x, a.y + 0.5);
+  });
+}
+
+// Pointer drag
+canvas.addEventListener('pointerdown', e => {
+  isDrag = true; lastX = e.clientX; lastY = e.clientY;
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', e => {
+  if (!isDrag) return;
+  const dx = e.clientX - lastX, dy = e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  rotY += dx * 0.012;
+  rotX += dy * 0.012;
+  draw3D();
+});
+canvas.addEventListener('pointerup', () => { isDrag = false; });
+
+const mol3DMeta = {
+  ch4: { name: '甲烷 CH₄ · 正四面体', cnt: '最多共面：3 原子', desc: '<b>甲烷（正四面体）：</b>任意 3 个原子确定一个平面，最多只有 3 个原子（1个C + 2个H）共面。只要看到饱和碳，就想到正四面体！' },
+  c2h4: { name: '乙烯 C₂H₄ · 平面形', cnt: '全部共面：6 原子', desc: '<b>乙烯（平面形）：</b>碳碳双键不能自由旋转，2个C + 4个H 共 6 个原子死死锁在同一个平面内！' },
+  c2h2: { name: '乙炔 C₂H₂ · 直线形', cnt: '全部共线：4 原子', desc: '<b>乙炔（直线形）：</b>键角 180°，2个C + 2个H 共 4 个原子全部在一条直线上（直线必在平面内）。' },
+  c6h6: { name: '苯 C₆H₆ · 平面正六边形', cnt: '全部共面：12 原子', desc: '<b>苯（平面正六边形）：</b>12 个原子全部共面，且处于对位的 4 个原子（H-C-C-H）在同一直线上！' },
+  pms: { name: '对甲基苯乙烯 C₉H₁₀', cnt: '当前在苯环面内：12 / 19 原子', desc: '<b>高考压轴母题模型：</b>苯环 6C + 4H + 甲基C + 乙烯α-C = <b>12 个原子一定共面</b>；旋转两个单键后，乙烯基4原子 + 甲基1个H 可转入平面 → <b>最多 17 个原子共面</b>（永远有 2 个甲基H转不进来）！' }
+};
+
+function select3D(key, btn) {
+  cur3DKey = key;
+  btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('hudName').textContent = mol3DMeta[key].name;
+  document.getElementById('hudCount').textContent = mol3DMeta[key].cnt;
+  document.getElementById('mol3DDesc').innerHTML = mol3DMeta[key].desc;
+  document.getElementById('rotPanel').style.display = key === 'pms' ? 'block' : 'none';
+  rotX = 0.25; rotY = key === 'pms' ? 0.35 : 0.55;
+  draw3D();
+}
+function updateRot() {
+  vinylAngle = +document.getElementById('rotVinyl').value;
+  methylAngle = +document.getElementById('rotMethyl').value;
+  document.getElementById('rotVinylVal').textContent = vinylAngle + '°';
+  document.getElementById('rotMethylVal').textContent = methylAngle + '°';
+  draw3D();
+}
+function snapMaxCoplanar() {
+  document.getElementById('rotVinyl').value = 0;
+  document.getElementById('rotMethyl').value = 0;
+  updateRot();
+}
+function resetRot() {
+  document.getElementById('rotVinyl').value = 55;
+  document.getElementById('rotMethyl').value = 35;
+  updateRot();
+}
+
+// ========== 2. Tab 2: Skeletal Formula & Chiral Carbon ==========
+let skelMode = 'line';
+const skelNodes = [
+  { id: 'C1', x: 115, y: 125, bonds: 2, h: 2, txt: 'CH₂', detail: 'C1（左下端点）：连了 1 根双键（算 2 根键）→ 隐含 4 − 2 = 2 个 H（即 =CH₂）' },
+  { id: 'C2', x: 225, y: 75,  bonds: 4, h: 0, txt: 'C',   detail: 'C2（上拐点）：连了 1 根双键 + 2 根单键 = 4 根键 → 隐含 4 − 4 = 0 个 H！' },
+  { id: 'C5', x: 225, y: 150, bonds: 1, h: 3, txt: 'CH₃', detail: 'C5（下方支链端点）：只连了 1 根单键 → 隐含 4 − 1 = 3 个 H（即 -CH₃）' },
+  { id: 'C3', x: 355, y: 125, bonds: 3, h: 1, txt: 'CH',  detail: 'C3（右下拐点）：连了 1 根单键 + 1 根双键 = 3 根键 → 隐含 4 − 3 = 1 个 H（即 -CH=）' },
+  { id: 'C4', x: 475, y: 75,  bonds: 2, h: 2, txt: 'CH₂', detail: 'C4（右上端点）：连了 1 根双键（算 2 根键）→ 隐含 4 − 2 = 2 个 H（即 =CH₂）' }
+];
+let activeSkel = null;
+
+function setSkeletalMode(mode, btn) {
+  skelMode = mode;
+  btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderSkelSvg();
+}
+function clickSkel(id) {
+  activeSkel = id;
+  const n = skelNodes.find(x => x.id === id);
+  document.getElementById('skelReadout').innerHTML = `<b>✅ ${n.detail}</b>`;
+  renderSkelSvg();
+}
+function renderSkelSvg() {
+  const svg = document.getElementById('skelSvg');
+  let h = '';
+  // C1=C2 double bond
+  h += `<line x1="112" y1="120" x2="222" y2="70" stroke="#334155" stroke-width="3.2"/>`;
+  h += `<line x1="118" y1="130" x2="228" y2="80" stroke="#334155" stroke-width="3.2"/>`;
+  // C2-C5 methyl
+  h += `<line x1="225" y1="75" x2="225" y2="150" stroke="#334155" stroke-width="3.2"/>`;
+  // C2-C3 single
+  h += `<line x1="225" y1="75" x2="355" y2="125" stroke="#334155" stroke-width="3.2"/>`;
+  // C3=C4 double
+  h += `<line x1="352" y1="120" x2="472" y2="70" stroke="#334155" stroke-width="3.2"/>`;
+  h += `<line x1="358" y1="130" x2="478" y2="80" stroke="#334155" stroke-width="3.2"/>`;
+
+  skelNodes.forEach(n => {
+    const lit = activeSkel === n.id;
+    if (skelMode === 'line') {
+      h += `<g style="cursor:pointer" onclick="clickSkel('${n.id}')">`;
+      h += `<circle cx="${n.x}" cy="${n.y}" r="${lit?16:12}" fill="${lit?'#dc2626':'#2563eb'}" opacity="${lit?0.95:0.85}" stroke="#fff" stroke-width="2.5"/>`;
+      h += `<text x="${n.x}" y="${n.y+4}" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">${n.id}</text>`;
+      if (lit) {
+        h += `<rect x="${n.x-28}" y="${n.y-42}" width="56" height="22" rx="6" fill="#0f172a"/>`;
+        h += `<text x="${n.x}" y="${n.y-27}" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">+${n.h} 个 H</text>`;
+      }
+      h += `</g>`;
+    } else {
+      h += `<g style="cursor:pointer" onclick="clickSkel('${n.id}')">`;
+      h += `<rect x="${n.x-25}" y="${n.y-16}" width="50" height="32" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>`;
+      h += `<text x="${n.x}" y="${n.y+5}" text-anchor="middle" fill="#1e3a8a" font-size="14" font-weight="800">${n.txt}</text>`;
+      h += `</g>`;
+    }
+  });
+  svg.innerHTML = h;
+}
+
+// Chiral carbon quiz
+const chiralAns = new Set(['c2', 'c3']);
+let chiralSel = new Set();
+function toggleChiral(cid) {
+  if (chiralSel.has(cid)) chiralSel.delete(cid);
+  else chiralSel.add(cid);
+  renderChiral(false);
+}
+function resetChiral() {
+  chiralSel.clear();
+  renderChiral(false);
+  document.getElementById('chiralFeedback').innerHTML = '';
+}
+function renderChiral(graded) {
+  document.querySelectorAll('#chiralSvg .hotspot').forEach(g => {
+    const id = g.getAttribute('data-cid');
+    const c = g.querySelector('circle');
+    const sel = chiralSel.has(id);
+    if (!graded) {
+      c.setAttribute('stroke', sel ? '#2563eb' : '#94a3b8');
+      c.setAttribute('stroke-width', sel ? '3.5' : '2.2');
+      c.setAttribute('fill', sel ? '#dbeafe' : '#fff');
+    } else {
+      const ok = chiralAns.has(id);
+      if (ok && sel) { c.setAttribute('stroke','#059669'); c.setAttribute('fill','#d1fae5'); }
+      else if (ok && !sel) { c.setAttribute('stroke','#d97706'); c.setAttribute('fill','#fef3c7'); }
+      else if (!ok && sel) { c.setAttribute('stroke','#dc2626'); c.setAttribute('fill','#fee2e2'); }
+      else { c.setAttribute('stroke','#cbd5e1'); c.setAttribute('fill','#fff'); }
+    }
+  });
+}
+function gradeChiral() {
+  renderChiral(true);
+  const ok = chiralSel.size === chiralAns.size && [...chiralAns].every(x => chiralSel.has(x));
+  const fb = document.getElementById('chiralFeedback');
+  const detail = '<b>C2</b> 连 -COOH、-NH₂、-H、-CH(OH)CH₃（4个全不同 → 手性碳）；<br><b>C3</b> 连 -CH₃、-OH、-H、-CH(NH₂)COOH（4个全不同 → 手性碳）；<br>C1 含双键、C4 连 3 个相同 H，都不是手性碳！';
+  fb.innerHTML = ok
+    ? `<div class="tip-box"><b>✅ 完全正确！共有 2 个手性碳（C2、C3）！</b><br>${detail}</div>`
+    : `<div class="warn-box"><b>❌ 有漏选或误选（绿=选对，橙=漏选，红=误选）</b><br>${detail}</div>`;
+}
+
+// ========== 3. Tab 3: Omega & Isomers + 1H-NMR ==========
+const elVals = { C: 7, H: 8, O: 1, X: 0, N: 0 };
+function chgEl(el, d) {
+  elVals[el] = Math.max(0, Math.min(20, elVals[el] + d));
+  if (el === 'C' && elVals.C < 1) elVals.C = 1;
+  document.getElementById('val' + el).textContent = elVals[el];
+  renderOmega();
+}
+function renderOmega() {
+  const { C, H, O, X, N } = elVals;
+  const omega = C + 1 - (H + X - N) / 2;
+  let hint = '';
+  if (omega < 0 || !Number.isInteger(omega)) {
+    hint = '<span style="color:var(--red)">⚠️ 当前氢原子数不符合碳四价奇偶规律（Ω 必须为非负整数），请调整 H/X/N。</span>';
+  } else if (omega === 0) {
+    hint = '饱和链状结构（无双键、无三键、无环，如烷烃、饱和醇/醚）。';
+  } else if (omega === 1) {
+    hint = '含 <b>1 个双键</b>（C=C 或 C=O）或 <b>1 个脂环</b>。';
+  } else if (omega === 2) {
+    hint = '含 <b>1 个三键</b>，或 2 个双键，或 1 环 + 1 双键。';
+  } else if (omega === 3) {
+    hint = '高度不饱和（多双键/三键/环组合）。';
+  } else {
+    hint = `<b>Ω = ${omega} ≥ 4 → 高考大概率含 1 个苯环（占 Ω=4）</b>，剩余不饱和度为 <b>${omega - 4}</b>！`;
+  }
+  const fStr = `C${C}` + (H?`H${H}`:'') + (O?`O${O===1?'':O}`:'') + (X?`X${X===1?'':X}`:'') + (N?`N${N===1?'':N}`:'');
+  document.getElementById('omegaOut').innerHTML =
+    `当前分子式：<b>${fStr}</b>　→　<b>Ω = ${C} + 1 − (${H}+${X}−${N})÷2 = <span style="color:var(--purple);font-size:15px;">${omega}</span></b><br>${hint}`;
+}
+
+// Isomer + 1H-NMR Data
+const isoTopics = [
+  [
+    {
+      name: '正戊烷', ratio: '3组峰 · 面积比 6:4:2 (3:2:1)',
+      nodes: [
+        { k:'a', lbl:'CH₃', x:90,  y:65, col:'#2563eb', cnt:6, desc:'a 组（两端对称 -CH₃）：共 6 个等效氢' },
+        { k:'b', lbl:'CH₂', x:195, y:65, col:'#059669', cnt:4, desc:'b 组（次端对称 -CH₂-）：共 4 个等效氢' },
+        { k:'c', lbl:'CH₂', x:300, y:65, col:'#dc2626', cnt:2, desc:'c 组（正中央 -CH₂-）：共 2 个等效氢' },
+        { k:'b', lbl:'CH₂', x:405, y:65, col:'#059669', cnt:4, same:true },
+        { k:'a', lbl:'CH₃', x:510, y:65, col:'#2563eb', cnt:6, same:true }
+      ],
+      bonds: [[0,1],[1,2],[2,3],[3,4]]
+    },
+    {
+      name: '异戊烷 (2-甲基丁烷)', ratio: '4组峰 · 面积比 6:1:2:3',
+      nodes: [
+        { k:'a', lbl:'CH₃', x:125, y:92, col:'#2563eb', cnt:6, desc:'a 组（连在同一 CH 上的 2 个 -CH₃）：6 个等效氢' },
+        { k:'b', lbl:'CH',  x:245, y:92, col:'#059669', cnt:1, desc:'b 组（叔碳 -CH-）：1 个等效氢' },
+        { k:'a', lbl:'CH₃', x:245, y:32, col:'#2563eb', cnt:6, same:true },
+        { k:'c', lbl:'CH₂', x:365, y:92, col:'#d97706', cnt:2, desc:'c 组（-CH₂-）：2 个等效氢' },
+        { k:'d', lbl:'CH₃', x:485, y:92, col:'#dc2626', cnt:3, desc:'d 组（右端 -CH₃）：3 个等效氢' }
+      ],
+      bonds: [[0,1],[1,2],[1,3],[3,4]]
+    },
+    {
+      name: '新戊烷 (2,2-二甲基丙烷)', ratio: '仅1组峰 · 12个氢全等效！',
+      nodes: [
+        { k:'C', lbl:'C',   x:300, y:65, col:'#64748b', cnt:0 },
+        { k:'a', lbl:'CH₃', x:180, y:65, col:'#7c3aed', cnt:12, desc:'a 组（4 个高度对称的 -CH₃）：12 个氢完全等效，只有 1 组峰！' },
+        { k:'a', lbl:'CH₃', x:420, y:65, col:'#7c3aed', cnt:12, same:true },
+        { k:'a', lbl:'CH₃', x:300, y:22, col:'#7c3aed', cnt:12, same:true },
+        { k:'a', lbl:'CH₃', x:300, y:108,col:'#7c3aed', cnt:12, same:true }
+      ],
+      bonds: [[0,1],[0,2],[0,3],[0,4]]
+    }
+  ],
+  [
+    {
+      name: '甲酸正丙酯', ratio: '4组峰 · 面积比 1:2:2:3',
+      nodes: [
+        { k:'a', lbl:'HCOO', x:105, y:65, col:'#dc2626', cnt:1, desc:'a 组（甲酸酯 HCOO-）：1 个醛基特征氢（能银镜！）' },
+        { k:'b', lbl:'CH₂',  x:235, y:65, col:'#059669', cnt:2, desc:'b 组（连氧 -CH₂-）：2 个等效氢' },
+        { k:'c', lbl:'CH₂',  x:365, y:65, col:'#d97706', cnt:2, desc:'c 组（中间 -CH₂-）：2 个等效氢' },
+        { k:'d', lbl:'CH₃',  x:495, y:65, col:'#2563eb', cnt:3, desc:'d 组（末端 -CH₃）：3 个等效氢' }
+      ],
+      bonds: [[0,1],[1,2],[2,3]]
+    },
+    {
+      name: '甲酸异丙酯', ratio: '3组峰 · 面积比 1:1:6',
+      nodes: [
+        { k:'a', lbl:'HCOO', x:145, y:65, col:'#dc2626', cnt:1, desc:'a 组（甲酸酯 HCOO-）：1 个等效氢' },
+        { k:'b', lbl:'CH',   x:300, y:65, col:'#059669', cnt:1, desc:'b 组（异丙基 -CH-）：1 个等效氢' },
+        { k:'c', lbl:'CH₃',  x:445, y:34, col:'#2563eb', cnt:6, desc:'c 组（两个对称 -CH₃）：共 6 个等效氢！' },
+        { k:'c', lbl:'CH₃',  x:445, y:96, col:'#2563eb', cnt:6, same:true }
+      ],
+      bonds: [[0,1],[1,2],[1,3]]
+    },
+    {
+      name: '乙酸乙酯', ratio: '3组峰 · 面积比 3:2:3',
+      nodes: [
+        { k:'a', lbl:'CH₃', x:115, y:65, col:'#2563eb', cnt:3, desc:'a 组（乙酰基 -CH₃）：3 个等效氢' },
+        { k:'E', lbl:'COO', x:240, y:65, col:'#64748b', cnt:0 },
+        { k:'b', lbl:'CH₂', x:365, y:65, col:'#059669', cnt:2, desc:'b 组（氧侧 -CH₂-）：2 个等效氢' },
+        { k:'c', lbl:'CH₃', x:490, y:65, col:'#d97706', cnt:3, desc:'c 组（乙基末端 -CH₃）：3 个等效氢' }
+      ],
+      bonds: [[0,1],[1,2],[2,3]]
+    },
+    {
+      name: '丙酸甲酯', ratio: '3组峰 · 面积比 3:2:3',
+      nodes: [
+        { k:'a', lbl:'CH₃', x:115, y:65, col:'#2563eb', cnt:3, desc:'a 组（丙酰基末端 -CH₃）：3 个等效氢' },
+        { k:'b', lbl:'CH₂', x:240, y:65, col:'#059669', cnt:2, desc:'b 组（丙酰基 -CH₂-）：2 个等效氢' },
+        { k:'E', lbl:'COO', x:365, y:65, col:'#64748b', cnt:0 },
+        { k:'c', lbl:'CH₃', x:490, y:65, col:'#dc2626', cnt:3, desc:'c 组（氧侧 -OCH₃）：3 个等效氢' }
+      ],
+      bonds: [[0,1],[1,2],[2,3]]
+    }
+  ]
+];
+
+let curIsoTopic = 0, curIsoItem = 0, litIsoKey = null;
+
+function selectIsoTopic(t, btn) {
+  curIsoTopic = t;
+  curIsoItem = 0;
+  litIsoKey = null;
+  btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('isoEnumZone').style.display = t === 2 ? 'none' : 'block';
+  document.getElementById('cisTransZone').style.display = t === 2 ? 'block' : 'none';
+  if (t !== 2) { renderIsoPills(); renderIsoView(); }
+}
+function renderIsoPills() {
+  const box = document.getElementById('isoItemPills');
+  box.innerHTML = '';
+  isoTopics[curIsoTopic].forEach((item, i) => {
+    const b = document.createElement('button');
+    b.className = 'pill blue' + (i === curIsoItem ? ' active' : '');
+    b.textContent = item.name;
+    b.onclick = () => { curIsoItem = i; litIsoKey = null; renderIsoPills(); renderIsoView(); };
+    box.appendChild(b);
+  });
+}
+function clickIsoKey(k) {
+  litIsoKey = (litIsoKey === k) ? null : k;
+  renderIsoView();
+}
+function renderIsoView() {
+  const item = isoTopics[curIsoTopic][curIsoItem];
+  document.getElementById('isoTitleBar').innerHTML = `${item.name}　<span class="tag purple">${item.ratio}</span>`;
+
+  // Molecule SVG
+  const mSvg = document.getElementById('isoMolSvg');
+  let mh = '';
+  item.bonds.forEach(([i, j]) => {
+    const a = item.nodes[i], b = item.nodes[j];
+    mh += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#334155" stroke-width="3.2"/>`;
+  });
+  item.nodes.forEach(n => {
+    const isH = n.cnt > 0;
+    const lit = litIsoKey && litIsoKey === n.k;
+    const w = n.lbl.length > 3 ? 66 : 52;
+    mh += `<g style="cursor:${isH?'pointer':'default'}" ${isH?`onclick="clickIsoKey('${n.k}')"`:''}>`;
+    if (lit) mh += `<rect x="${n.x-w/2-6}" y="${n.y-22}" width="${w+12}" height="44" rx="12" fill="${n.col}" opacity="0.22"/>`;
+    mh += `<rect x="${n.x-w/2}" y="${n.y-17}" width="${w}" height="34" rx="8" fill="${lit?n.col:(isH?'#fff':'#f1f5f9')}" stroke="${n.col}" stroke-width="${lit?3.2:2}"/>`;
+    mh += `<text x="${n.x}" y="${n.y+5}" text-anchor="middle" fill="${lit?'#fff':(isH?n.col:'#334155')}" font-size="13.5" font-weight="800">${n.lbl}</text>`;
+    if (isH) {
+      mh += `<circle cx="${n.x+w/2-2}" cy="${n.y-15}" r="9.5" fill="${n.col}"/>`;
+      mh += `<text x="${n.x+w/2-2}" y="${n.y-11.5}" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">${n.k}</text>`;
+    }
+    mh += `</g>`;
+  });
+  mSvg.innerHTML = mh;
+
+  // 1H-NMR SVG
+  const nSvg = document.getElementById('isoNmrSvg');
+  const peaks = item.nodes.filter(n => n.cnt > 0 && !n.same);
+  const maxC = Math.max(...peaks.map(p => p.cnt));
+  let nh = `<line x1="36" y1="118" x2="564" y2="118" stroke="#334155" stroke-width="2"/>`;
+  const gap = 460 / (peaks.length + 1);
+  peaks.forEach((p, idx) => {
+    const px = 70 + gap * (idx + 1);
+    const bh = Math.round((p.cnt / maxC) * 76) + 14;
+    const lit = litIsoKey === p.k;
+    nh += `<g class="peak-bar" onclick="clickIsoKey('${p.k}')">`;
+    nh += `<rect x="${px-22}" y="${118-bh}" width="44" height="${bh}" rx="6" fill="${p.col}" opacity="${litIsoKey && !lit ? 0.3 : 0.92}" stroke="${lit?'#0f172a':'none'}" stroke-width="2.5"/>`;
+    nh += `<text x="${px}" y="${118-bh-7}" text-anchor="middle" fill="${p.col}" font-size="12" font-weight="800">${p.k}组 (${p.cnt}H)</text>`;
+    nh += `<text x="${px}" y="136" text-anchor="middle" fill="#475569" font-size="11">${p.lbl}</text>`;
+    nh += `</g>`;
+  });
+  nSvg.innerHTML = nh;
+
+  const desc = document.getElementById('isoNmrDesc');
+  if (litIsoKey) {
+    const p = peaks.find(x => x.k === litIsoKey);
+    desc.innerHTML = `<span style="color:${p.col};font-weight:700;">● ${p.desc}</span>`;
+  } else {
+    desc.innerHTML = '提示：点击任意峰柱或分子基团，可实时双向高亮！';
+  }
+}
+
+function toggleExam(btn) {
+  const ans = btn.nextElementSibling;
+  ans.classList.toggle('show');
+  btn.textContent = ans.classList.contains('show') ? '收起解析' : '展开答案与逐行解析';
+}
+
+// Init
+document.getElementById('mol3DDesc').innerHTML = mol3DMeta.ch4.desc;
+resizeCanvas();
+renderSkelSvg();
+renderOmega();
+renderIsoPills();
+renderIsoView();
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>空间几何体的外接球与内切球 · 3D 交互图解</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --accent: #ea580c;
+    --accent-soft: #fff7ed;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --purple: #7c3aed;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 12px 12px 36px;
+  }
+  .hero {
+    background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.18);
+  }
+  .hero-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.2);
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+  }
+  .hero h1 {
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+  .hero p {
+    font-size: 13px;
+    opacity: 0.92;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--primary);
+    flex-shrink: 0;
+  }
+
+  /* Model Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .tab-btn {
+    border: 1.5px solid var(--line);
+    background: #f8fafc;
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn span {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .tab-btn.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .tab-btn.active span {
+    color: #1d4ed8;
+  }
+
+  /* Canvas container */
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    min-height: 290px;
+    max-height: 390px;
+    background: radial-gradient(circle at 50% 42%, #ffffff 0%, #eef2ff 100%);
+    border-radius: 12px;
+    border: 1px solid #dbeafe;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+  }
+  canvas:active { cursor: grabbing; }
+  .stage-tip {
+    position: absolute;
+    left: 10px;
+    top: 8px;
+    font-size: 11px;
+    color: #475569;
+    background: rgba(255,255,255,0.86);
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(148,163,184,0.3);
+    pointer-events: none;
+  }
+  .status-badge {
+    position: absolute;
+    right: 10px;
+    top: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid #fed7aa;
+    pointer-events: none;
+  }
+  .zoom-box {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: flex;
+    gap: 6px;
+  }
+  .zoom-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: rgba(255,255,255,0.92);
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Controls */
+  .ctrl-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .pill-btn {
+    flex: 1 1 auto;
+    min-width: 72px;
+    padding: 6px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #f8fafc;
+    color: #334155;
+    cursor: pointer;
+    text-align: center;
+  }
+  .pill-btn.active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .toggle-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .toggle-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-chip input {
+    accent-color: var(--primary);
+    width: 15px;
+    height: 15px;
+  }
+
+  /* Slider & Readout */
+  .slider-box {
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .slider-val {
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+    height: 6px;
+    cursor: pointer;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .metric {
+    background: var(--primary-soft);
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .metric.hi {
+    background: var(--accent-soft);
+    border-color: #fed7aa;
+  }
+  .metric-k {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .metric-v {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .metric.hi .metric-v { color: var(--accent); }
+
+  /* Math & Teaching Blocks */
+  .formula-box {
+    background: #f8fafc;
+    border-left: 3px solid var(--primary);
+    border-radius: 0 8px 8px 0;
+    padding: 10px 12px;
+    margin: 8px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f172a;
+    word-break: break-word;
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 3px;
+    font-size: 0.9em;
+    line-height: 1.15;
+  }
+  .frac .num {
+    border-bottom: 1.5px solid currentColor;
+    padding: 0 3px 1px;
+  }
+  .frac .den {
+    padding: 1px 3px 0;
+  }
+  .step-item {
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--line);
+    font-size: 13.5px;
+  }
+  .step-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .step-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--primary);
+    border-radius: 5px;
+    padding: 1px 6px;
+    margin-right: 6px;
+  }
+  .score-hit {
+    color: var(--red);
+    font-weight: 700;
+    background: var(--red-soft);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .pitfall {
+    background: var(--red-soft);
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .pitfall:last-child { margin-bottom: 0; }
+  .pitfall strong { color: var(--red); }
+
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .leg {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .sw {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="hero-tag">高考数学一轮 · 立体几何 3D 交互图解</div>
+    <h1>空间几何体的外接球与内切球</h1>
+    <p>单指拖拽 360° 旋转看球心，拖动滑块亲眼看清半径 R 和 r 怎么变</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot"></span>第一步：切换 4 大高频模型</div>
+    <div class="tabs" id="modelTabs">
+      <button class="tab-btn active" data-model="corner">
+        1. 外接球·墙角模型
+        <span>三棱两两垂直 → 补长方体</span>
+      </button>
+      <button class="tab-btn" data-model="burger">
+        2. 外接球·汉堡模型
+        <span>侧棱⊥底面 → 找底面外心</span>
+      </button>
+      <button class="tab-btn" data-model="pyramid">
+        3. 外接球·正棱锥
+        <span>球心在高线上 → 穿出底面</span>
+      </button>
+      <button class="tab-btn" data-model="inscribed">
+        4. 内切球·等体积法
+        <span>球心连顶点 → 切分小棱锥</span>
+      </button>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="scene"></canvas>
+      <div class="stage-tip">拖拽旋转 · 双指/按钮缩放</div>
+      <div class="status-badge" id="statusBadge">球心 O 在体对角线中点</div>
+      <div class="zoom-box">
+        <button class="zoom-btn" id="zoomOut" aria-label="缩小">−</button>
+        <button class="zoom-btn" id="zoomIn" aria-label="放大">+</button>
+      </div>
+    </div>
+
+    <div class="ctrl-row" id="viewBtns">
+      <button class="pill-btn active" data-view="free">自由 3D</button>
+      <button class="pill-btn" data-view="top">俯视 xOy</button>
+      <button class="pill-btn" data-view="side">侧视 yOz</button>
+      <button class="pill-btn" data-view="front">正视 xOz</button>
+    </div>
+
+    <div class="toggle-row">
+      <label class="toggle-chip"><input type="checkbox" id="chkSolid" checked> 原图几何体</label>
+      <label class="toggle-chip"><input type="checkbox" id="chkAxes" checked> 坐标轴与顶点</label>
+      <label class="toggle-chip"><input type="checkbox" id="chkAux" checked> 辅助线/直角三角形</label>
+      <label class="toggle-chip"><input type="checkbox" id="chkSphere" checked> 球体与球心 O</label>
+    </div>
+
+    <div class="slider-box">
+      <div class="slider-head">
+        <span id="sliderLabel">调节侧棱高 c</span>
+        <span class="slider-val" id="sliderVal">2.60</span>
+      </div>
+      <input type="range" id="paramSlider" min="1.2" max="4.2" step="0.05" value="2.6">
+    </div>
+
+    <div class="metrics" id="metricsBox">
+      <div class="metric">
+        <div class="metric-k" id="m1k">底面参数</div>
+        <div class="metric-v" id="m1v">--</div>
+      </div>
+      <div class="metric">
+        <div class="metric-k" id="m2k">高度 h</div>
+        <div class="metric-v" id="m2v">--</div>
+      </div>
+      <div class="metric hi">
+        <div class="metric-k" id="m3k">球半径 R</div>
+        <div class="metric-v" id="m3v">--</div>
+      </div>
+    </div>
+
+    <div class="legend-row">
+      <span class="leg"><span class="sw" style="background:#2563eb"></span>原几何体</span>
+      <span class="leg"><span class="sw" style="background:#ea580c"></span>核心直角△ / 半径</span>
+      <span class="leg"><span class="sw" style="background:#059669"></span>补形 / 辅助线</span>
+      <span class="leg"><span class="sw" style="background:#7c3aed"></span>球体与球心 O</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:#ea580c"></span>大白话破题抓手（当前模型）</div>
+    <div id="intuitionText" style="font-size:13.5px;"></div>
+    <div class="formula-box" id="formulaBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:#059669"></span>分步不跳步推导（红字为必写踩分点）</div>
+    <div id="stepsBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:#dc2626"></span>避坑红线速查卡</div>
+    <div class="pitfall">
+      <strong>红线 1：外接球只看“顶点”，内切球只看“面”！</strong><br>
+      外接球球心 O 到所有<strong>顶点</strong>距离相等（找各面外心作垂线交点）；内切球球心 O 到所有<strong>表面</strong>距离相等（算半径无脑优先想等体积法）。
+    </div>
+    <div class="pitfall">
+      <strong>红线 2：正棱锥外接球心不一定在几何体内部！</strong><br>
+      切到上面“3. 正棱锥”模型，把高 h 往左拖小：当 h &lt; r（底面外接圆半径）时，球心 O 会跑到<strong>底面下方（外部）</strong>。但公式 R² = r² + (h − R)² 依然通用，无需分类讨论！
+    </div>
+    <div class="pitfall">
+      <strong>红线 3：内切球公式别漏掉“底面面积”！</strong><br>
+      等体积法 r = 3V ÷ S表 中，S表 是<strong>所有面的面积总和</strong>（侧面积 + 底面积），考场最常漏加底面积导致整题算错。
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+
+  // State
+  let currentModel = 'corner';
+  let yaw = 0.62;
+  let pitch = 0.40;
+  let zoom = 1.0;
+  let paramH = 2.6;
+
+  const opts = {
+    solid: true,
+    axes: true,
+    aux: true,
+    sphere: true
+  };
+
+  // Model configs
+  const modelMeta = {
+    corner: {
+      sliderLabel: '调节高 AP = c（底面 AB=2.4, AC=3.0）',
+      min: 1.2, max: 4.4, def: 2.6,
+      intuition: '三条棱 AB、AC、AP 两两垂直，就像房间的一个墙角。把墙角直接补成一个完整的长方体，长方体的 8 个顶点全在同一个球面上，体对角线就是外接球的直径！',
+      formula: '2R = √(a² + b² + c²)<br>R = <span class="frac"><span class="num">1</span><span class="den">2</span></span>√(a² + b² + c²)',
+      steps: [
+        '<span class="step-badge">第1步</span>识别特征：发现共顶点的三条棱两两垂直（<span class="score-hit">AB ⊥ AC, AB ⊥ AP, AC ⊥ AP</span>）。',
+        '<span class="step-badge">第2步</span>补形转化：以这三条棱为长、宽、高构造长方体，原三棱锥与该长方体<span class="score-hit">共外接球</span>。',
+        '<span class="step-badge">第3步</span>秒算半径：长方体体对角线即直径 2R = √(a² + b² + c²)，球心 O 为体对角线中点。'
+      ]
+    },
+    burger: {
+      sliderLabel: '调节侧棱高 PA = h（底面 △ABC 外接圆半径 r≈1.62）',
+      min: 1.2, max: 4.6, def: 3.0,
+      intuition: '一条侧棱 PA 垂直于底面，就像上下两片面包夹着一根垂直柱子。先在底面找外心 O₁，往上拉一条垂线，再取侧棱高的一半 h/2，球心 O 就稳稳落在垂线中点处！',
+      formula: 'R² = r² + (<span class="frac"><span class="num">h</span><span class="den">2</span></span>)²',
+      steps: [
+        '<span class="step-badge">第1步</span>先求底面外接圆半径 r：在 △ABC 中用<span class="score-hit">正弦定理 2r = a / sinA</span> 求出 r，标出外心 O₁。',
+        '<span class="step-badge">第2步</span>定球心轴线：过 O₁ 作底面垂线，球心 O 必在此直线上；再由 PA 中垂面定高度 <span class="score-hit">OO₁ = h/2</span>。',
+        '<span class="step-badge">第3步</span>勾股定 R：在橙色直角 △OO₁A 中，写出 <span class="score-hit">R² = r² + (h/2)²</span> 直接算出 R。'
+      ]
+    },
+    pyramid: {
+      sliderLabel: '调节正四棱锥高 h（底面边长 a=2.6, r≈1.84）',
+      min: 0.9, max: 4.5, def: 2.8,
+      intuition: '正棱锥完全对称，外接球球心 O 一定死死钉在中心高线 PO₁（或其延长线）上。把滑块往左拖，你会亲眼看到：棱锥变矮后，球心会穿过底面掉到锥体外面！',
+      formula: 'R² = r² + (h − R)²<br>化简得 R = <span class="frac"><span class="num">h² + r²</span><span class="den">2h</span></span>',
+      steps: [
+        '<span class="step-badge">第1步</span>定轴线：由对称性，外接球心 O 必在<span class="score-hit">高线 PO₁ 所在直线</span>上。',
+        '<span class="step-badge">第2步</span>算底面外接圆半径 r：正方形底面对角线一半 <span class="score-hit">r = (√2/2)a</span>。',
+        '<span class="step-badge">第3步</span>列勾股方程：设半径为 R，则 OO₁ = |h − R|，在橙色直角 △OO₁A 中 <span class="score-hit">R² = r² + (h − R)²</span>，解一次方程即得 R。'
+      ]
+    },
+    inscribed: {
+      sliderLabel: '调节正四棱锥高 h（底面边长 a=3.0）',
+      min: 1.5, max: 4.8, def: 3.2,
+      intuition: '内切球像塞在盒子里撑到极限的气球，和每个面都相切。把球心 O 连向所有顶点，整个棱锥就被切成 5 个小棱锥，每个小棱锥的高都是内切球半径 r！',
+      formula: 'V = <span class="frac"><span class="num">1</span><span class="den">3</span></span> S表 · r<br>r = <span class="frac"><span class="num">3V</span><span class="den">S表</span></span>',
+      steps: [
+        '<span class="step-badge">第1步</span>算总体积 V：先求底面积 S底 = a²，体积 <span class="score-hit">V = (1/3) S底 · h</span>。',
+        '<span class="step-badge">第2步</span>算表面积 S表：先用勾股算斜高 l = √(h² + (a/2)²)，再算 <span class="score-hit">S表 = S底 + 4×(1/2)al</span>（切记加上底面）。',
+        '<span class="step-badge">第3步</span>等体积秒杀：以球心 O 为顶点分割几何体，直接代入 <span class="score-hit">r = 3V / S表</span>。'
+      ]
+    }
+  };
+
+  // DOM refs
+  const slider = document.getElementById('paramSlider');
+  const sliderLabel = document.getElementById('sliderLabel');
+  const sliderVal = document.getElementById('sliderVal');
+  const statusBadge = document.getElementById('statusBadge');
+  const m1k = document.getElementById('m1k'), m1v = document.getElementById('m1v');
+  const m2k = document.getElementById('m2k'), m2v = document.getElementById('m2v');
+  const m3k = document.getElementById('m3k'), m3v = document.getElementById('m3v');
+  const intuitionText = document.getElementById('intuitionText');
+  const formulaBox = document.getElementById('formulaBox');
+  const stepsBox = document.getElementById('stepsBox');
+
+  function updateContent() {
+    const meta = modelMeta[currentModel];
+    sliderLabel.textContent = meta.sliderLabel;
+    slider.min = meta.min;
+    slider.max = meta.max;
+    slider.value = paramH;
+    sliderVal.textContent = paramH.toFixed(2);
+    intuitionText.textContent = meta.intuition;
+    formulaBox.innerHTML = meta.formula;
+    stepsBox.innerHTML = meta.steps.map(s => '<div class="step-item">' + s + '</div>').join('');
+  }
+
+  // Projection helper (x: forward-left, y: right, z: up)
+  function makeProjector(center, width, height) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    // Right vector R = (-sy, cy, 0)
+    // Forward F = (cp*cy, cp*sy, sp)
+    // Up U = (-sp*cy, -sp*sy, cp)
+    const scale = Math.min(width, height) * 0.145 * zoom;
+    const cx = width * 0.5;
+    const cyScr = height * 0.54;
+
+    return function proj(p) {
+      const dx = p[0] - center[0];
+      const dy = p[1] - center[1];
+      const dz = p[2] - center[2];
+      const rx = -sy * dx + cy * dy;
+      const ry = -sp * cy * dx - sp * sy * dy + cp * dz;
+      const depth = cp * cy * dx + cp * sy * dy + sp * dz;
+      // mild perspective
+      const persp = 1 / (1 - depth * 0.045);
+      return {
+        x: cx + rx * scale * persp,
+        y: cyScr - ry * scale * persp,
+        z: depth,
+        s: scale * persp
+      };
+    };
+  }
+
+  function drawLine(proj, p1, p2, color, width, dash) {
+    const a = proj(p1), b = proj(p2);
+    ctx.save();
+    ctx.beginPath();
+    if (dash) ctx.setLineDash(dash);
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPoly(proj, pts, fill, stroke, lineWidth) {
+    const sp = pts.map(proj);
+    ctx.save();
+    ctx.beginPath();
+    sp.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth || 1.5; ctx.stroke(); }
+    ctx.restore();
+  }
+
+  function drawPoint(proj, p, color, r, label, offset) {
+    const s = proj(p);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    if (label) {
+      ctx.font = '700 12px -apple-system, sans-serif';
+      ctx.fillStyle = color;
+      const ox = offset ? offset[0] : 8;
+      const oy = offset ? offset[1] : -6;
+      ctx.fillText(label, s.x + ox, s.y + oy);
+    }
+    ctx.restore();
+  }
+
+  function drawCircle3D(proj, center, radius, normalType, color, dash, lw) {
+    const segs = 56;
+    ctx.save();
+    ctx.beginPath();
+    if (dash) ctx.setLineDash(dash);
+    for (let i = 0; i <= segs; i++) {
+      const th = (i / segs) * Math.PI * 2;
+      let pt;
+      if (normalType === 'z') {
+        pt = [center[0] + radius * Math.cos(th), center[1] + radius * Math.sin(th), center[2]];
+      } else if (normalType === 'y') {
+        pt = [center[0] + radius * Math.cos(th), center[1], center[2] + radius * Math.sin(th)];
+      } else {
+        pt = [center[0], center[1] + radius * Math.cos(th), center[2] + radius * Math.sin(th)];
+      }
+      const sp = proj(pt);
+      if (i === 0) ctx.moveTo(sp.x, sp.y);
+      else ctx.lineTo(sp.x, sp.y);
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw || 1.3;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawSphere(proj, center, radius, isInscribed) {
+    const c = proj(center);
+    const rPx = radius * c.s;
+    ctx.save();
+    // Translucent sphere body
+    const grad = ctx.createRadialGradient(
+      c.x - rPx * 0.28, c.y - rPx * 0.28, rPx * 0.08,
+      c.x, c.y, rPx
+    );
+    if (isInscribed) {
+      grad.addColorStop(0, 'rgba(167, 139, 250, 0.34)');
+      grad.addColorStop(0.7, 'rgba(124, 58, 237, 0.16)');
+      grad.addColorStop(1, 'rgba(124, 58, 237, 0.08)');
+    } else {
+      grad.addColorStop(0, 'rgba(196, 181, 253, 0.22)');
+      grad.addColorStop(0.75, 'rgba(124, 58, 237, 0.08)');
+      grad.addColorStop(1, 'rgba(124, 58, 237, 0.16)');
+    }
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, rPx, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(124, 58, 237, 0.62)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.restore();
+
+    // Equator & meridian wireframes for 3D depth cue
+    drawCircle3D(proj, center, radius, 'z', 'rgba(124, 58, 237, 0.32)', [4, 4], 1.1);
+    drawCircle3D(proj, center, radius, 'x', 'rgba(124, 58, 237, 0.20)', [3, 5], 1.0);
+  }
+
+  function drawAxes(proj, origin, len) {
+    const ox = origin[0], oy = origin[1], oz = origin[2];
+    drawLine(proj, [ox, oy, oz], [ox + len, oy, oz], '#94a3b8', 1.3, null);
+    drawLine(proj, [ox, oy, oz], [ox, oy + len, oz], '#94a3b8', 1.3, null);
+    drawLine(proj, [ox, oy, oz], [ox, oy, oz + len], '#94a3b8', 1.3, null);
+    const px = proj([ox + len + 0.22, oy, oz]);
+    const py = proj([ox, oy + len + 0.22, oz]);
+    const pz = proj([ox, oy, oz + len + 0.22]);
+    ctx.save();
+    ctx.font = '700 12px -apple-system, sans-serif';
+    ctx.fillStyle = '#64748b';
+    ctx.fillText('x', px.x - 3, px.y + 4);
+    ctx.fillText('y', py.x - 3, py.y + 4);
+    ctx.fillText('z', pz.x - 3, pz.y + 4);
+    ctx.restore();
+  }
+
+  function drawSortedFaces(proj, faces) {
+    const mapped = faces.map(f => {
+      const avgZ = f.pts.reduce((acc, p) => acc + proj(p).z, 0) / f.pts.length;
+      return { f, avgZ };
+    });
+    mapped.sort((a, b) => a.avgZ - b.avgZ);
+    mapped.forEach(item => {
+      drawPoly(proj, item.f.pts, item.f.fill, item.f.stroke, item.f.lw || 1.6);
+    });
+  }
+
+  function render() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+
+    const w = rect.width, h = rect.height;
+
+    if (currentModel === 'corner') {
+      const a = 2.4, b = 3.0, c = paramH;
+      const A = [0,0,0], B = [a,0,0], C = [0,b,0], P = [0,0,c];
+      const D = [a,b,0], PB = [a,0,c], PC = [0,b,c], PD = [a,b,c];
+      const O = [a/2, b/2, c/2];
+      const R = 0.5 * Math.sqrt(a*a + b*b + c*c);
+      const proj = makeProjector(O, w, h);
+
+      statusBadge.textContent = '球心 O 在体对角线中点';
+      m1k.textContent = '底面 a, b'; m1v.textContent = '2.4, 3.0';
+      m2k.textContent = '侧棱高 c'; m2v.textContent = c.toFixed(2);
+      m3k.textContent = '外接球半径 R'; m3v.textContent = R.toFixed(2);
+
+      if (opts.axes) drawAxes(proj, A, 3.6);
+
+      if (opts.aux) {
+        // Complement cuboid dashed edges
+        const cEdges = [
+          [B,D],[C,D],[D,PD],[B,PB],[C,PC],[P,PB],[P,PC],[PB,PD],[PC,PD]
+        ];
+        cEdges.forEach(e => drawLine(proj, e[0], e[1], '#059669', 1.3, [5,4]));
+      }
+
+      if (opts.solid) {
+        drawSortedFaces(proj, [
+          { pts: [A,B,C], fill: 'rgba(37, 99, 235, 0.18)', stroke: '#2563eb' },
+          { pts: [A,B,P], fill: 'rgba(59, 130, 246, 0.14)', stroke: '#2563eb' },
+          { pts: [A,C,P], fill: 'rgba(59, 130, 246, 0.12)', stroke: '#2563eb' },
+          { pts: [B,C,P], fill: 'rgba(96, 165, 250, 0.18)', stroke: '#1d4ed8' }
+        ]);
+      }
+
+      if (opts.aux) {
+        // Body diagonal A-PD (diameter 2R)
+        drawLine(proj, A, PD, '#ea580c', 2.4, null);
+        drawLine(proj, A, D, '#ea580c', 1.6, [4,3]);
+        drawLine(proj, D, PD, '#ea580c', 1.6, [4,3]);
+      }
+
+      if (opts.sphere) {
+        drawSphere(proj, O, R, false);
+        drawPoint(proj, O, '#7c3aed', 5, 'O(球心)', [8, -6]);
+      }
+
+      if (opts.axes) {
+        drawPoint(proj, A, '#1e293b', 4, 'A(墙角)', [-42, 14]);
+        drawPoint(proj, B, '#2563eb', 4, 'B', [-14, 12]);
+        drawPoint(proj, C, '#2563eb', 4, 'C', [8, 4]);
+        drawPoint(proj, P, '#2563eb', 4, 'P', [8, -6]);
+        if (opts.aux) drawPoint(proj, PD, '#059669', 3.5, "P'", [6, -6]);
+      }
+    }
+
+    else if (currentModel === 'burger') {
+      const A = [0, 0, 0], B = [2.8, 0, 0], C = [0.8, 2.6, 0];
+      const H = paramH;
+      const P = [0, 0, H];
+      // Exact 2D circumcenter of A(0,0), B(bx,by), C(cx,cy)
+      const bx = B[0], by = B[1], cx = C[0], cy = C[1];
+      const d = 2 * (bx * cy - by * cx);
+      const ux = (cy * (bx*bx + by*by) - by * (cx*cx + cy*cy)) / d;
+      const uy = (bx * (cx*cx + cy*cy) - cx * (bx*bx + by*by)) / d;
+      const O1 = [ux, uy, 0];
+      const rBase = Math.hypot(ux, uy);
+      const O = [ux, uy, H / 2];
+      const R = Math.hypot(rBase, H / 2);
+      const M = [0, 0, H / 2];
+
+      const proj = makeProjector([ux, uy, H * 0.42], w, h);
+
+      statusBadge.textContent = 'OO₁ = h/2 = ' + (H/2).toFixed(2);
+      m1k.textContent = '底面外接圆 r'; m1v.textContent = rBase.toFixed(2);
+      m2k.textContent = '高的一半 h/2'; m2v.textContent = (H / 2).toFixed(2);
+      m3k.textContent = '外接球半径 R'; m3v.textContent = R.toFixed(2);
+
+      if (opts.axes) drawAxes(proj, A, 3.6);
+
+      if (opts.aux) {
+        drawCircle3D(proj, O1, rBase, 'z', '#059669', [5, 4], 1.5);
+        // Vertical line through O1
+        drawLine(proj, [ux, uy, -0.4], [ux, uy, H + 0.3], '#059669', 1.3, [4,4]);
+        // Mid-plane horizontal link M-O
+        drawLine(proj, M, O, '#059669', 1.5, [4,3]);
+      }
+
+      if (opts.solid) {
+        drawSortedFaces(proj, [
+          { pts: [A,B,C], fill: 'rgba(37, 99, 235, 0.20)', stroke: '#2563eb' },
+          { pts: [A,B,P], fill: 'rgba(59, 130, 246, 0.14)', stroke: '#2563eb' },
+          { pts: [A,C,P], fill: 'rgba(59, 130, 246, 0.12)', stroke: '#2563eb' },
+          { pts: [B,C,P], fill: 'rgba(96, 165, 250, 0.17)', stroke: '#1d4ed8' }
+        ]);
+      }
+
+      if (opts.aux) {
+        // Core right triangle O-O1-A
+        drawPoly(proj, [O, O1, A], 'rgba(234, 88, 12, 0.16)', '#ea580c', 2.2);
+        drawLine(proj, O, P, '#ea580c', 1.5, [4,3]);
+      }
+
+      if (opts.sphere) {
+        drawSphere(proj, O, R, false);
+        drawPoint(proj, O, '#7c3aed', 5, 'O(球心)', [8, -6]);
+      }
+
+      if (opts.axes) {
+        drawPoint(proj, A, '#1e293b', 4, 'A', [-14, 12]);
+        drawPoint(proj, B, '#2563eb', 4, 'B', [-14, 12]);
+        drawPoint(proj, C, '#2563eb', 4, 'C', [8, 4]);
+        drawPoint(proj, P, '#2563eb', 4, 'P', [8, -6]);
+        if (opts.aux) {
+          drawPoint(proj, O1, '#059669', 4, 'O₁(底外心)', [8, 12]);
+          drawPoint(proj, M, '#059669', 3.5, 'M', [-16, 4]);
+        }
+      }
+    }
+
+    else if (currentModel === 'pyramid') {
+      const a = 2.6, s = a / 2;
+      const H = paramH;
+      const A = [s, -s, 0], B = [s, s, 0], C = [-s, s, 0], D = [-s, -s, 0];
+      const P = [0, 0, H], O1 = [0, 0, 0];
+      const rBase = Math.SQRT2 * s;
+      const zO = (H * H - rBase * rBase) / (2 * H);
+      const R = H - zO;
+      const O = [0, 0, zO];
+
+      const proj = makeProjector([0, 0, Math.max(0.6, H * 0.4)], w, h);
+
+      if (zO > 0.06) {
+        statusBadge.textContent = '球心在棱锥内部 (h > r)';
+        statusBadge.style.background = '#ecfdf5';
+        statusBadge.style.color = '#059669';
+        statusBadge.style.borderColor = '#a7f3d0';
+      } else if (zO < -0.06) {
+        statusBadge.textContent = '注意：球心跑到棱锥外部！';
+        statusBadge.style.background = '#fef2f2';
+        statusBadge.style.color = '#dc2626';
+        statusBadge.style.borderColor = '#fecaca';
+      } else {
+        statusBadge.textContent = '球心恰好在底面中心 O₁';
+        statusBadge.style.background = '#fff7ed';
+        statusBadge.style.color = '#ea580c';
+        statusBadge.style.borderColor = '#fed7aa';
+      }
+
+      m1k.textContent = '底面外接圆 r'; m1v.textContent = rBase.toFixed(2);
+      m2k.textContent = '球心高度 zO'; m2v.textContent = zO.toFixed(2);
+      m3k.textContent = '外接球半径 R'; m3v.textContent = R.toFixed(2);
+
+      if (opts.axes) drawAxes(proj, O1, 3.0);
+
+      if (opts.aux) {
+        drawCircle3D(proj, O1, rBase, 'z', '#059669', [5, 4], 1.5);
+        // Height axis line extending below base if zO < 0
+        drawLine(proj, [0, 0, Math.min(-0.4, zO - 0.3)], [0, 0, H + 0.3], '#059669', 1.4, [4, 4]);
+      }
+
+      if (opts.solid) {
+        drawSortedFaces(proj, [
+          { pts: [A,B,C,D], fill: 'rgba(37, 99, 235, 0.20)', stroke: '#2563eb' },
+          { pts: [A,B,P], fill: 'rgba(59, 130, 246, 0.14)', stroke: '#2563eb' },
+          { pts: [B,C,P], fill: 'rgba(59, 130, 246, 0.12)', stroke: '#2563eb' },
+          { pts: [C,D,P], fill: 'rgba(96, 165, 250, 0.15)', stroke: '#1d4ed8' },
+          { pts: [D,A,P], fill: 'rgba(96, 165, 250, 0.16)', stroke: '#1d4ed8' }
+        ]);
+      }
+
+      if (opts.aux) {
+        // Core right triangle O - O1 - B
+        drawPoly(proj, [O, O1, B], 'rgba(234, 88, 12, 0.18)', '#ea580c', 2.2);
+        drawLine(proj, O, P, '#ea580c', 2.0, null);
+      }
+
+      if (opts.sphere) {
+        drawSphere(proj, O, R, false);
+        drawPoint(proj, O, '#7c3aed', 5, 'O(球心)', [8, 4]);
+      }
+
+      if (opts.axes) {
+        drawPoint(proj, A, '#2563eb', 3.5, 'A', [-14, 12]);
+        drawPoint(proj, B, '#2563eb', 3.5, 'B', [8, 8]);
+        drawPoint(proj, C, '#2563eb', 3.5, 'C', [8, -2]);
+        drawPoint(proj, D, '#2563eb', 3.5, 'D', [-16, 4]);
+        drawPoint(proj, P, '#2563eb', 4, 'P', [8, -6]);
+        if (opts.aux) drawPoint(proj, O1, '#059669', 4, 'O₁', [-20, 4]);
+      }
+    }
+
+    else if (currentModel === 'inscribed') {
+      const a = 3.0, s = a / 2;
+      const H = paramH;
+      const A = [s, -s, 0], B = [s, s, 0], C = [-s, s, 0], D = [-s, -s, 0];
+      const P = [0, 0, H], O1 = [0, 0, 0];
+      const slant = Math.hypot(H, s);
+      const Sbase = a * a;
+      const Slat = 2 * a * slant;
+      const Stotal = Sbase + Slat;
+      const V = (Sbase * H) / 3;
+      const rIn = (3 * V) / Stotal;
+      const O = [0, 0, rIn];
+
+      // Tangent point on face PBC (y = s -> normal (0, H, s))
+      // Distance from (0,0,rIn) along unit normal (0, H/slant, s/slant)
+      const T = [0, rIn * (H / slant), rIn + rIn * (s / slant)];
+      const Mside = [0, s, 0];
+
+      const proj = makeProjector([0, 0, H * 0.40], w, h);
+
+      statusBadge.textContent = '内切球相切于全部 5 个面';
+      statusBadge.style.background = '#fff7ed';
+      statusBadge.style.color = '#ea580c';
+      statusBadge.style.borderColor = '#fed7aa';
+
+      m1k.textContent = '表面积 S表'; m1v.textContent = Stotal.toFixed(1);
+      m2k.textContent = '体积 V'; m2v.textContent = V.toFixed(1);
+      m3k.textContent = '内切球半径 r'; m3v.textContent = rIn.toFixed(2);
+
+      if (opts.axes) drawAxes(proj, O1, 3.0);
+
+      if (opts.sphere) {
+        drawSphere(proj, O, rIn, true);
+      }
+
+      if (opts.aux) {
+        // Split edges from O to 5 vertices (等体积法分割线)
+        [A, B, C, D, P].forEach(v => drawLine(proj, O, v, '#059669', 1.2, [4, 4]));
+        // Tangent radii: O-O1 and O-T, plus slant height P-Mside
+        drawLine(proj, O, O1, '#ea580c', 2.4, null);
+        drawLine(proj, O, T, '#ea580c', 2.4, null);
+        drawLine(proj, P, Mside, '#ea580c', 1.5, [4, 3]);
+      }
+
+      if (opts.solid) {
+        drawSortedFaces(proj, [
+          { pts: [A,B,C,D], fill: 'rgba(37, 99, 235, 0.16)', stroke: '#2563eb' },
+          { pts: [A,B,P], fill: 'rgba(59, 130, 246, 0.11)', stroke: '#2563eb' },
+          { pts: [B,C,P], fill: 'rgba(59, 130, 246, 0.10)', stroke: '#2563eb' },
+          { pts: [C,D,P], fill: 'rgba(96, 165, 250, 0.12)', stroke: '#1d4ed8' },
+          { pts: [D,A,P], fill: 'rgba(96, 165, 250, 0.13)', stroke: '#1d4ed8' }
+        ]);
+      }
+
+      if (opts.sphere) {
+        drawPoint(proj, O, '#7c3aed', 5, 'O(球心)', [-44, -4]);
+      }
+      if (opts.aux) {
+        drawPoint(proj, O1, '#ea580c', 3.5, '切点O₁', [-20, 14]);
+        drawPoint(proj, T, '#ea580c', 4, '切点T', [8, -2]);
+      }
+      if (opts.axes) {
+        drawPoint(proj, A, '#2563eb', 3.5, 'A', [-14, 12]);
+        drawPoint(proj, B, '#2563eb', 3.5, 'B', [8, 8]);
+        drawPoint(proj, C, '#2563eb', 3.5, 'C', [8, -2]);
+        drawPoint(proj, D, '#2563eb', 3.5, 'D', [-16, 4]);
+        drawPoint(proj, P, '#2563eb', 4, 'P', [8, -6]);
+      }
+    }
+  }
+
+  // Model switching
+  document.getElementById('modelTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentModel = btn.dataset.model;
+    paramH = modelMeta[currentModel].def;
+    updateContent();
+    render();
+  });
+
+  // View presets
+  document.getElementById('viewBtns').addEventListener('click', e => {
+    const btn = e.target.closest('.pill-btn');
+    if (!btn) return;
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const v = btn.dataset.view;
+    if (v === 'free') { yaw = 0.62; pitch = 0.40; }
+    else if (v === 'top') { yaw = 0.0; pitch = Math.PI / 2 - 0.002; }
+    else if (v === 'side') { yaw = 0.0; pitch = 0.0; }
+    else if (v === 'front') { yaw = -Math.PI / 2; pitch = 0.0; }
+    render();
+  });
+
+  // Checkboxes
+  document.getElementById('chkSolid').addEventListener('change', e => { opts.solid = e.target.checked; render(); });
+  document.getElementById('chkAxes').addEventListener('change', e => { opts.axes = e.target.checked; render(); });
+  document.getElementById('chkAux').addEventListener('change', e => { opts.aux = e.target.checked; render(); });
+  document.getElementById('chkSphere').addEventListener('change', e => { opts.sphere = e.target.checked; render(); });
+
+  // Slider
+  slider.addEventListener('input', e => {
+    paramH = parseFloat(e.target.value);
+    sliderVal.textContent = paramH.toFixed(2);
+    render();
+  });
+
+  // Zoom buttons
+  document.getElementById('zoomIn').addEventListener('click', () => {
+    zoom = Math.min(1.8, zoom + 0.15);
+    render();
+  });
+  document.getElementById('zoomOut').addEventListener('click', () => {
+    zoom = Math.max(0.55, zoom - 0.15);
+    render();
+  });
+
+  // Pointer drag + pinch zoom
+  let dragging = false, lastX = 0, lastY = 0;
+  let pointers = new Map();
+  let lastPinchDist = null;
+
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    } else if (pointers.size === 2) {
+      dragging = false;
+      const pts = Array.from(pointers.values());
+      lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointers.size === 2) {
+      const pts = Array.from(pointers.values());
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (lastPinchDist && dist > 0) {
+        zoom = Math.max(0.55, Math.min(1.8, zoom * (dist / lastPinchDist)));
+        lastPinchDist = dist;
+        render();
+      }
+      return;
+    }
+
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    yaw -= dx * 0.011;
+    pitch = Math.max(-Math.PI / 2 + 0.02, Math.min(Math.PI / 2 - 0.02, pitch + dy * 0.011));
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    render();
+  });
+
+  function endPtr(e) {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) lastPinchDist = null;
+    if (pointers.size === 1) {
+      const p = Array.from(pointers.values())[0];
+      lastX = p.x; lastY = p.y; dragging = true;
+    } else {
+      dragging = false;
+    }
+  }
+  canvas.addEventListener('pointerup', endPtr);
+  canvas.addEventListener('pointercancel', endPtr);
+
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    zoom = Math.max(0.55, Math.min(1.8, zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+    render();
+  }, { passive: false });
+
+  window.addEventListener('resize', render);
+
+  updateContent();
+  render();
+})();
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

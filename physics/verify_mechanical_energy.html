@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>实验：验证机械能守恒定律 · 三大方案交互精讲</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #0f766e;
+    --primary-soft: #f0fdfa;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.6; overflow-x: hidden;
+  }
+  .container { max-width: 680px; margin: 0 auto; padding: 14px 12px 40px; }
+  .header {
+    background: linear-gradient(135deg, #115e59 0%, #0f766e 55%, #14b8a6 100%);
+    color: #fff; border-radius: 16px; padding: 18px 16px; margin-bottom: 14px;
+    box-shadow: 0 6px 20px rgba(15, 118, 110, 0.22);
+  }
+  .header-tag {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    background: rgba(255,255,255,0.2); padding: 2px 8px;
+    border-radius: 99px; margin-bottom: 6px;
+  }
+  .header h1 { margin: 0 0 6px; font-size: 20px; line-height: 1.3; }
+  .header p { margin: 0; font-size: 13px; opacity: 0.92; }
+
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .tab-btn {
+    border: 1.5px solid var(--border); background: var(--card); color: var(--text);
+    border-radius: 12px; padding: 10px 6px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; text-align: center; line-height: 1.3;
+  }
+  .tab-btn small { display: block; font-size: 10.5px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+  .tab-btn.active {
+    background: var(--primary); color: #fff; border-color: var(--primary);
+    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+  }
+  .tab-btn.active small { color: rgba(255,255,255,0.85); }
+
+  .card {
+    background: var(--card); border-radius: 14px; padding: 14px;
+    margin-bottom: 12px; border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .section-title {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 15px; font-weight: 700; margin: 0 0 10px; color: #0f172a;
+  }
+  .section-title .badge {
+    display: inline-block; width: 4px; height: 16px; border-radius: 2px; background: var(--primary);
+  }
+  .canvas-wrap {
+    width: 100%; background: #f8fafc; border: 1px solid #e2e8f0;
+    border-radius: 12px; overflow: hidden;
+  }
+  canvas { display: block; width: 100%; height: auto; }
+  .status-bar {
+    margin-top: 10px; padding: 8px 10px; background: var(--primary-soft);
+    border-radius: 10px; font-size: 12.5px; color: #115e59; font-weight: 600;
+  }
+  .controls-row { display: flex; gap: 8px; margin-top: 10px; }
+  .ctrl-btn {
+    flex: 1; padding: 9px 12px; border-radius: 10px; border: none;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .btn-play { background: var(--primary); color: #fff; }
+  .btn-reset { background: #e2e8f0; color: #334155; }
+
+  .sliders { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .slider-item { display: flex; flex-direction: column; gap: 4px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 12.5px; color: #334155; font-weight: 600; }
+  .slider-val { color: var(--primary); font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--primary); height: 6px; cursor: pointer; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; font-size: 11.5px; color: var(--muted); }
+  .legend-item { display: flex; align-items: center; gap: 4px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+  .formula-box {
+    background: #f8fafc; border-left: 3.5px solid var(--primary);
+    border-radius: 8px; padding: 10px 12px; margin: 8px 0; font-size: 14px;
+  }
+  .formula-line {
+    margin: 5px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; line-height: 1.5;
+  }
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 0 2px; font-size: 0.88em; line-height: 1.15;
+  }
+  .frac .num { border-bottom: 1.2px solid currentColor; padding: 0 3px 1px; }
+  .frac .den { padding: 1px 3px 0; }
+  .tag-pill {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    padding: 2px 7px; border-radius: 6px; margin-right: 4px;
+  }
+  .pill-teal { background: var(--primary-soft); color: var(--primary); }
+  .pill-blue { background: var(--blue-soft); color: var(--blue); }
+  .pill-red { background: var(--danger-soft); color: var(--danger); }
+  .pill-amber { background: var(--warn-soft); color: var(--warn); }
+
+  .logic-p { margin: 6px 0; font-size: 14px; color: #334155; }
+  .example-box {
+    background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px;
+    padding: 12px; font-size: 13.5px;
+  }
+  .toggle-ans-btn {
+    margin-top: 10px; width: 100%; padding: 9px; border-radius: 9px;
+    border: 1.5px solid var(--warn); background: #fff; color: #b45309;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .ans-content {
+    display: none; margin-top: 10px; padding-top: 10px;
+    border-top: 1px dashed #f59e0b; font-size: 13.5px; color: #1e293b;
+  }
+  .ans-content.show { display: block; }
+
+  .pitfall-item {
+    background: var(--danger-soft); border-left: 3.5px solid var(--danger);
+    border-radius: 8px; padding: 9px 11px; margin-bottom: 8px;
+    font-size: 13px; color: #7f1d1d;
+  }
+  .pitfall-item:last-child { margin-bottom: 0; }
+
+  .model-panel { display: none; }
+  .model-panel.active { display: block; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-tag">高考必考力学实验 · 交互可视化精讲</div>
+    <h1>验证机械能守恒定律：三大实验方案深度解析</h1>
+    <p>拖动滑块模拟阻力误差、遮光条宽度误差与摆角变化，一眼看穿“ΔEp 略大于 ΔEk”与图像斜率的底层原因。</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tape', this)">
+      1. 自由落体打点
+      <small>课本原型·纸带与图像</small>
+    </button>
+    <button class="tab-btn" onclick="switchTab('gate', this)">
+      2. 气垫导轨光电门
+      <small>连接体·遮光条误差</small>
+    </button>
+    <button class="tab-btn" onclick="switchTab('pendulum', this)">
+      3. 单摆与力传感器
+      <small>创新变式·圆周结合</small>
+    </button>
+  </div>
+
+  <!-- ================= TAB 1: FREE FALL TAPE ================= -->
+  <div id="panel-tape" class="model-panel active">
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>动态交互演示：重锤下落打点 + ½v²-h 图像</div>
+      <div class="canvas-wrap">
+        <canvas id="cv-tape" width="640" height="400"></canvas>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background:#0f766e"></span>重力势能减少 ΔEp</div>
+        <div class="legend-item"><span class="dot" style="background:#2563eb"></span>动能增加 ΔEk</div>
+        <div class="legend-item"><span class="dot" style="background:#ef4444"></span>阻力损耗 Q (ΔEp − ΔEk)</div>
+      </div>
+      <div id="status-tape" class="status-bar">状态：准备就绪</div>
+      <div class="controls-row">
+        <button class="ctrl-btn btn-play" id="btn-tape-play" onclick="togglePlay('tape')">暂停</button>
+        <button class="ctrl-btn btn-reset" onclick="resetSim('tape')">重新释放重锤</button>
+      </div>
+      <div class="sliders">
+        <div class="slider-item">
+          <div class="slider-head"><span>阻力占比 f / mg（模拟真实空气与限位孔摩擦）</span><span class="slider-val" id="val-tape-f">4.0%</span></div>
+          <input type="range" id="sl-tape-f" min="0" max="10" step="0.5" value="4" oninput="updateParams('tape')">
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>选定检验点位置（纸带计数点编号 n）</span><span class="slider-val" id="val-tape-n">第 5 点</span></div>
+          <input type="range" id="sl-tape-n" min="2" max="7" step="1" value="5" oninput="updateParams('tape')">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>大白话底层逻辑</div>
+      <p class="logic-p">
+        这个实验的本质是<strong>“对账”</strong>：重锤往下掉，重力势能减少了一笔钱（mgh），动能增加了一笔钱（½mv²）。我们要拿尺子和打点计时器亲自量出两边的数据，看看它们在误差范围内是不是相等。
+      </p>
+      <p class="logic-p">
+        把阻力滑块从 0% 调到 6% 看看右下角图像：因为纸带穿过限位孔必然有摩擦、重锤有空气阻力，所以真实实验中<strong>永远是 ΔEp 略大于 ΔEk</strong>，画出来的 ½v² - h 图像斜率也<strong>略小于当地重力加速度 g</strong>！
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>核心公式与数据处理两大法宝</div>
+      <div class="formula-box">
+        <div class="formula-line"><span class="tag-pill pill-teal">验证方程</span> mgh = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv² ⇒ 消去 m：gh = <span class="frac"><span class="num">1</span><span class="den">2</span></span>v²（<strong>无需天平测质量</strong>）</div>
+        <div class="formula-line"><span class="tag-pill pill-blue">唯一合法测速</span> vₙ = <span class="frac"><span class="num">hₙ₊₁ − hₙ₋₁</span><span class="den">2T</span></span>（中间时刻瞬时速度 = 平均速度）</div>
+        <div class="formula-line"><span class="tag-pill pill-amber">任意两点验证</span> g(h_B − h_A) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>v_B² − <span class="frac"><span class="num">1</span><span class="den">2</span></span>v_A²（开头点模糊时用！）</div>
+        <div class="formula-line"><span class="tag-pill pill-red">图像法</span> 作 <span class="frac"><span class="num">1</span><span class="den">2</span></span>v² − h 图：若为过原点直线且斜率 k ≈ g，则守恒</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>高考母题实战（点击展开逐行解析）</div>
+      <div class="example-box">
+        <strong>【母题】</strong>用打点计时器（频率 50 Hz）做“验证机械能守恒定律”实验，重锤质量 m = 1 kg，当地 g = 9.8 m/s²。选取纸带上连续三点 A、B、C，测得它们到起始点 O 的距离分别为 h_A = 15.55 cm、h_B = 19.20 cm、h_C = 23.23 cm。求打 B 点时：(1) 重力势能减少量 ΔEp；(2) 动能增加量 ΔEk；(3) 为什么 ΔEp 略大于 ΔEk？
+        <button class="toggle-ans-btn" onclick="toggleAns('ans-tape', this)">展开逐行保姆级解析 ▼</button>
+        <div id="ans-tape" class="ans-content">
+          <strong>【答案】</strong>(1) 1.88 J；(2) 1.84 J；(3) 纸带与限位孔摩擦及空气阻力做负功。<br><br>
+          <strong>【逐行解析】</strong><br>
+          ① 算周期：频率 f = 50 Hz ⇒ 相邻两点时间间隔 T = 1/50 = 0.02 s。<br>
+          ② 算重力势能减少量：ΔEp = mgh_B = 1 × 9.8 × 0.1920 = 1.8816 J ≈ 1.88 J。<br>
+          ③ 算 B 点瞬时速度（绝不能用 gt！）：v_B = (h_C − h_A) / (2T) = (0.2323 − 0.1555) / (2 × 0.02) = 0.0768 / 0.04 = 1.92 m/s。<br>
+          ④ 算动能增加量：ΔEk = ½mv_B² = 0.5 × 1 × 1.92² = 1.8432 J ≈ 1.84 J。<br>
+          ⑤ 误差分析：1.88 J &gt; 1.84 J，是因为重锤下落过程中需要克服空气阻力和纸带与打点计时器限位孔之间的摩擦阻力做功，部分机械能转化为内能。
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>避坑红线速查</div>
+      <div class="pitfall-item"><strong>红线 1（循环论证死罪）：</strong>绝对不能用 v = gt 或 v = √(2gh) 算速度！这两个式子本身就默认了 a = g（无阻力、机械能守恒），用了就等于“拿结论证结论”。</div>
+      <div class="pitfall-item"><strong>红线 2（操作顺序）：</strong>必须<strong>先接通电源，待打点稳定后再释放纸带</strong>；如果先放纸带再通电，前面打不出点，而且可能算出 ΔEk &gt; ΔEp！</div>
+      <div class="pitfall-item"><strong>红线 3（选纸带 2 mm 原则）：</strong>从 O 点开始验证时，第 1、2 两点间距应接近 h = ½gT² ≈ 2 mm（若远大于 2 mm，说明打第 1 点时已有初速度）。</div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 2: AIR TRACK + PHOTOGATE ================= -->
+  <div id="panel-gate" class="model-panel">
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>动态交互演示：气垫导轨连接体 + 光电门测速</div>
+      <div class="canvas-wrap">
+        <canvas id="cv-gate" width="640" height="380"></canvas>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background:#0f766e"></span>钩码势能减少 mgh</div>
+        <div class="legend-item"><span class="dot" style="background:#2563eb"></span>系统动能增加 ½(M+m)v²</div>
+        <div class="legend-item"><span class="dot" style="background:#f59e0b"></span>遮光条宽度 d 引起的测速偏差</div>
+      </div>
+      <div id="status-gate" class="status-bar">状态：准备就绪</div>
+      <div class="controls-row">
+        <button class="ctrl-btn btn-play" id="btn-gate-play" onclick="togglePlay('gate')">暂停</button>
+        <button class="ctrl-btn btn-reset" onclick="resetSim('gate')">重新释放</button>
+      </div>
+      <div class="sliders">
+        <div class="slider-item">
+          <div class="slider-head"><span>遮光条宽度 d（调大看看系统误差！）</span><span class="slider-val" id="val-gate-d">10 mm</span></div>
+          <input type="range" id="sl-gate-d" min="4" max="30" step="2" value="10" oninput="updateParams('gate')">
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>悬挂钩码质量 m（滑块 M = 300 g）</span><span class="slider-val" id="val-gate-m">100 g</span></div>
+          <input type="range" id="sl-gate-m" min="50" max="250" step="25" value="100" oninput="updateParams('gate')">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>大白话底层逻辑</div>
+      <p class="logic-p">
+        传统打点计时器摩擦太大，高考最爱改成<strong>“气垫导轨 + 光电门”</strong>：气垫吹气几乎消除了导轨摩擦，滑块上的遮光条挡住光电门光线的时间 Δt 极短，用 <strong>v = d / Δt</strong> 就能算出瞬时速度。
+      </p>
+      <p class="logic-p">
+        注意！这是<strong>“滑块 M + 钩码 m”两物体组成的系统</strong>：势能减少的是钩码 m（mgh），但动能增加的是<strong>滑块和钩码一起</strong>（½(M+m)v²），所以<strong>必须用天平测出 M 和 m，而且不需要满足 m ≪ M！</strong>
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>核心公式与高频误差分析</div>
+      <div class="formula-box">
+        <div class="formula-line"><span class="tag-pill pill-teal">光电门测速</span> v = <span class="frac"><span class="num">d</span><span class="den">Δt</span></span>（遮光条越窄，越接近真实瞬时速度）</div>
+        <div class="formula-line"><span class="tag-pill pill-blue">系统守恒式</span> mgs = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(M + m)v²（从静止释放滑行距离 s）</div>
+        <div class="formula-line"><span class="tag-pill pill-amber">两光电门验证</span> mgL = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(M + m)<span style="font-size:15px">[</span>(<span class="frac"><span class="num">d</span><span class="den">Δt₂</span></span>)² − (<span class="frac"><span class="num">d</span><span class="den">Δt₁</span></span>)²<span style="font-size:15px">]</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>高考母题实战（点击展开逐行解析）</div>
+      <div class="example-box">
+        <strong>【母题】</strong>水平气垫导轨上滑块（含遮光条）总质量 M = 400 g，通过细线跨过定滑轮挂着质量 m = 100 g 的钩码。遮光条宽 d = 5.0 mm，滑块从静止释放，移动距离 s = 50.0 cm 后通过光电门，计时器显示 Δt = 3.57 ms（g = 9.8 m/s²）。(1) 该实验是否需要满足 m ≪ M？(2) 计算系统势能减少量与动能增加量。
+        <button class="toggle-ans-btn" onclick="toggleAns('ans-gate', this)">展开逐行保姆级解析 ▼</button>
+        <div id="ans-gate" class="ans-content">
+          <strong>【答案】</strong>(1) 不需要；(2) ΔEp = 0.490 J，ΔEk = 0.490 J。<br><br>
+          <strong>【逐行解析】</strong><br>
+          ① 为什么不需要 m ≪ M？因为我们把滑块和钩码看作一个<strong>整体系统</strong>，细线拉力是内力不做总功，直接对系统列守恒方程，根本不用把钩码重力近似当成细线拉力！（“验证牛顿第二定律”才需要 m ≪ M，千万别串台！）<br>
+          ② 算势能减少量：ΔEp = mgs = 0.100 × 9.8 × 0.500 = 0.490 J。<br>
+          ③ 算瞬时速度：v = d / Δt = (5.0 × 10⁻³ m) / (3.57 × 10⁻³ s) ≈ 1.40 m/s。<br>
+          ④ 算系统动能增加量：ΔEk = ½(M + m)v² = 0.5 × (0.400 + 0.100) × 1.40² = 0.25 × 1.96 = 0.490 J。<br>
+          ⑤ 结论：在误差允许范围内，ΔEp = ΔEk，系统机械能守恒。
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>避坑红线速查</div>
+      <div class="pitfall-item"><strong>红线 1（别和牛二实验串台）：</strong>连接体验证机械能守恒<strong>不需要 m ≪ M</strong>，但<strong>必须测出 M 和 m</strong>，且导轨必须调水平！</div>
+      <div class="pitfall-item"><strong>红线 2（遮光条方向）：</strong>若遮光条歪了（不垂直于运动方向），实际挡光长度变大，测出的 Δt 偏大，算出的 v 偏小。</div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 3: PENDULUM + FORCE SENSOR ================= -->
+  <div id="panel-pendulum" class="model-panel">
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>动态交互演示：单摆 + 光电门 / 悬点力传感器</div>
+      <div class="canvas-wrap">
+        <canvas id="cv-pendulum" width="640" height="390"></canvas>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background:#0f766e"></span>下落高度 h = L(1−cosθ)</div>
+        <div class="legend-item"><span class="dot" style="background:#2563eb"></span>最低点动能 Ek</div>
+        <div class="legend-item"><span class="dot" style="background:#ef4444"></span>悬点力传感器读数 F_T</div>
+      </div>
+      <div id="status-pendulum" class="status-bar">状态：准备就绪</div>
+      <div class="controls-row">
+        <button class="ctrl-btn btn-play" id="btn-pendulum-play" onclick="togglePlay('pendulum')">暂停</button>
+        <button class="ctrl-btn btn-reset" onclick="resetSim('pendulum')">重新释放摆球</button>
+      </div>
+      <div class="sliders">
+        <div class="slider-item">
+          <div class="slider-head"><span>释放偏角 θ</span><span class="slider-val" id="val-pend-th">60°</span></div>
+          <input type="range" id="sl-pend-th" min="20" max="85" step="5" value="60" oninput="updateParams('pendulum')">
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>摆长 L（悬点到球心！）</span><span class="slider-val" id="val-pend-L">0.80 m</span></div>
+          <input type="range" id="sl-pend-L" min="0.4" max="1.2" step="0.1" value="0.8" oninput="updateParams('pendulum')">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>大白话底层逻辑</div>
+      <p class="logic-p">
+        把重锤换成一根细线拴着的小球（单摆），摆动时细线拉力永远垂直于速度方向、<strong>不做功</strong>，只有重力做功。下落高度靠几何一算就出来：<strong>h = L(1 − cosθ)</strong>。
+      </p>
+      <p class="logic-p">
+        高考最牛的创新考法是<strong>连光电门都省了</strong>，只在悬点装一个<strong>力传感器</strong>测最低点最大拉力 Fₘ！因为最低点满足 Fₘ − mg = mv²/L，如果机械能守恒（½mv² = mgL(1−cosθ)），把 mv² 消掉就能得到神仙结论：<strong>Fₘ = mg(3 − 2cosθ)</strong>！画 Fₘ − cosθ 图像，截距是 3mg、斜率是 −2mg！
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>两种创新验证公式</div>
+      <div class="formula-box">
+        <div class="formula-line"><span class="tag-pill pill-teal">光电门方案</span> gL(1 − cosθ) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(<span class="frac"><span class="num">D</span><span class="den">Δt</span></span>)²（D 为小球直径）</div>
+        <div class="formula-line"><span class="tag-pill pill-red">力传感器方案</span> 最低点 Fₘ − mg = m<span class="frac"><span class="num">v²</span><span class="den">L</span></span> 与 mgL(1 − cosθ) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv² 联立</div>
+        <div class="formula-line"><span class="tag-pill pill-blue">终极验证式</span> Fₘ = 3mg − 2mg·cosθ（<strong>竟然连摆长 L 都消掉了！</strong>）</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>高考母题实战（点击展开逐行解析）</div>
+      <div class="example-box">
+        <strong>【母题】</strong>某同学用悬点力传感器验证机械能守恒：测得小球质量为 m，将小球拉至细线与竖直方向夹角 θ 处静止释放，记录力传感器最大读数 Fₘ。多次改变 θ，作出 Fₘ − cosθ 图像是一条直线。(1) 若机械能守恒，该直线斜率 k 和纵轴截距 b 应分别为多少？(2) 若实验发现球心距悬点为 L，而光电门测的是小球下端遮光片（距悬点 L' &gt; L）的速度，会导致测得的 ΔEk 偏大还是偏小？
+        <button class="toggle-ans-btn" onclick="toggleAns('ans-pend', this)">展开逐行保姆级解析 ▼</button>
+        <div id="ans-pend" class="ans-content">
+          <strong>【答案】</strong>(1) 斜率 k = −2mg，截距 b = 3mg；(2) 偏大。<br><br>
+          <strong>【逐行解析】</strong><br>
+          ① 若守恒：mgL(1 − cosθ) = ½mv² ⇒ mv²/L = 2mg(1 − cosθ)。<br>
+          ② 最低点牛顿第二定律：Fₘ − mg = mv²/L ⇒ Fₘ = mg + 2mg(1 − cosθ) = 3mg − 2mg·cosθ。<br>
+          ③ 对照一次函数 y = kx + b（以 cosθ 为横轴）：斜率 k = −2mg，纵轴截距 b = 3mg。<br>
+          ④ 遮光片误差陷阱（高考极高频！）：摆球绕悬点同轴转动，角速度 ω 相同，线速度 v = ωr 与半径成正比！因为遮光片在下端（L' &gt; L），所以遮光片线速度 v' = ωL' 大于球心速度 v = ωL，直接代入 ½mv'² 会导致算出的 ΔEk <strong>偏大</strong>（甚至出现 ΔEk &gt; ΔEp 的“反常现象”！）。
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>避坑红线速查</div>
+      <div class="pitfall-item"><strong>红线 1（摆长别漏半径）：</strong>摆长 L = 悬线长 l + 小球半径 r（到球心距离）。</div>
+      <div class="pitfall-item"><strong>红线 2（遮光片不在球心）：</strong>如果遮光片贴在摆球底部，必须按同轴转动换算球心速度：v球 = (L / L') · v遮光片，否则算出的动能一定偏大！</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const g = 9.8;
+let activeTab = 'tape';
+let lastTime = performance.now();
+
+function toggleAns(id, btn) {
+  const el = document.getElementById(id);
+  const showing = el.classList.toggle('show');
+  btn.textContent = showing ? '收起解析 ▲' : '展开逐行保姆级解析 ▼';
+}
+
+function switchTab(name, btn) {
+  activeTab = name;
+  document.querySelectorAll('.model-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  drawCurrent();
+}
+
+function setupCanvas(id) {
+  const cv = document.getElementById(id);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = parseInt(cv.getAttribute('width'), 10);
+  const h = parseInt(cv.getAttribute('height'), 10);
+  cv.width = w * dpr;
+  cv.height = h * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { cv, ctx, w, h };
+}
+
+function drawBars(ctx, x, y, w, h, bars, maxVal, title) {
+  ctx.save();
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#334155'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(title, x + 10, y + 18);
+  const padL = 12, padR = 12, padB = 24, padT = 32;
+  const plotW = w - padL - padR, plotH = h - padT - padB;
+  const baseY = y + padT + plotH;
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.beginPath(); ctx.moveTo(x + padL, baseY); ctx.lineTo(x + w - padR, baseY); ctx.stroke();
+  const bw = Math.min(36, (plotW / bars.length) * 0.56);
+  const gap = plotW / bars.length;
+  const safeMax = Math.max(maxVal, 0.05);
+  bars.forEach((b, i) => {
+    const cx = x + padL + gap * (i + 0.5);
+    const bh = Math.min(plotH, Math.max(0, (b.val / safeMax) * plotH));
+    ctx.fillStyle = b.color;
+    ctx.beginPath(); ctx.roundRect(cx - bw/2, baseY - bh, bw, bh, [4,4,0,0]); ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(b.val.toFixed(2) + 'J', cx, baseY - bh - 5);
+    ctx.fillStyle = '#475569'; ctx.font = '11px sans-serif';
+    ctx.fillText(b.label, cx, baseY + 14);
+  });
+  ctx.restore();
+}
+
+// ==========================================
+// TAB 1: FREE FALL TAPE
+// ==========================================
+const tapeCtx = setupCanvas('cv-tape');
+const tapeState = {
+  fPct: 4.0, nSel: 5, m: 1.0, T: 0.04, // visual T=0.04s (every 2 dots) for clear spacing
+  t: 0, maxT: 0.36, playing: true, done: false
+};
+
+function resetTape() {
+  tapeState.t = 0; tapeState.playing = true; tapeState.done = false;
+  document.getElementById('btn-tape-play').textContent = '暂停';
+}
+
+function stepTape(dt) {
+  const s = tapeState;
+  if (!s.playing || s.done) return;
+  s.t += dt * 0.35; // slow-mo so student sees dots forming
+  if (s.t >= s.maxT) { s.t = s.maxT; s.done = true; }
+}
+
+function drawTape() {
+  const { ctx, w, h } = tapeCtx;
+  const s = tapeState;
+  ctx.clearRect(0, 0, w, h);
+
+  const a = g * (1 - s.fPct / 100);
+  const curY = 0.5 * a * s.t * s.t;
+  const maxY = 0.5 * g * s.maxT * s.maxT;
+
+  // Left side: Falling weight & ticker timer (x: 15..160)
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#e2e8f0';
+  ctx.beginPath(); ctx.roundRect(14, 14, 148, 372, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#334155'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('自由落体打点装置', 88, 32);
+
+  // Ticker timer box
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(58, 48, 60, 26);
+  ctx.fillStyle = '#fff'; ctx.font = '10px sans-serif';
+  ctx.fillText('打点计时器', 88, 65);
+
+  const fallTop = 80, fallH = 260;
+  const yPx = fallTop + (curY / maxY) * fallH;
+
+  // Paper tape strip
+  ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1;
+  ctx.fillRect(80, 74, 16, Math.max(10, yPx - 74));
+  ctx.strokeRect(80, 74, 16, Math.max(10, yPx - 74));
+
+  // Dots on tape
+  for (let i = 0; i <= 8; i++) {
+    const ti = i * s.T;
+    if (ti <= s.t) {
+      const yi = 0.5 * a * ti * ti;
+      const dotY = yPx - (yi / maxY) * fallH;
+      if (dotY >= 76) {
+        ctx.fillStyle = i === s.nSel ? '#ef4444' : '#0f172a';
+        ctx.beginPath(); ctx.arc(88, dotY, i === s.nSel ? 3.5 : 2.2, 0, Math.PI*2); ctx.fill();
+      }
+    }
+  }
+
+  // Weight
+  ctx.fillStyle = '#0f766e';
+  ctx.beginPath(); ctx.roundRect(72, yPx, 32, 30, 5); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('重锤', 88, yPx + 19);
+
+  // Top Right: Magnified Horizontal Tape with measurement of point n
+  const tx = 176, ty = 14, tw = 450, th = 165;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#e2e8f0';
+  ctx.beginPath(); ctx.roundRect(tx, ty, tw, th, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#334155'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(`纸带放大测速（选中第 ${s.nSel} 点，前后两点平均速度算 vₙ）`, tx + 10, ty + 20);
+
+  // Tape rect
+  ctx.fillStyle = '#fffbeb'; ctx.strokeStyle = '#f59e0b';
+  ctx.fillRect(tx + 18, ty + 55, tw - 36, 36);
+  ctx.strokeRect(tx + 18, ty + 55, tw - 36, 36);
+
+  const ptsX = [];
+  for (let i = 0; i <= 8; i++) {
+    const ti = i * s.T;
+    const hi = 0.5 * a * ti * ti;
+    const px = tx + 28 + (hi / maxY) * (tw - 60);
+    ptsX.push({ i, hi, px });
+    if (ti <= s.t) {
+      ctx.fillStyle = i === s.nSel ? '#ef4444' : '#0f172a';
+      ctx.beginPath(); ctx.arc(px, ty + 73, i === s.nSel ? 4.5 : 3, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = i === s.nSel ? '#dc2626' : '#475569';
+      ctx.font = i === s.nSel ? 'bold 11px sans-serif' : '10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(i === 0 ? 'O' : String(i), px, ty + 48);
+    }
+  }
+
+  // Highlight n-1 to n+1 bracket
+  const pPrev = ptsX[s.nSel - 1], pCur = ptsX[s.nSel], pNext = ptsX[s.nSel + 1];
+  if (s.t >= (s.nSel + 1) * s.T) {
+    ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(pPrev.px, ty + 98); ctx.lineTo(pPrev.px, ty + 108);
+    ctx.lineTo(pNext.px, ty + 108); ctx.lineTo(pNext.px, ty + 98);
+    ctx.stroke();
+    const vn = (pNext.hi - pPrev.hi) / (2 * s.T);
+    ctx.fillStyle = '#2563eb'; ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`v${s.nSel} = (h${s.nSel+1}−h${s.nSel-1}) / 2T = ${vn.toFixed(2)} m/s`, (pPrev.px + pNext.px)/2, ty + 125);
+    ctx.fillStyle = '#0f766e';
+    ctx.fillText(`下落高度 h${s.nSel} = ${(pCur.hi*100).toFixed(1)} cm`, tx + tw/2, ty + 148);
+  } else {
+    ctx.fillStyle = '#64748b'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('正在打点记录纸带中...', tx + tw/2, ty + 125);
+  }
+
+  // Bottom Middle: Energy bars for point n
+  const hn = pCur.hi;
+  const vn = (pNext.hi - pPrev.hi) / (2 * s.T);
+  const dEp = s.m * g * hn;
+  const dEk = 0.5 * s.m * vn * vn;
+  const loss = Math.max(0, dEp - dEk);
+  drawBars(ctx, 176, 192, 222, 194, [
+    { label: 'ΔEp', val: dEp, color: '#0f766e' },
+    { label: 'ΔEk', val: dEk, color: '#2563eb' },
+    { label: '阻力损耗', val: loss, color: '#ef4444' }
+  ], Math.max(dEp * 1.15, 1.5), `第 ${s.nSel} 点能量对账`);
+
+  // Bottom Right: 1/2 v^2 - h graph
+  const gx = 408, gy = 192, gw = 218, gh = 194;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#e2e8f0';
+  ctx.beginPath(); ctx.roundRect(gx, gy, gw, gh, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#334155'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('½v² − h 图像（斜率 k）', gx + 10, gy + 18);
+
+  const ox = gx + 30, oy = gy + gh - 26, pw = gw - 44, ph = gh - 58;
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(ox, oy - ph); ctx.lineTo(ox, oy); ctx.lineTo(ox + pw, oy); ctx.stroke();
+  ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif';
+  ctx.fillText('½v²', ox - 22, oy - ph + 6);
+  ctx.fillText('h', ox + pw - 2, oy + 14);
+
+  // Ideal line slope = g (dashed)
+  ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + pw, oy - ph); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif';
+  ctx.fillText('理想 k=g', ox + pw - 42, oy - ph + 10);
+
+  // Actual line slope = a
+  const actualTopY = oy - (a / g) * ph;
+  ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + pw, actualTopY); ctx.stroke();
+  ctx.fillStyle = '#2563eb'; ctx.font = 'bold 11px sans-serif';
+  ctx.fillText(`实测 k=${a.toFixed(2)}`, ox + 12, oy - ph + 28);
+
+  document.getElementById('status-tape').textContent =
+    `第 ${s.nSel} 点：ΔEp=${dEp.toFixed(2)}J，ΔEk=${dEk.toFixed(2)}J | 图像斜率 k=${a.toFixed(2)} m/s²（当地 g=9.80）`;
+}
+
+// ==========================================
+// TAB 2: AIR TRACK + PHOTOGATE
+// ==========================================
+const gateCtx = setupCanvas('cv-gate');
+const gateState = {
+  dMm: 10, mGram: 100, MGram: 300, sDist: 0.6,
+  t: 0, x: 0, v: 0, playing: true, done: false,
+  passedGate: false, dtGateMs: 0, vMeas: 0
+};
+
+function resetGate() {
+  const s = gateState;
+  s.t = 0; s.x = 0; s.v = 0; s.playing = true; s.done = false;
+  s.passedGate = false; s.dtGateMs = 0; s.vMeas = 0;
+  document.getElementById('btn-gate-play').textContent = '暂停';
+}
+
+function stepGate(dt) {
+  const s = gateState;
+  if (!s.playing || s.done) return;
+  const a = (s.mGram / (s.MGram + s.mGram)) * g;
+  s.t += dt * 0.7;
+  s.x = 0.5 * a * s.t * s.t;
+  s.v = a * s.t;
+  const gatePos = s.sDist;
+  const dM = s.dMm / 1000;
+  if (!s.passedGate && s.x >= gatePos) {
+    s.passedGate = true;
+    // Exact time for leading edge at gatePos - d/2 to trailing edge at gatePos + d/2
+    const tIn = Math.sqrt(2 * Math.max(0.001, gatePos - dM/2) / a);
+    const tOut = Math.sqrt(2 * (gatePos + dM/2) / a);
+    s.dtGateMs = (tOut - tIn) * 1000;
+    s.vMeas = dM / (tOut - tIn);
+  }
+  if (s.x >= 0.85) { s.x = 0.85; s.done = true; }
+}
+
+function drawGate() {
+  const { ctx, w, h } = gateCtx;
+  const s = gateState;
+  ctx.clearRect(0, 0, w, h);
+
+  const trackY = 120, trackX1 = 40, trackX2 = 460;
+  const pxPerM = 400; // 0.85m -> 340px
+  const startX = 70;
+  const gateX = startX + s.sDist * pxPerM;
+  const blkX = startX + s.x * pxPerM;
+
+  // Air track rail
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillRect(trackX1, trackY, trackX2 - trackX1, 16);
+  ctx.fillStyle = '#475569'; ctx.font = '11px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('水平气垫导轨（几乎无摩擦）', trackX1 + 6, trackY + 32);
+
+  // Pulley
+  ctx.fillStyle = '#334155';
+  ctx.beginPath(); ctx.arc(trackX2 + 8, trackY + 4, 12, 0, Math.PI*2); ctx.fill();
+
+  // Photogate U-frame
+  ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(gateX, trackY - 58); ctx.lineTo(gateX, trackY);
+  ctx.stroke();
+  ctx.fillStyle = '#dc2626'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('光电门', gateX, trackY - 64);
+
+  // Slider M
+  const blkW = 48, blkH = 26;
+  ctx.fillStyle = '#2563eb';
+  ctx.beginPath(); ctx.roundRect(blkX - blkW/2, trackY - blkH, blkW, blkH, 4); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('M=' + s.MGram + 'g', blkX, trackY - 9);
+
+  // Light-blocking strip (width visual scaled)
+  const stripW = Math.max(4, s.dMm * 0.7);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(blkX - stripW/2, trackY - blkH - 22, stripW, 22);
+  ctx.fillStyle = '#0f172a'; ctx.font = '10px sans-serif';
+  ctx.fillText('d=' + s.dMm + 'mm', blkX, trackY - blkH - 26);
+
+  // String & Hanging mass m
+  const hangY = trackY + 30 + s.x * 160;
+  ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(blkX + blkW/2, trackY - 10);
+  ctx.lineTo(trackX2 + 8, trackY - 8);
+  ctx.lineTo(trackX2 + 20, trackY + 4);
+  ctx.lineTo(trackX2 + 20, hangY);
+  ctx.stroke();
+
+  ctx.fillStyle = '#0f766e';
+  ctx.beginPath(); ctx.roundRect(trackX2 + 4, hangY, 32, 28, 4); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('m=' + s.mGram + 'g', trackX2 + 20, hangY + 18);
+
+  // Distance bracket s
+  ctx.strokeStyle = '#0f766e'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(startX, trackY + 42); ctx.lineTo(startX, trackY + 50);
+  ctx.lineTo(gateX, trackY + 50); ctx.lineTo(gateX, trackY + 42);
+  ctx.stroke();
+  ctx.fillStyle = '#0f766e'; ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('滑行距离 s = 0.60 m', (startX + gateX)/2, trackY + 64);
+
+  // Energy bars
+  const mKg = s.mGram / 1000, MKg = s.MGram / 1000;
+  const a = (mKg / (MKg + mKg)) * g;
+  const vTrue = Math.sqrt(2 * a * s.sDist);
+  const dEp = mKg * g * s.sDist;
+  const dEkTrue = 0.5 * (MKg + mKg) * vTrue * vTrue;
+  const dEkMeas = s.passedGate ? 0.5 * (MKg + mKg) * s.vMeas * s.vMeas : 0;
+
+  drawBars(ctx, 20, 198, 300, 168, [
+    { label: '钩码ΔEp', val: dEp, color: '#0f766e' },
+    { label: '真实ΔEk', val: dEkTrue, color: '#2563eb' },
+    { label: '实测ΔEk', val: s.passedGate ? dEkMeas : 0, color: '#f59e0b' }
+  ], Math.max(dEp * 1.2, 0.5), '经过光电门时的系统能量对账');
+
+  // Readout panel
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#e2e8f0';
+  ctx.beginPath(); ctx.roundRect(334, 198, 286, 168, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12.5px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('光电门数字计时器读数', 348, 222);
+
+  ctx.font = '12.5px sans-serif'; ctx.fillStyle = '#334155';
+  if (s.passedGate) {
+    const errPct = Math.abs(s.vMeas - vTrue) / vTrue * 100;
+    ctx.fillText(`挡光时间 Δt = ${s.dtGateMs.toFixed(2)} ms`, 348, 250);
+    ctx.fillText(`测得速度 v测 = d/Δt = ${s.vMeas.toFixed(3)} m/s`, 348, 274);
+    ctx.fillText(`中点真速 v真 = ${vTrue.toFixed(3)} m/s`, 348, 298);
+    ctx.fillStyle = errPct > 0.2 ? '#dc2626' : '#0f766e';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText(`遮光条宽度引起的偏差：${errPct.toFixed(3)}%`, 348, 326);
+    ctx.fillStyle = '#64748b'; ctx.font = '11px sans-serif';
+    ctx.fillText('（匀加速中点速度略大于中间时刻平均速度）', 348, 348);
+  } else {
+    ctx.fillStyle = '#64748b';
+    ctx.fillText('滑块正在加速接近光电门...', 348, 265);
+  }
+
+  document.getElementById('status-gate').textContent =
+    s.passedGate ? `已过光电门！Δt=${s.dtGateMs.toFixed(2)}ms | ΔEp=${dEp.toFixed(3)}J, ΔEk测=${dEkMeas.toFixed(3)}J` : `滑块加速中 v=${s.v.toFixed(2)}m/s`;
+}
+
+// ==========================================
+// TAB 3: PENDULUM + FORCE SENSOR
+// ==========================================
+const pendCtx = setupCanvas('cv-pendulum');
+const pendState = {
+  thDeg: 60, L: 0.8, m: 0.5,
+  theta: Math.PI / 3, omega: 0, playing: true, maxFT: 0
+};
+
+function resetPend() {
+  const s = pendState;
+  s.theta = (s.thDeg * Math.PI) / 180;
+  s.omega = 0; s.playing = true; s.maxFT = 0;
+  document.getElementById('btn-pendulum-play').textContent = '暂停';
+}
+
+function stepPend(dt) {
+  const s = pendState;
+  if (!s.playing) return;
+  const sub = 8, sdt = dt / sub;
+  for (let i = 0; i < sub; i++) {
+    const alpha = -(g / s.L) * Math.sin(s.theta);
+    s.omega += alpha * sdt;
+    s.theta += s.omega * sdt;
+    const v = s.omega * s.L;
+    const ft = s.m * g * Math.cos(s.theta) + (s.m * v * v) / s.L;
+    if (ft > s.maxFT) s.maxFT = ft;
+  }
+}
+
+function drawPend() {
+  const { ctx, w, h } = pendCtx;
+  const s = pendState;
+  ctx.clearRect(0, 0, w, h);
+
+  const px0 = 200, py0 = 42, scale = 135;
+  const lenPx = s.L * scale;
+
+  // Pivot & Force Sensor
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath(); ctx.roundRect(px0 - 28, py0 - 22, 56, 22, 5); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('力传感器', px0, py0 - 7);
+
+  // Vertical reference line
+  ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#cbd5e1';
+  ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(px0, py0 + lenPx + 18); ctx.stroke();
+  ctx.restore();
+
+  // Release angle arc & height h marker
+  const th0 = (s.thDeg * Math.PI) / 180;
+  const initX = px0 + lenPx * Math.sin(th0);
+  const initY = py0 + lenPx * Math.cos(th0);
+  const lowY = py0 + lenPx;
+
+  ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = '#0f766e';
+  ctx.beginPath(); ctx.moveTo(px0, initY); ctx.lineTo(initX, initY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(px0, lowY); ctx.lineTo(initX, lowY); ctx.stroke();
+  ctx.restore();
+
+  // Height h bracket
+  ctx.strokeStyle = '#0f766e'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(initX + 12, initY); ctx.lineTo(initX + 12, lowY); ctx.stroke();
+  ctx.fillStyle = '#0f766e'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+  const hDrop = s.L * (1 - Math.cos(th0));
+  ctx.fillText(`h=L(1−cosθ)=${hDrop.toFixed(2)}m`, initX + 18, (initY + lowY)/2 + 4);
+
+  // Current bob
+  const bx = px0 + lenPx * Math.sin(s.theta);
+  const by = py0 + lenPx * Math.cos(s.theta);
+
+  // String
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(bx, by); ctx.stroke();
+
+  // Bob
+  ctx.fillStyle = '#2563eb';
+  ctx.beginPath(); ctx.arc(bx, by, 11, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+
+  // Energy & Force calculation
+  const v = s.omega * s.L;
+  const curH = s.L * (1 - Math.cos(s.theta));
+  const Ep = s.m * g * curH;
+  const Ek = 0.5 * s.m * v * v;
+  const E0 = s.m * g * hDrop;
+  const FT = s.m * g * Math.cos(s.theta) + (s.m * v * v) / s.L;
+  const FT_theory = s.m * g * (3 - 2 * Math.cos(th0));
+
+  // Right side: Live Force Sensor Gauge
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#e2e8f0';
+  ctx.beginPath(); ctx.roundRect(380, 18, 240, 162, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12.5px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('力传感器实时监测 (m = 0.5 kg)', 394, 42);
+  ctx.font = '12.5px sans-serif'; ctx.fillStyle = '#334155';
+  ctx.fillText(`实时拉力 F_T = ${FT.toFixed(2)} N`, 394, 72);
+  ctx.fillStyle = '#dc2626'; ctx.font = 'bold 13px sans-serif';
+  ctx.fillText(`最低点峰值 Fₘ = ${Math.max(s.maxFT, FT).toFixed(2)} N`, 394, 102);
+  ctx.fillStyle = '#0f766e'; ctx.font = '12px sans-serif';
+  ctx.fillText(`守恒理论值 mg(3−2cosθ)`, 394, 130);
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText(`= ${FT_theory.toFixed(2)} N`, 394, 152);
+
+  // Bottom: Energy bars
+  drawBars(ctx, 20, 212, 600, 165, [
+    { label: '当前重力势能 Ep', val: Ep, color: '#0f766e' },
+    { label: '当前动能 Ek', val: Ek, color: '#2563eb' },
+    { label: '总机械能 Ep+Ek', val: Ep + Ek, color: '#f59e0b' }
+  ], Math.max(E0 * 1.18, 1.0), `摆球机械能实时转化（θ₀=${s.thDeg}°，无阻力时总机械能恒定）`);
+
+  document.getElementById('status-pendulum').textContent =
+    `实时速率 v=${Math.abs(v).toFixed(2)}m/s | 实时拉力 F_T=${FT.toFixed(2)}N | 理论最低点 Fₘ=${FT_theory.toFixed(2)}N`;
+}
+
+// ==========================================
+// CONTROLS & MAIN LOOP
+// ==========================================
+function togglePlay(name) {
+  const map = { tape: tapeState, gate: gateState, pendulum: pendState };
+  const s = map[name];
+  if (s.done) { resetSim(name); return; }
+  s.playing = !s.playing;
+  document.getElementById(`btn-${name}-play`).textContent = s.playing ? '暂停' : '继续播放';
+}
+
+function resetSim(name) {
+  if (name === 'tape') resetTape();
+  if (name === 'gate') resetGate();
+  if (name === 'pendulum') resetPend();
+  drawCurrent();
+}
+
+function updateParams(name) {
+  if (name === 'tape') {
+    tapeState.fPct = parseFloat(document.getElementById('sl-tape-f').value);
+    tapeState.nSel = parseInt(document.getElementById('sl-tape-n').value, 10);
+    document.getElementById('val-tape-f').textContent = tapeState.fPct.toFixed(1) + '%';
+    document.getElementById('val-tape-n').textContent = '第 ' + tapeState.nSel + ' 点';
+    resetTape();
+  } else if (name === 'gate') {
+    gateState.dMm = parseInt(document.getElementById('sl-gate-d').value, 10);
+    gateState.mGram = parseInt(document.getElementById('sl-gate-m').value, 10);
+    document.getElementById('val-gate-d').textContent = gateState.dMm + ' mm';
+    document.getElementById('val-gate-m').textContent = gateState.mGram + ' g';
+    resetGate();
+  } else if (name === 'pendulum') {
+    pendState.thDeg = parseInt(document.getElementById('sl-pend-th').value, 10);
+    pendState.L = parseFloat(document.getElementById('sl-pend-L').value);
+    document.getElementById('val-pend-th').textContent = pendState.thDeg + '°';
+    document.getElementById('val-pend-L').textContent = pendState.L.toFixed(2) + ' m';
+    resetPend();
+  }
+}
+
+function drawCurrent() {
+  if (activeTab === 'tape') drawTape();
+  else if (activeTab === 'gate') drawGate();
+  else if (activeTab === 'pendulum') drawPend();
+}
+
+function animate(now) {
+  const dt = Math.min(0.03, (now - lastTime) / 1000);
+  lastTime = now;
+  if (activeTab === 'tape') { stepTape(dt); drawTape(); }
+  else if (activeTab === 'gate') { stepGate(dt); drawGate(); }
+  else if (activeTab === 'pendulum') { stepPend(dt); drawPend(); }
+  requestAnimationFrame(animate);
+}
+
+resetTape(); resetGate(); resetPend();
+drawTape();
+requestAnimationFrame(animate);
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

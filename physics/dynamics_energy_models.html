@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>动力学与能量观点综合应用 · 四大核心模型交互精讲</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --accent: #0f766e;
+    --accent-soft: #f0fdfa;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 14px 12px 40px;
+  }
+  .header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #0ea5e9 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 18px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.2);
+  }
+  .header-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.2);
+    padding: 2px 8px;
+    border-radius: 99px;
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+  }
+  .header h1 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    line-height: 1.3;
+  }
+  .header p {
+    margin: 0;
+    font-size: 13px;
+    opacity: 0.92;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  @media (min-width: 520px) {
+    .tabs {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .tab-btn {
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .tab-btn small {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  }
+  .tab-btn.active small {
+    color: rgba(255,255,255,0.85);
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    color: #0f172a;
+  }
+  .section-title .badge {
+    display: inline-block;
+    width: 4px;
+    height: 16px;
+    border-radius: 2px;
+    background: var(--primary);
+  }
+
+  /* Canvas area */
+  .canvas-wrap {
+    width: 100%;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: var(--primary-soft);
+    border-radius: 10px;
+    font-size: 12.5px;
+    color: #1e40af;
+    font-weight: 600;
+  }
+  .controls-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .ctrl-btn {
+    flex: 1;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .ctrl-btn:active { opacity: 0.8; }
+  .btn-play { background: var(--primary); color: #fff; }
+  .btn-reset { background: #e2e8f0; color: #334155; }
+
+  .sliders {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .slider-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: #334155;
+    font-weight: 600;
+  }
+  .slider-val {
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+    height: 6px;
+    cursor: pointer;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* Formula styling */
+  .formula-box {
+    background: #f8fafc;
+    border-left: 3.5px solid var(--primary);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 8px 0;
+    font-size: 14px;
+    overflow-wrap: break-word;
+  }
+  .formula-line {
+    margin: 5px 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    line-height: 1.5;
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 2px;
+    font-size: 0.88em;
+    line-height: 1.15;
+  }
+  .frac .num {
+    border-bottom: 1.2px solid currentColor;
+    padding: 0 3px 1px;
+  }
+  .frac .den {
+    padding: 1px 3px 0;
+  }
+  .tag-pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    margin-right: 4px;
+  }
+  .pill-blue { background: var(--primary-soft); color: var(--primary); }
+  .pill-green { background: var(--accent-soft); color: var(--accent); }
+  .pill-red { background: var(--danger-soft); color: var(--danger); }
+  .pill-amber { background: var(--warn-soft); color: var(--warn); }
+
+  .logic-p {
+    margin: 6px 0;
+    font-size: 14px;
+    color: #334155;
+  }
+  .step-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .step-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+  }
+  .step-item strong {
+    color: #0f172a;
+  }
+
+  /* Example toggle */
+  .example-box {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 13.5px;
+  }
+  .toggle-ans-btn {
+    margin-top: 10px;
+    width: 100%;
+    padding: 9px;
+    border-radius: 9px;
+    border: 1.5px solid var(--warn);
+    background: #fff;
+    color: #b45309;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ans-content {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #f59e0b;
+    font-size: 13.5px;
+    color: #1e293b;
+  }
+  .ans-content.show {
+    display: block;
+  }
+
+  /* Pitfall card */
+  .pitfall-item {
+    background: var(--danger-soft);
+    border-left: 3.5px solid var(--danger);
+    border-radius: 8px;
+    padding: 9px 11px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: #7f1d1d;
+  }
+  .pitfall-item:last-child { margin-bottom: 0; }
+
+  .model-panel { display: none; }
+  .model-panel.active { display: block; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-tag">高考物理一轮复习 · 动力学与能量综合</div>
+    <h1>动力学 × 能量观点：四大核心模型交互精讲</h1>
+    <p>先拖动滑块看清“受力突变、临界点与能量转化”，再吃透不跳步推导与避坑红线。</p>
+  </div>
+
+  <!-- Model Switcher -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchModel('belt', this)">
+      1. 传送带模型
+      <small>划痕与电机耗能</small>
+    </button>
+    <button class="tab-btn" onclick="switchModel('plank', this)">
+      2. 滑块-木板
+      <small>共速与能量分配</small>
+    </button>
+    <button class="tab-btn" onclick="switchModel('spring', this)">
+      3. 弹簧多过程
+      <small>a=0 与最大势能</small>
+    </button>
+    <button class="tab-btn" onclick="switchModel('loop', this)">
+      4. 曲面+圆轨道
+      <small>脱轨临界与动能定理</small>
+    </button>
+  </div>
+
+  <!-- ================= MODEL 1: CONVEYOR BELT ================= -->
+  <div id="panel-belt" class="model-panel active">
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>动态交互演示：水平传送带（m = 1 kg）</div>
+      <div class="canvas-wrap">
+        <canvas id="cv-belt" width="640" height="390"></canvas>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background:#ef4444"></span>滑动摩擦力 f / 划痕 Δx</div>
+        <div class="legend-item"><span class="dot" style="background:#2563eb"></span>滑块动能 Ek</div>
+        <div class="legend-item"><span class="dot" style="background:#f59e0b"></span>摩擦生热 Q</div>
+        <div class="legend-item"><span class="dot" style="background:#10b981"></span>电机多耗能 E电</div>
+      </div>
+      <div id="status-belt" class="status-bar">状态：准备就绪</div>
+      <div class="controls-row">
+        <button class="ctrl-btn btn-play" id="btn-belt-play" onclick="togglePlay('belt')">暂停 / 播放</button>
+        <button class="ctrl-btn btn-reset" onclick="resetSim('belt')">重置过程</button>
+      </div>
+      <div class="sliders">
+        <div class="slider-item">
+          <div class="slider-head"><span>传送带速度 v₀</span><span class="slider-val" id="val-belt-v">6.0 m/s</span></div>
+          <input type="range" id="sl-belt-v" min="2" max="10" step="0.5" value="6" oninput="updateParams('belt')">
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>动摩擦因数 μ</span><span class="slider-val" id="val-belt-mu">0.30</span></div>
+          <input type="range" id="sl-belt-mu" min="0.1" max="0.6" step="0.05" value="0.3" oninput="updateParams('belt')">
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>传送带长度 L</span><span class="slider-val" id="val-belt-L">10.0 m</span></div>
+          <input type="range" id="sl-belt-L" min="4" max="16" step="1" value="10" oninput="updateParams('belt')">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>大白话底层逻辑</div>
+      <p class="logic-p">
+        滑块刚放上去速度是 0，脚下的传送带拼命往前跑，所以传送带给滑块一个<strong>向前的滑动摩擦力</strong>，推着它匀加速。一旦滑块追上传送带速度（共速），两者没了相对滑动，<strong>摩擦力瞬间清零</strong>，滑块跟着匀速走完剩下路程。
+      </p>
+      <p class="logic-p">
+        最关键的能量账本：电机不仅要给滑块“充动能”，还要替皮带与滑块打滑产生的“摩擦生热”买单！把滑块加速距离调短（增大 μ 或 L），观察右边柱状图你会发现：<strong>只要能达到共速，生热 Q 永远精准等于滑块获得的动能 Ek！</strong>
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>不跳步公式推导与二级结论</div>
+      <div class="formula-box">
+        <div class="formula-line"><span class="tag-pill pill-blue">动力学抓手</span> a = μg，共速时间 t₁ = <span class="frac"><span class="num">v₀</span><span class="den">μg</span></span></div>
+        <div class="formula-line"><span class="tag-pill pill-blue">临界判断</span> 共速位移 x₁ = <span class="frac"><span class="num">v₀²</span><span class="den">2μg</span></span> （对比传送带长 L）</div>
+        <div class="formula-line"><span class="tag-pill pill-amber">相对位移</span> Δx = x带 − x块 = v₀t₁ − <span class="frac"><span class="num">1</span><span class="den">2</span></span>v₀t₁ = <span class="frac"><span class="num">v₀²</span><span class="den">2μg</span></span></div>
+        <div class="formula-line"><span class="tag-pill pill-red">摩擦生热</span> Q = μmg · Δx = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv₀² = ΔEk</div>
+        <div class="formula-line"><span class="tag-pill pill-green">电机耗能</span> E电 = ΔEk + Q = mv₀²</div>
+      </div>
+      <div class="step-list">
+        <div class="step-item">
+          <strong>适用前提与失效边界：</strong>上述“Q = ΔEk = ½mv₀²”的秒杀结论，<strong>仅适用于初速度为 0、水平传送带且滑块在离开前达到共速（x₁ ≤ L）</strong>！若没达到共速就掉下去了（调大 v₀ 或调小 L 可见），必须用实际位移算：v末 = √(2μgL)，Δx = v₀t − L。
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>高考母题实战（点击展开逐行解析）</div>
+      <div class="example-box">
+        <strong>【母题】</strong>水平传送带长 L = 8 m，以 v₀ = 4 m/s 顺时针匀速转动。将质量 m = 2 kg 的物块轻放在左端，物块与皮带间 μ = 0.2（g = 10 m/s²）。求：(1) 物块从左端到右端的时间；(2) 全过程摩擦生热 Q 及电机多消耗的电能 E电。
+        <button class="toggle-ans-btn" onclick="toggleAns('ans-belt', this)">展开逐行保姆级解析 ▼</button>
+        <div id="ans-belt" class="ans-content">
+          <strong>【答案】</strong>(1) 3 s；(2) Q = 16 J，E电 = 32 J。<br><br>
+          <strong>【逐行解析】</strong><br>
+          ① 审题信号：“轻放” → 初速度为 0，先求加速度：a = μg = 0.2 × 10 = 2 m/s²。<br>
+          ② 必做临界判断：加速到共速所需时间 t₁ = v₀ / a = 4 / 2 = 2 s；<br>
+          ③ 加速位移 x₁ = v₀² / (2a) = 16 / 4 = 4 m。<br>
+          ④ 比较长度：因为 x₁ = 4 m &lt; L = 8 m，所以物块先加速 4 m，再匀速走完剩下 4 m。<br>
+          ⑤ 匀速时间 t₂ = (L − x₁) / v₀ = (8 − 4) / 4 = 1 s，总时间 t = t₁ + t₂ = 3 s。<br>
+          ⑥ 算划痕 Δx：加速阶段皮带走了 x带 = v₀t₁ = 4 × 2 = 8 m，Δx = x带 − x₁ = 4 m。<br>
+          ⑦ 算生热与耗能：Q = μmg·Δx = 0.2 × 2 × 10 × 4 = 16 J；物块动能 ΔEk = ½mv₀² = 16 J；电机多耗电能 E电 = ΔEk + Q = 32 J。
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>避坑红线速查</div>
+      <div class="pitfall-item"><strong>红线 1：</strong>算生热 Q 必须用“相对路程 s相对”，绝对不能用滑块对地位移 x₁！</div>
+      <div class="pitfall-item"><strong>红线 2：</strong>没先判断 x₁ 与 L 的大小就直接套“Q = ½mv₀²”，一旦全程加速就会算错。</div>
+      <div class="pitfall-item"><strong>红线 3：</strong>倾斜传送带算电机多耗电能时，千万别漏掉重力势能增量：E电 = ΔEk + ΔEp + Q。</div>
+    </div>
+  </div>
+
+  <!-- ================= MODEL 2: BLOCK ON PLANK ================= -->
+  <div id="panel-plank" class="model-panel">
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>动态交互演示：光滑地面滑块-木板（m = 1 kg）</div>
+      <div class="canvas-wrap">
+        <canvas id="cv-plank" width="640" height="390"></canvas>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background:#ef4444"></span>滑块(减速) / 划痕 Δx</div>
+        <div class="legend-item"><span class="dot" style="background:#2563eb"></span>木板(加速)</div>
+        <div class="legend-item"><span class="dot" style="background:#f59e0b"></span>摩擦生热 Q</div>
+      </div>
+      <div id="status-plank" class="status-bar">状态：准备就绪</div>
+      <div class="controls-row">
+        <button class="ctrl-btn btn-play" id="btn-plank-play" onclick="togglePlay('plank')">暂停 / 播放</button>
+        <button class="ctrl-btn btn-reset" onclick="resetSim('plank')">重置过程</button>
+      </div>
+      <div class="sliders">
+        <div class="slider-item">
+          <div class="slider-head"><span>滑块初速度 v₀</span><span class="slider-val" id="val-plank-v">8.0 m/s</span></div>
+          <input type="range" id="sl-plank-v" min="4" max="12" step="0.5" value="8" oninput="updateParams('plank')">
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>木板质量 M（滑块 m = 1 kg）</span><span class="slider-val" id="val-plank-M">3.0 kg</span></div>
+          <input type="range" id="sl-plank-M" min="1" max="5" step="0.5" value="3" oninput="updateParams('plank')">
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>板间动摩擦因数 μ</span><span class="slider-val" id="val-plank-mu">0.30</span></div>
+          <input type="range" id="sl-plank-mu" min="0.1" max="0.5" step="0.05" value="0.3" oninput="updateParams('plank')">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>大白话底层逻辑</div>
+      <p class="logic-p">
+        滑块冲上木板后，滑块嫌木板太慢，被木板往后拽（匀减速）；木板被滑块往前拖（匀加速）。两人一个降速、一个提速，就像 v-t 图像里两条相向而行的斜线，<strong>交点就是“共速时刻”</strong>。
+      </p>
+      <p class="logic-p">
+        因为地面光滑，系统水平方向不受外力（内力一对摩擦力等大反向），所以<strong>总动能损失全部变成了摩擦生热 Q</strong>！把木板质量 M 调大试试：木板越重越难推动，共速越慢，能量变成热量 Q 的比例就越大。
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>不跳步公式推导与二级结论</div>
+      <div class="formula-box">
+        <div class="formula-line"><span class="tag-pill pill-blue">隔离牛二</span> a₁ = −μg（滑块），a₂ = <span class="frac"><span class="num">μmg</span><span class="den">M</span></span>（木板）</div>
+        <div class="formula-line"><span class="tag-pill pill-blue">共速条件</span> v₀ − a₁t = a₂t ⇒ v共 = <span class="frac"><span class="num">m</span><span class="den">m + M</span></span>v₀</div>
+        <div class="formula-line"><span class="tag-pill pill-amber">最小板长</span> Lmin = Δx = <span class="frac"><span class="num">v₀t共</span><span class="den">2</span></span> = <span class="frac"><span class="num">Mv₀²</span><span class="den">2μ(m+M)g</span></span></div>
+        <div class="formula-line"><span class="tag-pill pill-red">能量守恒</span> Q = μmg · Δx = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv₀² − <span class="frac"><span class="num">1</span><span class="den">2</span></span>(m+M)v共²</div>
+        <div class="formula-line"><span class="tag-pill pill-green">分配比例</span> <span class="frac"><span class="num">Q</span><span class="den">Ek₀</span></span> = <span class="frac"><span class="num">M</span><span class="den">m + M</span></span>（木板越重，生热占比越高）</div>
+      </div>
+      <div class="step-list">
+        <div class="step-item">
+          <strong>适用前提：</strong>上述共速与比例公式要求<strong>地面光滑且木板足够长（L ≥ Δx）</strong>。若地面粗糙（动摩擦因数 μ₂），共速前木板加速度变为 a₂ = [μ₁mg − μ₂(m+M)g]/M，且系统总机械能减少量 = 板间生热 Q₁ + 地面生热 Q₂。
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>高考母题实战（点击展开逐行解析）</div>
+      <div class="example-box">
+        <strong>【母题】</strong>光滑水平面上静止一质量 M = 3 kg 的长木板，质量 m = 1 kg 的小物块以 v₀ = 8 m/s 的初速度冲上木板左端，物块与木板间 μ = 0.4（g = 10 m/s²），物块恰好未从木板右端滑落。求：(1) 木板长度 L；(2) 全过程产生的内能 Q。
+        <button class="toggle-ans-btn" onclick="toggleAns('ans-plank', this)">展开逐行保姆级解析 ▼</button>
+        <div id="ans-plank" class="ans-content">
+          <strong>【答案】</strong>(1) L = 6 m；(2) Q = 24 J。<br><br>
+          <strong>【逐行解析】</strong><br>
+          ① 审题信号：“恰好未滑落” = 到达木板右端时两者恰好共速，且相对位移 Δx = L。<br>
+          ② 动力学求加速度：滑块减速 a₁ = μg = 4 m/s²；木板加速 a₂ = μmg / M = (0.4×1×10)/3 = 4/3 m/s²。<br>
+          ③ 求共速时间：v₀ − a₁t = a₂t ⇒ 8 = (4 + 4/3)t = (16/3)t ⇒ t = 1.5 s。<br>
+          ④ 求共速速度：v共 = a₂t = (4/3) × 1.5 = 2 m/s（也可用动量守恒 mv₀ = (m+M)v共 一步得 2 m/s）。<br>
+          ⑤ 图像法秒求板长：v-t 图中三角形面积即相对位移 L = ½ × v₀ × t = ½ × 8 × 1.5 = 6 m。<br>
+          ⑥ 能量法求生热：Q = μmgL = 0.4 × 1 × 10 × 6 = 24 J（校验：初动能 32 J − 共速总动能 8 J = 24 J，完全自洽！）。
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>避坑红线速查</div>
+      <div class="pitfall-item"><strong>红线 1：</strong>算“对木板做功”用的是木板对地位移 x板；算“摩擦生热 Q”用的是相对位移 Δx，二者绝不能混！</div>
+      <div class="pitfall-item"><strong>红线 2：</strong>若地面不光滑，滑块减速到共速后，两者可能一起减速，也可能因 μ₁ &lt; μ₂ 再次发生相对滑动，必须检查静摩擦力是否超限！</div>
+    </div>
+  </div>
+
+  <!-- ================= MODEL 3: SPRING MULTI-STAGE ================= -->
+  <div id="panel-spring" class="model-panel">
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>动态交互演示：滑块压缩弹簧与反弹（m = 1 kg）</div>
+      <div class="canvas-wrap">
+        <canvas id="cv-spring" width="640" height="360"></canvas>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background:#2563eb"></span>弹力 F弹 / 动能 Ek</div>
+        <div class="legend-item"><span class="dot" style="background:#7c3aed"></span>弹性势能 Ep</div>
+        <div class="legend-item"><span class="dot" style="background:#ef4444"></span>摩擦力 f / 生热 Q</div>
+        <div class="legend-item"><span class="dot" style="background:#10b981"></span>反弹最大速度点 (kx=μmg)</div>
+      </div>
+      <div id="status-spring" class="status-bar">状态：准备就绪</div>
+      <div class="controls-row">
+        <button class="ctrl-btn btn-play" id="btn-spring-play" onclick="togglePlay('spring')">暂停 / 播放</button>
+        <button class="ctrl-btn btn-reset" onclick="resetSim('spring')">重置过程</button>
+      </div>
+      <div class="sliders">
+        <div class="slider-item">
+          <div class="slider-head"><span>撞击初速度 v₀</span><span class="slider-val" id="val-spring-v">6.0 m/s</span></div>
+          <input type="range" id="sl-spring-v" min="3" max="10" step="0.5" value="6" oninput="updateParams('spring')">
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>弹簧劲度系数 k</span><span class="slider-val" id="val-spring-k">50 N/m</span></div>
+          <input type="range" id="sl-spring-k" min="20" max="100" step="10" value="50" oninput="updateParams('spring')">
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>地面动摩擦因数 μ（试试从 0 调到 0.3！）</span><span class="slider-val" id="val-spring-mu">0.20</span></div>
+          <input type="range" id="sl-spring-mu" min="0" max="0.4" step="0.05" value="0.2" oninput="updateParams('spring')">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>大白话底层逻辑</div>
+      <p class="logic-p">
+        含弹簧的问题是<strong>变加速运动</strong>，用牛顿定律没法直接算位移，必须靠<strong>动力学找极值点 + 能量守恒/动能定理算数值</strong>！
+      </p>
+      <p class="logic-p">
+        最容易踩的坑在<strong>反弹阶段</strong>：把 μ 调到 0.2 以上仔细看绿色虚线——弹簧往左推滑块，但地面摩擦力往右拖后腿。刚开始弹力大于摩擦力，滑块加速；等弹簧伸展到 <strong>kx = μmg</strong> 时，推力和阻力打平（a = 0），<strong>此时反弹速度达到最大</strong>！再往左弹力变小，还没恢复原长滑块就已经开始减速了！
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>不跳步公式推导与核心抓手</div>
+      <div class="formula-box">
+        <div class="formula-line"><span class="tag-pill pill-blue">压缩最深点</span> v = 0：<span class="frac"><span class="num">1</span><span class="den">2</span></span>mv₀² = <span class="frac"><span class="num">1</span><span class="den">2</span></span>kxₘ² + μmg·xₘ</div>
+        <div class="formula-line"><span class="tag-pill pill-green">反弹最大速度点</span> F合 = 0 ⇒ kx₁ = μmg ⇒ x₁ = <span class="frac"><span class="num">μmg</span><span class="den">k</span></span></div>
+        <div class="formula-line"><span class="tag-pill pill-amber">求反弹最大动能</span> <span class="frac"><span class="num">1</span><span class="den">2</span></span>kxₘ² = <span class="frac"><span class="num">1</span><span class="den">2</span></span>kx₁² + <span class="frac"><span class="num">1</span><span class="den">2</span></span>mvₘ² + μmg(xₘ − x₁)</div>
+        <div class="formula-line"><span class="tag-pill pill-red">全过程总路程</span> 若最终停在弹簧外：<span class="frac"><span class="num">1</span><span class="den">2</span></span>mv₀² = μmg · s总</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>高考母题实战（点击展开逐行解析）</div>
+      <div class="example-box">
+        <strong>【母题】</strong>粗糙水平面上质量 m = 1 kg 的滑块以 v₀ = 4 m/s 撞向劲度系数 k = 100 N/m 的轻质弹簧，地面 μ = 0.2（g = 10 m/s²）。求：(1) 弹簧最大压缩量 xₘ；(2) 反弹过程中滑块动能最大时，弹簧的压缩量 x₁。
+        <button class="toggle-ans-btn" onclick="toggleAns('ans-spring', this)">展开逐行保姆级解析 ▼</button>
+        <div id="ans-spring" class="ans-content">
+          <strong>【答案】</strong>(1) xₘ = 0.38 m（约 0.38 m）；(2) x₁ = 0.02 m。<br><br>
+          <strong>【逐行解析】</strong><br>
+          ① 压缩阶段列能量守恒：初动能 = 最大弹性势能 + 压缩生热。<br>
+          ② 代入数据：½ × 1 × 4² = ½ × 100 × xₘ² + 0.2 × 1 × 10 × xₘ。<br>
+          ③ 化简一元二次方程：50xₘ² + 2xₘ − 8 = 0 ⇒ 25xₘ² + xₘ − 4 = 0。<br>
+          ④ 解得正根：xₘ = (−1 + √(1 + 400)) / 50 = (√401 − 1) / 50 ≈ 0.38 m。<br>
+          ⑤ 反弹动能最大条件：加速度 a = 0（合力为 0），即弹力 = 摩擦力。<br>
+          ⑥ kx₁ = μmg ⇒ 100x₁ = 0.2 × 1 × 10 = 2 ⇒ x₁ = 0.02 m（注意：绝不是原长 x = 0 处！）。
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>避坑红线速查</div>
+      <div class="pitfall-item"><strong>红线 1：</strong>误以为“弹簧恢复原长时速度最大”。有阻力或沿斜面运动时，速度最大点永远在 <strong>a = 0（合力为零）</strong> 处！</div>
+      <div class="pitfall-item"><strong>红线 2：</strong>弹簧弹力是变力，做功不能用 F·x，只能用弹性势能变化量 W弹 = Ep初 − Ep末。</div>
+    </div>
+  </div>
+
+  <!-- ================= MODEL 4: CURVE + VERTICAL LOOP ================= -->
+  <div id="panel-loop" class="model-panel">
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>动态交互演示：曲面 + 粗糙段 + 竖直圆轨道（R = 1 m）</div>
+      <div class="canvas-wrap">
+        <canvas id="cv-loop" width="640" height="390"></canvas>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background:#2563eb"></span>速度 v / 动能 Ek</div>
+        <div class="legend-item"><span class="dot" style="background:#10b981"></span>重力势能 Ep</div>
+        <div class="legend-item"><span class="dot" style="background:#ef4444"></span>轨道弹力 N / 水平生热 Q</div>
+      </div>
+      <div id="status-loop" class="status-bar">状态：准备就绪</div>
+      <div class="controls-row">
+        <button class="ctrl-btn btn-play" id="btn-loop-play" onclick="togglePlay('loop')">暂停 / 播放</button>
+        <button class="ctrl-btn btn-reset" onclick="resetSim('loop')">重置过程</button>
+      </div>
+      <div class="sliders">
+        <div class="slider-item">
+          <div class="slider-head"><span>释放高度 H（临界过顶需 H ≥ 2.5R + μL）</span><span class="slider-val" id="val-loop-H">3.0 m</span></div>
+          <input type="range" id="sl-loop-H" min="1.2" max="4.5" step="0.1" value="3.0" oninput="updateParams('loop')">
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>粗糙水平段 μ（长 L = 2.0 m）</span><span class="slider-val" id="val-loop-mu">0.15</span></div>
+          <input type="range" id="sl-loop-mu" min="0" max="0.4" step="0.05" value="0.15" oninput="updateParams('loop')">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>大白话底层逻辑</div>
+      <p class="logic-p">
+        遇到“斜面 + 粗糙平路 + 圆轨道 + 抛体”这种多阶段压轴大题，记住八字真言：<strong>“能量算过程，动力定临界”</strong>！
+      </p>
+      <p class="logic-p">
+        从起点到圆轨道最高点，中间轨迹弯弯曲曲，用牛顿定律根本算不出来，直接对全过程列一个<strong>动能定理</strong>就能把起点高度 H 和最高点速度 vB 挂上钩；而“能不能过去、在哪儿脱轨”，则必须回到圆周运动动力学方程 <strong>N + mg·cosθ = mv²/R</strong>，抓住 <strong>N = 0</strong> 这条生死线！把 H 调到 2.0 m 看看小球怎么半路脱轨做斜抛。
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>不跳步公式推导与三大结局</div>
+      <div class="formula-box">
+        <div class="formula-line"><span class="tag-pill pill-blue">全程动能定理</span> mgH − μmgL − mg(2R) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mvB²</div>
+        <div class="formula-line"><span class="tag-pill pill-red">最高点临界</span> N = 0 ⇒ mg = m<span class="frac"><span class="num">vB²</span><span class="den">R</span></span> ⇒ vB ≥ √(gR)</div>
+        <div class="formula-line"><span class="tag-pill pill-green">过顶最小高度</span> Hmin = 2.5R + μL（光滑时为 2.5R）</div>
+        <div class="formula-line"><span class="tag-pill pill-amber">不脱轨两区间</span> ① H ≥ 2.5R + μL（过最高点）；② H ≤ R + μL（不超过圆心等高点，往复摆动）</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>高考母题实战（点击展开逐行解析）</div>
+      <div class="example-box">
+        <strong>【母题】</strong>光滑曲面下端接长 L = 2 m、μ = 0.25 的粗糙水平轨道，右端平滑连接半径 R = 1 m 的光滑竖直圆轨道（g = 10 m/s²）。要使质量 m = 1 kg 的小球从高 H 处静止释放后<strong>不脱离圆轨道</strong>，求 H 的取值范围。
+        <button class="toggle-ans-btn" onclick="toggleAns('ans-loop', this)">展开逐行保姆级解析 ▼</button>
+        <div id="ans-loop" class="ans-content">
+          <strong>【答案】</strong>H ≥ 3.0 m，或 0.5 m &lt; H ≤ 1.5 m（若允许停在水平段则 0 &lt; H ≤ 1.5 m）。<br><br>
+          <strong>【逐行解析】</strong><br>
+          ① 审题信号：“不脱离圆轨道”一定有<strong>两种情况</strong>（最易漏掉第 2 种！）。<br>
+          ② 情况一：能顺利通过最高点 B。最高点临界速度 vB = √(gR) = √10 m/s。<br>
+          ③ 对全程列动能定理：mgH − μmgL − mg(2R) = ½mvB²。<br>
+          ④ 消去 m 并代入数据：10H − 0.25×10×2 − 20 = ½ × 10 ⇒ 10H − 25 = 5 ⇒ H ≥ 3.0 m。<br>
+          ⑤ 情况二：小球最高只爬到与圆心等高处（高度 R）速度减为 0，随后沿原路返回，不会脱轨。<br>
+          ⑥ 列动能定理：mgH − μmgL − mgR = 0 ⇒ H = R + μL = 1 + 0.5 = 1.5 m。<br>
+          ⑦ 同时要能滑上圆轨道需 mgH &gt; μmgL ⇒ H &gt; 0.5 m。综上：0.5 m &lt; H ≤ 1.5 m 或 H ≥ 3.0 m。
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>避坑红线速查</div>
+      <div class="pitfall-item"><strong>红线 1：</strong>看到“不脱离圆轨道”，千万别只算“过最高点 H ≥ 2.5R”，漏掉“不过圆心等高点 H ≤ R”必扣一半分数！</div>
+      <div class="pitfall-item"><strong>红线 2：</strong>分清“绳/单轨模型”（最高点 v ≥ √(gR)）和“杆/双轨管道模型”（最高点 v ≥ 0 即可）。</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const g = 10;
+let activeModel = 'belt';
+let lastTime = performance.now();
+
+function toggleAns(id, btn) {
+  const el = document.getElementById(id);
+  const showing = el.classList.toggle('show');
+  btn.textContent = showing ? '收起解析 ▲' : '展开逐行保姆级解析 ▼';
+}
+
+function switchModel(name, btn) {
+  activeModel = name;
+  document.querySelectorAll('.model-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  drawCurrent();
+}
+
+// Helper for crisp HiDPI canvas
+function setupCanvas(id) {
+  const cv = document.getElementById(id);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = parseInt(cv.getAttribute('width'), 10);
+  const h = parseInt(cv.getAttribute('height'), 10);
+  cv.width = w * dpr;
+  cv.height = h * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { cv, ctx, w, h };
+}
+
+function drawArrow(ctx, x1, y1, x2, y2, color, label, labelPos = 'top') {
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len < 3) return;
+  const ang = Math.atan2(dy, dx);
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+  const hl = 8;
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - hl * Math.cos(ang - 0.45), y2 - hl * Math.sin(ang - 0.45));
+  ctx.lineTo(x2 - hl * Math.cos(ang + 0.45), y2 - hl * Math.sin(ang + 0.45));
+  ctx.closePath();
+  ctx.fill();
+  if (label) {
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    const offY = labelPos === 'top' ? -8 : 15;
+    ctx.fillText(label, mx, my + offY);
+  }
+  ctx.restore();
+}
+
+function drawBarChart(ctx, x, y, w, h, bars, maxVal, title) {
+  ctx.save();
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 8);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#334155';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(title, x + 10, y + 18);
+
+  const padL = 14, padR = 14, padB = 26, padT = 32;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+  const baseY = y + padT + plotH;
+
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.beginPath();
+  ctx.moveTo(x + padL, baseY);
+  ctx.lineTo(x + w - padR, baseY);
+  ctx.stroke();
+
+  const bw = Math.min(36, (plotW / bars.length) * 0.58);
+  const gap = plotW / bars.length;
+  const safeMax = Math.max(maxVal, 0.1);
+
+  bars.forEach((b, i) => {
+    const cx = x + padL + gap * (i + 0.5);
+    const bh = Math.min(plotH, Math.max(0, (b.val / safeMax) * plotH));
+    ctx.fillStyle = b.color;
+    ctx.beginPath();
+    ctx.roundRect(cx - bw / 2, baseY - bh, bw, bh, [4, 4, 0, 0]);
+    ctx.fill();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(b.val.toFixed(1) + 'J', cx, baseY - bh - 5);
+
+    ctx.fillStyle = '#475569';
+    ctx.font = '11px sans-serif';
+    ctx.fillText(b.label, cx, baseY + 15);
+  });
+  ctx.restore();
+}
+
+// ==========================================
+// SIM 1: BELT
+// ==========================================
+const beltCtxObj = setupCanvas('cv-belt');
+const beltState = {
+  v0: 6, mu: 0.3, L: 10, m: 1,
+  t: 0, x: 0, v: 0, xBelt: 0, dxRel: 0,
+  playing: true, done: false, phase: '加速中',
+  history: []
+};
+
+function resetBelt() {
+  beltState.t = 0; beltState.x = 0; beltState.v = 0;
+  beltState.xBelt = 0; beltState.dxRel = 0;
+  beltState.done = false; beltState.playing = true;
+  beltState.phase = '匀加速追赶中';
+  beltState.history = [{ t: 0, v: 0 }];
+  document.getElementById('btn-belt-play').textContent = '暂停';
+}
+
+function stepBelt(dt) {
+  if (!beltState.playing || beltState.done) return;
+  const s = beltState;
+  const a = s.mu * g;
+  const sub = 4, sdt = dt / sub;
+  for (let i = 0; i < sub; i++) {
+    if (s.done) break;
+    s.t += sdt;
+    s.xBelt += s.v0 * sdt;
+    if (s.v < s.v0 - 1e-4) {
+      s.v = Math.min(s.v0, s.v + a * sdt);
+      s.x += s.v * sdt;
+      s.dxRel += (s.v0 - s.v) * sdt;
+      s.phase = '匀加速中（f 向右做正功）';
+    } else {
+      s.v = s.v0;
+      s.x += s.v0 * sdt;
+      s.phase = '已共速匀速（f = 0，不再产生热量）';
+    }
+    if (s.x >= s.L) {
+      s.x = s.L;
+      s.done = true;
+      s.phase = s.v >= s.v0 - 0.05 ? '已到达右端（先加速后匀速）' : '已滑出右端（全程加速未共速）';
+    }
+  }
+  s.history.push({ t: s.t, v: s.v });
+  if (s.history.length > 400) s.history.shift();
+}
+
+function drawBelt() {
+  const { ctx, w, h } = beltCtxObj;
+  const s = beltState;
+  ctx.clearRect(0, 0, w, h);
+
+  // Top zone: belt scene (0..175)
+  const bx = 50, bw = 540, by = 110, bh = 28;
+  const scale = bw / s.L;
+
+  // Rollers
+  ctx.fillStyle = '#475569';
+  ctx.beginPath(); ctx.arc(bx, by + bh/2, bh/2 + 2, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(bx + bw, by + bh/2, bh/2 + 2, 0, Math.PI*2); ctx.fill();
+  // Belt body
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(bx, by, bw, bh);
+
+  // Belt moving ticks
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 2;
+  const tickStep = 36;
+  const offset = (s.xBelt * scale) % tickStep;
+  for (let px = bx + offset; px < bx + bw; px += tickStep) {
+    ctx.beginPath(); ctx.moveTo(px, by + 4); ctx.lineTo(px, by + 11); ctx.stroke();
+  }
+
+  // Scratch mark on belt (in front of block!)
+  const blockPx = bx + s.x * scale;
+  const scratchLenPx = Math.min(bx + bw - blockPx, s.dxRel * scale);
+  if (scratchLenPx > 1) {
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(blockPx, by + 2);
+    ctx.lineTo(blockPx + scratchLenPx, by + 2);
+    ctx.stroke();
+    ctx.fillStyle = '#dc2626';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('划痕 Δx=' + s.dxRel.toFixed(2) + 'm', blockPx + scratchLenPx / 2, by + bh + 16);
+  }
+
+  // Block
+  const blkW = 36, blkH = 28;
+  ctx.fillStyle = '#2563eb';
+  ctx.beginPath();
+  ctx.roundRect(blockPx - blkW/2, by - blkH, blkW, blkH, 5);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('m', blockPx, by - 10);
+
+  // Force arrow (friction)
+  if (!s.done && s.v < s.v0 - 0.05) {
+    drawArrow(ctx, blockPx, by - 4, blockPx + 45, by - 4, '#ef4444', 'f = μmg', 'top');
+  }
+  // Belt velocity arrow
+  drawArrow(ctx, bx + bw/2 - 35, by + bh + 32, bx + bw/2 + 35, by + bh + 32, '#0f172a', 'v带 = ' + s.v0.toFixed(1) + ' m/s', 'bottom');
+
+  // Length marker
+  ctx.fillStyle = '#64748b';
+  ctx.font = '12px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('起点 x=0', bx - 10, by - 42);
+  ctx.textAlign = 'right';
+  ctx.fillText('右端 L=' + s.L + 'm', bx + bw + 10, by - 42);
+
+  // Bottom Left: v-t graph
+  const gx = 16, gy = 190, gw = 305, gh = 185;
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.beginPath(); ctx.roundRect(gx, gy, gw, gh, 8); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = '#334155';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('v-t 图像（红阴影面积 = 相对位移 Δx）', gx + 10, gy + 18);
+
+  const ox = gx + 36, oy = gy + gh - 26, pw = gw - 52, ph = gh - 56;
+  const maxT = Math.max(3, s.L / s.v0 + s.v0 / (2 * s.mu * g) + 0.5);
+  const maxV = Math.max(10, s.v0 + 1);
+
+  // Axes
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(ox, oy - ph); ctx.lineTo(ox, oy); ctx.lineTo(ox + pw, oy); ctx.stroke();
+  ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif';
+  ctx.fillText('v', ox - 14, oy - ph + 6);
+  ctx.fillText('t', ox + pw - 2, oy + 14);
+
+  // Belt v0 dashed line
+  const v0Y = oy - (s.v0 / maxV) * ph;
+  ctx.save();
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = '#475569';
+  ctx.beginPath(); ctx.moveTo(ox, v0Y); ctx.lineTo(ox + pw, v0Y); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = '#475569';
+  ctx.fillText(s.v0.toFixed(1), ox - 24, v0Y + 4);
+
+  // Shaded area between belt and block
+  if (s.history.length > 1) {
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
+    ctx.beginPath();
+    ctx.moveTo(ox, v0Y);
+    for (const pt of s.history) {
+      const px = ox + Math.min(1, pt.t / maxT) * pw;
+      const py = oy - (pt.v / maxV) * ph;
+      ctx.lineTo(px, py);
+    }
+    const lastPt = s.history[s.history.length - 1];
+    ctx.lineTo(ox + Math.min(1, lastPt.t / maxT) * pw, v0Y);
+    ctx.closePath();
+    ctx.fill();
+
+    // Block curve
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    s.history.forEach((pt, idx) => {
+      const px = ox + Math.min(1, pt.t / maxT) * pw;
+      const py = oy - (pt.v / maxV) * ph;
+      if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+  }
+
+  // Bottom Right: Energy bar chart
+  const Ek = 0.5 * s.m * s.v * s.v;
+  const Q = s.mu * s.m * g * s.dxRel;
+  const Emotor = Ek + Q;
+  const maxE = Math.max(s.m * s.v0 * s.v0, 10);
+  drawBarChart(ctx, 334, 190, 290, 185, [
+    { label: '滑块动能Ek', val: Ek, color: '#2563eb' },
+    { label: '摩擦生热Q', val: Q, color: '#f59e0b' },
+    { label: '电机耗能E电', val: Emotor, color: '#10b981' }
+  ], maxE * 1.15, '能量账本（E电 = Ek + Q）');
+
+  document.getElementById('status-belt').textContent =
+    `t=${s.t.toFixed(2)}s | v块=${s.v.toFixed(2)}m/s | ${s.phase}`;
+}
+
+// ==========================================
+// SIM 2: BLOCK ON PLANK
+// ==========================================
+const plankCtxObj = setupCanvas('cv-plank');
+const plankState = {
+  v0: 8, M: 3, m: 1, mu: 0.3,
+  t: 0, x1: 0, v1: 8, x2: 0, v2: 0, dxRel: 0,
+  playing: true, done: false, phase: '相对滑动中',
+  history: []
+};
+
+function resetPlank() {
+  const s = plankState;
+  s.t = 0; s.x1 = 0; s.v1 = s.v0; s.x2 = 0; s.v2 = 0; s.dxRel = 0;
+  s.done = false; s.playing = true; s.phase = '相对滑动中';
+  s.history = [{ t: 0, v1: s.v0, v2: 0 }];
+  document.getElementById('btn-plank-play').textContent = '暂停';
+}
+
+function stepPlank(dt) {
+  const s = plankState;
+  if (!s.playing || s.done) return;
+  const a1 = -s.mu * g;
+  const a2 = (s.mu * s.m * g) / s.M;
+  const sub = 4, sdt = dt / sub;
+  for (let i = 0; i < sub; i++) {
+    if (s.done) break;
+    s.t += sdt;
+    if (s.v1 > s.v2 + 1e-4) {
+      s.v1 += a1 * sdt;
+      s.v2 += a2 * sdt;
+      if (s.v1 <= s.v2) {
+        const vc = (s.m * s.v0) / (s.m + s.M);
+        s.v1 = vc; s.v2 = vc;
+      }
+      s.x1 += s.v1 * sdt;
+      s.x2 += s.v2 * sdt;
+      s.dxRel = Math.max(0, s.x1 - s.x2);
+      s.phase = '相对滑动（滑块减速、木板加速）';
+    } else {
+      s.x1 += s.v1 * sdt;
+      s.x2 += s.v2 * sdt;
+      s.phase = `已共速 v共=${s.v1.toFixed(2)}m/s（摩擦力消失）`;
+    }
+    if (s.x2 > 14 || s.t > 5) {
+      s.done = true;
+    }
+  }
+  s.history.push({ t: s.t, v1: s.v1, v2: s.v2 });
+  if (s.history.length > 400) s.history.shift();
+}
+
+function drawPlank() {
+  const { ctx, w, h } = plankCtxObj;
+  const s = plankState;
+  ctx.clearRect(0, 0, w, h);
+
+  // Smooth ground
+  const gy0 = 140;
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(20, gy0); ctx.lineTo(w - 20, gy0); ctx.stroke();
+  ctx.fillStyle = '#64748b'; ctx.font = '11px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('光滑水平地面（系统水平合外力 = 0）', 24, gy0 + 16);
+
+  // Scale dynamically so motion fits nicely
+  const tCommon = (s.M * s.v0) / (s.mu * (s.m + s.M) * g);
+  const dxMax = 0.5 * s.v0 * tCommon;
+  const plankLenM = Math.max(6, dxMax + 1.5);
+  const pxPerM = Math.min(34, 420 / (plankLenM + 5));
+  const startX = 45;
+
+  const plankX = startX + s.x2 * pxPerM;
+  const plankW = plankLenM * pxPerM;
+  const plankH = 22;
+
+  // Plank
+  ctx.fillStyle = '#3b82f6';
+  ctx.beginPath(); ctx.roundRect(plankX, gy0 - plankH, plankW, plankH, 4); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('木板 M=' + s.M + 'kg', plankX + plankW / 2, gy0 - 7);
+
+  // Scratch on plank
+  const blockX = plankX + 18 + s.dxRel * pxPerM;
+  if (s.dxRel > 0.02) {
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(plankX + 18, gy0 - plankH + 2); ctx.lineTo(blockX, gy0 - plankH + 2); ctx.stroke();
+    ctx.fillStyle = '#b45309'; ctx.font = 'bold 11px sans-serif';
+    ctx.fillText('Δx=' + s.dxRel.toFixed(2) + 'm', plankX + 18 + (s.dxRel * pxPerM)/2, gy0 - plankH - 36);
+  }
+
+  // Block
+  const blkW = 32, blkH = 26;
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath(); ctx.roundRect(blockX - blkW/2, gy0 - plankH - blkH, blkW, blkH, 5); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('m', blockX, gy0 - plankH - 9);
+
+  // Friction pair arrows
+  if (s.v1 > s.v2 + 0.05) {
+    drawArrow(ctx, blockX - 6, gy0 - plankH - 4, blockX - 44, gy0 - plankH - 4, '#dc2626', 'f', 'top');
+    drawArrow(ctx, blockX + 6, gy0 - plankH + 6, blockX + 44, gy0 - plankH + 6, '#facc15', "f'", 'bottom');
+  }
+
+  // Bottom Left: v-t graph
+  const gx = 16, gy = 190, gw = 305, gh = 185;
+  ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#e2e8f0';
+  ctx.beginPath(); ctx.roundRect(gx, gy, gw, gh, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#334155'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('v-t 图像（阴影三角形 = 相对位移 Δx）', gx + 10, gy + 18);
+
+  const ox = gx + 34, oy = gy + gh - 26, pw = gw - 50, ph = gh - 56;
+  const maxT = Math.max(tCommon * 1.4, 2.5);
+  const maxV = Math.max(12, s.v0 + 1);
+
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(ox, oy - ph); ctx.lineTo(ox, oy); ctx.lineTo(ox + pw, oy); ctx.stroke();
+
+  if (s.history.length > 1) {
+    // Shaded area between v1 and v2
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.25)';
+    ctx.beginPath();
+    s.history.forEach((pt, idx) => {
+      const px = ox + Math.min(1, pt.t / maxT) * pw;
+      const py = oy - (pt.v1 / maxV) * ph;
+      if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    for (let i = s.history.length - 1; i >= 0; i--) {
+      const pt = s.history[i];
+      ctx.lineTo(ox + Math.min(1, pt.t / maxT) * pw, oy - (pt.v2 / maxV) * ph);
+    }
+    ctx.closePath(); ctx.fill();
+
+    // v1 line
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    s.history.forEach((pt, idx) => {
+      const px = ox + Math.min(1, pt.t / maxT) * pw;
+      const py = oy - (pt.v1 / maxV) * ph;
+      if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+
+    // v2 line
+    ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    s.history.forEach((pt, idx) => {
+      const px = ox + Math.min(1, pt.t / maxT) * pw;
+      const py = oy - (pt.v2 / maxV) * ph;
+      if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+  }
+
+  // Bottom Right: Energy bar chart
+  const Ek0 = 0.5 * s.m * s.v0 * s.v0;
+  const Ek1 = 0.5 * s.m * s.v1 * s.v1;
+  const Ek2 = 0.5 * s.M * s.v2 * s.v2;
+  const Q = Math.max(0, Ek0 - Ek1 - Ek2);
+  drawBarChart(ctx, 334, 190, 290, 185, [
+    { label: '滑块Ek₁', val: Ek1, color: '#ef4444' },
+    { label: '木板Ek₂', val: Ek2, color: '#2563eb' },
+    { label: '摩擦生热Q', val: Q, color: '#f59e0b' }
+  ], Ek0 * 1.12, `能量分配（初动能=${Ek0.toFixed(1)}J）`);
+
+  document.getElementById('status-plank').textContent =
+    `v块=${s.v1.toFixed(2)} | v板=${s.v2.toFixed(2)} m/s | ${s.phase}`;
+}
+
+// ==========================================
+// SIM 3: SPRING MULTI-STAGE
+// ==========================================
+const springCtxObj = setupCanvas('cv-spring');
+const springState = {
+  v0: 6, k: 50, mu: 0.2, m: 1,
+  t: 0, x: -0.8, v: 6, Q: 0,
+  playing: true, done: false,
+  phase: '向弹簧滑行', maxComp: 0, passedMaxV: false
+};
+
+function resetSpring() {
+  const s = springState;
+  s.t = 0; s.x = -0.8; s.v = s.v0; s.Q = 0;
+  s.playing = true; s.done = false;
+  s.phase = '向弹簧滑行'; s.maxComp = 0; s.passedMaxV = false;
+  document.getElementById('btn-spring-play').textContent = '暂停';
+}
+
+function stepSpring(dt) {
+  const s = springState;
+  if (!s.playing || s.done) return;
+  const sub = 10, sdt = dt / sub;
+  for (let i = 0; i < sub; i++) {
+    if (s.done) break;
+    s.t += sdt;
+    const fSpring = s.x > 0 ? -s.k * s.x : 0;
+    const fFricMag = s.mu * s.m * g;
+    let fFric = 0;
+    if (Math.abs(s.v) > 1e-4) {
+      fFric = -Math.sign(s.v) * fFricMag;
+    } else {
+      // Static check
+      if (Math.abs(fSpring) <= fFricMag) {
+        s.v = 0;
+        s.done = true;
+        s.phase = '静止（弹力不足以克服静摩擦）';
+        break;
+      } else {
+        fFric = -Math.sign(fSpring) * fFricMag;
+      }
+    }
+    const a = (fSpring + fFric) / s.m;
+    const prevV = s.v;
+    s.v += a * sdt;
+    // Detect exact zero-crossing when compressing -> rebounding
+    if (prevV > 0 && s.v <= 0 && s.x > 0) {
+      s.maxComp = Math.max(s.maxComp, s.x);
+    }
+    const dx = s.v * sdt;
+    s.x += dx;
+    if (s.x > 0 && s.v > 0) s.maxComp = Math.max(s.maxComp, s.x);
+    s.Q += fFricMag * Math.abs(dx);
+
+    // Phase label
+    if (s.x <= 0 && s.v > 0) {
+      s.phase = '接近弹簧中';
+    } else if (s.x > 0 && s.v > 0) {
+      s.phase = '压缩减速中（弹力与摩擦同向左）';
+    } else if (s.x > 0 && s.v < 0) {
+      const xEq = (s.mu * s.m * g) / s.k;
+      if (s.x > xEq + 0.01) {
+        s.phase = '反弹加速中（弹力 > 摩擦力）';
+      } else {
+        s.phase = '反弹过平衡点（弹力 < 摩擦力，开始减速！）';
+      }
+    } else if (s.x <= 0 && s.v < 0) {
+      s.phase = s.mu > 0 ? '脱离弹簧，粗糙地面匀减速' : '脱离弹簧，匀速返回';
+      if (s.x < -1.8) {
+        s.done = true;
+        s.phase = '已脱离弹簧离开观察区';
+      }
+    }
+  }
+}
+
+function drawSpring() {
+  const { ctx, w, h } = springCtxObj;
+  const s = springState;
+  ctx.clearRect(0, 0, w, h);
+
+  const wallX = 580, gy0 = 135;
+  const x0Px = 310; // x=0 natural length position
+  const scale = 120; // px per meter
+
+  // Ground & Wall
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(20, gy0); ctx.lineTo(wallX, gy0); ctx.stroke();
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(wallX, gy0 - 70, 14, 72);
+
+  // Natural length x=0 line
+  ctx.save();
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = '#94a3b8';
+  ctx.beginPath(); ctx.moveTo(x0Px, 45); ctx.lineTo(x0Px, gy0); ctx.stroke();
+  ctx.fillStyle = '#64748b'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('原长 x=0', x0Px, 38);
+
+  // Equilibrium point xEq = mu*m*g/k
+  const xEq = (s.mu * s.m * g) / s.k;
+  const eqPx = x0Px + xEq * scale;
+  if (s.mu > 0) {
+    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(eqPx, 58); ctx.lineTo(eqPx, gy0); ctx.stroke();
+    ctx.fillStyle = '#059669'; ctx.font = 'bold 11px sans-serif';
+    ctx.fillText('a=0 (反弹v最大)', eqPx, 52);
+  }
+  ctx.restore();
+
+  // Block position
+  const blockRightPx = x0Px + s.x * scale;
+  const springLeftPx = Math.max(x0Px, blockRightPx);
+
+  // Draw zigzag spring from springLeftPx to wallX
+  const coils = 14;
+  const spLen = wallX - springLeftPx;
+  const spY = gy0 - 18;
+  ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(springLeftPx, spY);
+  for (let i = 1; i < coils; i++) {
+    const px = springLeftPx + (spLen * i) / coils;
+    const py = spY + (i % 2 === 0 ? -11 : 11);
+    ctx.lineTo(px, py);
+  }
+  ctx.lineTo(wallX, spY);
+  ctx.stroke();
+
+  // Block
+  const blkW = 38, blkH = 34;
+  const blkX = blockRightPx - blkW;
+  ctx.fillStyle = '#1e40af';
+  ctx.beginPath(); ctx.roundRect(blkX, gy0 - blkH, blkW, blkH, 5); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('m', blkX + blkW/2, gy0 - 13);
+
+  // Force arrows
+  if (s.x > 0.01) {
+    const fLen = Math.min(75, 18 + s.k * s.x * 0.6);
+    drawArrow(ctx, blkX + blkW/2, gy0 - blkH - 10, blkX + blkW/2 - fLen, gy0 - blkH - 10, '#2563eb', 'F弹', 'top');
+  }
+  if (s.mu > 0 && Math.abs(s.v) > 0.05) {
+    const dir = -Math.sign(s.v);
+    drawArrow(ctx, blkX + blkW/2, gy0 - 6, blkX + blkW/2 + dir * 38, gy0 - 6, '#ef4444', 'f', 'bottom');
+  }
+
+  // Energy bars at bottom
+  const Ek0 = 0.5 * s.m * s.v0 * s.v0;
+  const Ek = 0.5 * s.m * s.v * s.v;
+  const Ep = s.x > 0 ? 0.5 * s.k * s.x * s.x : 0;
+  const Q = Math.max(0, Ek0 - Ek - Ep);
+
+  drawBarChart(ctx, 20, 172, 600, 174, [
+    { label: '滑块动能 Ek', val: Ek, color: '#2563eb' },
+    { label: '弹性势能 Ep', val: Ep, color: '#7c3aed' },
+    { label: '摩擦生热 Q', val: Q, color: '#ef4444' },
+    { label: '初始总能量 E₀', val: Ek0, color: '#10b981' }
+  ], Ek0 * 1.15, `实时能量守恒（当前压缩 x=${Math.max(0, s.x).toFixed(2)}m，平衡点 x₁=${xEq.toFixed(2)}m）`);
+
+  document.getElementById('status-spring').textContent =
+    `v=${s.v.toFixed(2)}m/s | ${s.phase}`;
+}
+
+// ==========================================
+// SIM 4: CURVE + VERTICAL LOOP
+// ==========================================
+const loopCtxObj = setupCanvas('cv-loop');
+const loopState = {
+  H: 3.0, mu: 0.15, R: 1.0, L: 2.0, m: 1,
+  stage: 'ramp', // ramp, flat, loop, air, done
+  sDist: 0, theta: 0, dir: 1,
+  x: 0, y: 0, vx: 0, vy: 0, v: 0, N: 0, Q: 0,
+  playing: true, phase: '沿光滑斜面加速下滑',
+  airTrail: []
+};
+
+function resetLoop() {
+  const s = loopState;
+  s.stage = 'ramp'; s.sDist = 0; s.theta = 0; s.dir = 1;
+  s.x = -s.L - 1.5; s.y = s.H;
+  s.vx = 0; s.vy = 0; s.v = 0; s.N = 0; s.Q = 0;
+  s.playing = true; s.phase = '沿光滑斜面加速下滑';
+  s.airTrail = [];
+  document.getElementById('btn-loop-play').textContent = '暂停';
+}
+
+function stepLoop(dt) {
+  const s = loopState;
+  if (!s.playing || s.stage === 'done') return;
+  const sub = 8, sdt = dt / sub;
+  for (let i = 0; i < sub; i++) {
+    if (s.stage === 'done') break;
+    if (s.stage === 'ramp') {
+      // Smooth ramp from (-L - 1.8, H) to (-L, 0)
+      const rampW = 1.8;
+      const rampLen = Math.hypot(rampW, s.H);
+      const sinA = s.H / rampLen;
+      const a = g * sinA;
+      s.v += a * sdt;
+      s.sDist += s.v * sdt;
+      const frac = Math.min(1, s.sDist / rampLen);
+      s.x = -s.L - rampW * (1 - frac);
+      s.y = s.H * (1 - frac);
+      s.N = s.m * g * (rampW / rampLen);
+      s.phase = '光滑斜面加速（机械能守恒）';
+      if (frac >= 1) {
+        s.stage = 'flat';
+        s.x = -s.L; s.y = 0;
+        s.v = Math.sqrt(2 * g * s.H);
+      }
+    } else if (s.stage === 'flat') {
+      const a = -s.mu * g;
+      const dx = s.v * sdt + 0.5 * a * sdt * sdt;
+      s.v = Math.max(0, s.v + a * sdt);
+      s.x += dx;
+      s.y = 0;
+      s.Q += s.mu * s.m * g * Math.max(0, dx);
+      s.N = s.m * g;
+      s.phase = '粗糙水平段减速（克服摩擦生热）';
+      if (s.v <= 0.02 && s.x < 0) {
+        s.v = 0; s.stage = 'done';
+        s.phase = '能量耗尽，停在粗糙水平段';
+      } else if (s.x >= 0) {
+        s.x = 0; s.y = 0;
+        s.stage = 'loop';
+        s.theta = 0; // 0 is bottom, pi is top
+        s.dir = 1;
+      }
+    } else if (s.stage === 'loop') {
+      const E_A = Math.max(0, s.m * g * s.H - s.mu * s.m * g * s.L);
+      const curY = s.R * (1 - Math.cos(s.theta));
+      const v2 = (2 * E_A) / s.m - 2 * g * curY;
+      if (v2 <= 0.001) {
+        // Reached turning point below center (theta <= pi/2)
+        s.dir = -s.dir;
+        s.theta += s.dir * 0.02;
+        s.v = 0;
+        s.phase = '未超圆心等高点，安全往复摆动！';
+      } else {
+        s.v = Math.sqrt(v2);
+        s.N = (s.m * v2) / s.R + s.m * g * Math.cos(s.theta);
+        if (s.N < 0 && s.theta > Math.PI / 2 && s.theta < Math.PI) {
+          // Detach!
+          s.N = 0;
+          s.stage = 'air';
+          s.vx = -s.v * Math.cos(s.theta) * s.dir; // Wait: x = R sin(theta) -> dx/dt = R cos(theta) dtheta/dt
+          s.vx = s.v * Math.cos(s.theta) * s.dir;
+          s.vy = s.v * Math.sin(s.theta) * s.dir;
+          s.airTrail = [{ x: s.x, y: s.y }];
+          s.phase = '临界 N=0 脱离轨道！做斜抛运动';
+          break;
+        }
+        const omega = (s.v / s.R) * s.dir;
+        s.theta += omega * sdt;
+        s.x = s.R * Math.sin(s.theta);
+        s.y = s.R * (1 - Math.cos(s.theta));
+        if (s.theta >= Math.PI && s.theta < 2 * Math.PI) {
+          s.phase = `成功过最高点！当前 N=${s.N.toFixed(1)}N`;
+        } else if (s.theta >= 2 * Math.PI) {
+          s.theta -= 2 * Math.PI;
+          s.phase = '完成完整圆周运动！';
+        } else if (s.theta < 0) {
+          s.theta = 0;
+          s.dir = 1;
+        }
+      }
+    } else if (s.stage === 'air') {
+      s.vy -= g * sdt;
+      s.x += s.vx * sdt;
+      s.y += s.vy * sdt;
+      s.v = Math.hypot(s.vx, s.vy);
+      s.N = 0;
+      if (s.airTrail.length < 150) s.airTrail.push({ x: s.x, y: s.y });
+      if (s.y <= 0) {
+        s.y = 0; s.stage = 'done';
+        s.phase = '脱轨斜抛后落地（未通过最高点）';
+      }
+    }
+  }
+}
+
+function drawLoop() {
+  const { ctx, w, h } = loopCtxObj;
+  const s = loopState;
+  ctx.clearRect(0, 0, w, h);
+
+  // Coordinate mapping: (0,0) is bottom of loop
+  const ox = 435, oy = 188, sc = 42;
+  const toX = x => ox + x * sc;
+  const toY = y => oy - y * sc;
+
+  // Ramp
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(toX(-s.L - 1.8), toY(s.H));
+  ctx.lineTo(toX(-s.L), toY(0));
+  ctx.stroke();
+
+  // Rough flat
+  ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(toX(-s.L), toY(0));
+  ctx.lineTo(toX(0), toY(0));
+  ctx.stroke();
+  ctx.fillStyle = '#dc2626'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('粗糙段 L=2m (μ=' + s.mu.toFixed(2) + ')', toX(-s.L/2), toY(0) + 16);
+
+  // Vertical Circle
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.arc(toX(0), toY(s.R), s.R * sc, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Reference dashed lines (center height R & top 2R)
+  ctx.save();
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(toX(-1.2), toY(s.R)); ctx.lineTo(toX(1.3), toY(s.R)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(toX(-1.2), toY(2*s.R)); ctx.lineTo(toX(1.3), toY(2*s.R)); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('圆心等高 R', toX(1.15), toY(s.R) + 4);
+  ctx.fillText('最高点 2R', toX(1.15), toY(2*s.R) + 4);
+  ctx.fillText('A', toX(0) - 4, toY(0) + 14);
+  ctx.fillText('B', toX(0) - 4, toY(2*s.R) - 8);
+
+  // Release height marker
+  ctx.fillStyle = '#2563eb'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText('H=' + s.H.toFixed(1) + 'm', toX(-s.L - 1.8) - 6, toY(s.H) + 4);
+
+  // Air trail if detached
+  if (s.airTrail.length > 1) {
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    s.airTrail.forEach((pt, idx) => {
+      if (idx === 0) ctx.moveTo(toX(pt.x), toY(pt.y)); else ctx.lineTo(toX(pt.x), toY(pt.y));
+    });
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Ball
+  const bx = toX(s.x), by = toY(s.y);
+  ctx.fillStyle = '#2563eb';
+  ctx.beginPath(); ctx.arc(bx, by, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+
+  // Normal force arrow on loop
+  if (s.stage === 'loop' && s.N > 0.2) {
+    const cx = toX(0), cy = toY(s.R);
+    const ux = (cx - bx) / (s.R * sc), uy = (cy - by) / (s.R * sc);
+    const nLen = Math.min(48, 12 + s.N * 0.7);
+    drawArrow(ctx, bx, by, bx + ux * nLen, by + uy * nLen, '#ef4444', 'N', 'top');
+  }
+
+  // Energy bars at bottom
+  const E0 = s.m * g * s.H;
+  const Ep = s.m * g * Math.max(0, s.y);
+  const Ek = 0.5 * s.m * s.v * s.v;
+  const Q = Math.min(E0, s.Q);
+  const Hmin = 2.5 * s.R + s.mu * s.L;
+
+  drawBarChart(ctx, 20, 215, 600, 162, [
+    { label: '重力势能 Ep', val: Ep, color: '#10b981' },
+    { label: '动能 Ek', val: Ek, color: '#2563eb' },
+    { label: '水平生热 Q', val: Q, color: '#ef4444' },
+    { label: '初始势能 E₀', val: E0, color: '#64748b' }
+  ], Math.max(E0, 45) * 1.1, `过顶临界高度 Hmin = 2.5R+μL = ${Hmin.toFixed(2)}m | 当前弹力 N = ${s.N.toFixed(1)}N`);
+
+  document.getElementById('status-loop').textContent =
+    `v=${s.v.toFixed(2)}m/s | N=${s.N.toFixed(1)}N | ${s.phase}`;
+}
+
+// ==========================================
+// CONTROLS & MAIN LOOP
+// ==========================================
+function togglePlay(name) {
+  const map = { belt: beltState, plank: plankState, spring: springState, loop: loopState };
+  const s = map[name];
+  if (s.done || s.stage === 'done') {
+    resetSim(name);
+    return;
+  }
+  s.playing = !s.playing;
+  document.getElementById(`btn-${name}-play`).textContent = s.playing ? '暂停' : '继续播放';
+}
+
+function resetSim(name) {
+  if (name === 'belt') resetBelt();
+  if (name === 'plank') resetPlank();
+  if (name === 'spring') resetSpring();
+  if (name === 'loop') resetLoop();
+  drawCurrent();
+}
+
+function updateParams(name) {
+  if (name === 'belt') {
+    beltState.v0 = parseFloat(document.getElementById('sl-belt-v').value);
+    beltState.mu = parseFloat(document.getElementById('sl-belt-mu').value);
+    beltState.L = parseFloat(document.getElementById('sl-belt-L').value);
+    document.getElementById('val-belt-v').textContent = beltState.v0.toFixed(1) + ' m/s';
+    document.getElementById('val-belt-mu').textContent = beltState.mu.toFixed(2);
+    document.getElementById('val-belt-L').textContent = beltState.L.toFixed(1) + ' m';
+    resetBelt();
+  } else if (name === 'plank') {
+    plankState.v0 = parseFloat(document.getElementById('sl-plank-v').value);
+    plankState.M = parseFloat(document.getElementById('sl-plank-M').value);
+    plankState.mu = parseFloat(document.getElementById('sl-plank-mu').value);
+    document.getElementById('val-plank-v').textContent = plankState.v0.toFixed(1) + ' m/s';
+    document.getElementById('val-plank-M').textContent = plankState.M.toFixed(1) + ' kg';
+    document.getElementById('val-plank-mu').textContent = plankState.mu.toFixed(2);
+    resetPlank();
+  } else if (name === 'spring') {
+    springState.v0 = parseFloat(document.getElementById('sl-spring-v').value);
+    springState.k = parseFloat(document.getElementById('sl-spring-k').value);
+    springState.mu = parseFloat(document.getElementById('sl-spring-mu').value);
+    document.getElementById('val-spring-v').textContent = springState.v0.toFixed(1) + ' m/s';
+    document.getElementById('val-spring-k').textContent = springState.k.toFixed(0) + ' N/m';
+    document.getElementById('val-spring-mu').textContent = springState.mu.toFixed(2);
+    resetSpring();
+  } else if (name === 'loop') {
+    loopState.H = parseFloat(document.getElementById('sl-loop-H').value);
+    loopState.mu = parseFloat(document.getElementById('sl-loop-mu').value);
+    document.getElementById('val-loop-H').textContent = loopState.H.toFixed(1) + ' m';
+    document.getElementById('val-loop-mu').textContent = loopState.mu.toFixed(2);
+    resetLoop();
+  }
+}
+
+function drawCurrent() {
+  if (activeModel === 'belt') drawBelt();
+  else if (activeModel === 'plank') drawPlank();
+  else if (activeModel === 'spring') drawSpring();
+  else if (activeModel === 'loop') drawLoop();
+}
+
+function animate(now) {
+  const dt = Math.min(0.03, (now - lastTime) / 1000);
+  lastTime = now;
+  if (activeModel === 'belt') { stepBelt(dt); drawBelt(); }
+  else if (activeModel === 'plank') { stepPlank(dt); drawPlank(); }
+  else if (activeModel === 'spring') { stepSpring(dt); drawSpring(); }
+  else if (activeModel === 'loop') { stepLoop(dt); drawLoop(); }
+  requestAnimationFrame(animate);
+}
+
+// Init all
+resetBelt(); resetPlank(); resetSpring(); resetLoop();
+drawBelt();
+requestAnimationFrame(animate);
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

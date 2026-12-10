@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>子弹打木块 × 滑块木板 · 双模型同构快速突破</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #ea580c;
+    --primary-soft: #fff7ed;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --teal: #0f766e;
+    --teal-soft: #f0fdfa;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.6; overflow-x: hidden;
+  }
+  .container { max-width: 680px; margin: 0 auto; padding: 14px 12px 40px; }
+  .header {
+    background: linear-gradient(135deg, #9a3412 0%, #ea580c 55%, #f97316 100%);
+    color: #fff; border-radius: 16px; padding: 18px 16px; margin-bottom: 14px;
+    box-shadow: 0 6px 20px rgba(234, 88, 12, 0.24);
+  }
+  .header-tag {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    background: rgba(255,255,255,0.22); padding: 2px 8px;
+    border-radius: 99px; margin-bottom: 6px;
+  }
+  .header h1 { margin: 0 0 6px; font-size: 20px; line-height: 1.3; }
+  .header p { margin: 0; font-size: 13px; opacity: 0.94; }
+
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .tab-btn {
+    border: 1.5px solid var(--border); background: var(--card); color: var(--text);
+    border-radius: 12px; padding: 10px 6px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; text-align: center; line-height: 1.3;
+  }
+  .tab-btn small { display: block; font-size: 10.5px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+  .tab-btn.active {
+    background: var(--primary); color: #fff; border-color: var(--primary);
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25);
+  }
+  .tab-btn.active small { color: rgba(255,255,255,0.88); }
+
+  .card {
+    background: var(--card); border-radius: 14px; padding: 14px;
+    margin-bottom: 12px; border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .section-title {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 15px; font-weight: 700; margin: 0 0 10px; color: #0f172a;
+  }
+  .section-title .badge {
+    display: inline-block; width: 4px; height: 16px; border-radius: 2px; background: var(--primary);
+  }
+  .canvas-wrap {
+    width: 100%; background: #f8fafc; border: 1px solid #e2e8f0;
+    border-radius: 12px; overflow: hidden;
+  }
+  canvas { display: block; width: 100%; height: auto; }
+  .status-bar {
+    margin-top: 10px; padding: 8px 10px; background: var(--primary-soft);
+    border-radius: 10px; font-size: 12.5px; color: #9a3412; font-weight: 600;
+  }
+  .controls-row { display: flex; gap: 8px; margin-top: 10px; }
+  .ctrl-btn {
+    flex: 1; padding: 9px 10px; border-radius: 10px; border: none;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .btn-play { background: var(--primary); color: #fff; }
+  .btn-reset { background: #e2e8f0; color: #334155; }
+  .mode-btn {
+    flex: 1; padding: 8px 8px; border-radius: 9px; border: 1.5px solid var(--border);
+    background: #fff; color: #334155; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .mode-btn.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+
+  .sliders { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .slider-item { display: flex; flex-direction: column; gap: 4px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 12.5px; color: #334155; font-weight: 600; }
+  .slider-val { color: var(--primary); font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--primary); height: 6px; cursor: pointer; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; font-size: 11.5px; color: var(--muted); }
+  .legend-item { display: flex; align-items: center; gap: 4px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+  .formula-box {
+    background: #f8fafc; border-left: 3.5px solid var(--primary);
+    border-radius: 8px; padding: 10px 12px; margin: 8px 0; font-size: 13.5px;
+  }
+  .formula-line {
+    margin: 5px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; line-height: 1.5;
+  }
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 0 2px; font-size: 0.88em; line-height: 1.15;
+  }
+  .frac .num { border-bottom: 1.2px solid currentColor; padding: 0 3px 1px; }
+  .frac .den { padding: 1px 3px 0; }
+  .tag-pill {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    padding: 2px 7px; border-radius: 6px; margin-right: 4px;
+  }
+  .pill-orange { background: var(--primary-soft); color: var(--primary); }
+  .pill-blue { background: var(--blue-soft); color: var(--blue); }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); }
+  .pill-red { background: var(--danger-soft); color: var(--danger); }
+
+  .logic-p { margin: 6px 0; font-size: 14px; color: #334155; }
+  .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .cmp-box {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 10px; font-size: 12.5px;
+  }
+  .cmp-box h4 { margin: 0 0 6px; font-size: 13px; color: var(--primary); }
+
+  .pitfall-item {
+    background: var(--danger-soft); border-left: 3.5px solid var(--danger);
+    border-radius: 8px; padding: 9px 11px; margin-bottom: 8px;
+    font-size: 13px; color: #7f1d1d;
+  }
+  .pitfall-item:last-child { margin-bottom: 0; }
+
+  .model-panel { display: none; }
+  .model-panel.active { display: block; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-tag">高考力学压轴双雄 · 快速突破</div>
+    <h1>子弹打木块 × 滑块-木板：双胞胎模型一招打通</h1>
+    <p>把两个模型放在一起切换对比：看懂“固定 vs 滑动”、“光滑 vs 粗糙”以及“穿透/滑落临界线”。</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('bullet', this)">
+      1. 子弹打木块
+      <small>固定 vs 自由滑动</small>
+    </button>
+    <button class="tab-btn" onclick="switchTab('plank2', this)">
+      2. 滑块-木板
+      <small>光滑 vs 粗糙地面</small>
+    </button>
+    <button class="tab-btn" onclick="switchTab('cheat', this)">
+      3. 考场速通卡
+      <small>同构方程与秒杀比</small>
+    </button>
+  </div>
+
+  <!-- ================= TAB 1: BULLET & BLOCK ================= -->
+  <div id="panel-bullet" class="model-panel active">
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>动态交互演示：子弹打木块（m = 0.02 kg，M = 0.08 kg）</div>
+      <div class="canvas-wrap">
+        <canvas id="cv-bullet" width="640" height="380"></canvas>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background:#dc2626"></span>子弹 m（对地位移 x子）</div>
+        <div class="legend-item"><span class="dot" style="background:#d97706"></span>木块 M（对地位移 x木）</div>
+        <div class="legend-item"><span class="dot" style="background:#1e293b"></span>打入深度 d = x子 − x木</div>
+      </div>
+      <div id="status-bullet" class="status-bar">状态：观察子弹能否打穿木块</div>
+      <div class="controls-row">
+        <button class="mode-btn active" id="btn-bul-free" onclick="setBulFixed(false)">木块自由滑动 (光滑面)</button>
+        <button class="mode-btn" id="btn-bul-fix" onclick="setBulFixed(true)">木块固定钉死 (不动)</button>
+      </div>
+      <div class="controls-row">
+        <button class="ctrl-btn btn-play" onclick="resetSim('bullet')">重新发射子弹</button>
+      </div>
+      <div class="sliders">
+        <div class="slider-item">
+          <div class="slider-head"><span>子弹初速度 v₀</span><span class="slider-val" id="val-bul-v0">100 m/s</span></div>
+          <input type="range" id="sl-bul-v0" min="60" max="160" step="10" value="100" oninput="updateParams('bullet')">
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>木块厚度 D（调薄看看子弹怎么穿出！）</span><span class="slider-val" id="val-bul-D">0.30 m</span></div>
+          <input type="range" id="sl-bul-D" min="0.10" max="0.50" step="0.05" value="0.30" oninput="updateParams('bullet')">
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>木块内部阻力 f</span><span class="slider-val" id="val-bul-f">300 N</span></div>
+          <input type="range" id="sl-bul-f" min="150" max="500" step="50" value="300" oninput="updateParams('bullet')">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>为什么“木块自由滑动时更难打穿”？</div>
+      <p class="logic-p">
+        把厚度 D 调到 0.25 m，v₀ = 100 m/s，f = 300 N，然后来回切换上面两个按钮：你会震惊地发现<strong>木块钉死时被打穿了，自由滑动时竟然没打穿！</strong>
+      </p>
+      <p class="logic-p">
+        底层原因一句话点破：打穿消耗的能量来自“摩擦生热 Q = f·d”。木块钉死时，子弹的初动能<strong>100% 全用来钻孔生热</strong>；而木块自由滑动时，木块被带着跑分走了一块动能，用来钻孔生热的钱变少了，所以钻入深度 <strong>d滑 = [M / (m + M)] · d固</strong>，一定比钉死时浅！
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>四条必背黄金方程（自由滑动不穿出）</div>
+      <div class="formula-box">
+        <div class="formula-line"><span class="tag-pill pill-orange">1. 动量守恒</span> mv₀ = (m + M)v共 ⇒ v共 = <span class="frac"><span class="num">m</span><span class="den">m + M</span></span>v₀</div>
+        <div class="formula-line"><span class="tag-pill pill-red">2. 生热方程</span> Q = f·d = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv₀² − <span class="frac"><span class="num">1</span><span class="den">2</span></span>(m+M)v共² = <span class="frac"><span class="num">M</span><span class="den">m + M</span></span>Ek₀</div>
+        <div class="formula-line"><span class="tag-pill pill-blue">3. 隔离木块</span> f·x木 = <span class="frac"><span class="num">1</span><span class="den">2</span></span>Mv共²（求木块对地位移！）</div>
+        <div class="formula-line"><span class="tag-pill pill-teal">4. 隔离子弹</span> −f·x子 = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv共² − <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv₀²（且 x子 − x木 = d）</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 2: BLOCK ON PLANK (SMOOTH VS ROUGH) ================= -->
+  <div id="panel-plank2" class="model-panel">
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>动态交互演示：滑块-木板（m = 1 kg，M = 2 kg）</div>
+      <div class="canvas-wrap">
+        <canvas id="cv-plank2" width="640" height="390"></canvas>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background:#ef4444"></span>滑块 v₁（减速）</div>
+        <div class="legend-item"><span class="dot" style="background:#2563eb"></span>木板 v₂（加速→共速）</div>
+        <div class="legend-item"><span class="dot" style="background:#f59e0b"></span>v-t 阴影面积 = 相对位移 Δx（与板长 L 对比）</div>
+      </div>
+      <div id="status-plank2" class="status-bar">状态：观察光滑面与粗糙面的 v-t 图像差异</div>
+      <div class="controls-row">
+        <button class="mode-btn active" id="btn-pl-smooth" onclick="setPlankGround(0)">地面光滑 μ₂ = 0 (动量守恒)</button>
+        <button class="mode-btn" id="btn-pl-rough" onclick="setPlankGround(0.1)">地面粗糙 μ₂ = 0.1 (动量不守恒)</button>
+      </div>
+      <div class="controls-row">
+        <button class="ctrl-btn btn-play" onclick="resetSim('plank2')">重新滑上木板</button>
+      </div>
+      <div class="sliders">
+        <div class="slider-item">
+          <div class="slider-head"><span>滑块初速度 v₀</span><span class="slider-val" id="val-pl-v0">6.0 m/s</span></div>
+          <input type="range" id="sl-pl-v0" min="3" max="10" step="0.5" value="6" oninput="updateParams('plank2')">
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>木板长度 L（调短看看滑块怎么掉下去！）</span><span class="slider-val" id="val-pl-L">4.0 m</span></div>
+          <input type="range" id="sl-pl-L" min="1.5" max="7.0" step="0.5" value="4.0" oninput="updateParams('plank2')">
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>板间动摩擦因数 μ₁</span><span class="slider-val" id="val-pl-mu1">0.40</span></div>
+          <input type="range" id="sl-pl-mu1" min="0.2" max="0.6" step="0.05" value="0.4" oninput="updateParams('plank2')">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>地面粗糙时为什么不能用动量守恒？怎么破？</div>
+      <p class="logic-p">
+        切到<strong>“地面粗糙 μ₂ = 0.1”</strong>盯紧左下角 v-t 图：因为地面给木板一个向左的外力摩擦 f₂ = μ₂(m+M)g，系统水平合外力不为 0，<strong>动量不守恒！</strong>
+      </p>
+      <p class="logic-p">
+        快速破题只有两步：<strong>① 画 v-t 图找共速交点</strong>（滑块减速 a₁ = μ₁g；木板加速 a₂ = [μ₁mg − μ₂(m+M)g]/M，三角形面积仍是 Δx）；<strong>② 共速后判断一起减速还是再次打滑</strong>——因为 μ₁ = 0.4 &gt; μ₂ = 0.1，静摩擦力够用，两者<strong>一起以 a共 = μ₂g 匀减速到 0</strong>！
+      </p>
+    </div>
+  </div>
+
+  <!-- ================= TAB 3: CHEAT SHEET ================= -->
+  <div id="panel-cheat" class="model-panel">
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>双胞胎同构对照：背一套管两类大题！</div>
+      <div class="cmp-grid">
+        <div class="cmp-box">
+          <h4>子弹打木块（光滑面）</h4>
+          内力：阻力 f<br>
+          减速体：子弹 m<br>
+          加速体：木块 M<br>
+          相对位移：打入深度 d<br>
+          临界判断：d 与木块厚 D
+        </div>
+        <div class="cmp-box">
+          <h4>滑块-木板（光滑面）</h4>
+          内力：摩擦力 f = μmg<br>
+          减速体：滑块 m<br>
+          加速体：木板 M<br>
+          相对位移：划痕长 Δx<br>
+          临界判断：Δx 与木板长 L
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>考场 4 步秒杀流水线</div>
+      <div class="formula-box">
+        <div class="formula-line"><span class="tag-pill pill-orange">Step 1 判守恒</span> 地面光滑 → 动量守恒直出 v共；地面粗糙 → 隔离牛二求 a₁、a₂ 画 v-t 图。</div>
+        <div class="formula-line"><span class="tag-pill pill-blue">Step 2 判临界</span> 算共速所需相对位移 Δx（或深度 d），和板长 L（或木块厚 D）比大小！</div>
+        <div class="formula-line"><span class="tag-pill pill-red">Step 3 选方程</span> 未穿出/未滑落：用共速算 Q = f·Δx；若已穿出/滑落：mv₀ = mv₁ + Mv₂ 且 f·L = ΔEk。</div>
+        <div class="formula-line"><span class="tag-pill pill-teal">Step 4 求各自位移</span> 问木块/木板走了多远？直接对它单独列动能定理：f·xM = ½Mv²！</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>三大必背高频比例（选择题直接秒）</div>
+      <div class="formula-box">
+        <div class="formula-line"><span class="tag-pill pill-orange">生热占比</span> <span class="frac"><span class="num">Q</span><span class="den">Ek₀</span></span> = <span class="frac"><span class="num">M</span><span class="den">m + M</span></span>（木块/木板越重，生热比例越大）</div>
+        <div class="formula-line"><span class="tag-pill pill-blue">固定 vs 滑动深度</span> <span class="frac"><span class="num">d滑</span><span class="den">d固</span></span> = <span class="frac"><span class="num">M</span><span class="den">m + M</span></span> &lt; 1（自由滑动更难打穿）</div>
+        <div class="formula-line"><span class="tag-pill pill-teal">共速时木块位移与深度比</span> <span class="frac"><span class="num">x木</span><span class="den">d</span></span> = <span class="frac"><span class="num">m</span><span class="den">m + M</span></span>（永远小于 1，即 x木 恒小于 d！）</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>绝对避坑红线</div>
+      <div class="pitfall-item"><strong>红线 1：</strong>算“摩擦力对木板做功”用<strong>木板对地位移 x板</strong>；算“系统生热 Q”用<strong>相对位移 Δx</strong>！</div>
+      <div class="pitfall-item"><strong>红线 2：</strong>如果子弹打穿木块（或滑块掉下木板），两者<strong>没有共速</strong>，此时 v₁ &gt; v₂，相对位移就是木块厚 D（或板长 L）。</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const g = 10;
+let activeTab = 'bullet';
+let lastTime = performance.now();
+
+function switchTab(name, btn) {
+  activeTab = name;
+  document.querySelectorAll('.model-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  drawCurrent();
+}
+
+function setupCanvas(id) {
+  const cv = document.getElementById(id);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = parseInt(cv.getAttribute('width'), 10);
+  const h = parseInt(cv.getAttribute('height'), 10);
+  cv.width = w * dpr;
+  cv.height = h * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { cv, ctx, w, h };
+}
+
+function drawBars(ctx, x, y, w, h, bars, maxVal, title) {
+  ctx.save();
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#334155'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(title, x + 10, y + 18);
+  const padL = 12, padR = 12, padB = 24, padT = 32;
+  const plotW = w - padL - padR, plotH = h - padT - padB;
+  const baseY = y + padT + plotH;
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.beginPath(); ctx.moveTo(x + padL, baseY); ctx.lineTo(x + w - padR, baseY); ctx.stroke();
+  const bw = Math.min(36, (plotW / bars.length) * 0.56);
+  const gap = plotW / bars.length;
+  const safeMax = Math.max(maxVal, 1);
+  bars.forEach((b, i) => {
+    const cx = x + padL + gap * (i + 0.5);
+    const bh = Math.min(plotH, Math.max(0, (b.val / safeMax) * plotH));
+    ctx.fillStyle = b.color;
+    ctx.beginPath(); ctx.roundRect(cx - bw/2, baseY - bh, bw, bh, [4,4,0,0]); ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(b.val.toFixed(1) + 'J', cx, baseY - bh - 5);
+    ctx.fillStyle = '#475569'; ctx.font = '11px sans-serif';
+    ctx.fillText(b.label, cx, baseY + 14);
+  });
+  ctx.restore();
+}
+
+// ==========================================
+// TAB 1: BULLET & BLOCK
+// ==========================================
+const bulCtx = setupCanvas('cv-bullet');
+const bulState = {
+  m: 0.02, M: 0.08, v0: 100, D: 0.30, f: 300, fixed: false,
+  x1: -0.25, x2: 0, v1: 100, v2: 0, depth: 0,
+  stage: 'fly', // fly, inside, embedded, pierced
+  done: false, waitT: 0
+};
+
+function setBulFixed(isFix) {
+  bulState.fixed = isFix;
+  document.getElementById('btn-bul-free').classList.toggle('active', !isFix);
+  document.getElementById('btn-bul-fix').classList.toggle('active', isFix);
+  resetBul();
+}
+
+function resetBul() {
+  const s = bulState;
+  s.x1 = -0.35; s.x2 = 0; s.v1 = s.v0; s.v2 = 0; s.depth = 0;
+  s.stage = 'fly'; s.done = false; s.waitT = 0;
+}
+
+function stepBul(dt) {
+  const s = bulState;
+  // slow-mo factor so 0.005s real bullet time plays in ~1.2s
+  const simDt = dt * 0.008;
+  const sub = 12, sdt = simDt / sub;
+  for (let i = 0; i < sub; i++) {
+    if (s.stage === 'fly') {
+      s.x1 += s.v1 * sdt;
+      if (s.x1 >= s.x2) {
+        s.x1 = s.x2;
+        s.stage = 'inside';
+      }
+    } else if (s.stage === 'inside') {
+      const a1 = -s.f / s.m;
+      const a2 = s.fixed ? 0 : (s.f / s.M);
+      s.v1 += a1 * sdt;
+      s.v2 += a2 * sdt;
+      if (s.v1 <= s.v2) {
+        const vc = s.fixed ? 0 : (s.m * s.v0) / (s.m + s.M);
+        s.v1 = vc; s.v2 = vc;
+        s.stage = 'embedded';
+      }
+      s.x1 += s.v1 * sdt;
+      s.x2 += s.v2 * sdt;
+      s.depth = Math.max(s.depth, s.x1 - s.x2);
+      if (s.depth >= s.D) {
+        s.depth = s.D;
+        s.stage = 'pierced';
+      }
+    } else if (s.stage === 'embedded' || s.stage === 'pierced') {
+      s.x1 += s.v1 * sdt;
+      s.x2 += s.v2 * sdt;
+      s.waitT += dt / sub;
+      if (s.waitT > 1.8) resetBul();
+    }
+  }
+}
+
+function drawBul() {
+  const { ctx, w, h } = bulCtx;
+  const s = bulState;
+  ctx.clearRect(0, 0, w, h);
+
+  const gy = 148, sc = 320, ox = 160;
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(20, gy); ctx.lineTo(w - 20, gy); ctx.stroke();
+
+  const blkX = ox + s.x2 * sc;
+  const blkW = s.D * sc;
+  const blkH = 66;
+
+  // Initial block position dashed outline
+  ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(ox, gy - blkH, blkW, blkH);
+  ctx.restore();
+
+  // Block M
+  ctx.fillStyle = s.fixed ? '#92400e' : '#f59e0b';
+  ctx.beginPath(); ctx.roundRect(blkX, gy - blkH, blkW, blkH, 4); ctx.fill();
+  ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2; ctx.stroke();
+
+  // Fixed nails if fixed
+  if (s.fixed) {
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(blkX + 6, gy - 4, 8, 12);
+    ctx.fillRect(blkX + blkW - 14, gy - 4, 8, 12);
+  }
+
+  // Bore hole inside block
+  if (s.depth > 0.002) {
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(blkX, gy - blkH/2 - 5, Math.min(s.depth, s.D) * sc, 10);
+  }
+
+  // Bullet m
+  const bulX = ox + s.x1 * sc;
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath();
+  ctx.moveTo(bulX - 16, gy - blkH/2 - 4);
+  ctx.lineTo(bulX - 4, gy - blkH/2 - 4);
+  ctx.lineTo(bulX + 2, gy - blkH/2);
+  ctx.lineTo(bulX - 4, gy - blkH/2 + 4);
+  ctx.lineTo(bulX - 16, gy - blkH/2 + 4);
+  ctx.closePath();
+  ctx.fill();
+
+  // Labels
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(s.fixed ? '固定木块' : '木块 M', blkX + blkW/2, gy - 10);
+
+  // Theoretical depth comparison
+  const Ek0 = 0.5 * s.m * s.v0 * s.v0;
+  const dFixed = Ek0 / s.f;
+  const dFree = (s.M / (s.m + s.M)) * dFixed;
+
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(16, 178, 300, 186, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12.5px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('穿透临界对比（当前木块厚 D=' + s.D.toFixed(2) + 'm）', 28, 202);
+  ctx.font = '12px sans-serif'; ctx.fillStyle = '#334155';
+  ctx.fillText(`若木块固定需深度 d固 = ${dFixed.toFixed(2)} m`, 28, 232);
+  ctx.fillText(`若自由滑动需深度 d滑 = ${dFree.toFixed(2)} m`, 28, 256);
+  ctx.fillStyle = '#ea580c'; ctx.font = 'bold 12px sans-serif';
+  ctx.fillText(`比值 d滑 / d固 = M/(m+M) = ${(s.M/(s.m+s.M)).toFixed(2)}`, 28, 282);
+  ctx.fillStyle = s.stage === 'pierced' ? '#dc2626' : '#0f766e';
+  ctx.font = 'bold 13px sans-serif';
+  const curNeed = s.fixed ? dFixed : dFree;
+  ctx.fillText(curNeed > s.D ? '结论：所需深度 > D，已打穿！' : '结论：所需深度 ≤ D，留在木块内！', 28, 314);
+  ctx.fillStyle = '#64748b'; ctx.font = '11px sans-serif';
+  ctx.fillText(`当前已钻入 d=${s.depth.toFixed(2)}m | 木块移动 x木=${s.x2.toFixed(2)}m`, 28, 342);
+
+  // Energy bars right
+  const Ek1 = 0.5 * s.m * s.v1 * s.v1;
+  const Ek2 = s.fixed ? 0 : 0.5 * s.M * s.v2 * s.v2;
+  const Q = Math.max(0, Ek0 - Ek1 - Ek2);
+  drawBars(ctx, 328, 178, 296, 186, [
+    { label: '子弹Ek₁', val: Ek1, color: '#dc2626' },
+    { label: '木块Ek₂', val: Ek2, color: '#f59e0b' },
+    { label: '生热Q=f·d', val: Q, color: '#1e293b' }
+  ], Ek0 * 1.15, `能量账本（初动能=${Ek0.toFixed(1)}J）`);
+
+  const stMap = {
+    fly: '子弹高速飞向木块...',
+    inside: '正在钻入木块（子弹减速，木块加速）',
+    embedded: '已共速留在木块内！（未打穿）',
+    pierced: '★ 已打穿木块飞出！（v₁ > v₂，未共速）'
+  };
+  document.getElementById('status-bullet').textContent =
+    `v子=${s.v1.toFixed(1)} | v木=${s.v2.toFixed(1)} m/s | ${stMap[s.stage]}`;
+}
+
+// ==========================================
+// TAB 2: PLANK (SMOOTH VS ROUGH)
+// ==========================================
+const plCtx = setupCanvas('cv-plank2');
+const plState = {
+  m: 1, M: 2, v0: 6, L: 4.0, mu1: 0.4, mu2: 0.0,
+  t: 0, x1: 0, x2: 0, v1: 6, v2: 0, dxRel: 0,
+  fellOff: false, done: false, history: []
+};
+
+function setPlankGround(mu2Val) {
+  plState.mu2 = mu2Val;
+  document.getElementById('btn-pl-smooth').classList.toggle('active', mu2Val === 0);
+  document.getElementById('btn-pl-rough').classList.toggle('active', mu2Val > 0);
+  resetPlank2();
+}
+
+function resetPlank2() {
+  const s = plState;
+  s.t = 0; s.x1 = 0; s.x2 = 0; s.v1 = s.v0; s.v2 = 0; s.dxRel = 0;
+  s.fellOff = false; s.done = false;
+  s.history = [{ t: 0, v1: s.v0, v2: 0 }];
+}
+
+function stepPlank2(dt) {
+  const s = plState;
+  if (s.done) return;
+  const sub = 8, sdt = dt / sub;
+  const f1 = s.mu1 * s.m * g;
+  const f2Max = s.mu2 * (s.m + s.M) * g;
+  for (let i = 0; i < sub; i++) {
+    if (s.done) break;
+    s.t += sdt;
+    if (!s.fellOff) {
+      if (s.v1 > s.v2 + 1e-4) {
+        const a1 = -s.mu1 * g;
+        let a2 = 0;
+        if (s.v2 > 1e-4 || f1 > f2Max) {
+          a2 = (f1 - f2Max) / s.M;
+        }
+        s.v1 = Math.max(0, s.v1 + a1 * sdt);
+        s.v2 = Math.max(0, s.v2 + a2 * sdt);
+        if (s.v1 <= s.v2) { const vc = s.v2; s.v1 = vc; s.v2 = vc; }
+      } else {
+        // Common speed phase
+        if (s.mu2 > 0 && s.v1 > 1e-4) {
+          const ac = -s.mu2 * g;
+          s.v1 = Math.max(0, s.v1 + ac * sdt);
+          s.v2 = s.v1;
+        }
+      }
+      s.x1 += s.v1 * sdt;
+      s.x2 += s.v2 * sdt;
+      s.dxRel = Math.max(0, s.x1 - s.x2);
+      if (s.dxRel >= s.L) {
+        s.fellOff = true;
+      }
+    } else {
+      // Fell off right end
+      const a1 = -s.mu2 * g;
+      const a2 = s.v2 > 0 ? -s.mu2 * g : 0;
+      s.v1 = Math.max(0, s.v1 + a1 * sdt);
+      s.v2 = Math.max(0, s.v2 + a2 * sdt);
+      s.x1 += s.v1 * sdt;
+      s.x2 += s.v2 * sdt;
+    }
+    if ((s.mu2 > 0 && s.v1 <= 0.01 && s.v2 <= 0.01) || s.t > 4.2 || s.x1 > 12) {
+      s.done = true;
+    }
+  }
+  s.history.push({ t: s.t, v1: s.v1, v2: s.v2 });
+  if (s.history.length > 400) s.history.shift();
+}
+
+function drawPlank2() {
+  const { ctx, w, h } = plCtx;
+  const s = plState;
+  ctx.clearRect(0, 0, w, h);
+
+  const gy = 142;
+  ctx.strokeStyle = s.mu2 > 0 ? '#dc2626' : '#94a3b8';
+  ctx.lineWidth = s.mu2 > 0 ? 3.5 : 2;
+  ctx.beginPath(); ctx.moveTo(20, gy); ctx.lineTo(w - 20, gy); ctx.stroke();
+  ctx.fillStyle = s.mu2 > 0 ? '#dc2626' : '#64748b';
+  ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(s.mu2 > 0 ? '粗糙地面 μ₂ = 0.1（动量不守恒！共速后一起减速到 0）' : '光滑地面 μ₂ = 0（系统动量守恒，共速后匀速）', 24, gy + 16);
+
+  const sc = 42, ox = 45;
+  const px2 = ox + s.x2 * sc;
+  const pW = s.L * sc, pH = 22;
+  ctx.fillStyle = '#2563eb';
+  ctx.beginPath(); ctx.roundRect(px2, gy - pH, pW, pH, 4); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(`木板 L=${s.L.toFixed(1)}m`, px2 + pW/2, gy - 7);
+
+  const px1 = ox + s.x1 * sc;
+  const bY = s.fellOff ? gy - 24 : gy - pH - 24;
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath(); ctx.roundRect(px1 - 14, bY, 28, 24, 4); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('m', px1, bY + 16);
+
+  // Bottom Left: v-t graph
+  const gx = 16, gy2 = 178, gw = 320, gh = 196;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(gx, gy2, gw, gh, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('v-t 图像（阴影面积 = 相对位移 Δx）', gx + 10, gy2 + 18);
+
+  const oxg = gx + 34, oyg = gy2 + gh - 26, pw = gw - 48, ph = gh - 56;
+  const maxT = 4.2, maxV = 10.5;
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(oxg, oyg - ph); ctx.lineTo(oxg, oyg); ctx.lineTo(oxg + pw, oyg); ctx.stroke();
+
+  if (s.history.length > 1) {
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.28)';
+    ctx.beginPath();
+    s.history.forEach((pt, idx) => {
+      const px = oxg + Math.min(1, pt.t / maxT) * pw;
+      const py = oyg - (pt.v1 / maxV) * ph;
+      if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    for (let i = s.history.length - 1; i >= 0; i--) {
+      const pt = s.history[i];
+      ctx.lineTo(oxg + Math.min(1, pt.t / maxT) * pw, oyg - (pt.v2 / maxV) * ph);
+    }
+    ctx.closePath(); ctx.fill();
+
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    s.history.forEach((pt, idx) => {
+      const px = oxg + Math.min(1, pt.t / maxT) * pw;
+      const py = oyg - (pt.v1 / maxV) * ph;
+      if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+
+    ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    s.history.forEach((pt, idx) => {
+      const px = oxg + Math.min(1, pt.t / maxT) * pw;
+      const py = oyg - (pt.v2 / maxV) * ph;
+      if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+  }
+
+  // Bottom Right: Readout
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#e2e8f0';
+  ctx.beginPath(); ctx.roundRect(348, 178, 276, 196, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12.5px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('实时临界判断', 362, 202);
+  ctx.font = '12.5px sans-serif'; ctx.fillStyle = '#334155';
+  const Q1 = s.mu1 * s.m * g * Math.min(s.dxRel, s.L);
+  ctx.fillText(`当前相对位移 Δx = ${Math.min(s.dxRel, s.L).toFixed(2)} m`, 362, 232);
+  ctx.fillText(`木板总长度 L = ${s.L.toFixed(2)} m`, 362, 256);
+  ctx.fillText(`板间生热 Q₁ = μ₁mgΔx = ${Q1.toFixed(1)} J`, 362, 280);
+  ctx.fillStyle = s.fellOff ? '#dc2626' : '#0f766e';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText(s.fellOff ? '★ Δx 达到 L，滑块已滑落！' : '未滑落，安全共速！', 362, 314);
+  ctx.fillStyle = '#64748b'; ctx.font = '11px sans-serif';
+  ctx.fillText(s.mu2 > 0 ? '共速后以 a=μ₂g=1m/s² 一起停下' : '共速后以 v共 一起匀速向右', 362, 344);
+
+  document.getElementById('status-plank2').textContent =
+    `v滑=${s.v1.toFixed(2)} | v板=${s.v2.toFixed(2)} m/s | ${s.fellOff ? '已从木板右端滑落！' : (Math.abs(s.v1-s.v2)<0.05 ? '已共速！' : '相对滑动中')}`;
+}
+
+function resetSim(name) {
+  if (name === 'bullet') resetBul();
+  if (name === 'plank2') resetPlank2();
+  drawCurrent();
+}
+
+function updateParams(name) {
+  if (name === 'bullet') {
+    bulState.v0 = parseInt(document.getElementById('sl-bul-v0').value, 10);
+    bulState.D = parseFloat(document.getElementById('sl-bul-D').value);
+    bulState.f = parseInt(document.getElementById('sl-bul-f').value, 10);
+    document.getElementById('val-bul-v0').textContent = bulState.v0 + ' m/s';
+    document.getElementById('val-bul-D').textContent = bulState.D.toFixed(2) + ' m';
+    document.getElementById('val-bul-f').textContent = bulState.f + ' N';
+    resetBul();
+  } else if (name === 'plank2') {
+    plState.v0 = parseFloat(document.getElementById('sl-pl-v0').value);
+    plState.L = parseFloat(document.getElementById('sl-pl-L').value);
+    plState.mu1 = parseFloat(document.getElementById('sl-pl-mu1').value);
+    document.getElementById('val-pl-v0').textContent = plState.v0.toFixed(1) + ' m/s';
+    document.getElementById('val-pl-L').textContent = plState.L.toFixed(1) + ' m';
+    document.getElementById('val-pl-mu1').textContent = plState.mu1.toFixed(2);
+    resetPlank2();
+  }
+  drawCurrent();
+}
+
+function drawCurrent() {
+  if (activeTab === 'bullet') drawBul();
+  else if (activeTab === 'plank2') drawPlank2();
+}
+
+function animate(now) {
+  const dt = Math.min(0.03, (now - lastTime) / 1000);
+  lastTime = now;
+  if (activeTab === 'bullet') { stepBul(dt); drawBul(); }
+  else if (activeTab === 'plank2') { stepPlank2(dt); drawPlank2(); }
+  requestAnimationFrame(animate);
+}
+
+resetBul(); resetPlank2();
+drawBul();
+requestAnimationFrame(animate);
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>2022全国乙卷理9 · 球内接四棱锥体积最值 3D 图解</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --accent: #ea580c;
+    --accent-soft: #fff7ed;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --purple: #7c3aed;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 12px 12px 32px; }
+  .hero {
+    background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    margin-bottom: 12px;
+  }
+  .hero-tag {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    background: rgba(255,255,255,0.2); padding: 2px 8px;
+    border-radius: 999px; margin-bottom: 5px;
+  }
+  .hero h1 { font-size: 18px; font-weight: 700; margin-bottom: 3px; }
+  .hero p { font-size: 12.5px; opacity: 0.92; }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .card-title {
+    font-size: 15px; font-weight: 700; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+
+  .stage-wrap {
+    position: relative; width: 100%; aspect-ratio: 4 / 3;
+    min-height: 280px; max-height: 380px;
+    background: radial-gradient(circle at 50% 48%, #ffffff 0%, #eef2ff 100%);
+    border-radius: 12px; border: 1px solid #dbeafe;
+    overflow: hidden; margin-bottom: 10px;
+  }
+  canvas#scene { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  canvas#scene:active { cursor: grabbing; }
+  .stage-tip {
+    position: absolute; left: 10px; top: 8px; font-size: 11px; color: #475569;
+    background: rgba(255,255,255,0.88); padding: 3px 8px;
+    border-radius: 999px; border: 1px solid rgba(148,163,184,0.3);
+    pointer-events: none;
+  }
+  .status-badge {
+    position: absolute; right: 10px; top: 8px; font-size: 11px; font-weight: 700;
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    border: 1px solid #fed7aa; pointer-events: none;
+  }
+  .zoom-box { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
+  .zoom-btn {
+    width: 30px; height: 30px; border-radius: 8px;
+    border: 1px solid #cbd5e1; background: rgba(255,255,255,0.92);
+    font-size: 16px; font-weight: 700; cursor: pointer;
+  }
+
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .pill-btn {
+    flex: 1 1 auto; min-width: 72px; padding: 6px 8px;
+    font-size: 12px; font-weight: 600; border-radius: 8px;
+    border: 1px solid var(--line); background: #f8fafc;
+    color: #334155; cursor: pointer; text-align: center;
+  }
+  .pill-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .slider-box {
+    background: #f8fafc; border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
+  }
+  .slider-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; font-weight: 600; margin-bottom: 6px; gap: 8px;
+  }
+  .snap-btn {
+    font-size: 11.5px; font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid #fdba74;
+    border-radius: 6px; padding: 3px 8px; cursor: pointer;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--primary); height: 6px; cursor: pointer; }
+
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .metric {
+    background: var(--primary-soft); border: 1px solid #dbeafe;
+    border-radius: 10px; padding: 8px 6px; text-align: center;
+  }
+  .metric.hi { background: var(--accent-soft); border-color: #fed7aa; }
+  .metric-k { font-size: 11px; color: var(--muted); }
+  .metric-v { font-size: 14.5px; font-weight: 800; color: var(--ink); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .metric.hi .metric-v { color: var(--accent); }
+
+  .chart-wrap {
+    width: 100%; height: 112px; background: #fff;
+    border: 1px solid var(--line); border-radius: 10px; padding: 4px;
+  }
+  canvas#chart { width: 100%; height: 100%; display: block; }
+
+  .step-item { padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; }
+  .step-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .step-badge {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    color: #fff; background: var(--primary);
+    border-radius: 5px; padding: 1px 6px; margin-right: 6px;
+  }
+  .score-hit {
+    color: var(--red); font-weight: 700;
+    background: var(--red-soft); padding: 1px 5px; border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-tag">2022 全国乙卷 · 理科第 9 题</div>
+    <h1>球心做顶点：四棱锥体积最值 3D 联动</h1>
+    <p>拖动高 h 的滑块，同步看清：高太小底大但矮、高太大底变小，在 h = √3/3 处体积达到巅峰！</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot"></span>3D 空间动态演示（球半径 R = 1）</div>
+
+    <div class="stage-wrap">
+      <canvas id="scene"></canvas>
+      <div class="stage-tip">单指拖拽旋转</div>
+      <div class="status-badge" id="statusBadge">体积最大点！h = √3/3</div>
+      <div class="zoom-box">
+        <button class="zoom-btn" id="zoomOut">−</button>
+        <button class="zoom-btn" id="zoomIn">+</button>
+      </div>
+    </div>
+
+    <div class="ctrl-row" id="viewBtns">
+      <button class="pill-btn active" data-view="free">自由 3D</button>
+      <button class="pill-btn" data-view="top">俯视(正方形底)</button>
+      <button class="pill-btn" data-view="front">正视(直角△)</button>
+      <button class="pill-btn" data-view="side">侧视 yOz</button>
+    </div>
+
+    <div class="slider-box">
+      <div class="slider-head">
+        <span>拖动四棱锥高 h = <strong id="hVal" style="color:#2563eb">0.58</strong></span>
+        <button class="snap-btn" id="snapMax">一键跳到最大点 √3/3</button>
+      </div>
+      <input type="range" id="hSlider" min="0.10" max="0.96" step="0.005" value="0.577">
+    </div>
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-k">截面圆半径 r</div>
+        <div class="metric-v" id="rVal">0.82</div>
+      </div>
+      <div class="metric">
+        <div class="metric-k">最大底面积 2r²</div>
+        <div class="metric-v" id="sVal">1.33</div>
+      </div>
+      <div class="metric hi">
+        <div class="metric-k">四棱锥体积 V</div>
+        <div class="metric-v" id="vVal">0.257</div>
+      </div>
+    </div>
+
+    <div class="chart-wrap">
+      <canvas id="chart"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:#059669"></span>看图秒懂 3 步破题链</div>
+    <div class="step-item"><span class="step-badge">第1步</span>点“俯视”看底面：4 个顶点全在截面圆 ⊙O₁ 上，圆内接四边形面积最大一定是<span class="score-hit">正方形</span>，面积 S = 2r²。</div>
+    <div class="step-item"><span class="step-badge">第2步</span>点“正视”看橙色直角 △OO₁A：斜边 OA = R = 1，直角边 OO₁ = h，O₁A = r，立刻得 <span class="score-hit">r² = 1 − h²</span>。</div>
+    <div class="step-item"><span class="step-badge">第3步</span>写体积函数 V(h) = (2/3)(h − h³)，求导令 <span class="score-hit">1 − 3h² = 0</span>，秒出 h = √3 / 3！</div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const chartCanvas = document.getElementById('chart');
+  const cctx = chartCanvas.getContext('2d');
+
+  const hOpt = Math.sqrt(3) / 3; // 0.57735
+  let h = hOpt;
+  let yaw = 0.62, pitch = 0.34, zoom = 1.0;
+
+  const hSlider = document.getElementById('hSlider');
+  const hValEl = document.getElementById('hVal');
+  const rValEl = document.getElementById('rVal');
+  const sValEl = document.getElementById('sVal');
+  const vValEl = document.getElementById('vVal');
+  const badgeEl = document.getElementById('statusBadge');
+
+  function makeProjector(w, hPx) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const scale = Math.min(w, hPx) * 0.36 * zoom;
+    const cx = w * 0.5, cyScr = hPx * 0.50;
+    return function(p) {
+      const rx = -sy * p[0] + cy * p[1];
+      const ry = -sp * cy * p[0] - sp * sy * p[1] + cp * p[2];
+      const depth = cp * cy * p[0] + cp * sy * p[1] + sp * p[2];
+      const persp = 1 / (1 - depth * 0.14);
+      return { x: cx + rx * scale * persp, y: cyScr - ry * scale * persp, z: depth, s: scale * persp };
+    };
+  }
+
+  function drawLine(proj, p1, p2, color, lw, dash) {
+    const a = proj(p1), b = proj(p2);
+    ctx.save(); ctx.beginPath();
+    if (dash) ctx.setLineDash(dash);
+    ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round';
+    ctx.stroke(); ctx.restore();
+  }
+
+  function drawPoly(proj, pts, fill, stroke, lw) {
+    const sp = pts.map(proj);
+    ctx.save(); ctx.beginPath();
+    sp.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.6; ctx.stroke(); }
+    ctx.restore();
+  }
+
+  function drawPoint(proj, p, color, rad, label, off) {
+    const s = proj(p);
+    ctx.save(); ctx.beginPath();
+    ctx.arc(s.x, s.y, rad, 0, Math.PI * 2);
+    ctx.fillStyle = color; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+    if (label) {
+      ctx.font = '700 12px -apple-system, sans-serif';
+      ctx.fillStyle = color;
+      ctx.fillText(label, s.x + (off ? off[0] : 8), s.y + (off ? off[1] : -6));
+    }
+    ctx.restore();
+  }
+
+  function drawCircle(proj, center, rad, axis, color, dash, lw) {
+    ctx.save(); ctx.beginPath();
+    if (dash) ctx.setLineDash(dash);
+    for (let i = 0; i <= 64; i++) {
+      const th = (i / 64) * Math.PI * 2;
+      const pt = axis === 'z'
+        ? [center[0] + rad * Math.cos(th), center[1] + rad * Math.sin(th), center[2]]
+        : [center[0], center[1] + rad * Math.cos(th), center[2] + rad * Math.sin(th)];
+      const sp = proj(pt);
+      if (i === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y);
+    }
+    ctx.strokeStyle = color; ctx.lineWidth = lw || 1.5; ctx.stroke();
+    ctx.restore();
+  }
+
+  function renderChart() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = chartCanvas.getBoundingClientRect();
+    if (chartCanvas.width !== Math.round(rect.width * dpr) || chartCanvas.height !== Math.round(rect.height * dpr)) {
+      chartCanvas.width = Math.round(rect.width * dpr);
+      chartCanvas.height = Math.round(rect.height * dpr);
+    }
+    cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const w = rect.width, ch = rect.height;
+    cctx.clearRect(0, 0, w, ch);
+
+    const padL = 34, padR = 16, padT = 18, padB = 22;
+    const gw = w - padL - padR, gh = ch - padT - padB;
+    const vMax = (2 / 3) * (hOpt - Math.pow(hOpt, 3)); // 0.2566
+
+    // Axes
+    cctx.strokeStyle = '#cbd5e1'; cctx.lineWidth = 1;
+    cctx.beginPath();
+    cctx.moveTo(padL, padT); cctx.lineTo(padL, ch - padB); cctx.lineTo(w - padR, ch - padB);
+    cctx.stroke();
+
+    // Optimal vertical dashed line
+    const xOpt = padL + hOpt * gw;
+    cctx.save(); cctx.setLineDash([3, 3]); cctx.strokeStyle = '#ea580c';
+    cctx.beginPath(); cctx.moveTo(xOpt, padT); cctx.lineTo(xOpt, ch - padB); cctx.stroke();
+    cctx.restore();
+
+    // V(h) curve
+    cctx.beginPath();
+    for (let i = 0; i <= 100; i++) {
+      const hh = i / 100;
+      const vv = (2 / 3) * (hh - hh * hh * hh);
+      const x = padL + hh * gw;
+      const y = (ch - padB) - (vv / (vMax * 1.15)) * gh;
+      if (i === 0) cctx.moveTo(x, y); else cctx.lineTo(x, y);
+    }
+    cctx.strokeStyle = '#2563eb'; cctx.lineWidth = 2.2; cctx.stroke();
+
+    // Current dot
+    const curV = (2 / 3) * (h - h * h * h);
+    const cx = padL + h * gw;
+    const cy = (ch - padB) - (curV / (vMax * 1.15)) * gh;
+    cctx.beginPath(); cctx.arc(cx, cy, 5, 0, Math.PI * 2);
+    cctx.fillStyle = '#ea580c'; cctx.fill();
+    cctx.strokeStyle = '#fff'; cctx.lineWidth = 1.5; cctx.stroke();
+
+    // Labels
+    cctx.font = '600 10.5px -apple-system, sans-serif';
+    cctx.fillStyle = '#64748b';
+    cctx.fillText('V(h)', 6, padT + 4);
+    cctx.fillText('0', padL - 10, ch - padB + 4);
+    cctx.fillText('h=1', w - padR - 14, ch - 6);
+    cctx.fillStyle = '#ea580c';
+    cctx.fillText('峰值 √3/3', xOpt - 24, 12);
+  }
+
+  function render() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+
+    const r = Math.sqrt(Math.max(0, 1 - h * h));
+    const S = 2 * r * r;
+    const V = (S * h) / 3;
+
+    hValEl.textContent = h.toFixed(2);
+    rValEl.textContent = r.toFixed(2);
+    sValEl.textContent = S.toFixed(2);
+    vValEl.textContent = V.toFixed(3);
+
+    if (Math.abs(h - hOpt) < 0.015) {
+      badgeEl.textContent = '体积达到最大值！h ≈ √3/3';
+      badgeEl.style.background = '#ecfdf5';
+      badgeEl.style.color = '#059669';
+      badgeEl.style.borderColor = '#a7f3d0';
+    } else if (h < hOpt) {
+      badgeEl.textContent = '底面大但太矮，体积未最大';
+      badgeEl.style.background = '#fff7ed';
+      badgeEl.style.color = '#ea580c';
+      badgeEl.style.borderColor = '#fed7aa';
+    } else {
+      badgeEl.textContent = '高够大但底太小，体积变小';
+      badgeEl.style.background = '#fef2f2';
+      badgeEl.style.color = '#dc2626';
+      badgeEl.style.borderColor = '#fecaca';
+    }
+
+    const proj = makeProjector(rect.width, rect.height);
+    const O = [0, 0, 0];
+    const O1 = [0, 0, -h];
+    // Inscribed square vertices in z = -h plane
+    const A = [r, 0, -h];
+    const B = [0, r, -h];
+    const C = [-r, 0, -h];
+    const D = [0, -r, -h];
+
+    // Outer sphere
+    const c = proj(O);
+    const rPx = 1.0 * c.s;
+    ctx.save();
+    const grad = ctx.createRadialGradient(c.x - rPx*0.28, c.y - rPx*0.28, rPx*0.08, c.x, c.y, rPx);
+    grad.addColorStop(0, 'rgba(196, 181, 253, 0.18)');
+    grad.addColorStop(0.8, 'rgba(124, 58, 237, 0.05)');
+    grad.addColorStop(1, 'rgba(124, 58, 237, 0.16)');
+    ctx.beginPath(); ctx.arc(c.x, c.y, rPx, 0, Math.PI * 2);
+    ctx.fillStyle = grad; ctx.fill();
+    ctx.strokeStyle = 'rgba(124, 58, 237, 0.58)'; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.restore();
+    drawCircle(proj, O, 1.0, 'z', 'rgba(124, 58, 237, 0.25)', [4, 4], 1.1);
+
+    // Cross-section circle O1
+    drawCircle(proj, O1, r, 'z', '#059669', [5, 4], 1.7);
+
+    // Pyramid faces sorted
+    const faces = [
+      { pts: [A,B,C,D], fill: 'rgba(37, 99, 235, 0.20)', stroke: '#2563eb' },
+      { pts: [O,A,B], fill: 'rgba(59, 130, 246, 0.13)', stroke: '#2563eb' },
+      { pts: [O,B,C], fill: 'rgba(59, 130, 246, 0.11)', stroke: '#2563eb' },
+      { pts: [O,C,D], fill: 'rgba(96, 165, 250, 0.14)', stroke: '#1d4ed8' },
+      { pts: [O,D,A], fill: 'rgba(96, 165, 250, 0.15)', stroke: '#1d4ed8' }
+    ].map(f => ({ f, z: f.pts.reduce((s, p) => s + proj(p).z, 0) / f.pts.length }))
+     .sort((a, b) => a.z - b.z);
+    faces.forEach(item => drawPoly(proj, item.f.pts, item.f.fill, item.f.stroke, 1.7));
+
+    // Square diagonals (2r perpendicular)
+    drawLine(proj, A, C, '#059669', 1.2, [3, 3]);
+    drawLine(proj, B, D, '#059669', 1.2, [3, 3]);
+
+    // Core right triangle O - O1 - A
+    drawPoly(proj, [O, O1, A], 'rgba(234, 88, 12, 0.24)', '#ea580c', 2.4);
+
+    // Points & labels
+    drawPoint(proj, O, '#7c3aed', 5, 'O(球心/顶点)', [8, -6]);
+    drawPoint(proj, O1, '#059669', 4, 'O₁', [-20, 6]);
+    drawPoint(proj, A, '#2563eb', 4, 'A', [-16, 12]);
+    drawPoint(proj, B, '#2563eb', 3.5, 'B', [8, 6]);
+    drawPoint(proj, C, '#2563eb', 3.5, 'C', [8, -2]);
+    drawPoint(proj, D, '#2563eb', 3.5, 'D', [-16, 4]);
+
+    renderChart();
+  }
+
+  hSlider.addEventListener('input', e => {
+    h = parseFloat(e.target.value);
+    render();
+  });
+  document.getElementById('snapMax').addEventListener('click', () => {
+    h = hOpt;
+    hSlider.value = hOpt.toFixed(3);
+    render();
+  });
+
+  document.getElementById('viewBtns').addEventListener('click', e => {
+    const btn = e.target.closest('.pill-btn');
+    if (!btn) return;
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const v = btn.dataset.view;
+    if (v === 'free') { yaw = 0.62; pitch = 0.34; }
+    else if (v === 'top') { yaw = 0.0; pitch = Math.PI / 2 - 0.002; }
+    else if (v === 'front') { yaw = -Math.PI / 2; pitch = 0.0; }
+    else if (v === 'side') { yaw = 0.0; pitch = 0.0; }
+    render();
+  });
+
+  document.getElementById('zoomIn').addEventListener('click', () => { zoom = Math.min(1.8, zoom + 0.15); render(); });
+  document.getElementById('zoomOut').addEventListener('click', () => { zoom = Math.max(0.6, zoom - 0.15); render(); });
+
+  let dragging = false, lx = 0, ly = 0;
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    dragging = true; lx = e.clientX; ly = e.clientY;
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    yaw -= (e.clientX - lx) * 0.011;
+    pitch = Math.max(-Math.PI/2 + 0.02, Math.min(Math.PI/2 - 0.02, pitch + (e.clientY - ly) * 0.011));
+    lx = e.clientX; ly = e.clientY;
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    render();
+  });
+  canvas.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('pointercancel', () => { dragging = false; });
+  window.addEventListener('resize', render);
+
+  render();
+})();
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

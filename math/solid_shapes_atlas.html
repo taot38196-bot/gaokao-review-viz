@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>高考立体几何 · 七大核心空间几何体 3D 交互图鉴</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --ok: #059669;
+    --ok-soft: #ecfdf5;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 12px 12px 36px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 15px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .badge.green { background: var(--ok-soft); color: var(--ok); }
+  .badge.amber { background: var(--warn-soft); color: var(--warn); }
+  h1 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    line-height: 1.35;
+    color: #0f172a;
+  }
+  .sub {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .group-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 8px 0 6px;
+  }
+  .shape-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  button.chip {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button.chip.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+  button.chip.toggle.on {
+    background: #0f172a;
+    color: #ffffff;
+    border-color: #0f172a;
+  }
+
+  .canvas-box {
+    position: relative;
+    width: 100%;
+    height: 330px;
+    margin-top: 10px;
+    background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 100%);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #334155;
+    touch-action: none;
+    cursor: grab;
+  }
+  .canvas-box:active { cursor: grabbing; }
+  canvas { width: 100%; height: 100%; display: block; }
+  .canvas-tip {
+    position: absolute;
+    left: 10px;
+    top: 8px;
+    font-size: 11.5px;
+    color: #cbd5e1;
+    background: rgba(15, 23, 42, 0.72);
+    padding: 3px 8px;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+  .shape-tag {
+    position: absolute;
+    right: 10px;
+    top: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fde047;
+    background: rgba(15, 23, 42, 0.78);
+    padding: 3px 9px;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+
+  .slider-panel {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13.5px;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+  .slider-head .val { color: var(--accent); font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+  h2 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .tag.red { background: var(--danger-soft); color: var(--danger); }
+  .tag.green { background: var(--ok-soft); color: var(--ok); }
+  .tag.amber { background: var(--warn-soft); color: var(--warn); }
+
+  .info-box {
+    background: #f8fafc;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 9px 11px;
+    margin: 8px 0;
+    font-size: 14.5px;
+  }
+  .formula-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .f-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 11px;
+  }
+  .f-card .k { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .f-card .v {
+    font-family: "Times New Roman", "Songti SC", serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2px;
+  }
+  .pitfall {
+    margin: 6px 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--warn-soft);
+    border: 1px solid #fde68a;
+    font-size: 14px;
+  }
+  .pitfall strong { color: #92400e; }
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    margin-top: 6px;
+  }
+  .compare-table th, .compare-table td {
+    border: 1px solid var(--border);
+    padding: 7px 8px;
+    text-align: left;
+  }
+  .compare-table th { background: #f8fafc; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="badge-row">
+      <span class="badge">板块一 · 认识空间几何体</span>
+      <span class="badge green">多面体 + 旋转体</span>
+      <span class="badge amber">3D 可旋转透视</span>
+    </div>
+    <h1>高考七大核心立体图形 3D 交互图鉴</h1>
+    <p class="sub">点下方切换 7 种基本几何体，单指拖拽 360° 观察内部高、斜高、轴截面与“还台为锥”。</p>
+
+    <div class="group-title">多面体（平面围成）</div>
+    <div class="shape-tabs" id="shapeTabs">
+      <button class="chip active" data-shape="prism">正三棱柱</button>
+      <button class="chip" data-shape="pyramid">正四棱锥</button>
+      <button class="chip" data-shape="frustum">正四棱台</button>
+      <button class="chip" data-shape="cylinder">圆柱</button>
+      <button class="chip" data-shape="cone">圆锥</button>
+      <button class="chip" data-shape="coneFrustum">圆台</button>
+      <button class="chip" data-shape="sphere">球与截面</button>
+    </div>
+
+    <div class="canvas-box" id="stageBox">
+      <canvas id="scene"></canvas>
+      <div class="canvas-tip">单指拖拽 360° 旋转</div>
+      <div class="shape-tag" id="shapeBadge">多面体 · 正三棱柱</div>
+    </div>
+
+    <div class="group-title">视角与内部透视开关</div>
+    <div class="shape-tabs" id="ctrlRow">
+      <button class="chip active" data-view="iso">自由 3D</button>
+      <button class="chip" data-view="front">正视</button>
+      <button class="chip" data-view="top">俯视</button>
+      <button class="chip toggle on" id="btnInternal">内部高 / 特征三角形</button>
+      <button class="chip toggle on" id="btnAux">轴截面 / 还台为锥</button>
+      <button class="chip toggle on" id="btnAuto">自动慢转</button>
+    </div>
+
+    <div class="slider-panel">
+      <div class="slider-head">
+        <span id="sliderLabel">调节高 h</span>
+        <span class="val" id="sliderVal">h = 2.0</span>
+      </div>
+      <input type="range" id="paramSlider" min="0.8" max="2.6" step="0.05" value="2.0">
+    </div>
+  </div>
+
+  <div class="card" id="detailCard">
+    <h2><span class="tag" id="detailTag">多面体</span> <span id="detailTitle">正三棱柱</span></h2>
+    <div class="info-box" id="detailDesc"></div>
+    <div class="formula-grid" id="detailFormulas"></div>
+    <div class="pitfall" id="detailPitfall"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag green">全局统一视角</span> 一张表记住所有柱、锥、台</h2>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>类型</th>
+          <th>体积统一公式</th>
+          <th>核心几何抓手</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>柱体</strong>（棱柱/圆柱）</td>
+          <td>V = S·h</td>
+          <td>上下底面全等且平行；直柱体侧棱 = 高</td>
+        </tr>
+        <tr>
+          <td><strong>锥体</strong>（棱锥/圆锥）</td>
+          <td>V = (1/3)S·h</td>
+          <td>盯紧由高 h、底面半径/边心距、斜高/母线组成的直角三角形</td>
+        </tr>
+        <tr>
+          <td><strong>台体</strong>（棱台/圆台）</td>
+          <td>V = (1/3)(S + S' + √(SS'))·h</td>
+          <td><strong>还台为锥</strong>：侧棱/母线延长交于一点，变成大小相似锥相减</td>
+        </tr>
+        <tr>
+          <td><strong>球体</strong></td>
+          <td>S = 4πR²，V = (4/3)πR³</td>
+          <td>任意平面截球得圆，死磕核心勾股：<strong>R² = d² + r²</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const box = document.getElementById('stageBox');
+
+  let currentShape = 'prism';
+  let yaw = 0.55, pitch = 0.34;
+  let targetYaw = yaw, targetPitch = pitch;
+  let showInternal = true;
+  let showAux = true;
+  let autoSpin = true;
+  let param = 2.0; // height h for most shapes; slice distance d for sphere
+
+  const SHAPE_DATA = {
+    prism: {
+      badge: '多面体 · 正三棱柱',
+      tag: '多面体',
+      title: '正三棱柱（直棱柱特例）',
+      desc: '<strong>定义拆解：</strong>“直”代表侧棱垂直于底面（侧面全是矩形，侧棱长 = 高 h）；“正”代表在直棱柱基础上，底面还是正多边形（这里是等边三角形）。高考建系和外接球的绝对常客。',
+      formulas: [
+        { k: '体积公式', v: 'V = S底 · h' },
+        { k: '侧面积（直棱柱）', v: 'S侧 = C底 · h（底面周长 × 高）' }
+      ],
+      pitfall: '<strong>高频易错红线：</strong>“正三棱柱”只要求底面是正三角形且侧棱垂直底面，<strong>不要求</strong>侧棱长等于底面边长！',
+      sliderLabel: '调节棱柱高 h',
+      min: 0.9, max: 2.6, step: 0.05, def: 2.0,
+      fmt: v => `h = ${v.toFixed(2)}`
+    },
+    pyramid: {
+      badge: '多面体 · 正四棱锥',
+      tag: '多面体',
+      title: '正四棱锥',
+      desc: '<strong>定义拆解：</strong>必须同时满足两条：① 底面是正多边形（正方形）；② 顶点在底面的射影恰好是底面中心 O。打开蓝色/黄色内部线，重点分清<strong>高 h（红）</strong>和<strong>侧面斜高 h\'（黄）</strong>！',
+      formulas: [
+        { k: '体积公式', v: 'V = (1/3) S底 · h' },
+        { k: '特征直角三角形', v: 'h\'² = h² + (a/2)²（斜高、高、底面边心距）' }
+      ],
+      pitfall: '<strong>高频易错红线：</strong>“正三棱锥”不等于“正四面体”！正三棱锥只保证底面正三角、三条侧棱相等，侧棱可以和底边不等；四条棱全相等才是正四面体。',
+      sliderLabel: '调节棱锥高 h',
+      min: 0.8, max: 2.6, step: 0.05, def: 2.0,
+      fmt: v => `h = ${v.toFixed(2)}`
+    },
+    frustum: {
+      badge: '多面体 · 正四棱台',
+      tag: '多面体',
+      title: '正四棱台（还台为锥）',
+      desc: '<strong>定义拆解：</strong>用平行于棱锥底面的平面截去顶部小棱锥剩下的部分。上下底面相似且平行，<strong>所有侧棱延长后必交于同一点 P</strong>（图中虚线）。做题遇棱台，第一反应就是“还台为锥”！',
+      formulas: [
+        { k: '体积公式', v: 'V = (1/3)(S + S\' + √(SS\')) · h' },
+        { k: '相似比关系', v: 'h小 / h大 = a上 / a下' }
+      ],
+      pitfall: '<strong>高频易错红线：</strong>两底面平行、侧面是梯形的多面体<strong>不一定是棱台</strong>，必须检验侧棱延长后是否交于同一点。',
+      sliderLabel: '调节棱台高 h',
+      min: 0.7, max: 2.0, step: 0.05, def: 1.3,
+      fmt: v => `h = ${v.toFixed(2)}`
+    },
+    cylinder: {
+      badge: '旋转体 · 圆柱',
+      tag: '旋转体',
+      title: '圆柱',
+      desc: '<strong>定义拆解：</strong>矩形绕它的一条边旋转一周得到。任意平行于底面的截面是等圆；过旋转轴的<strong>轴截面（黄色区域）是矩形</strong>，宽为 2r，高为母线 l（圆柱中 l = h）。',
+      formulas: [
+        { k: '侧面积与表面积', v: 'S侧 = 2πrl，S表 = 2πr(r + l)' },
+        { k: '体积公式', v: 'V = πr²h' }
+      ],
+      pitfall: '<strong>高频易错红线：</strong>圆柱侧面展开图是矩形，长为底面圆周长 2πr，求蚂蚁沿侧面爬行最短路径时，直接展开画直线！',
+      sliderLabel: '调节圆柱高 h',
+      min: 0.9, max: 2.6, step: 0.05, def: 2.0,
+      fmt: v => `h = l = ${v.toFixed(2)}`
+    },
+    cone: {
+      badge: '旋转体 · 圆锥',
+      tag: '旋转体',
+      title: '圆锥',
+      desc: '<strong>定义拆解：</strong>直角三角形绕一条直角边旋转一周得到。过轴的<strong>轴截面是等腰三角形</strong>。所有圆锥题都绕不开内部那个直角三角形：高 h、底面半径 r、母线 l 满足 <strong>l² = h² + r²</strong>。',
+      formulas: [
+        { k: '侧面积与表面积', v: 'S侧 = πrl，S表 = πr(r + l)' },
+        { k: '体积与侧面展开角', v: 'V = (1/3)πr²h，展开扇形圆心角 θ = 2πr / l' }
+      ],
+      pitfall: '<strong>高频易错红线：</strong>圆锥侧面展开是扇形，扇形半径是<strong>母线 l</strong>（不是高 h），弧长是底面周长 2πr。另外，过顶点的最大截面不一定是轴截面（顶角大于 90° 时最大截面是顶角 90° 的等腰直角三角形）。',
+      sliderLabel: '调节圆锥高 h',
+      min: 0.8, max: 2.6, step: 0.05, def: 2.0,
+      fmt: v => `h = ${v.toFixed(2)}`
+    },
+    coneFrustum: {
+      badge: '旋转体 · 圆台',
+      tag: '旋转体',
+      title: '圆台（轴截面为等腰梯形）',
+      desc: '<strong>定义拆解：</strong>平行于圆锥底面的平面截去小圆锥所得。过轴的<strong>轴截面是等腰梯形</strong>，上底 2r、下底 2R、腰为母线 l。作梯形的高即可得到特征直角三角形：<strong>l² = h² + (R - r)²</strong>。',
+      formulas: [
+        { k: '侧面积公式', v: 'S侧 = π(r + R)l' },
+        { k: '体积公式', v: 'V = (1/3)π(r² + rR + R²)h' }
+      ],
+      pitfall: '<strong>高频易错红线：</strong>圆台母线 l 不是高 h！算外接球半径时，先把圆台轴截面（等腰梯形）画在平面上，球心就在中轴线上。',
+      sliderLabel: '调节圆台高 h',
+      min: 0.7, max: 2.0, step: 0.05, def: 1.35,
+      fmt: v => `h = ${v.toFixed(2)}`
+    },
+    sphere: {
+      badge: '旋转体 · 球与截面',
+      tag: '旋转体',
+      title: '球与截面圆（R² = d² + r²）',
+      desc: '<strong>定义拆解：</strong>半圆绕直径旋转一周得到。过球心的截面叫<strong>大圆</strong>（半径 R）；不过球心的截面是<strong>小圆</strong>（半径 r）。拖动下方滑块改变截面距球心的距离 d，直观感受 <strong>R² = d² + r²</strong>！',
+      formulas: [
+        { k: '表面积与体积', v: 'S = 4πR²，V = (4/3)πR³' },
+        { k: '核心截面定理', v: 'R² = d² + r²（d 越大，截面圆 r 越小）' }
+      ],
+      pitfall: '<strong>高频易错红线：</strong>求多面体外接球半径的本质，就是找球心到某个底面外心的距离 d，再用 R² = d² + r底² 一锤定音！',
+      sliderLabel: '调节截面距球心距离 d (球半径 R=1.50)',
+      min: 0.0, max: 1.4, step: 0.02, def: 0.75,
+      fmt: v => {
+        const r = Math.sqrt(Math.max(0, 1.5*1.5 - v*v));
+        return `d = ${v.toFixed(2)}  →  截面圆 r = ${r.toFixed(2)}`;
+      }
+    }
+  };
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = box.getBoundingClientRect();
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function project(p) {
+    const rect = box.getBoundingClientRect();
+    const W = rect.width, H = rect.height;
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+
+    const rx = -sy, ry = cy, rz = 0;
+    const ux = -sp * cy, uy = -sp * sy, uz = cp;
+    const fx = cp * cy, fy = cp * sy, fz = sp;
+
+    const sx = p[0] * rx + p[1] * ry + p[2] * rz;
+    const syS = p[0] * ux + p[1] * uy + p[2] * uz;
+    const depth = p[0] * fx + p[1] * fy + p[2] * fz;
+
+    const fov = 9.0;
+    const factor = fov / (fov - depth);
+    const scale = Math.min(W, H) * 0.27;
+    return {
+      x: W * 0.5 + sx * scale * factor,
+      y: H * 0.54 - syS * scale * factor,
+      depth
+    };
+  }
+
+  function line(p1, p2, color, width, dash) {
+    const a = project(p1), b = project(p2);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function polyItem(pts, fill, stroke) {
+    const proj = pts.map(project);
+    const avgDepth = proj.reduce((s, p) => s + p.depth, 0) / proj.length;
+    return { proj, fill, stroke, avgDepth };
+  }
+
+  function drawPolys(list) {
+    list.sort((a, b) => a.avgDepth - b.avgDepth);
+    list.forEach(item => {
+      ctx.save();
+      ctx.beginPath();
+      item.proj.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.closePath();
+      if (item.fill) { ctx.fillStyle = item.fill; ctx.fill(); }
+      if (item.stroke) { ctx.strokeStyle = item.stroke; ctx.lineWidth = 1.4; ctx.stroke(); }
+      ctx.restore();
+    });
+  }
+
+  function drawCircle3D(z, R, color, fill, dash, segs = 48) {
+    const pts = [];
+    for (let i = 0; i < segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      pts.push(project([R * Math.cos(a), R * Math.sin(a), z]));
+    }
+    ctx.save();
+    ctx.beginPath();
+    pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.8;
+    if (dash) ctx.setLineDash(dash);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function dotLabel(p, color, text, ox = 7, oy = -5) {
+    const q = project(p);
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(q.x, q.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+    if (text) {
+      ctx.font = 'bold 12px -apple-system, sans-serif';
+      ctx.fillStyle = 'rgba(15,23,42,0.78)';
+      const w = ctx.measureText(text).width;
+      ctx.fillRect(q.x + ox - 3, q.y + oy - 11, w + 6, 15);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(text, q.x + ox, q.y + oy);
+    }
+    ctx.restore();
+  }
+
+  function drawScene() {
+    if (autoSpin) targetYaw += 0.0055;
+    yaw += (targetYaw - yaw) * 0.14;
+    pitch += (targetPitch - pitch) * 0.14;
+
+    const rect = box.getBoundingClientRect();
+    ctx.clearRect(0, 0, rect.width, rect.height);
+
+    const h = param;
+
+    if (currentShape === 'prism') {
+      const R = 1.25, z0 = -h / 2, z1 = h / 2;
+      const B = [0, 1, 2].map(i => {
+        const a = (i * 2 * Math.PI) / 3 + Math.PI / 6;
+        return [R * Math.cos(a), R * Math.sin(a), z0];
+      });
+      const T = B.map(p => [p[0], p[1], z1]);
+      const polys = [
+        polyItem(B, 'rgba(56,189,248,0.18)', '#94a3b8'),
+        polyItem(T, 'rgba(56,189,248,0.18)', '#cbd5e1'),
+        polyItem([B[0], B[1], T[1], T[0]], 'rgba(148,163,184,0.11)', '#cbd5e1'),
+        polyItem([B[1], B[2], T[2], T[1]], 'rgba(148,163,184,0.11)', '#cbd5e1'),
+        polyItem([B[2], B[0], T[0], T[2]], 'rgba(148,163,184,0.11)', '#cbd5e1')
+      ];
+      if (showAux) {
+        const M0 = [(B[0][0]+B[1][0])/2, (B[0][1]+B[1][1])/2, z0];
+        const M1 = [(T[0][0]+T[1][0])/2, (T[0][1]+T[1][1])/2, z1];
+        polys.push(polyItem([B[2], M0, M1, T[2]], 'rgba(245,158,11,0.24)', '#fbbf24'));
+      }
+      drawPolys(polys);
+      if (showInternal) {
+        line([0,0,z0], [0,0,z1], '#ef4444', 2.4, [5,4]);
+        dotLabel([0,0,z0], '#ef4444', 'O');
+        dotLabel([0,0,z1], '#ef4444', "O'");
+        dotLabel([0,0,0], '#ef4444', '高 h', 8, 4);
+      }
+    }
+
+    else if (currentShape === 'pyramid') {
+      const a = 1.15, z0 = -h / 2.2, z1 = h - h / 2.2;
+      const B = [[-a,-a,z0],[a,-a,z0],[a,a,z0],[-a,a,z0]];
+      const P = [0, 0, z1];
+      const polys = [
+        polyItem(B, 'rgba(56,189,248,0.18)', '#cbd5e1'),
+        polyItem([P,B[0],B[1]], 'rgba(148,163,184,0.10)', '#cbd5e1'),
+        polyItem([P,B[1],B[2]], 'rgba(148,163,184,0.10)', '#cbd5e1'),
+        polyItem([P,B[2],B[3]], 'rgba(148,163,184,0.10)', '#cbd5e1'),
+        polyItem([P,B[3],B[0]], 'rgba(148,163,184,0.10)', '#cbd5e1')
+      ];
+      const M = [0, a, z0];
+      if (showAux) {
+        polys.push(polyItem([P, [0,0,z0], M], 'rgba(245,158,11,0.28)', '#fbbf24'));
+      }
+      drawPolys(polys);
+      if (showInternal) {
+        line(P, [0,0,z0], '#ef4444', 2.4, [5,4]);
+        line([0,0,z0], M, '#22c55e', 2.2);
+        line(P, M, '#fbbf24', 2.4);
+        dotLabel(P, '#38bdf8', 'P');
+        dotLabel([0,0,z0], '#ef4444', 'O', -18, 12);
+        dotLabel(M, '#22c55e', 'M(边中点)');
+        dotLabel([0, a*0.55, (z0+z1)*0.5], '#fbbf24', "斜高 h'");
+        dotLabel([0, 0, (z0+z1)*0.45], '#ef4444', '高 h', -36, 0);
+      }
+    }
+
+    else if (currentShape === 'frustum') {
+      const R = 1.2, r = 0.58;
+      const z0 = -h / 2, z1 = h / 2;
+      const B = [[-R,-R,z0],[R,-R,z0],[R,R,z0],[-R,R,z0]];
+      const T = [[-r,-r,z1],[r,-r,z1],[r,r,z1],[-r,r,z1]];
+      const apexZ = z0 + h * (R / (R - r));
+      const P = [0, 0, apexZ];
+      const polys = [
+        polyItem(B, 'rgba(56,189,248,0.18)', '#cbd5e1'),
+        polyItem(T, 'rgba(56,189,248,0.24)', '#e2e8f0'),
+        polyItem([B[0],B[1],T[1],T[0]], 'rgba(148,163,184,0.11)', '#cbd5e1'),
+        polyItem([B[1],B[2],T[2],T[1]], 'rgba(148,163,184,0.11)', '#cbd5e1'),
+        polyItem([B[2],B[3],T[3],T[2]], 'rgba(148,163,184,0.11)', '#cbd5e1'),
+        polyItem([B[3],B[0],T[0],T[3]], 'rgba(148,163,184,0.11)', '#cbd5e1')
+      ];
+      drawPolys(polys);
+      if (showAux) {
+        T.forEach(pt => line(pt, P, '#fbbf24', 1.6, [5,4]));
+        dotLabel(P, '#fbbf24', '还原顶点 P');
+      }
+      if (showInternal) {
+        line([0,0,z0], [0,0,z1], '#ef4444', 2.4, [4,4]);
+        dotLabel([0,0,z0], '#ef4444', 'O');
+        dotLabel([0,0,z1], '#ef4444', "O'");
+        dotLabel([0,0,0], '#ef4444', '高 h', 8, 4);
+      }
+    }
+
+    else if (currentShape === 'cylinder') {
+      const R = 1.05, z0 = -h / 2, z1 = h / 2;
+      if (showAux) {
+        drawPolys([polyItem([[0,-R,z0],[0,R,z0],[0,R,z1],[0,-R,z1]], 'rgba(245,158,11,0.26)', '#fbbf24')]);
+      }
+      drawCircle3D(z0, R, '#94a3b8', 'rgba(56,189,248,0.16)');
+      drawCircle3D(z1, R, '#e2e8f0', 'rgba(56,189,248,0.16)');
+      // Silhouette edges perpendicular to view yaw
+      const sx = -Math.sin(yaw) * R, sy = Math.cos(yaw) * R;
+      line([sx, sy, z0], [sx, sy, z1], '#cbd5e1', 1.8);
+      line([-sx, -sy, z0], [-sx, -sy, z1], '#cbd5e1', 1.8);
+      if (showInternal) {
+        line([0,0,z0], [0,0,z1], '#ef4444', 2.4, [5,4]);
+        line([0,0,z0], [0,R,z0], '#22c55e', 2.2);
+        dotLabel([0,0,0], '#ef4444', '轴 h=l');
+        dotLabel([0,R*0.5,z0], '#22c55e', 'r', 4, 14);
+      }
+    }
+
+    else if (currentShape === 'cone') {
+      const R = 1.15, z0 = -h / 2.2, z1 = h - h / 2.2;
+      const P = [0, 0, z1];
+      if (showAux) {
+        drawPolys([polyItem([P, [0,-R,z0], [0,R,z0]], 'rgba(245,158,11,0.25)', '#fbbf24')]);
+      }
+      drawCircle3D(z0, R, '#cbd5e1', 'rgba(56,189,248,0.16)');
+      const sx = -Math.sin(yaw) * R, sy = Math.cos(yaw) * R;
+      line([sx, sy, z0], P, '#cbd5e1', 1.8);
+      line([-sx, -sy, z0], P, '#cbd5e1', 1.8);
+      if (showInternal) {
+        line(P, [0,0,z0], '#ef4444', 2.4, [5,4]);
+        line([0,0,z0], [0,R,z0], '#22c55e', 2.2);
+        line(P, [0,R,z0], '#38bdf8', 2.2);
+        dotLabel(P, '#38bdf8', 'P');
+        dotLabel([0,0,(z0+z1)/2], '#ef4444', '高 h', -36, 0);
+        dotLabel([0,R*0.5,z0], '#22c55e', 'r', 0, 14);
+        dotLabel([0,R*0.6,(z0+z1)/2], '#38bdf8', '母线 l');
+      }
+    }
+
+    else if (currentShape === 'coneFrustum') {
+      const R = 1.18, r = 0.58, z0 = -h / 2, z1 = h / 2;
+      const apexZ = z0 + h * (R / (R - r));
+      const P = [0, 0, apexZ];
+      if (showAux) {
+        drawPolys([polyItem([[0,-R,z0],[0,R,z0],[0,r,z1],[0,-r,z1]], 'rgba(245,158,11,0.25)', '#fbbf24')]);
+        line([0,r,z1], P, '#fbbf24', 1.6, [5,4]);
+        line([0,-r,z1], P, '#fbbf24', 1.6, [5,4]);
+        dotLabel(P, '#fbbf24', '还原顶点');
+      }
+      drawCircle3D(z0, R, '#94a3b8', 'rgba(56,189,248,0.16)');
+      drawCircle3D(z1, r, '#e2e8f0', 'rgba(56,189,248,0.22)');
+      const ux = -Math.sin(yaw), uy = Math.cos(yaw);
+      line([ux*R, uy*R, z0], [ux*r, uy*r, z1], '#cbd5e1', 1.8);
+      line([-ux*R, -uy*R, z0], [-ux*r, -uy*r, z1], '#cbd5e1', 1.8);
+      if (showInternal) {
+        line([0,0,z0], [0,0,z1], '#ef4444', 2.4, [4,4]);
+        line([0,r,z1], [0,r,z0], '#38bdf8', 2.0, [3,3]);
+        line([0,r,z0], [0,R,z0], '#22c55e', 2.4);
+        dotLabel([0,0,0], '#ef4444', '高 h', -34, 4);
+        dotLabel([0,(r+R)/2,z0], '#22c55e', 'R-r', -6, 15);
+      }
+    }
+
+    else if (currentShape === 'sphere') {
+      const R = 1.5;
+      const d = param;
+      const rSec = Math.sqrt(Math.max(0, R * R - d * d));
+      // Outer sphere silhouette
+      const c = project([0,0,0]);
+      const edge = project([-Math.sin(yaw)*R, Math.cos(yaw)*R, 0]);
+      const pixR = Math.hypot(edge.x - c.x, edge.y - c.y);
+
+      const grad = ctx.createRadialGradient(c.x - pixR*0.3, c.y - pixR*0.3, pixR*0.1, c.x, c.y, pixR);
+      grad.addColorStop(0, 'rgba(56,189,248,0.22)');
+      grad.addColorStop(1, 'rgba(15,23,42,0.12)');
+      ctx.save();
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, pixR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // Equator (great circle)
+      drawCircle3D(0, R, 'rgba(148,163,184,0.45)', null, [4,4]);
+
+      // Small circle slice at z = d
+      if (showAux) {
+        drawCircle3D(d, rSec, '#fbbf24', 'rgba(245,158,11,0.28)');
+      }
+
+      if (showInternal) {
+        const O = [0, 0, 0];
+        const O1 = [0, 0, d];
+        const A = [0, rSec, d];
+        line(O, O1, '#ef4444', 2.4);
+        line(O1, A, '#22c55e', 2.4);
+        line(O, A, '#38bdf8', 2.4);
+        dotLabel(O, '#ef4444', '球心 O', -46, 12);
+        dotLabel(O1, '#fbbf24', "O'", -20, -6);
+        dotLabel([0, 0, d*0.5], '#ef4444', 'd', -16, 4);
+        dotLabel([0, rSec*0.5, d], '#22c55e', 'r', 0, -8);
+        dotLabel([0, rSec*0.55, d*0.45], '#38bdf8', 'R', 8, 8);
+      }
+    }
+
+    requestAnimationFrame(drawScene);
+  }
+
+  function loadShape(key) {
+    currentShape = key;
+    const d = SHAPE_DATA[key];
+    document.getElementById('shapeBadge').textContent = d.badge;
+    document.getElementById('detailTag').textContent = d.tag;
+    document.getElementById('detailTitle').textContent = d.title;
+    document.getElementById('detailDesc').innerHTML = d.desc;
+    document.getElementById('detailPitfall').innerHTML = d.pitfall;
+
+    const fBox = document.getElementById('detailFormulas');
+    fBox.innerHTML = d.formulas.map(f =>
+      `<div class="f-card"><div class="k">${f.k}</div><div class="v">${f.v}</div></div>`
+    ).join('');
+
+    const slider = document.getElementById('paramSlider');
+    slider.min = d.min;
+    slider.max = d.max;
+    slider.step = d.step;
+    slider.value = d.def;
+    param = d.def;
+    document.getElementById('sliderLabel').textContent = d.sliderLabel;
+    document.getElementById('sliderVal').textContent = d.fmt(param);
+  }
+
+  // Events
+  document.querySelectorAll('#shapeTabs .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#shapeTabs .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      loadShape(btn.dataset.shape);
+    });
+  });
+
+  document.querySelectorAll('[data-view]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      autoSpin = false;
+      document.getElementById('btnAuto').classList.remove('on');
+      document.querySelectorAll('[data-view]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const v = btn.dataset.view;
+      if (v === 'iso') { targetYaw = 0.55; targetPitch = 0.34; }
+      else if (v === 'front') { targetYaw = 0.001; targetPitch = 0.02; }
+      else if (v === 'top') { targetYaw = 0.001; targetPitch = 1.54; }
+    });
+  });
+
+  document.getElementById('btnInternal').addEventListener('click', function() {
+    showInternal = !showInternal;
+    this.classList.toggle('on', showInternal);
+  });
+  document.getElementById('btnAux').addEventListener('click', function() {
+    showAux = !showAux;
+    this.classList.toggle('on', showAux);
+  });
+  document.getElementById('btnAuto').addEventListener('click', function() {
+    autoSpin = !autoSpin;
+    this.classList.toggle('on', autoSpin);
+  });
+
+  document.getElementById('paramSlider').addEventListener('input', function() {
+    param = parseFloat(this.value);
+    document.getElementById('sliderVal').textContent = SHAPE_DATA[currentShape].fmt(param);
+  });
+
+  // Dragging
+  let dragging = false, lx = 0, ly = 0;
+  function down(x, y) {
+    dragging = true; lx = x; ly = y;
+    autoSpin = false;
+    document.getElementById('btnAuto').classList.remove('on');
+  }
+  function move(x, y) {
+    if (!dragging) return;
+    targetYaw -= (x - lx) * 0.011;
+    targetPitch = Math.max(-1.48, Math.min(1.55, targetPitch + (y - ly) * 0.011));
+    lx = x; ly = y;
+    document.querySelectorAll('[data-view]').forEach(b => b.classList.remove('active'));
+  }
+  function up() { dragging = false; }
+
+  box.addEventListener('mousedown', e => down(e.clientX, e.clientY));
+  window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+  window.addEventListener('mouseup', up);
+
+  box.addEventListener('touchstart', e => {
+    if (e.touches.length === 1) down(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  box.addEventListener('touchmove', e => {
+    if (e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  box.addEventListener('touchend', up);
+
+  loadShape('prism');
+  drawScene();
+})();
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

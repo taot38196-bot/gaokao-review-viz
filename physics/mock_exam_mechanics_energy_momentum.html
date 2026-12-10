@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>全国名校高三模拟卷精选 · 力学能量与动量专题仿真卷</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --paper: #ffffff;
+    --ink: #0f172a;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --primary: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --ok: #15803d;
+    --ok-soft: #f0fdf4;
+    --err: #b91c1c;
+    --err-soft: #fef2f2;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", serif;
+    line-height: 1.65; overflow-x: hidden;
+  }
+  .paper {
+    max-width: 720px; margin: 0 auto; padding: 14px 12px 60px;
+  }
+
+  /* Exam Masthead */
+  .exam-header {
+    background: var(--paper); border: 2px solid #1e293b; border-radius: 6px;
+    padding: 18px 16px; margin-bottom: 14px; text-align: center;
+    box-shadow: 0 4px 14px rgba(15,23,42,0.06);
+  }
+  .exam-super {
+    font-size: 12px; font-weight: 700; letter-spacing: 1.5px; color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .exam-title {
+    margin: 0 0 6px; font-size: 20px; font-weight: 800; color: var(--ink);
+    line-height: 1.35;
+  }
+  .exam-meta {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+    font-size: 12px; color: #334155; margin-top: 8px;
+    padding-top: 8px; border-top: 1px dashed #cbd5e1;
+  }
+  .exam-notice {
+    text-align: left; font-size: 12px; color: #475569;
+    background: #f8fafc; border-radius: 6px; padding: 8px 10px; margin-top: 10px;
+  }
+
+  /* Section Banner */
+  .sec-banner {
+    background: #1e293b; color: #fff; border-radius: 8px;
+    padding: 10px 14px; margin: 18px 0 12px;
+    font-size: 14px; font-weight: 700;
+  }
+  .sec-banner small {
+    display: block; font-size: 11.5px; font-weight: 400; color: #cbd5e1; margin-top: 2px;
+  }
+
+  /* Question Card */
+  .q-card {
+    background: var(--paper); border: 1px solid #e2e8f0; border-radius: 12px;
+    padding: 15px 14px; margin-bottom: 14px;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .q-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 6px; margin-bottom: 8px;
+  }
+  .q-num {
+    font-size: 14px; font-weight: 800; color: var(--primary);
+  }
+  .q-src {
+    font-size: 11px; background: #f1f5f9; color: #475569;
+    padding: 2px 8px; border-radius: 99px; font-weight: 600;
+    text-decoration: none;
+  }
+  .q-src:hover { background: #e2e8f0; color: #0f172a; }
+  .q-stem {
+    font-size: 14.5px; color: var(--ink); margin: 0 0 10px;
+  }
+
+  /* SVG Diagram Container */
+  .fig-box {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 10px 8px 6px; margin: 10px 0 12px; text-align: center;
+  }
+  .fig-box svg { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; }
+  .fig-cap { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+  /* Options */
+  .opts { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+  .opt-btn {
+    width: 100%; text-align: left; padding: 9px 11px;
+    border: 1.5px solid #e2e8f0; border-radius: 9px; background: #fff;
+    font-size: 13.8px; color: #1e293b; cursor: pointer;
+    transition: all 0.15s; line-height: 1.5;
+  }
+  .opt-btn:hover { border-color: #93c5fd; background: #f8fafc; }
+  .opt-btn.selected { border-color: var(--primary); background: var(--primary-soft); color: #1e3a8a; font-weight: 600; }
+  .opt-btn.correct { border-color: var(--ok); background: var(--ok-soft); color: #14532d; font-weight: 700; }
+  .opt-btn.wrong { border-color: var(--err); background: var(--err-soft); color: #7f1d1d; }
+
+  /* Blank / Solution Toggle */
+  .q-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .btn-sol {
+    flex: 1; padding: 8px 10px; border-radius: 8px;
+    border: 1.5px solid var(--primary); background: #fff; color: var(--primary);
+    font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .btn-check {
+    padding: 8px 14px; border-radius: 8px; border: none;
+    background: var(--primary); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .sol-box {
+    display: none; margin-top: 12px; padding: 12px;
+    background: var(--warn-soft); border-left: 3.5px solid var(--warn);
+    border-radius: 8px; font-size: 13.5px; color: #1e293b;
+  }
+  .sol-box.show { display: block; }
+  .sol-ans { font-weight: 800; color: var(--ok); margin-bottom: 6px; font-size: 14px; }
+  .sol-step { margin: 4px 0; }
+
+  /* Math fraction */
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 0 2px; font-size: 0.88em; line-height: 1.15;
+  }
+  .frac .num { border-bottom: 1.2px solid currentColor; padding: 0 3px 1px; }
+  .frac .den { padding: 1px 3px 0; }
+
+  /* Score bar */
+  .score-bar {
+    position: sticky; bottom: 10px; z-index: 20;
+    background: #0f172a; color: #fff; border-radius: 12px;
+    padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 8px 24px rgba(15,23,42,0.3); font-size: 13px;
+  }
+  .score-btn {
+    background: #38bdf8; color: #0f172a; border: none; border-radius: 8px;
+    padding: 7px 14px; font-weight: 800; font-size: 13px; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="paper">
+
+  <!-- MASTHEAD -->
+  <div class="exam-header">
+    <div class="exam-super">2026—2027 学年全国名校高三模拟试题精选重组</div>
+    <h1 class="exam-title">高三物理 · 动力学能量与动量专题仿真卷</h1>
+    <div class="exam-meta">
+      <span>满分：100 分</span>
+      <span>建议用时：50 分钟</span>
+      <span>题量：3 单选 + 2 多选 + 1 实验 + 2 压轴计算</span>
+    </div>
+    <div class="exam-notice">
+      <strong>组卷说明：</strong>全卷 8 道试题均精选自 2026–2027 届最新全国名校模拟卷（广东衡水11月联考、南京二模、河北保定一模、九师联盟、湖南师大附中、枣庄三调），点击每题右上角来源标签可直达原卷页面；选择题支持直接点选作答并自动判分，所有题均配有精准示意图与逐行保姆级解析。
+    </div>
+  </div>
+
+  <!-- ================= SECTION 1: SINGLE CHOICE ================= -->
+  <div class="sec-banner">
+    一、单项选择题（本题共 3 小题，每小题 6 分，共 18 分）
+    <small>每小题给出的四个选项中，只有一项是符合题目要求的。</small>
+  </div>
+
+  <!-- Q1 -->
+  <div class="q-card" data-qid="q1" data-type="single" data-ans="C" data-pts="6">
+    <div class="q-head">
+      <span class="q-num">第 1 题（6 分）</span>
+      <a class="q-src" href="https://app.gaokaozhitongche.com/newsexam/h/7DR89q3w" target="_blank">2026 枣庄三调 · 第2题 ↗</a>
+    </div>
+    <p class="q-stem">
+      如图所示为机器人“小派”参加半程马拉松比赛，在水平地面上加速奔跑的情景。在“小派”加速奔跑的过程中，下列说法正确的是（　　）
+    </p>
+    <div class="fig-box">
+      <svg viewBox="0 0 460 130">
+        <line x1="20" y1="108" x2="440" y2="108" stroke="#64748b" stroke-width="2.5"/>
+        <!-- Ground hatches -->
+        <g stroke="#94a3b8" stroke-width="1.5">
+          <line x1="40" y1="108" x2="32" y2="118"/><line x1="80" y1="108" x2="72" y2="118"/>
+          <line x1="120" y1="108" x2="112" y2="118"/><line x1="160" y1="108" x2="152" y2="118"/>
+          <line x1="200" y1="108" x2="192" y2="118"/><line x1="240" y1="108" x2="232" y2="118"/>
+          <line x1="280" y1="108" x2="272" y2="118"/><line x1="320" y1="108" x2="312" y2="118"/>
+          <line x1="360" y1="108" x2="352" y2="118"/><line x1="400" y1="108" x2="392" y2="118"/>
+        </g>
+        <!-- Stylized running robot -->
+        <g stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="195" y="18" width="22" height="18" rx="4" fill="#38bdf8" stroke="#0369a1"/>
+          <line x1="206" y1="36" x2="196" y2="68"/>
+          <polyline points="202,44 224,52 234,42"/>
+          <polyline points="200,46 180,58 172,50"/>
+          <polyline points="196,68 216,84 206,106"/>
+          <polyline points="196,68 176,88 158,98"/>
+        </g>
+        <!-- Acceleration arrow -->
+        <line x1="255" y1="48" x2="335" y2="48" stroke="#dc2626" stroke-width="2.5"/>
+        <polygon points="335,48 325,43 325,53" fill="#dc2626"/>
+        <text x="295" y="40" font-size="13" font-weight="bold" fill="#dc2626" text-anchor="middle">加速奔跑 a →</text>
+      </svg>
+      <div class="fig-cap">图 1：机器人“小派”水平加速奔跑示意图</div>
+    </div>
+    <div class="opts">
+      <button class="opt-btn" onclick="pickOpt(this,'A')">A. 小派所受的合力为零</button>
+      <button class="opt-btn" onclick="pickOpt(this,'B')">B. 地面对小派的支持力做正功</button>
+      <button class="opt-btn" onclick="pickOpt(this,'C')">C. 小派所受重力的冲量不为零</button>
+      <button class="opt-btn" onclick="pickOpt(this,'D')">D. 地面对小派的作用力方向竖直向上</button>
+    </div>
+    <div class="q-actions">
+      <button class="btn-sol" onclick="toggleSol('sol-q1', this)">展开逐行解析 ▼</button>
+    </div>
+    <div id="sol-q1" class="sol-box">
+      <div class="sol-ans">【答案】C</div>
+      <div class="sol-step">① 加速奔跑说明速度变化、加速度不为零，由牛顿第二定律知合外力不为零，A 错；</div>
+      <div class="sol-step">② 支持力作用点（脚底触地处）在竖直方向无位移（且支持力竖直向上与水平位移垂直），支持力不做功，B 错；</div>
+      <div class="sol-step">③ 重力冲量 I = mgt，只要有重力且经历了一段时间 t，冲量一定不为零（方向竖直向下），C 正确！</div>
+      <div class="sol-step">④ 地面对小派同时有竖直向上的支持力 N 和水平向前的静摩擦力 f，两者的合力斜向前上方，D 错。</div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="q-card" data-qid="q2" data-type="single" data-ans="D" data-pts="6">
+    <div class="q-head">
+      <span class="q-num">第 2 题（6 分）</span>
+      <a class="q-src" href="https://app.gaokaozhitongche.com/newsexam/h/3gqVrVjD" target="_blank">2026 九师联盟核心模拟(六) · 第2题 ↗</a>
+    </div>
+    <p class="q-stem">
+      中国自主研发的第四代军用涡扇发动机 WS-15 在推力、燃油效率和可靠性等方面均达到了世界先进水平。已知 WS-15 涡扇发动机喷气的功率为 P，喷气口的横截面积为 S，喷出的燃气密度为 ρ，则燃气从喷气口喷出时的速度大小为（　　）
+    </p>
+    <div class="fig-box">
+      <svg viewBox="0 0 460 120">
+        <!-- Engine nozzle -->
+        <polygon points="40,26 165,36 165,84 40,94" fill="#334155"/>
+        <text x="100" y="65" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">WS-15 喷口</text>
+        <!-- Gas stream -->
+        <rect x="165" y="38" width="245" height="44" fill="rgba(249,115,22,0.22)"/>
+        <!-- Micro-element highlight -->
+        <rect x="165" y="38" width="115" height="44" fill="rgba(234,88,12,0.38)" stroke="#ea580c" stroke-width="2" stroke-dasharray="5,3"/>
+        <text x="222" y="64" font-size="12" font-weight="bold" fill="#9a3412" text-anchor="middle">微元 Δm = ρSvΔt</text>
+        <!-- Length bracket -->
+        <line x1="165" y1="24" x2="280" y2="24" stroke="#b45309" stroke-width="1.5"/>
+        <line x1="165" y1="19" x2="165" y2="29" stroke="#b45309" stroke-width="1.5"/>
+        <line x1="280" y1="19" x2="280" y2="29" stroke="#b45309" stroke-width="1.5"/>
+        <text x="222" y="16" font-size="11.5" font-weight="bold" fill="#b45309" text-anchor="middle">长度 l = vΔt</text>
+        <!-- Velocity arrow -->
+        <line x1="300" y1="60" x2="390" y2="60" stroke="#dc2626" stroke-width="2.5"/>
+        <polygon points="390,60 380,55 380,65" fill="#dc2626"/>
+        <text x="345" y="51" font-size="12" font-weight="bold" fill="#dc2626" text-anchor="middle">喷速 v</text>
+        <!-- Area label -->
+        <text x="165" y="104" font-size="11.5" fill="#475569" text-anchor="middle">截面积 S</text>
+      </svg>
+      <div class="fig-cap">图 2：发动机喷气微元柱模型示意图</div>
+    </div>
+    <div class="opts">
+      <button class="opt-btn" onclick="pickOpt(this,'A')">A. ³√(<span class="frac"><span class="num">ρS</span><span class="den">2P</span></span>)</button>
+      <button class="opt-btn" onclick="pickOpt(this,'B')">B. ³√(<span class="frac"><span class="num">ρS</span><span class="den">P</span></span>)</button>
+      <button class="opt-btn" onclick="pickOpt(this,'C')">C. ³√(<span class="frac"><span class="num">P</span><span class="den">ρS</span></span>)</button>
+      <button class="opt-btn" onclick="pickOpt(this,'D')">D. ³√(<span class="frac"><span class="num">2P</span><span class="den">ρS</span></span>)</button>
+    </div>
+    <div class="q-actions">
+      <button class="btn-sol" onclick="toggleSol('sol-q2', this)">展开逐行解析 ▼</button>
+    </div>
+    <div id="sol-q2" class="sol-box">
+      <div class="sol-ans">【答案】D</div>
+      <div class="sol-step">① 流体微元法：取 Δt 时间内从喷口喷出的燃气柱，长度 l = vΔt，质量 Δm = ρSvΔt；</div>
+      <div class="sol-step">② 这段燃气获得的动能 ΔEk = ½Δm·v² = ½ρSv³·Δt；</div>
+      <div class="sol-step">③ 喷气功率等于单位时间内燃气获得的动能：P = ΔEk / Δt = ½ρSv³；</div>
+      <div class="sol-step">④ 整理得 v³ = 2P / (ρS)，开立方得 v = ³√(2P / ρS)，故选 D！（易错警示：千万别把推力 F = ρSv² 直接乘 v 错算成 P = ρSv³ 而漏掉 ½！）</div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="q-card" data-qid="q3" data-type="single" data-ans="A" data-pts="6">
+    <div class="q-head">
+      <span class="q-num">第 3 题（6 分）</span>
+      <a class="q-src" href="https://app.gaokaozhitongche.com/newsexam/h/7DR8WBew" target="_blank">2026 湖南师大附中模拟(一) · 第2题 ↗</a>
+    </div>
+    <p class="q-stem">
+      如图所示，某同学将两个相同的物体从 A 点以同一速率沿不同方向抛出，运动轨迹分别为图中的 1、2（轨迹 1 最高点更高，两轨迹均落回同一水平地面）。若忽略空气阻力，在两个物体从抛出到刚要落地的过程中，下列说法正确的是（　　）
+    </p>
+    <div class="fig-box">
+      <svg viewBox="0 0 460 155">
+        <line x1="20" y1="132" x2="440" y2="132" stroke="#64748b" stroke-width="2.5"/>
+        <!-- Launch point A -->
+        <circle cx="55" cy="92" r="5" fill="#0f172a"/>
+        <text x="42" y="96" font-size="13" font-weight="bold" fill="#0f172a">A</text>
+        <!-- Trajectory 1 (higher) -->
+        <path d="M 55 92 Q 175 -20 315 132" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+        <text x="178" y="32" font-size="13" font-weight="bold" fill="#2563eb">轨迹 1</text>
+        <!-- Trajectory 2 (lower) -->
+        <path d="M 55 92 Q 215 35 385 132" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6,4"/>
+        <text x="242" y="68" font-size="13" font-weight="bold" fill="#dc2626">轨迹 2</text>
+      </svg>
+      <div class="fig-cap">图 3：同速率不同抛射角斜抛轨迹示意图</div>
+    </div>
+    <div class="opts">
+      <button class="opt-btn" onclick="pickOpt(this,'A')">A. 两个物体单位时间内动量的变化相同</button>
+      <button class="opt-btn" onclick="pickOpt(this,'B')">B. 轨迹为 1 的物体在最高点的速度大</button>
+      <button class="opt-btn" onclick="pickOpt(this,'C')">C. 轨迹为 2 的物体所受重力的冲量大</button>
+      <button class="opt-btn" onclick="pickOpt(this,'D')">D. 轨迹为 2 的物体刚要落地时动能大</button>
+    </div>
+    <div class="q-actions">
+      <button class="btn-sol" onclick="toggleSol('sol-q3', this)">展开逐行解析 ▼</button>
+    </div>
+    <div id="sol-q3" class="sol-box">
+      <div class="sol-ans">【答案】A</div>
+      <div class="sol-step">① 由动量定理 Δp = mg·Δt ⇒ 单位时间内动量变化量 Δp / Δt = mg（即合外力），两物体质量相同，故完全相同！A 正确；</div>
+      <div class="sol-step">② 轨迹 1 最高点更高，说明初速度竖直分量更大，总速率相同则水平分量更小，所以最高点速度（即水平分速度）轨迹 1 更小，B 错；</div>
+      <div class="sol-step">③ 轨迹 1 上升更高，在空中总时间 t 更长，故轨迹 1 所受重力冲量 mgt 更大，C 错；</div>
+      <div class="sol-step">④ 忽略空气阻力，机械能守恒，两物体初动能与下落高度均相同，故落地瞬间动能完全相等，D 错。</div>
+    </div>
+  </div>
+
+  <!-- ================= SECTION 2: MULTI CHOICE ================= -->
+  <div class="sec-banner">
+    二、多项选择题（本题共 2 小题，每小题 8 分，共 16 分）
+    <small>每小题有多个选项符合题目要求，全部选对得 8 分，选对但不全得 4 分，有选错得 0 分。</small>
+  </div>
+
+  <!-- Q4 -->
+  <div class="q-card" data-qid="q4" data-type="multi" data-ans="ACD" data-pts="8">
+    <div class="q-head">
+      <span class="q-num">第 4 题（8 分）</span>
+      <a class="q-src" href="https://app.gaokaozhitongche.com/newsexam/h/KwWZRxmM" target="_blank">2027 广东衡水11月联考 · 第10题 ↗</a>
+    </div>
+    <p class="q-stem">
+      如图所示，质量为 M = 2 kg 的木板静止置于粗糙水平地面上，木板与地面间的动摩擦因数 μ₀ = 0.1。在木板右端放上一质量 m = 1 kg、体积可忽略的铁块。铁块与木板间的动摩擦因数 μ₁ = 0.4，铁块始终不会离开木板，重力加速度 g = 10 m/s²，假设最大静摩擦力等于滑动摩擦力。下列说法正确的是（　　）
+    </p>
+    <div class="fig-box">
+      <svg viewBox="0 0 460 120">
+        <line x1="20" y1="96" x2="440" y2="96" stroke="#475569" stroke-width="2.5"/>
+        <text x="230" y="113" font-size="11.5" fill="#64748b" text-anchor="middle">粗糙水平地面 μ₀ = 0.1</text>
+        <!-- Plank M -->
+        <rect x="105" y="70" width="240" height="25" rx="3" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1.5"/>
+        <text x="225" y="87" font-size="12.5" font-weight="bold" fill="#fff" text-anchor="middle">木板 M = 2 kg（μ₁ = 0.4）</text>
+        <!-- Block m on right end -->
+        <rect x="308" y="42" width="34" height="27" rx="3" fill="#ef4444" stroke="#b91c1c" stroke-width="1.5"/>
+        <text x="325" y="60" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">m</text>
+        <!-- v0 arrow left -->
+        <line x1="305" y1="54" x2="255" y2="54" stroke="#dc2626" stroke-width="2.5"/>
+        <polygon points="255,54 265,49 265,59" fill="#dc2626"/>
+        <text x="280" y="46" font-size="12" font-weight="bold" fill="#dc2626" text-anchor="middle">v₀ / F</text>
+      </svg>
+      <div class="fig-cap">图 4：粗糙地面铁块-木板模型示意图</div>
+    </div>
+    <div class="opts">
+      <button class="opt-btn" onclick="pickOpt(this,'A')">A. 若给铁块 v₀ = 9 m/s 的初速度向左滑动，为使铁块不从木板左端滑落，木板长度至少为 9 m</button>
+      <button class="opt-btn" onclick="pickOpt(this,'B')">B. 若用水平拉力 F = 6 N 向左拉铁块，则木板的加速度大小为 1 m/s²</button>
+      <button class="opt-btn" onclick="pickOpt(this,'C')">C. 若用水平拉力 F = 4 N 向左拉铁块，则铁块与木板之间的摩擦力大小为 <span class="frac"><span class="num">11</span><span class="den">3</span></span> N</button>
+      <button class="opt-btn" onclick="pickOpt(this,'D')">D. 若用水平拉力 F = 12 N 向右拉木板，则铁块与木板不发生相对滑动，且木板的加速度大小为 3 m/s²</button>
+    </div>
+    <div class="q-actions">
+      <button class="btn-sol" onclick="toggleSol('sol-q4', this)">展开逐行解析 ▼</button>
+    </div>
+    <div id="sol-q4" class="sol-box">
+      <div class="sol-ans">【答案】ACD</div>
+      <div class="sol-step">先算两条摩擦天花板：板间最大静摩擦 f₁ = μ₁mg = 4 N；地面摩擦 f地 = μ₀(M+m)g = 3 N。</div>
+      <div class="sol-step">① 检 A：铁块向左减速 a块 = 4/1 = 4 m/s²；木板向左加速 a板 = (4 − 3)/2 = 0.5 m/s²。共速时间 t = v₀/(a块 + a板) = 9/4.5 = 2 s，v共 = 1 m/s。由 v-t 三角形面积得相对位移 Δs = ½ × v₀ × t = ½ × 9 × 2 = 9 m，且 μ₁ &gt; μ₀ 共速后一起减速不打滑，故 A 正确！</div>
+      <div class="sol-step">② 检 B：拉铁块时，木板能获得的最大加速度由板间摩擦决定：a板max = (4 − 3)/2 = 0.5 m/s²。若一起加速，整体 a = (6 − 3)/3 = 1 m/s² &gt; 0.5 m/s²，所以必然相对滑动，木板加速度只能是 0.5 m/s²，B 错！</div>
+      <div class="sol-step">③ 检 C：F = 4 N 拉铁块，整体 a = (4 − 3)/3 = 1/3 m/s² &lt; 0.5 m/s²，两者相对静止一起加速！隔离木板：f静 − 3 = 2 × (1/3) ⇒ f静 = 11/3 N，C 正确！</div>
+      <div class="sol-step">④ 检 D：拉木板时，铁块最大加速度 a块max = 4/1 = 4 m/s²，临界拉力 F₀ = f地 + (M+m)a块max = 3 + 12 = 15 N。现 F = 12 N &lt; 15 N，不打滑！整体加速度 a = (12 − 3)/3 = 3 m/s²，D 正确！</div>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="q-card" data-qid="q5" data-type="multi" data-ans="ACD" data-pts="8">
+    <div class="q-head">
+      <span class="q-num">第 5 题（8 分）</span>
+      <a class="q-src" href="https://app.gaokaozhitongche.com/newsexam/h/jw2y6YvM" target="_blank">2026 河北保定一模 · 第10题 ↗</a>
+    </div>
+    <p class="q-stem">
+      如图所示，质量为 2 kg 的小车 A 置于光滑水平地面上，其右侧是一半径 R = 1 m 的光滑圆弧轨道，圆弧轨道对应圆心角为 60°，小车水平部分粗糙。质量为 0.99 kg 的滑块 B 静止于小车的左端，现被水平飞来的质量为 0.01 kg、速度为 700 m/s 的子弹 C 击中，子弹立即停留在滑块 B 中，之后 B 在小车上滑动，与粗糙部分动摩擦因数为 0.5，且从圆弧轨道的最高点离开小车，B 上升的最高点距小车顶端的高度为 0.15 m。滑块 B 可视为质点，不计空气阻力，g 取 10 m/s²，则下列说法正确的是（　　）
+    </p>
+    <div class="fig-box">
+      <svg viewBox="0 0 460 145">
+        <line x1="18" y1="125" x2="442" y2="125" stroke="#64748b" stroke-width="2"/>
+        <text x="230" y="140" font-size="11" fill="#64748b" text-anchor="middle">光滑水平地面</text>
+        <!-- Cart A with rough flat + 60 deg smooth arc -->
+        <path d="M 110 98 L 280 98 A 85 85 0 0 0 353 55 L 368 55 L 368 124 L 110 124 Z" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+        <!-- Rough line indicator -->
+        <line x1="112" y1="98" x2="280" y2="98" stroke="#dc2626" stroke-width="3.5"/>
+        <text x="196" y="116" font-size="11.5" font-weight="bold" fill="#334155" text-anchor="middle">小车 A (2kg) · 粗糙水平段 L</text>
+        <!-- 60 deg arc center indicator -->
+        <line x1="280" y1="98" x2="280" y2="13" stroke="#94a3b8" stroke-dasharray="4,3"/>
+        <line x1="280" y1="13" x2="353" y2="55" stroke="#94a3b8" stroke-dasharray="4,3"/>
+        <text x="296" y="42" font-size="11.5" font-weight="bold" fill="#475569">60°</text>
+        <!-- Block B -->
+        <rect x="118" y="76" width="28" height="22" rx="3" fill="#2563eb"/>
+        <text x="132" y="91" font-size="11.5" font-weight="bold" fill="#fff" text-anchor="middle">B</text>
+        <!-- Bullet C -->
+        <polygon points="48,84 64,84 72,87 64,90 48,90" fill="#dc2626"/>
+        <line x1="74" y1="87" x2="104" y2="87" stroke="#dc2626" stroke-width="2"/>
+        <polygon points="104,87 96,83 96,91" fill="#dc2626"/>
+        <text x="74" y="76" font-size="11.5" font-weight="bold" fill="#dc2626" text-anchor="middle">子弹 C (700m/s)</text>
+      </svg>
+      <div class="fig-cap">图 5：子弹击中滑块 + 粗糙小车圆弧轨道模型</div>
+    </div>
+    <div class="opts">
+      <button class="opt-btn" onclick="pickOpt(this,'A')">A. 子弹 C 刚停留在滑块 B 中时，滑块 B 的速度大小为 7 m/s</button>
+      <button class="opt-btn" onclick="pickOpt(this,'B')">B. 滑块 B 离开小车瞬间的速度大小为 <span class="frac"><span class="num">7</span><span class="den">3</span></span> m/s</button>
+      <button class="opt-btn" onclick="pickOpt(this,'C')">C. 小车粗糙水平面的长度为 1.9 m</button>
+      <button class="opt-btn" onclick="pickOpt(this,'D')">D. 滑块 B 离开小车后再下落到与小车顶端等高时，距离顶端 <span class="frac"><span class="num">√3</span><span class="den">5</span></span> m</button>
+    </div>
+    <div class="q-actions">
+      <button class="btn-sol" onclick="toggleSol('sol-q5', this)">展开逐行解析 ▼</button>
+    </div>
+    <div id="sol-q5" class="sol-box">
+      <div class="sol-ans">【答案】ACD</div>
+      <div class="sol-step">① 检 A：子弹击中 B 瞬间动量守恒：0.01 × 700 = (0.99 + 0.01)v_B ⇒ v_B = 7 m/s，A 正确！</div>
+      <div class="sol-step">② 检 B（核心难点！）：B 离开小车顶端后斜抛上升 h = 0.15 m，故离开瞬间竖直分速度 v_By = √(2gh) = √(2×10×0.15) = √3 m/s。</div>
+      <div class="sol-step">离开瞬间 B 相对小车的速度沿圆弧切线（与水平成 60°），故 v_By / (v_Bx − v_A) = tan60° = √3 ⇒ v_Bx − v_A = 1 m/s；又系统水平动量守恒：1×7 = 2v_A + 1×v_Bx。两式联立解得 v_A = 2 m/s，v_Bx = 3 m/s！</div>
+      <div class="sol-step">所以 B 离开瞬间合速度 v = √(3² + (√3)²) = 2√3 m/s ≠ 7/3 m/s（7/3 是陷阱共速值），B 错！</div>
+      <div class="sol-step">③ 检 C：由能量守恒 ½×1×7² = ½×2×2² + ½×1×12 + 1×10×1×(1−cos60°) + 0.5×1×10×L ⇒ 24.5 = 4 + 6 + 5 + 5L ⇒ L = 1.9 m，C 正确！</div>
+      <div class="sol-step">④ 检 D：斜抛回落至等高处用时 t = 2v_By / g = √3 / 5 s，期间 B 与小车水平相对速度为 v_Bx − v_A = 1 m/s，故距离顶端 Δx = 1 × (√3 / 5) = √3 / 5 m，D 正确！</div>
+    </div>
+  </div>
+
+  <!-- ================= SECTION 3: NON-CHOICE ================= -->
+  <div class="sec-banner">
+    三、非选择题（本题共 3 小题，共 66 分）
+    <small>第 6 题为实验题（14 分），第 7、8 题为压轴计算题（共 52 分）。</small>
+  </div>
+
+  <!-- Q6: EXPERIMENT -->
+  <div class="q-card" data-qid="q6">
+    <div class="q-head">
+      <span class="q-num">第 6 题（实验题 · 14 分）</span>
+      <a class="q-src" href="https://app.gaokaozhitongche.com/newsexam/h/KwWZRxmM" target="_blank">2027 广东衡水11月联考 · 第11题 ↗</a>
+    </div>
+    <p class="q-stem">
+      受伽利略对匀变速运动研究的启发，某同学利用图甲所示装置研究匀变速运动并<strong>验证机械能守恒定律</strong>。气垫导轨倾斜固定，导轨上安装两个光电门，滑块上固定宽度为 d 的遮光条。实验时，将滑块从光电门 1 处由静止释放，记录遮光条通过两光电门间的时间间隔 t 及其经过光电门 2 的遮光时间 Δt。用刻度尺测得两光电门间的距离为 s、高度差为 h，当地重力加速度为 g。
+    </p>
+    <div class="fig-box">
+      <svg viewBox="0 0 460 155">
+        <!-- Base -->
+        <line x1="25" y1="138" x2="435" y2="138" stroke="#64748b" stroke-width="2"/>
+        <!-- Inclined air track -->
+        <line x1="65" y1="45" x2="395" y2="135" stroke="#94a3b8" stroke-width="10" stroke-linecap="round"/>
+        <!-- Support block left -->
+        <rect x="70" y="52" width="14" height="86" fill="#cbd5e1" stroke="#475569"/>
+        <!-- Photogate 1 -->
+        <line x1="120" y1="22" x2="112" y2="57" stroke="#dc2626" stroke-width="3"/>
+        <text x="122" y="18" font-size="11.5" font-weight="bold" fill="#dc2626" text-anchor="middle">光电门 1 (15.00 cm)</text>
+        <!-- Photogate 2 -->
+        <line x1="332" y1="80" x2="324" y2="115" stroke="#dc2626" stroke-width="3"/>
+        <text x="352" y="75" font-size="11.5" font-weight="bold" fill="#dc2626" text-anchor="middle">光电门 2 (80.00 cm)</text>
+        <!-- Slider on track -->
+        <g transform="translate(155,60) rotate(15.2)">
+          <rect x="-18" y="-12" width="36" height="14" rx="2" fill="#2563eb"/>
+          <rect x="-2" y="-24" width="4" height="12" fill="#0f172a"/>
+        </g>
+        <!-- Height diff h -->
+        <line x1="112" y1="57" x2="324" y2="57" stroke="#0f766e" stroke-dasharray="4,3"/>
+        <line x1="324" y1="57" x2="324" y2="115" stroke="#0f766e" stroke-width="1.8"/>
+        <text x="314" y="90" font-size="12" font-weight="bold" fill="#0f766e" text-anchor="end">高度差 h</text>
+        <!-- Distance s -->
+        <text x="210" y="112" font-size="12" font-weight="bold" fill="#1e293b">两门距离 s</text>
+      </svg>
+      <div class="fig-cap">图 6：倾斜气垫导轨双光电门实验装置（刻度尺分度值 1 mm）</div>
+    </div>
+    <p class="q-stem">
+      (1) 刻度尺测得光电门 1 对应刻度 15.00 cm，光电门 2 对应刻度 80.00 cm，则两光电门间的距离 s = _________ cm。<br>
+      (2) 滑块通过光电门 2 时的速度大小 v = _________（用题中所给物理量符号表示）。<br>
+      (3) 保持斜面倾角及光电门 1 位置不变，调节光电门 2 的位置，记录多组 s 和 t 数据。若以 s 为纵轴，应以 _________（填“1/t”、“t”或“t²”）为横轴作图，可得到一条过原点的倾斜直线。<br>
+      (4) 用该装置<strong>验证机械能守恒定律</strong>，滑块从光电门 1 由静止释放至光电门 2 的过程中，若表达式 _________________（用题中所给物理量符号表示）在误差允许范围内成立，则表明滑块下滑过程中机械能守恒。
+    </p>
+    <div class="q-actions">
+      <button class="btn-sol" onclick="toggleSol('sol-q6', this)">展开参考答案与解析 ▼</button>
+    </div>
+    <div id="sol-q6" class="sol-box">
+      <div class="sol-ans">【答案】(1) 65.00；(2) d / Δt；(3) t²；(4) 2gh = (d / Δt)²（或 gh = ½(d / Δt)²）</div>
+      <div class="sol-step">① 刻度尺最小分度值为 1 mm，估读到 0.01 cm，故 s = 80.00 − 15.00 = 65.00 cm（注意保留两位小数！）；</div>
+      <div class="sol-step">② 极窄遮光条通过光电门的平均速度代替瞬时速度：v = d / Δt；</div>
+      <div class="sol-step">③ 初速度为 0 的匀加速直线运动满足 s = ½at²，所以 s 与 t² 成正比，应以 t² 为横轴作图；</div>
+      <div class="sol-step">④ 下滑过程重力势能减少量 mgh 等于动能增加量 ½mv²，消去质量 m 并代入 v = d / Δt，得 2gh = (d / Δt)²（单物体下滑无需天平测质量！）。</div>
+    </div>
+  </div>
+
+  <!-- Q7: CALCULATION 1 -->
+  <div class="q-card" data-qid="q7">
+    <div class="q-head">
+      <span class="q-num">第 7 题（计算题 · 24 分）</span>
+      <a class="q-src" href="https://app.gaokaozhitongche.com/newsexam/h/KwWZRxmM" target="_blank">2027 广东衡水11月联考 · 第14题 ↗</a>
+    </div>
+    <p class="q-stem">
+      如图所示，球形智能巡检机器人的质量 m = 0.5 kg，通过内置弹射机构实现竖直向上跳跃，其运动过程可分为两个阶段。第一阶段：弹射机构在 t₀ = 0.05 s 时间内，使机器人获得 v₀ = 4 m/s 的起跳速度，忽略此过程中机器人的位置变化。第二阶段：机器人竖直向上运动，所受空气阻力恒定，到达最大高度 H = 0.75 m。取重力加速度 g = 10 m/s²。<br>
+      (1) 求第一阶段中弹射机构提供的平均弹力大小 F；<br>
+      (2) 求第二阶段中机器人所受的空气阻力大小 f 及重力的平均功率大小 P；<br>
+      (3) <strong>【高阶微元拓展】</strong>若第二阶段中，机器人所受空气阻力与速度大小满足 f = kv，其中常数 k 和起跳速度 v₀ 已知，求上升的最大高度 H 与上升总时间 t 的关系式。（结果均用相关字母表示）
+    </p>
+    <div class="fig-box">
+      <svg viewBox="0 0 460 140">
+        <line x1="40" y1="120" x2="420" y2="120" stroke="#64748b" stroke-width="2.5"/>
+        <!-- Ground ball -->
+        <circle cx="150" cy="100" r="18" fill="#0ea5e9" stroke="#0369a1" stroke-width="2"/>
+        <text x="150" y="104" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">起跳</text>
+        <line x1="150" y1="80" x2="150" y2="38" stroke="#dc2626" stroke-width="2.5"/>
+        <polygon points="150,38 145,48 155,48" fill="#dc2626"/>
+        <text x="176" y="60" font-size="12" font-weight="bold" fill="#dc2626">v₀ = 4 m/s</text>
+        <!-- Top position -->
+        <circle cx="300" cy="30" r="16" fill="none" stroke="#0ea5e9" stroke-width="2" stroke-dasharray="4,3"/>
+        <text x="300" y="34" font-size="11" font-weight="bold" fill="#0369a1" text-anchor="middle">v=0</text>
+        <!-- Height H -->
+        <line x1="335" y1="30" x2="335" y2="120" stroke="#0f766e" stroke-width="1.8"/>
+        <text x="345" y="80" font-size="12" font-weight="bold" fill="#0f766e">最大高度 H</text>
+      </svg>
+      <div class="fig-cap">图 7：球形巡检机器人弹射跳跃示意图</div>
+    </div>
+    <div class="q-actions">
+      <button class="btn-sol" onclick="toggleSol('sol-q7', this)">展开保姆级逐行解析 ▼</button>
+    </div>
+    <div id="sol-q7" class="sol-box">
+      <div class="sol-ans">【答案】(1) F = 45 N；(2) f = 1/3 N，P = 10 W；(3) H = (mv₀ − mgt) / k</div>
+      <div class="sol-step"><strong>(1) 第一阶段（动量定理，切记别漏重力！）：</strong></div>
+      <div class="sol-step">取竖直向上为正方向：(F − mg)t₀ = mv₀ − 0 ⇒ (F − 0.5×10)×0.05 = 0.5×4 = 2 ⇒ F − 5 = 40 ⇒ F = 45 N。</div>
+      <div class="sol-step"><strong>(2) 第二阶段（动能定理 + 平均功率）：</strong></div>
+      <div class="sol-step">由动能定理：−(mg + f)H = 0 − ½mv₀² ⇒ (5 + f)×0.75 = 0.5×0.5×16 = 4 ⇒ 5 + f = 16/3 ⇒ f = 1/3 N。</div>
+      <div class="sol-step">上升加速度 a = (mg + f)/m = (16/3) / 0.5 = 32/3 m/s²，上升时间 t₁ = v₀ / a = 4 ÷ (32/3) = 0.375 s。</div>
+      <div class="sol-step">重力做功大小 |W_G| = mgH = 5 × 0.75 = 3.75 J，故重力平均功率 P = |W_G| / t₁ = 3.75 / 0.375 = 10 W（或直接用 P = mg·v平均 = 5 × 2 = 10 W 秒杀！）。</div>
+      <div class="sol-step"><strong>(3) 变阻力 f = kv（微元累加动量定理！）：</strong></div>
+      <div class="sol-step">取竖直向上为正，在极短时间 Δt 内由动量定理：−(mg + kv)Δt = mΔv。</div>
+      <div class="sol-step">对全过程两边求和累加：−mg·ΣΔt − k·Σ(vΔt) = m·ΣΔv。</div>
+      <div class="sol-step">因为 ΣΔt = t，Σ(vΔt) = H，ΣΔv = 0 − v₀ = −v₀，代入得：−mgt − kH = −mv₀ ⇒ H = (mv₀ − mgt) / k！</div>
+    </div>
+  </div>
+
+  <!-- Q8: FINAL BOSS CALCULATION -->
+  <div class="q-card" data-qid="q8">
+    <div class="q-head">
+      <span class="q-num">第 8 题（压轴计算题 · 28 分）</span>
+      <a class="q-src" href="https://app.gaokaozhitongche.com/newsexam/pc/bD1e6GeD" target="_blank">2026 南京二模 · 第15题 ↗</a>
+    </div>
+    <p class="q-stem">
+      如图所示，半径 R = 1.8 m 的四分之一光滑圆弧轨道固定在水平地面上，最低点切线水平，紧邻轨道左侧放置一下表面光滑、上表面粗糙的木板 A，在木板 A 的左侧放置一小物块 C。从与圆心 O 点等高处静止释放小滑块 B，经圆弧最低点滑上 A，A 与 B 共速后，再与 C 发生弹性碰撞。在以后的运动过程中，小滑块 B 始终在木板 A 上。已知：m_A = 2 kg，m_B = 1 kg，m_C = 2 kg，B 与 A 间、C 与地面间的动摩擦因数均为 μ = 0.1，重力加速度 g = 10 m/s²。求：<br>
+      (1) B 经过圆弧轨道最低点时受到的支持力大小 F_N；<br>
+      (2) A、C 第一次碰撞前，A、B 系统损失的机械能 ΔE；<br>
+      (3) C 在地面上运动的最大位移 x。
+    </p>
+    <div class="fig-box">
+      <svg viewBox="0 0 460 150">
+        <!-- Ground -->
+        <line x1="15" y1="128" x2="445" y2="128" stroke="#475569" stroke-width="2.5"/>
+        <!-- Quarter circle fixed on right -->
+        <path d="M 330 112 A 85 85 0 0 0 415 27 L 425 27 L 425 127 L 330 127 Z" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+        <circle cx="330" cy="27" r="3" fill="#0f172a"/>
+        <text x="318" y="31" font-size="12" font-weight="bold" fill="#0f172a">O</text>
+        <line x1="330" y1="27" x2="415" y2="27" stroke="#94a3b8" stroke-dasharray="4,3"/>
+        <line x1="330" y1="27" x2="330" y2="112" stroke="#94a3b8" stroke-dasharray="4,3"/>
+        <text x="372" y="21" font-size="11.5" fill="#475569">R = 1.8 m</text>
+        <!-- Slider B at top -->
+        <rect x="403" y="20" width="18" height="16" rx="3" fill="#2563eb"/>
+        <text x="412" y="32" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">B</text>
+        <!-- Plank A -->
+        <rect x="175" y="112" width="153" height="15" rx="2" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+        <text x="251" y="123" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">木板 A (2kg，下光滑)</text>
+        <!-- Block C on left -->
+        <rect x="85" y="106" width="24" height="21" rx="3" fill="#dc2626"/>
+        <text x="97" y="120" font-size="11.5" font-weight="bold" fill="#fff" text-anchor="middle">C</text>
+        <text x="97" y="143" font-size="11" fill="#dc2626" text-anchor="middle">粗糙地面 μ=0.1</text>
+      </svg>
+      <div class="fig-cap">图 8：四分之一光滑圆弧 + 木板 A + 弹性碰撞物块 C 模型</div>
+    </div>
+    <div class="q-actions">
+      <button class="btn-sol" onclick="toggleSol('sol-q8', this)">展开压轴题保姆级逐行解析 ▼</button>
+    </div>
+    <div id="sol-q8" class="sol-box">
+      <div class="sol-ans">【答案】(1) F_N = 30 N；(2) ΔE = 12 J；(3) x = 2.25 m</div>
+      <div class="sol-step"><strong>(1) 能量求速度 + 动力求支持力：</strong></div>
+      <div class="sol-step">B 下滑机械能守恒：m_B g R = ½m_B v₀² ⇒ v₀ = √(2×10×1.8) = 6 m/s。</div>
+      <div class="sol-step">最低点牛顿第二定律：F_N − m_B g = m_B v₀² / R ⇒ F_N = 3m_B g = 3 × 1 × 10 = 30 N。</div>
+      <div class="sol-step"><strong>(2) A、B 共速损失机械能：</strong></div>
+      <div class="sol-step">A 下表面光滑，A、B 水平动量守恒：m_B v₀ = (m_A + m_B)v ⇒ 1×6 = (2+1)v ⇒ v = 2 m/s。</div>
+      <div class="sol-step">损失机械能：ΔE = ½m_B v₀² − ½(m_A + m_B)v² = 18 − 6 = 12 J。</div>
+      <div class="sol-step"><strong>(3) 压轴绝招：等质量弹性碰撞速度交换 + 无穷等比数列！</strong></div>
+      <div class="sol-step">① 因为 m_A = m_C = 2 kg，A 与 C 发生弹性碰撞直接<strong>速度交换</strong>：碰后 v_A1 = 0，v_C1 = v = 2 m/s！</div>
+      <div class="sol-step">② 碰后 C 在粗糙地面减速（a_C = μg = 1 m/s²），滑行距离 x₁ = v² / (2μg) = 4 / 2 = 2 m 后停下；与此同时，木板 A 停住，但上面的 B 仍以 v = 2 m/s 向左滑，再次带动 A 达到新的共速 v₁：</div>
+      <div class="sol-step">m_B v = (m_A + m_B)v₁ ⇒ v₁ = (1/3)v！</div>
+      <div class="sol-step">③ 随后 A 以 v₁ 再次追上静止的 C 发生第二次弹性碰撞（速度交换！），碰后 v_C2 = v₁ = (1/3)v，滑行距离 x₂ = (1/9)x₁！</div>
+      <div class="sol-step">④ 依次类推，第 n 次碰后 C 的速度 v_Cn = (1/3)ⁿ⁻¹·v，滑行总位移为公比 q = 1/9 的无穷等比数列求和：</div>
+      <div class="sol-step">x = x₁ · [1 + 1/9 + 1/81 + …] = x₁ / (1 − 1/9) = 2 × (9/8) = 2.25 m！</div>
+    </div>
+  </div>
+
+  <!-- STICKY SCORE BAR -->
+  <div class="score-bar">
+    <span id="score-text">客观题待提交（共 34 分）</span>
+    <button class="score-btn" onclick="gradeQuiz()">交卷批改客观题</button>
+  </div>
+</div>
+
+<script>
+function pickOpt(btn, letter) {
+  const card = btn.closest('.q-card');
+  const type = card.dataset.type;
+  if (type === 'single') {
+    card.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    btn.dataset.letter = letter;
+  } else {
+    btn.classList.toggle('selected');
+    btn.dataset.letter = letter;
+  }
+}
+
+function toggleSol(id, btn) {
+  const box = document.getElementById(id);
+  const open = box.classList.toggle('show');
+  btn.textContent = open ? '收起解析 ▲' : '展开逐行解析 ▼';
+}
+
+function gradeQuiz() {
+  let total = 0;
+  let maxPts = 0;
+  document.querySelectorAll('.q-card[data-ans]').forEach(card => {
+    const ans = card.dataset.ans;
+    const type = card.dataset.type;
+    const pts = parseInt(card.dataset.pts, 10);
+    maxPts += pts;
+    const btns = card.querySelectorAll('.opt-btn');
+    let picked = [];
+    btns.forEach((b, idx) => {
+      const ltr = ['A','B','C','D'][idx];
+      b.classList.remove('correct', 'wrong');
+      if (b.classList.contains('selected')) picked.push(ltr);
+      if (ans.includes(ltr)) b.classList.add('correct');
+      else if (b.classList.contains('selected')) b.classList.add('wrong');
+    });
+    const pStr = picked.sort().join('');
+    if (type === 'single') {
+      if (pStr === ans) total += pts;
+    } else {
+      if (pStr === ans) total += pts;
+      else if (pStr.length > 0 && [...pStr].every(c => ans.includes(c))) total += pts / 2;
+    }
+    const sol = card.querySelector('.sol-box');
+    if (sol) sol.classList.add('show');
+  });
+  document.getElementById('score-text').textContent = `客观题得分：${total} / ${maxPts} 分（解析已自动展开）`;
+}
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

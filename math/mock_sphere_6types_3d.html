@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>全国高三模拟题 · 外接球与内切球 6 大题型 3D 全景图鉴</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --accent: #ea580c;
+    --accent-soft: #fff7ed;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --purple: #7c3aed;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 12px 12px 36px; }
+  .hero {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.18);
+  }
+  .hero-tag {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    background: rgba(255,255,255,0.2); padding: 2px 8px;
+    border-radius: 999px; margin-bottom: 5px;
+  }
+  .hero h1 { font-size: 18px; font-weight: 700; margin-bottom: 3px; }
+  .hero p { font-size: 12.5px; opacity: 0.92; }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .card-title {
+    font-size: 15px; font-weight: 700; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); flex-shrink: 0; }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+  .tab-btn {
+    border: 1.5px solid var(--line);
+    background: #f8fafc;
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 8px 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .tab-btn span {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .tab-btn.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .tab-btn.active span { color: #1d4ed8; }
+
+  .q-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 11px 12px;
+    margin-bottom: 10px;
+    font-size: 13.5px;
+  }
+  .q-src {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    background: #334155;
+    padding: 1px 7px;
+    border-radius: 5px;
+    margin-bottom: 5px;
+  }
+  .q-ans {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--green);
+    background: var(--green-soft);
+    border: 1px solid #a7f3d0;
+    padding: 1px 8px;
+    border-radius: 5px;
+    margin-left: 6px;
+  }
+
+  .stage-wrap {
+    position: relative; width: 100%; aspect-ratio: 4 / 3;
+    min-height: 280px; max-height: 380px;
+    background: radial-gradient(circle at 50% 45%, #ffffff 0%, #eef2ff 100%);
+    border-radius: 12px; border: 1px solid #dbeafe;
+    overflow: hidden; margin-bottom: 10px;
+  }
+  canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .stage-tip {
+    position: absolute; left: 10px; top: 8px; font-size: 11px; color: #475569;
+    background: rgba(255,255,255,0.88); padding: 3px 8px;
+    border-radius: 999px; border: 1px solid rgba(148,163,184,0.3);
+    pointer-events: none;
+  }
+  .status-badge {
+    position: absolute; right: 10px; top: 8px; font-size: 11px; font-weight: 700;
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    border: 1px solid #fed7aa; pointer-events: none;
+  }
+  .zoom-box { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
+  .zoom-btn {
+    width: 30px; height: 30px; border-radius: 8px;
+    border: 1px solid #cbd5e1; background: rgba(255,255,255,0.92);
+    font-size: 16px; font-weight: 700; cursor: pointer;
+  }
+
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .pill-btn {
+    flex: 1 1 auto; min-width: 70px; padding: 6px 8px;
+    font-size: 12px; font-weight: 600; border-radius: 8px;
+    border: 1px solid var(--line); background: #f8fafc;
+    color: #334155; cursor: pointer; text-align: center;
+  }
+  .pill-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .extra-bar {
+    display: none;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .extra-bar.show { display: flex; }
+  .mode-btn {
+    flex: 1; padding: 7px 10px; font-size: 12.5px; font-weight: 700;
+    border-radius: 9px; border: 1.5px solid #fdba74;
+    background: #fff7ed; color: #c2410c; cursor: pointer;
+  }
+  .mode-btn.active {
+    background: #ea580c; color: #fff; border-color: #ea580c;
+  }
+
+  .toggle-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
+  .toggle-chip {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line);
+    background: #fff; font-size: 12px; font-weight: 600; color: #334155; cursor: pointer;
+  }
+  .toggle-chip input { accent-color: var(--primary); width: 15px; height: 15px; }
+
+  .formula-box {
+    background: #f8fafc; border-left: 3px solid var(--primary);
+    border-radius: 0 8px 8px 0; padding: 10px 12px; margin: 8px 0;
+    font-size: 13.5px; font-weight: 700; color: #0f172a;
+  }
+  .step-item { padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; }
+  .step-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .step-badge {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    color: #fff; background: var(--primary);
+    border-radius: 5px; padding: 1px 6px; margin-right: 6px;
+  }
+  .score-hit {
+    color: var(--red); font-weight: 700;
+    background: var(--red-soft); padding: 1px 5px; border-radius: 4px;
+  }
+  .pitfall {
+    background: var(--red-soft); border: 1px solid #fecaca;
+    border-radius: 10px; padding: 10px 12px; font-size: 13px;
+  }
+  .pitfall strong { color: var(--red); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-tag">全国高三模拟题精选 · 6 大题型 3D 全景图鉴</div>
+    <h1>外接球 & 内切球：看图直接吃透全题型</h1>
+    <p>点下面 6 张题型卡切换，每题配有真实比例 3D 模型、拖拽旋转与零跳跃推导</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot"></span>选择全国模拟题型（共 6 类）</div>
+    <div class="tabs" id="modelTabs">
+      <button class="tab-btn active" data-id="m1">1. 对棱相等补形<span>2024福建永安/全国汇编</span></button>
+      <button class="tab-btn" data-id="m2">2. 钝角底面直棱柱<span>2024广西桂林/全国汇编</span></button>
+      <button class="tab-btn" data-id="m3">3. 倒放侧棱⊥底面<span>2025辽宁五校联考</span></button>
+      <button class="tab-btn" data-id="m4">4. 两面垂直三棱锥<span>全国高三高频母题</span></button>
+      <button class="tab-btn" data-id="m5">5. 圆台外接球双解<span>2025全国模拟汇编</span></button>
+      <button class="tab-btn" data-id="m6">6. 正四面体双球<span>2024全国模拟预测</span></button>
+    </div>
+
+    <div class="q-box">
+      <div><span class="q-src" id="qSrc"></span><span class="q-ans" id="qAns"></span></div>
+      <div id="qText" style="margin-top:4px;"></div>
+    </div>
+
+    <div class="extra-bar" id="frustumBar">
+      <button class="mode-btn active" data-fmode="in">情况1：球心在圆台内 (h = 7)</button>
+      <button class="mode-btn" data-fmode="out">情况2：球心在圆台外 (h = 1)</button>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="scene"></canvas>
+      <div class="stage-tip">单指拖拽 360° 旋转</div>
+      <div class="status-badge" id="statusBadge"></div>
+      <div class="zoom-box">
+        <button class="zoom-btn" id="zoomOut">−</button>
+        <button class="zoom-btn" id="zoomIn">+</button>
+      </div>
+    </div>
+
+    <div class="ctrl-row" id="viewBtns">
+      <button class="pill-btn active" data-view="free">自由 3D</button>
+      <button class="pill-btn" data-view="top">俯视 xOy</button>
+      <button class="pill-btn" data-view="front">正视 xOz</button>
+      <button class="pill-btn" data-view="side">侧视 yOz</button>
+    </div>
+
+    <div class="toggle-row">
+      <label class="toggle-chip"><input type="checkbox" id="chkAux" checked> 辅助线 / 补形 / 直角△</label>
+      <label class="toggle-chip"><input type="checkbox" id="chkSphere" checked> 球体与球心 O</label>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:#ea580c"></span>破题信号词与核心公式</div>
+    <div id="signalBox" style="font-size:13.5px;"></div>
+    <div class="formula-box" id="formulaBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:#059669"></span>零跳跃保姆级推导（红字为必写踩分点）</div>
+    <div id="stepsBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:#dc2626"></span>本题专属避坑红线</div>
+    <div class="pitfall" id="pitfallBox"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+
+  let curId = 'm1';
+  let frustumMode = 'in'; // 'in' (h=7) or 'out' (h=1)
+  let yaw = 0.62, pitch = 0.36, zoom = 1.0;
+  let showAux = true, showSphere = true;
+
+  const DB = {
+    m1: {
+      src: '2024·福建永安/全国高三汇编',
+      ans: '答案：26π',
+      text: '在三棱锥 P-ABC 中，PA = BC = 4，PB = AC = 5，PC = AB = √11，则三棱锥 P-ABC 外接球的表面积为（ A. 26π  B. 12π  C. 8π  D. 24π ）。',
+      badge: '补成长方体：1 × √15 × √10',
+      signal: '看到三组对棱分别相等（PA=BC、PB=AC、PC=AB）→ 立刻放弃找高线，直接把它塞进长方体里，6 条棱刚好是长方体 6 个面的面对角线！',
+      formula: '4R² = (a² + b² + c²) ÷ 2 = (16 + 25 + 11) ÷ 2 = 26  ⇒  S = 4πR² = 26π',
+      steps: [
+        '<span class="step-badge">第1步</span>设补成的长方体长宽高为 x, y, z，由面对角线勾股得：<span class="score-hit">x²+y²=16，y²+z²=25，z²+x²=11</span>。',
+        '<span class="step-badge">第2步</span>三式全部相加：2(x²+y²+z²) = 16 + 25 + 11 = 52，两边除以 2 得 <span class="score-hit">x²+y²+z² = 26</span>。',
+        '<span class="step-badge">第3步</span>长方体体对角线即外接球直径 2R，所以 <span class="score-hit">4R² = x²+y²+z² = 26</span>，表面积 S = 4πR² = 26π。'
+      ],
+      pitfall: '<strong>千万别去算高和底面外心！</strong>对棱相等四面体硬找底面外心会算到怀疑人生；直接套长方体补形 10 秒出答案。'
+    },
+    m2: {
+      src: '2024·广西桂林/全国高三汇编',
+      ans: '答案：20π',
+      text: '直三棱柱 ABC-A₁B₁C₁ 的各个顶点都在同一个球面上，若 AB = AC = AA₁ = 2，∠BAC = 120°，则此球的表面积为（ A. 20π  B. 200π  C. 10π  D. 30π ）。',
+      badge: '注意：钝角底面外心 O₁ 在 △ABC 外！',
+      signal: '看到“直三棱柱” → 无脑锁死汉堡模型 R² = r² + (h/2)²；看到 ∠BAC = 120° → 用余弦定理算对边 BC，再套正弦定理算 r。',
+      formula: 'r = 2，h/2 = 1  ⇒  R² = 2² + 1² = 5  ⇒  S = 4πR² = 20π',
+      steps: [
+        '<span class="step-badge">第1步</span>求底边 BC：在 △ABC 中用余弦定理 BC² = 2² + 2² − 2×2×2×cos120° = 8 + 4 = 12，得 <span class="score-hit">BC = 2√3</span>。',
+        '<span class="step-badge">第2步</span>求底面外接圆半径 r：套正弦定理 2r = BC / sin120° = 2√3 ÷ (√3/2) = 4，得 <span class="score-hit">r = 2</span>（点“俯视”看外心 O₁ 落在三角形外部）。',
+        '<span class="step-badge">第3步</span>套汉堡模型：高 h = AA₁ = 2，故 h/2 = 1。在橙色直角 △OO₁A 中 <span class="score-hit">R² = 2² + 1² = 5</span>，表面积 S = 4π×5 = 20π。'
+      ],
+      pitfall: '<strong>钝角三角形外心在三角形外面！</strong>很多同学画图时把外心画在里面导致算错角；记死：求底面外接圆半径一律无脑套正弦定理 2r = a / sinA，锐钝通吃！'
+    },
+    m3: {
+      src: '2025·辽宁五校联考',
+      ans: '答案：140π',
+      text: '在三棱锥 P-ABC 中，AC ⊥ 平面 PAB，AB = 6，AC = 10，BP = 2√2，∠ABP = 45°，则三棱锥 P-ABC 外接球的表面积为 ______ 。',
+      badge: '倒放汉堡：把 △PAB 当底面！',
+      signal: '看到“AC ⊥ 平面 PAB” → 别被字母顺序骗了！直接把平面 PAB 放平当作“底面”，AC = 10 就是垂直于底面的“高 h”，秒变汉堡模型！',
+      formula: 'r = √10，h/2 = 5  ⇒  R² = 10 + 25 = 35  ⇒  S = 4πR² = 140π',
+      steps: [
+        '<span class="step-badge">第1步</span>在“底面”△PAB 中求 AP：用余弦定理 AP² = 6² + (2√2)² − 2×6×2√2×cos45° = 36 + 8 − 24 = 20，得 <span class="score-hit">AP = 2√5</span>。',
+        '<span class="step-badge">第2步</span>求 △PAB 外接圆半径 r：套正弦定理 2r = AP / sin45° = 2√5 ÷ (√2/2) = 2√10，得 <span class="score-hit">r = √10</span>。',
+        '<span class="step-badge">第3步</span>套汉堡模型：垂直侧棱 h = AC = 10，h/2 = 5，故 <span class="score-hit">R² = (√10)² + 5² = 35</span>，表面积 S = 4π×35 = 140π。'
+      ],
+      pitfall: '<strong>不要死认“ABC 才是底面”！</strong>哪个面被侧棱垂直，就把哪个面当底面放平，画布里已经帮你把 △PAB 放平在 xOy 面上，一眼秒懂。'
+    },
+    m4: {
+      src: '全国高三一轮高频母题',
+      ans: '答案：20π / 3',
+      text: '在三棱锥 P-ABC 中，平面 PAB ⊥ 平面 ABC，△PAB 与 △ABC 均为边长为 2 的等边三角形，则三棱锥 P-ABC 外接球的表面积为 ______ 。',
+      badge: '两面垂直：双外心围成矩形',
+      signal: '看到“平面 PAB ⊥ 平面 ABC” → 立刻锁定两面垂直模型！交线 AB = l = 2，分别求两面外接圆半径 r₁、r₂，直接套公式。',
+      formula: 'R² = r₁² + r₂² − (l/2)² = 4/3 + 4/3 − 1 = 5/3  ⇒  S = 20π/3',
+      steps: [
+        '<span class="step-badge">第1步</span>求两个面的外接圆半径：边长为 2 的等边三角形外接圆半径均为 <span class="score-hit">r₁ = r₂ = 2 / √3</span>（平方得 4/3）。',
+        '<span class="step-badge">第2步</span>找交线中点 M：交线 AB 长 l = 2，故 <span class="score-hit">l/2 = 1</span>；过外心 O₁、O₂ 作各自平面垂线交于球心 O，O-O₁-M-O₂ 构成绿色矩形。',
+        '<span class="step-badge">第3步</span>套两面垂直公式：<span class="score-hit">R² = r₁² + r₂² − (l/2)² = 4/3 + 4/3 − 1 = 5/3</span>，表面积 S = 4π×(5/3) = 20π/3。'
+      ],
+      pitfall: '<strong>公式里最后是减号 − (l/2)²！</strong>千万别背成加号；且前提是两面严格成 90°，如果二面角不是 90° 就必须画剖面用余弦定理算。'
+    },
+    m5: {
+      src: '2025·全国高三模拟汇编',
+      ans: '答案：h = 7 或 h = 1',
+      text: '已知圆台的上底面半径为 3，下底面半径为 4，其外接球的表面积为 100π，则该圆台的高 h 为 ______ 。',
+      badge: '双解大坑！点上方按钮切换看',
+      signal: '看到“圆台外接球，已知两底半径和球半径，求高” → 99% 有双解！球心既可能在两底面之间（相加），也可能在两底面同侧（相减）。',
+      formula: 'R = 5，d₁ = √(5²−3²) = 4，d₂ = √(5²−4²) = 3  ⇒  h = 4±3 = 7 或 1',
+      steps: [
+        '<span class="step-badge">第1步</span>由球表面积 4πR² = 100π，得球半径 <span class="score-hit">R = 5</span>。',
+        '<span class="step-badge">第2步</span>分别算球心 O 到上下底面的距离：d₁ = √(5² − 3²) = <span class="score-hit">4</span>，d₂ = √(5² − 4²) = <span class="score-hit">3</span>。',
+        '<span class="step-badge">第3步</span>分类讨论球心位置：球心在圆台内部时 <span class="score-hit">h = d₁ + d₂ = 7</span>；球心在圆台外部（同侧）时 <span class="score-hit">h = |d₁ − d₂| = 1</span>。'
+      ],
+      pitfall: '<strong>考场最惨丢分点：漏掉 h = 1！</strong>点画布上方橙色按钮切换“球心在圆台内 / 外”，亲眼看清这两个完全不同的圆台怎么刚好塞进同一个 R=5 的球里！'
+    },
+    m6: {
+      src: '2024·全国模拟预测（同源）',
+      ans: '答案：r = √6/2，R = 3√6/2',
+      text: '已知正四面体 P-ABC 的棱长为 6，求该正四面体的内切球半径 r、外接球半径 R，以及两球表面积之比。',
+      badge: '正四面体黄金律：R : r = 3 : 1',
+      signal: '看到“正四面体 + 内切球 + 外接球” → 两球同心于中心 O，内切球用等体积法 r = 3V / S表 秒算，且必满足 r = h/4、R = 3h/4！',
+      formula: 'h = 2√6  ⇒  r = h/4 = √6/2，R = 3h/4 = 3√6/2，S外 : S内 = 9 : 1',
+      steps: [
+        '<span class="step-badge">第1步</span>算底面与高：底面积 S底 = (√3/4)×6² = 9√3，底面外接圆 r底 = 2√3，高 <span class="score-hit">h = √(6² − (2√3)²) = 2√6</span>。',
+        '<span class="step-badge">第2步</span>等体积法求内切球半径 r：S表 = 4×9√3 = 36√3，体积 V = (1/3)×9√3×2√6 = 18√2，故 <span class="score-hit">r = 3V / S表 = √6/2</span>（恰为 h/4）。',
+        '<span class="step-badge">第3步</span>由对称性得外接球半径 <span class="score-hit">R = h − r = 3√6/2</span>（恰为 3h/4），表面积之比 R² : r² = <span class="score-hit">9 : 1</span>。'
+      ],
+      pitfall: '<strong>必背二级结论（仅限正四面体）：</strong>棱长为 a 时，高 h = (√6/3)a，内切球 r = h/4 = (√6/12)a，外接球 R = 3h/4 = (√6/4)a，R : r = 3 : 1，考场直接 5 秒秒杀！'
+    }
+  };
+
+  function makeProjector(center, scaleFactor, w, h) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const scale = Math.min(w, h) * scaleFactor * zoom;
+    const cx = w * 0.5, cyScr = h * 0.52;
+    return function(p) {
+      const dx = p[0] - center[0], dy = p[1] - center[1], dz = p[2] - center[2];
+      const rx = -sy * dx + cy * dy;
+      const ry = -sp * cy * dx - sp * sy * dy + cp * dz;
+      const depth = cp * cy * dx + cp * sy * dy + sp * dz;
+      const persp = 1 / (1 - depth * 0.035);
+      return { x: cx + rx * scale * persp, y: cyScr - ry * scale * persp, z: depth, s: scale * persp };
+    };
+  }
+
+  function drawLine(proj, p1, p2, color, lw, dash) {
+    const a = proj(p1), b = proj(p2);
+    ctx.save(); ctx.beginPath();
+    if (dash) ctx.setLineDash(dash);
+    ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round';
+    ctx.stroke(); ctx.restore();
+  }
+
+  function drawPoly(proj, pts, fill, stroke, lw) {
+    const sp = pts.map(proj);
+    ctx.save(); ctx.beginPath();
+    sp.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.6; ctx.stroke(); }
+    ctx.restore();
+  }
+
+  function drawPoint(proj, p, color, rad, label, off) {
+    const s = proj(p);
+    ctx.save(); ctx.beginPath();
+    ctx.arc(s.x, s.y, rad, 0, Math.PI * 2);
+    ctx.fillStyle = color; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+    if (label) {
+      ctx.font = '700 11.5px -apple-system, sans-serif';
+      ctx.fillStyle = color;
+      ctx.fillText(label, s.x + (off ? off[0] : 7), s.y + (off ? off[1] : -5));
+    }
+    ctx.restore();
+  }
+
+  function drawCircle(proj, center, rad, axis, color, dash, lw) {
+    ctx.save(); ctx.beginPath();
+    if (dash) ctx.setLineDash(dash);
+    for (let i = 0; i <= 60; i++) {
+      const th = (i / 60) * Math.PI * 2;
+      let pt;
+      if (axis === 'z') pt = [center[0] + rad * Math.cos(th), center[1] + rad * Math.sin(th), center[2]];
+      else if (axis === 'y') pt = [center[0] + rad * Math.cos(th), center[1], center[2] + rad * Math.sin(th)];
+      else pt = [center[0], center[1] + rad * Math.cos(th), center[2] + rad * Math.sin(th)];
+      const sp = proj(pt);
+      if (i === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y);
+    }
+    ctx.strokeStyle = color; ctx.lineWidth = lw || 1.5; ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawSphere(proj, center, rad, colorRgb, strokeRgb) {
+    const c = proj(center);
+    const rPx = rad * c.s;
+    ctx.save();
+    const grad = ctx.createRadialGradient(c.x - rPx*0.28, c.y - rPx*0.28, rPx*0.08, c.x, c.y, rPx);
+    grad.addColorStop(0, 'rgba(' + colorRgb + ', 0.22)');
+    grad.addColorStop(0.8, 'rgba(' + colorRgb + ', 0.06)');
+    grad.addColorStop(1, 'rgba(' + colorRgb + ', 0.16)');
+    ctx.beginPath(); ctx.arc(c.x, c.y, rPx, 0, Math.PI * 2);
+    ctx.fillStyle = grad; ctx.fill();
+    ctx.strokeStyle = 'rgba(' + strokeRgb + ', 0.65)'; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.restore();
+    drawCircle(proj, center, rad, 'z', 'rgba(' + strokeRgb + ', 0.28)', [4, 4], 1.0);
+  }
+
+  function drawSorted(proj, faces) {
+    faces.map(f => ({ f, z: f.pts.reduce((a, p) => a + proj(p).z, 0) / f.pts.length }))
+         .sort((a, b) => a.z - b.z)
+         .forEach(item => drawPoly(proj, item.f.pts, item.f.fill, item.f.stroke, item.f.lw || 1.7));
+  }
+
+  function updateUI() {
+    const d = DB[curId];
+    document.getElementById('qSrc').textContent = d.src;
+    document.getElementById('qAns').textContent = d.ans;
+    document.getElementById('qText').textContent = d.text;
+    document.getElementById('statusBadge').textContent = d.badge;
+    document.getElementById('signalBox').textContent = d.signal;
+    document.getElementById('formulaBox').textContent = d.formula;
+    document.getElementById('stepsBox').innerHTML = d.steps.map(s => '<div class="step-item">' + s + '</div>').join('');
+    document.getElementById('pitfallBox').innerHTML = d.pitfall;
+    document.getElementById('frustumBar').classList.toggle('show', curId === 'm5');
+  }
+
+  function render() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    const w = rect.width, h = rect.height;
+
+    if (curId === 'm1') {
+      // Cuboid 1 x sqrt(15) x sqrt(10)
+      const lx = 1.0, ly = Math.sqrt(15), lz = Math.sqrt(10);
+      const O = [lx/2, ly/2, lz/2];
+      const R = Math.sqrt(26) / 2;
+      const proj = makeProjector(O, 0.125, w, h);
+      const P = [0,0,0], A = [lx,ly,0], B = [0,ly,lz], C = [lx,0,lz];
+      const v001=[0,0,lz], v100=[lx,0,0], v010=[0,ly,0], v111=[lx,ly,lz];
+      if (showAux) {
+        [[P,v100],[P,v010],[P,v001],[v100,A],[v010,A],[v010,B],[v001,B],[v100,C],[v001,C],[A,v111],[B,v111],[C,v111]]
+          .forEach(e => drawLine(proj, e[0], e[1], '#059669', 1.3, [5,4]));
+        drawLine(proj, P, v111, '#ea580c', 2.4, null);
+      }
+      drawSorted(proj, [
+        { pts: [P,A,B], fill: 'rgba(37,99,235,0.16)', stroke: '#2563eb' },
+        { pts: [P,B,C], fill: 'rgba(59,130,246,0.14)', stroke: '#2563eb' },
+        { pts: [P,C,A], fill: 'rgba(96,165,250,0.16)', stroke: '#1d4ed8' },
+        { pts: [A,B,C], fill: 'rgba(37,99,235,0.18)', stroke: '#1d4ed8' }
+      ]);
+      if (showSphere) {
+        drawSphere(proj, O, R, '124,58,237', '124,58,237');
+        drawPoint(proj, O, '#7c3aed', 5, 'O', [7, -6]);
+      }
+      drawPoint(proj, P, '#2563eb', 4, 'P', [-14, 10]);
+      drawPoint(proj, A, '#2563eb', 4, 'A', [7, 8]);
+      drawPoint(proj, B, '#2563eb', 4, 'B', [7, -4]);
+      drawPoint(proj, C, '#2563eb', 4, 'C', [-16, -2]);
+    }
+
+    else if (curId === 'm2') {
+      // Right prism: AB=AC=2, angle BAC=120 => A=(0,0,0), B=(2,0,0), C=(-1, sqrt(3), 0)? Wait:
+      // Let O1 = (0,0,0), r = 2! A = (0, 2, 0)? Let's put A at (-2, 0, 0)?
+      // Check: if O1=(0,0,0), r=2:
+      // A=(2,0,0), B=(1, sqrt(3), 0), C=(1, -sqrt(3), 0) -> AB = sqrt(1+3)=2, AC = 2, BC = 2*sqrt(3), angle BAC = 120!
+      // And O1=(0,0,0) is OUTSIDE triangle ABC (since all x >= 1)!
+      const s3 = Math.sqrt(3);
+      const A=[2,0,0], B=[1,s3,0], C=[1,-s3,0];
+      const A1=[2,0,2], B1=[1,s3,2], C1=[1,-s3,2];
+      const O1=[0,0,0], O=[0,0,1], R=Math.sqrt(5);
+      const proj = makeProjector([0.6, 0, 1.0], 0.145, w, h);
+      if (showAux) {
+        drawCircle(proj, O1, 2, 'z', '#059669', [5,4], 1.6);
+        drawLine(proj, O1, [0,0,2], '#059669', 1.5, [4,4]);
+        drawPoly(proj, [O, O1, A], 'rgba(234,88,12,0.22)', '#ea580c', 2.3);
+      }
+      drawSorted(proj, [
+        { pts: [A,B,C], fill: 'rgba(37,99,235,0.20)', stroke: '#2563eb' },
+        { pts: [A1,B1,C1], fill: 'rgba(37,99,235,0.16)', stroke: '#2563eb' },
+        { pts: [A,B,B1,A1], fill: 'rgba(59,130,246,0.12)', stroke: '#2563eb' },
+        { pts: [A,C,C1,A1], fill: 'rgba(59,130,246,0.12)', stroke: '#2563eb' },
+        { pts: [B,C,C1,B1], fill: 'rgba(96,165,250,0.13)', stroke: '#1d4ed8' }
+      ]);
+      if (showSphere) {
+        drawSphere(proj, O, R, '124,58,237', '124,58,237');
+        drawPoint(proj, O, '#7c3aed', 5, 'O', [-18, -4]);
+      }
+      drawPoint(proj, O1, '#059669', 4, 'O₁(在△外)', [-30, 12]);
+      drawPoint(proj, A, '#2563eb', 3.5, 'A', [-14, 12]);
+      drawPoint(proj, B, '#2563eb', 3.5, 'B', [8, 6]);
+      drawPoint(proj, C, '#2563eb', 3.5, 'C', [-16, 4]);
+      drawPoint(proj, A1, '#2563eb', 3.5, 'A₁', [-16, -6]);
+    }
+
+    else if (curId === 'm3') {
+      // Base PAB in z=0: A=(0,0,0), B=(6,0,0), BP=2*sqrt(2), angle ABP=45 => P=(4, 2, 0)
+      // Check: AP^2 = 16+4=20 (AP=2sqrt(5)), BP^2 = 4+4=8 (BP=2sqrt(2)), angle ABP = 45! Exact!
+      // Circumcenter of A(0,0), B(6,0), P(4,2): x=3, (3-4)^2+(y-2)^2 = 9+y^2 => 1+y^2-4y+4=9+y^2 => y=-1!
+      // O1 = (3, -1, 0), r = sqrt(10)! C = (0, 0, 10), O = (3, -1, 5), R = sqrt(35)!
+      const A=[0,0,0], B=[6,0,0], P=[4,2,0], C=[0,0,10];
+      const O1=[3,-1,0], O=[3,-1,5], R=Math.sqrt(35);
+      const proj = makeProjector([2.8, 0, 4.5], 0.058, w, h);
+      if (showAux) {
+        drawCircle(proj, O1, Math.sqrt(10), 'z', '#059669', [5,4], 1.6);
+        drawLine(proj, O1, [3,-1,10], '#059669', 1.4, [4,4]);
+        drawPoly(proj, [O, O1, A], 'rgba(234,88,12,0.22)', '#ea580c', 2.3);
+      }
+      drawSorted(proj, [
+        { pts: [A,B,P], fill: 'rgba(37,99,235,0.22)', stroke: '#2563eb' },
+        { pts: [A,B,C], fill: 'rgba(59,130,246,0.12)', stroke: '#2563eb' },
+        { pts: [A,P,C], fill: 'rgba(59,130,246,0.12)', stroke: '#2563eb' },
+        { pts: [B,P,C], fill: 'rgba(96,165,250,0.16)', stroke: '#1d4ed8' }
+      ]);
+      if (showSphere) {
+        drawSphere(proj, O, R, '124,58,237', '124,58,237');
+        drawPoint(proj, O, '#7c3aed', 5, 'O', [7, -5]);
+      }
+      drawPoint(proj, O1, '#059669', 4, 'O₁', [7, 10]);
+      drawPoint(proj, A, '#1e293b', 4, 'A', [-15, 10]);
+      drawPoint(proj, B, '#2563eb', 4, 'B', [-15, 12]);
+      drawPoint(proj, P, '#2563eb', 4, 'P', [8, 4]);
+      drawPoint(proj, C, '#2563eb', 4, 'C(高=10)', [8, -4]);
+    }
+
+    else if (curId === 'm4') {
+      // Two perpendicular equilateral triangles side 2: A=(1,0,0), B=(-1,0,0), C=(0,sqrt(3),0), P=(0,0,sqrt(3))
+      const s3 = Math.sqrt(3);
+      const A=[1,0,0], B=[-1,0,0], C=[0,s3,0], P=[0,0,s3];
+      const M=[0,0,0], O1=[0,s3/3,0], O2=[0,0,s3/3], O=[0,s3/3,s3/3];
+      const R = Math.sqrt(5/3);
+      const proj = makeProjector([0, 0.5, 0.5], 0.24, w, h);
+      if (showAux) {
+        drawCircle(proj, O1, 2/s3, 'z', '#059669', [4,4], 1.4);
+        drawCircle(proj, O2, 2/s3, 'y', '#059669', [4,4], 1.4);
+        drawPoly(proj, [M, O1, O, O2], 'rgba(5,150,105,0.18)', '#059669', 1.8);
+        drawLine(proj, O, A, '#ea580c', 2.4, null);
+        drawLine(proj, M, A, '#ea580c', 1.8, [3,3]);
+      }
+      drawSorted(proj, [
+        { pts: [A,B,C], fill: 'rgba(37,99,235,0.20)', stroke: '#2563eb' },
+        { pts: [A,B,P], fill: 'rgba(59,130,246,0.18)', stroke: '#2563eb' },
+        { pts: [A,C,P], fill: 'rgba(96,165,250,0.12)', stroke: '#1d4ed8' },
+        { pts: [B,C,P], fill: 'rgba(96,165,250,0.12)', stroke: '#1d4ed8' }
+      ]);
+      if (showSphere) {
+        drawSphere(proj, O, R, '124,58,237', '124,58,237');
+        drawPoint(proj, O, '#7c3aed', 5, 'O', [7, -5]);
+      }
+      drawPoint(proj, O1, '#059669', 3.5, 'O₁', [6, 10]);
+      drawPoint(proj, O2, '#059669', 3.5, 'O₂', [-20, -2]);
+      drawPoint(proj, A, '#2563eb', 4, 'A', [-14, 12]);
+      drawPoint(proj, B, '#2563eb', 4, 'B', [7, 2]);
+      drawPoint(proj, C, '#2563eb', 4, 'C', [8, 6]);
+      drawPoint(proj, P, '#2563eb', 4, 'P', [7, -6]);
+    }
+
+    else if (curId === 'm5') {
+      // Frustum R=5, r1=3 (d1=4), r2=4 (d2=3)
+      const O = [0, 0, 0], R = 5;
+      const zTop = 4;
+      const zBot = frustumMode === 'in' ? -3 : 3;
+      const proj = makeProjector([0, 0, 0], 0.072, w, h);
+
+      // Draw frustum side surface via 16 ribs
+      const segs = 24;
+      for (let i = 0; i < segs; i++) {
+        const th1 = (i / segs) * Math.PI * 2;
+        const th2 = ((i + 1) / segs) * Math.PI * 2;
+        const p1 = [3*Math.cos(th1), 3*Math.sin(th1), zTop];
+        const p2 = [3*Math.cos(th2), 3*Math.sin(th2), zTop];
+        const q2 = [4*Math.cos(th2), 4*Math.sin(th2), zBot];
+        const q1 = [4*Math.cos(th1), 4*Math.sin(th1), zBot];
+        drawPoly(proj, [p1, p2, q2, q1], 'rgba(37,99,235,0.12)', 'rgba(37,99,235,0.22)', 0.8);
+      }
+      drawCircle(proj, [0,0,zTop], 3, 'z', '#2563eb', null, 2.0);
+      drawCircle(proj, [0,0,zBot], 4, 'z', '#2563eb', null, 2.0);
+
+      if (showAux) {
+        drawLine(proj, [0,0,zTop], [0,0,Math.min(0, zBot)], '#059669', 1.8, [4,3]);
+        drawPoly(proj, [O, [0,0,zTop], [3,0,zTop]], 'rgba(234,88,12,0.20)', '#ea580c', 2.0);
+        drawPoly(proj, [O, [0,0,zBot], [4,0,zBot]], 'rgba(5,150,105,0.18)', '#059669', 2.0);
+      }
+      if (showSphere) {
+        drawSphere(proj, O, R, '124,58,237', '124,58,237');
+        drawPoint(proj, O, '#7c3aed', 5, 'O(球心)', [8, 4]);
+      }
+      drawPoint(proj, [0,0,zTop], '#2563eb', 3.5, 'O₁(r=3)', [-45, -4]);
+      drawPoint(proj, [0,0,zBot], '#2563eb', 3.5, 'O₂(r=4)', [-45, 10]);
+      document.getElementById('statusBadge').textContent = frustumMode === 'in'
+        ? '球心在圆台内：h = 4 + 3 = 7'
+        : '球心在圆台外：h = 4 − 3 = 1';
+    }
+
+    else if (curId === 'm6') {
+      // Regular tetrahedron side a = 6
+      const rB = 2 * Math.sqrt(3);
+      const H = 2 * Math.sqrt(6);
+      const rIn = H / 4, ROut = 3 * H / 4;
+      const A = [rB, 0, 0];
+      const B = [-rB/2, rB*Math.sqrt(3)/2, 0];
+      const C = [-rB/2, -rB*Math.sqrt(3)/2, 0];
+      const P = [0, 0, H];
+      const O1 = [0, 0, 0], O = [0, 0, rIn];
+      const proj = makeProjector([0, 0, H * 0.38], 0.088, w, h);
+
+      if (showSphere) {
+        // Inner inscribed sphere (orange/green tint)
+        drawSphere(proj, O, rIn, '234,88,12', '234,88,12');
+      }
+      if (showAux) {
+        drawLine(proj, P, O1, '#059669', 2.0, [4,3]);
+        drawLine(proj, O, O1, '#ea580c', 2.6, null);
+        drawLine(proj, O, P, '#7c3aed', 2.4, null);
+      }
+      drawSorted(proj, [
+        { pts: [A,B,C], fill: 'rgba(37,99,235,0.16)', stroke: '#2563eb' },
+        { pts: [P,A,B], fill: 'rgba(59,130,246,0.11)', stroke: '#2563eb' },
+        { pts: [P,B,C], fill: 'rgba(59,130,246,0.10)', stroke: '#2563eb' },
+        { pts: [P,C,A], fill: 'rgba(96,165,250,0.12)', stroke: '#1d4ed8' }
+      ]);
+      if (showSphere) {
+        // Outer circumscribed sphere
+        drawSphere(proj, O, ROut, '124,58,237', '124,58,237');
+        drawPoint(proj, O, '#7c3aed', 5, 'O(双球同心)', [8, 2]);
+      }
+      drawPoint(proj, P, '#2563eb', 4, 'P', [7, -5]);
+      drawPoint(proj, A, '#2563eb', 3.5, 'A', [-14, 12]);
+      drawPoint(proj, B, '#2563eb', 3.5, 'B', [7, 6]);
+      drawPoint(proj, C, '#2563eb', 3.5, 'C', [-16, 4]);
+      drawPoint(proj, O1, '#ea580c', 3.5, 'O₁', [-20, 8]);
+    }
+  }
+
+  document.getElementById('modelTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    curId = btn.dataset.id;
+    updateUI();
+    render();
+  });
+
+  document.getElementById('frustumBar').addEventListener('click', e => {
+    const btn = e.target.closest('.mode-btn');
+    if (!btn) return;
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    frustumMode = btn.dataset.fmode;
+    render();
+  });
+
+  document.getElementById('viewBtns').addEventListener('click', e => {
+    const btn = e.target.closest('.pill-btn');
+    if (!btn) return;
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const v = btn.dataset.view;
+    if (v === 'free') { yaw = 0.62; pitch = 0.36; }
+    else if (v === 'top') { yaw = 0.0; pitch = Math.PI / 2 - 0.002; }
+    else if (v === 'front') { yaw = -Math.PI / 2; pitch = 0.0; }
+    else if (v === 'side') { yaw = 0.0; pitch = 0.0; }
+    render();
+  });
+
+  document.getElementById('chkAux').addEventListener('change', e => { showAux = e.target.checked; render(); });
+  document.getElementById('chkSphere').addEventListener('change', e => { showSphere = e.target.checked; render(); });
+  document.getElementById('zoomIn').addEventListener('click', () => { zoom = Math.min(1.8, zoom + 0.15); render(); });
+  document.getElementById('zoomOut').addEventListener('click', () => { zoom = Math.max(0.6, zoom - 0.15); render(); });
+
+  let dragging = false, lx = 0, ly = 0;
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    dragging = true; lx = e.clientX; ly = e.clientY;
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    yaw -= (e.clientX - lx) * 0.011;
+    pitch = Math.max(-Math.PI/2 + 0.02, Math.min(Math.PI/2 - 0.02, pitch + (e.clientY - ly) * 0.011));
+    lx = e.clientX; ly = e.clientY;
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    render();
+  });
+  canvas.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('pointercancel', () => { dragging = false; });
+  window.addEventListener('resize', render);
+
+  updateUI();
+  render();
+})();
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>直线、平面平行的判定与性质 · 3D 辅助线图解</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --accent: #ea580c;
+    --accent-soft: #fff7ed;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --purple: #7c3aed;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.65; overflow-x: hidden;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 12px 12px 36px; }
+  .hero {
+    background: linear-gradient(135deg, #047857 0%, #10b981 100%);
+    color: #fff; border-radius: var(--radius); padding: 15px 16px; margin-bottom: 12px;
+    box-shadow: 0 6px 18px rgba(5, 150, 105, 0.18);
+  }
+  .hero-tag {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    background: rgba(255,255,255,0.22); padding: 2px 8px; border-radius: 999px; margin-bottom: 5px;
+  }
+  .hero h1 { font-size: 18px; font-weight: 700; margin-bottom: 3px; }
+  .hero p { font-size: 12.5px; opacity: 0.94; }
+
+  .card {
+    background: var(--card); border-radius: var(--radius); padding: 14px;
+    margin-bottom: 12px; border: 1px solid var(--line);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+
+  .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+  .tab-btn {
+    border: 1.5px solid var(--line); background: #f8fafc; color: var(--ink);
+    border-radius: 10px; padding: 8px 10px; font-size: 12.5px; font-weight: 700;
+    text-align: left; cursor: pointer;
+  }
+  .tab-btn span { display: block; font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+  .tab-btn.active { border-color: var(--green); background: var(--green-soft); color: #047857; }
+  .tab-btn.active span { color: #065f46; }
+
+  .stage-wrap {
+    position: relative; width: 100%; aspect-ratio: 4 / 3;
+    min-height: 280px; max-height: 380px;
+    background: radial-gradient(circle at 50% 45%, #ffffff 0%, #ecfdf5 100%);
+    border-radius: 12px; border: 1px solid #a7f3d0;
+    overflow: hidden; margin-bottom: 10px;
+  }
+  canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .stage-tip {
+    position: absolute; left: 10px; top: 8px; font-size: 11px; color: #475569;
+    background: rgba(255,255,255,0.9); padding: 3px 8px; border-radius: 999px;
+    border: 1px solid rgba(148,163,184,0.3); pointer-events: none;
+  }
+  .status-badge {
+    position: absolute; right: 10px; top: 8px; font-size: 11px; font-weight: 700;
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    border: 1px solid #fed7aa; pointer-events: none;
+  }
+  .zoom-box { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
+  .zoom-btn {
+    width: 30px; height: 30px; border-radius: 8px;
+    border: 1px solid #cbd5e1; background: rgba(255,255,255,0.92);
+    font-size: 16px; font-weight: 700; cursor: pointer;
+  }
+
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .pill-btn {
+    flex: 1 1 auto; min-width: 70px; padding: 6px 8px;
+    font-size: 12px; font-weight: 600; border-radius: 8px;
+    border: 1px solid var(--line); background: #f8fafc;
+    color: #334155; cursor: pointer; text-align: center;
+  }
+  .pill-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .slider-box {
+    display: none;
+    background: #fff7ed; border: 1px solid #fed7aa;
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
+  }
+  .slider-box.show { display: block; }
+  .slider-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; font-weight: 700; color: #c2410c; margin-bottom: 6px;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--accent); height: 6px; cursor: pointer; }
+
+  .toggle-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
+  .toggle-chip {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line);
+    background: #fff; font-size: 12px; font-weight: 600; color: #334155; cursor: pointer;
+  }
+  .toggle-chip input { accent-color: var(--green); width: 15px; height: 15px; }
+
+  .template-box {
+    background: #f8fafc; border-left: 3px solid var(--green);
+    border-radius: 0 8px 8px 0; padding: 10px 12px; font-size: 13.5px;
+  }
+  .score-hit {
+    color: var(--red); font-weight: 700;
+    background: var(--red-soft); padding: 1px 5px; border-radius: 4px;
+  }
+  .step-item { padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; }
+  .step-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .step-badge {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    color: #fff; background: var(--green);
+    border-radius: 5px; padding: 1px 6px; margin-right: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-tag">高考大题第一问 · 平行证明 3D 辅助线图解</div>
+    <h1>直线、平面平行的判定与性质</h1>
+    <p>直观拆解大题最常用的 3 种构造辅助线神招 + 性质定理动态切面演示</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot"></span>切换 4 大核心平行模型</div>
+    <div class="tabs" id="modeTabs">
+      <button class="tab-btn active" data-mode="mid">1. 中位线法（线面∥）<span>连底面对角线找中心 O</span></button>
+      <button class="tab-btn" data-mode="para">2. 平行四边形法（线面∥）<span>取侧棱中点围成四边形</span></button>
+      <button class="tab-btn" data-mode="pp">3. 面面平行判定<span>两组相交直线分别平行</span></button>
+      <button class="tab-btn" data-mode="prop">4. 线面平行性质<span>拖动切面：交线必平行</span></button>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="scene"></canvas>
+      <div class="stage-tip">单指拖拽 360° 旋转</div>
+      <div class="status-badge" id="statusBadge">中位线 OM ∥ PB</div>
+      <div class="zoom-box">
+        <button class="zoom-btn" id="zoomOut">−</button>
+        <button class="zoom-btn" id="zoomIn">+</button>
+      </div>
+    </div>
+
+    <div class="ctrl-row" id="viewBtns">
+      <button class="pill-btn active" data-view="free">自由 3D</button>
+      <button class="pill-btn" data-view="top">俯视 xOy</button>
+      <button class="pill-btn" data-view="front">正视 xOz</button>
+      <button class="pill-btn" data-view="side">侧视 yOz</button>
+    </div>
+
+    <div class="slider-box" id="sliderBox">
+      <div class="slider-head">
+        <span>上下摆动切面 β（过 AB 切侧面 PCD）</span>
+        <span id="tVal">高度比例 50%</span>
+      </div>
+      <input type="range" id="tSlider" min="0.22" max="0.80" step="0.01" value="0.50">
+    </div>
+
+    <div class="toggle-row">
+      <label class="toggle-chip"><input type="checkbox" id="chkAux" checked> 显示绿色辅助线 / 切面</label>
+      <label class="toggle-chip"><input type="checkbox" id="chkTarget" checked> 显示蓝色目标平面</label>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:#ea580c"></span>大题第一问标准踩分模板（红字缺一扣分）</div>
+    <div id="stepsBox"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+
+  let mode = 'mid';
+  let yaw = 0.62, pitch = 0.34, zoom = 1.0;
+  let cutT = 0.50;
+  let showAux = true, showTarget = true;
+
+  const DB = {
+    mid: {
+      badge: '中位线 OM ∥ 目标线 PB',
+      steps: [
+        '<span class="step-badge">辅助线</span>连接底面对角线 BD 交 AC 于中心 O，连接绿色中位线 OM（M 为 PD 中点）。',
+        '<span class="step-badge">证线线∥</span>在 △PBD 中，O、M 分别为 BD、PD 中点，由中位线定理得 <span class="score-hit">OM ∥ PB</span>。',
+        '<span class="step-badge">写全3条件</span>因为 <span class="score-hit">PB ⊄ 平面 MAC</span>，<span class="score-hit">OM ⊂ 平面 MAC</span>，且 <span class="score-hit">PB ∥ OM</span>，所以 PB ∥ 平面 MAC！'
+      ]
+    },
+    para: {
+      badge: '平行四边形 AFEG ⇒ EF ∥ AG',
+      steps: [
+        '<span class="step-badge">辅助线</span>F 为 AD 中点，E 为 PC 中点，欲证 EF ∥ 面 PAB：取 PB 中点 G，连 EG、AG。',
+        '<span class="step-badge">围平行四边形</span>在 △PBC 中 EG ∥ BC 且 EG = ½BC；又底面矩形中 AF ∥ BC 且 AF = ½BC，故 <span class="score-hit">EG ∥ AF 且 EG = AF</span>，四边形 AFEG 为平行四边形，得 <span class="score-hit">EF ∥ AG</span>。',
+        '<span class="step-badge">写全3条件</span>因为 <span class="score-hit">EF ⊄ 平面 PAB</span>，<span class="score-hit">AG ⊂ 平面 PAB</span>，且 EF ∥ AG，所以 EF ∥ 平面 PAB！'
+      ]
+    },
+    pp: {
+      badge: '面面平行：必须写明“两条相交直线”',
+      steps: [
+        '<span class="step-badge">第一组∥</span>正方体中 B₁D₁ ∥ BD，且 B₁D₁ ⊄ 面 C₁BD、BD ⊂ 面 C₁BD ⇒ <span class="score-hit">B₁D₁ ∥ 平面 C₁BD</span>。',
+        '<span class="step-badge">第二组∥</span>同理 AD₁ ∥ BC₁ ⇒ <span class="score-hit">AD₁ ∥ 平面 C₁BD</span>。',
+        '<span class="step-badge">致命踩分点</span>因为 <span class="score-hit">B₁D₁ ⊂ 面 AB₁D₁，AD₁ ⊂ 面 AB₁D₁</span>，且 <span class="score-hit">B₁D₁ ∩ AD₁ = D₁（相交！）</span>，所以面 AB₁D₁ ∥ 面 C₁BD！'
+      ]
+    },
+    prop: {
+      badge: '性质定理：红交线 EF 永远 ∥ AB',
+      steps: [
+        '<span class="step-badge">已知条件</span>底面 AB ∥ CD ⇒ 已知 <span class="score-hit">AB ∥ 平面 PCD</span>。',
+        '<span class="step-badge">作切面β</span>过直线 AB 任意作一个橙色平面 β，与平面 PCD 交出红色交线 <span class="score-hit">EF</span>。',
+        '<span class="step-badge">写全3条件</span>因为 <span class="score-hit">AB ∥ 面 PCD</span>，<span class="score-hit">AB ⊂ 面 β</span>，且 <span class="score-hit">面 β ∩ 面 PCD = EF</span>，所以无论怎么拖滑块，必有 <span class="score-hit">AB ∥ EF</span>！'
+      ]
+    }
+  };
+
+  function makeProjector(center, scaleFac, w, h) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const scale = Math.min(w, h) * scaleFac * zoom;
+    const cx = w * 0.5, cyScr = h * 0.53;
+    return function(p) {
+      const dx = p[0]-center[0], dy = p[1]-center[1], dz = p[2]-center[2];
+      const rx = -sy*dx + cy*dy;
+      const ry = -sp*cy*dx - sp*sy*dy + cp*dz;
+      const depth = cp*cy*dx + cp*sy*dy + sp*dz;
+      const persp = 1 / (1 - depth * 0.055);
+      return { x: cx + rx*scale*persp, y: cyScr - ry*scale*persp, z: depth };
+    };
+  }
+
+  function drawLine(proj, p1, p2, color, lw, dash) {
+    const a = proj(p1), b = proj(p2);
+    ctx.save(); ctx.beginPath();
+    if (dash) ctx.setLineDash(dash);
+    ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round';
+    ctx.stroke(); ctx.restore();
+  }
+  function drawPoly(proj, pts, fill, stroke, lw) {
+    const sp = pts.map(proj);
+    ctx.save(); ctx.beginPath();
+    sp.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); }
+    ctx.restore();
+  }
+  function drawPoint(proj, p, color, rad, label, off) {
+    const s = proj(p);
+    ctx.save(); ctx.beginPath(); ctx.arc(s.x, s.y, rad, 0, Math.PI*2);
+    ctx.fillStyle = color; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.stroke();
+    if (label) {
+      ctx.font = '700 11.5px -apple-system, sans-serif'; ctx.fillStyle = color;
+      ctx.fillText(label, s.x + (off ? off[0] : 6), s.y + (off ? off[1] : -5));
+    }
+    ctx.restore();
+  }
+
+  function updateUI() {
+    const d = DB[mode];
+    document.getElementById('statusBadge').textContent = d.badge;
+    document.getElementById('stepsBox').innerHTML = d.steps.map(s => '<div class="step-item">' + s + '</div>').join('');
+    document.getElementById('sliderBox').classList.toggle('show', mode === 'prop');
+  }
+
+  function render() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    if (canvas.width !== Math.round(rect.width*dpr) || canvas.height !== Math.round(rect.height*dpr)) {
+      canvas.width = Math.round(rect.width*dpr); canvas.height = Math.round(rect.height*dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    const w = rect.width, h = rect.height;
+
+    if (mode === 'mid') {
+      const A=[1.6,-1.6,0], B=[1.6,1.6,0], C=[-1.6,1.6,0], D=[-1.6,-1.6,0], P=[0,0,3.0];
+      const O=[0,0,0], M=[-0.8,-0.8,1.5];
+      const proj = makeProjector([0,0,1.1], 0.145, w, h);
+      [[A,B],[B,C],[C,D],[D,A],[P,A],[P,C],[P,D]].forEach(e => drawLine(proj, e[0], e[1], '#cbd5e1', 1.4, [4,3]));
+      if (showTarget) drawPoly(proj, [M,A,C], 'rgba(37,99,235,0.22)', '#2563eb', 1.8);
+      if (showAux) {
+        drawLine(proj, B, D, '#94a3b8', 1.3, [4,3]);
+        drawLine(proj, A, C, '#2563eb', 1.5, null);
+        drawLine(proj, O, M, '#059669', 3.4, null);
+      }
+      drawLine(proj, P, B, '#ea580c', 3.4, null);
+      drawPoint(proj, P, '#1e293b', 4, 'P', [6,-6]);
+      drawPoint(proj, A, '#64748b', 3.5, 'A', [-14,12]);
+      drawPoint(proj, B, '#ea580c', 4, 'B', [7,10]);
+      drawPoint(proj, C, '#64748b', 3.5, 'C', [7,4]);
+      drawPoint(proj, D, '#64748b', 3.5, 'D', [-16,4]);
+      if (showAux) {
+        drawPoint(proj, O, '#059669', 4, 'O(中心)', [-18,14]);
+        drawPoint(proj, M, '#059669', 4.5, 'M(中点)', [-46,-2]);
+      }
+    }
+    else if (mode === 'para') {
+      const A=[1.6,-1.6,0], B=[1.6,1.6,0], C=[-1.6,1.6,0], D=[-1.6,-1.6,0], P=[1.6,-1.6,2.8];
+      const E=[0,0,1.4], F=[0,-1.6,0], G=[1.6,0,1.4];
+      const proj = makeProjector([0.3,0,1.0], 0.145, w, h);
+      [[A,B],[B,C],[C,D],[D,A],[P,A],[P,B],[P,C],[P,D]].forEach(e => drawLine(proj, e[0], e[1], '#cbd5e1', 1.4, [4,3]));
+      if (showTarget) drawPoly(proj, [P,A,B], 'rgba(37,99,235,0.20)', '#2563eb', 1.8);
+      if (showAux) {
+        drawPoly(proj, [A,F,E,G], 'rgba(5,150,105,0.20)', '#059669', 2.2);
+        drawLine(proj, A, G, '#059669', 3.2, null);
+      }
+      drawLine(proj, E, F, '#ea580c', 3.4, null);
+      drawPoint(proj, P, '#2563eb', 4, 'P', [6,-6]);
+      drawPoint(proj, A, '#2563eb', 3.5, 'A', [-14,12]);
+      drawPoint(proj, B, '#2563eb', 3.5, 'B', [7,10]);
+      drawPoint(proj, C, '#64748b', 3, 'C', [7,4]);
+      drawPoint(proj, D, '#64748b', 3, 'D', [-16,4]);
+      drawPoint(proj, E, '#ea580c', 4.5, 'E', [7,-4]);
+      drawPoint(proj, F, '#ea580c', 4.5, 'F', [-14,12]);
+      if (showAux) drawPoint(proj, G, '#059669', 4.5, 'G(PB中点)', [7,-4]);
+    }
+    else if (mode === 'pp') {
+      const A=[2,0,0], B=[2,2,0], C=[0,2,0], D=[0,0,0];
+      const A1=[2,0,2], B1=[2,2,2], C1=[0,2,2], D1=[0,0,2];
+      const proj = makeProjector([1,1,1], 0.21, w, h);
+      [[A,B],[B,C],[C,D],[D,A],[A1,B1],[B1,C1],[C1,D1],[D1,A1],[A,A1],[B,B1],[C,C1],[D,D1]]
+        .forEach(e => drawLine(proj, e[0], e[1], '#cbd5e1', 1.3, [4,3]));
+      if (showTarget) {
+        drawPoly(proj, [A,B1,D1], 'rgba(37,99,235,0.20)', '#2563eb', 1.8);
+        drawPoly(proj, [C1,B,D], 'rgba(234,88,12,0.20)', '#ea580c', 1.8);
+      }
+      if (showAux) {
+        drawLine(proj, B1, D1, '#059669', 3.2, null);
+        drawLine(proj, B, D, '#059669', 3.2, null);
+        drawLine(proj, A, D1, '#7c3aed', 3.2, null);
+        drawLine(proj, B, C1, '#7c3aed', 3.2, null);
+        drawPoint(proj, D1, '#dc2626', 5, '交点D₁', [-46,-4]);
+      }
+      drawPoint(proj, A, '#2563eb', 3.5, 'A', [-14,12]);
+      drawPoint(proj, B, '#ea580c', 3.5, 'B', [7,10]);
+      drawPoint(proj, B1, '#2563eb', 3.5, 'B₁', [7,-4]);
+      drawPoint(proj, C1, '#ea580c', 3.5, 'C₁', [7,-6]);
+      drawPoint(proj, D, '#ea580c', 3.5, 'D', [-16,4]);
+    }
+    else if (mode === 'prop') {
+      const A=[1.6,-1.6,0], B=[1.6,1.6,0], C=[-1.6,1.6,0], D=[-1.6,-1.6,0], P=[0,0,3.0];
+      const E = [C[0] + cutT*(P[0]-C[0]), C[1] + cutT*(P[1]-C[1]), C[2] + cutT*(P[2]-C[2])];
+      const F = [D[0] + cutT*(P[0]-D[0]), D[1] + cutT*(P[1]-D[1]), D[2] + cutT*(P[2]-D[2])];
+      const proj = makeProjector([0,0,1.1], 0.145, w, h);
+      [[A,B],[B,C],[C,D],[D,A],[P,A],[P,B],[P,C],[P,D]].forEach(e => drawLine(proj, e[0], e[1], '#cbd5e1', 1.4, [4,3]));
+      if (showTarget) drawPoly(proj, [P,C,D], 'rgba(37,99,235,0.22)', '#2563eb', 1.8);
+      if (showAux) {
+        drawPoly(proj, [A,B,E,F], 'rgba(234,88,12,0.22)', '#ea580c', 1.8);
+        drawLine(proj, E, F, '#dc2626', 3.8, null);
+      }
+      drawLine(proj, A, B, '#059669', 3.6, null);
+      drawPoint(proj, P, '#2563eb', 4, 'P', [6,-6]);
+      drawPoint(proj, A, '#059669', 4, 'A', [-14,12]);
+      drawPoint(proj, B, '#059669', 4, 'B', [7,10]);
+      drawPoint(proj, C, '#2563eb', 3.5, 'C', [7,4]);
+      drawPoint(proj, D, '#2563eb', 3.5, 'D', [-16,4]);
+      if (showAux) {
+        drawPoint(proj, E, '#dc2626', 4.5, 'E', [7,-4]);
+        drawPoint(proj, F, '#dc2626', 4.5, 'F', [-18,-4]);
+      }
+    }
+  }
+
+  document.getElementById('modeTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    mode = btn.dataset.mode;
+    updateUI();
+    render();
+  });
+
+  document.getElementById('tSlider').addEventListener('input', e => {
+    cutT = parseFloat(e.target.value);
+    document.getElementById('tVal').textContent = '高度比例 ' + Math.round(cutT * 100) + '%';
+    render();
+  });
+
+  document.getElementById('viewBtns').addEventListener('click', e => {
+    const btn = e.target.closest('.pill-btn');
+    if (!btn) return;
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const v = btn.dataset.view;
+    if (v === 'free') { yaw = 0.62; pitch = 0.34; }
+    else if (v === 'top') { yaw = 0.0; pitch = Math.PI/2 - 0.002; }
+    else if (v === 'front') { yaw = -Math.PI/2; pitch = 0.0; }
+    else if (v === 'side') { yaw = 0.0; pitch = 0.0; }
+    render();
+  });
+
+  document.getElementById('chkAux').addEventListener('change', e => { showAux = e.target.checked; render(); });
+  document.getElementById('chkTarget').addEventListener('change', e => { showTarget = e.target.checked; render(); });
+  document.getElementById('zoomIn').addEventListener('click', () => { zoom = Math.min(1.8, zoom + 0.15); render(); });
+  document.getElementById('zoomOut').addEventListener('click', () => { zoom = Math.max(0.6, zoom - 0.15); render(); });
+
+  let dragging = false, lx = 0, ly = 0;
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId); dragging = true; lx = e.clientX; ly = e.clientY;
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    yaw -= (e.clientX - lx) * 0.011;
+    pitch = Math.max(-Math.PI/2 + 0.02, Math.min(Math.PI/2 - 0.02, pitch + (e.clientY - ly) * 0.011));
+    lx = e.clientX; ly = e.clientY;
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    render();
+  });
+  canvas.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('pointercancel', () => { dragging = false; });
+  window.addEventListener('resize', render);
+
+  updateUI();
+  render();
+})();
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

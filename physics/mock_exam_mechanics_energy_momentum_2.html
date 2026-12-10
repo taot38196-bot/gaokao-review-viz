@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>全国名校模拟卷专题精选（二）· 动量守恒与实验压轴</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --paper: #ffffff;
+    --ink: #1e293b;
+    --muted: #5b677a;
+    --accent: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --border: #dbe2ea;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --bad: #b91c1c;
+    --bad-bg: #fee2e2;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 12px 10px 96px;
+  }
+  /* 试卷抬头 */
+  .exam-header {
+    background: linear-gradient(135deg, #0f2952 0%, #1e3a8a 100%);
+    color: #fff;
+    border-radius: 14px;
+    padding: 18px 16px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 6px 18px rgba(15, 41, 82, 0.16);
+  }
+  .exam-kicker {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 0.6px;
+    background: rgba(255,255,255,0.16);
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .exam-title {
+    margin: 0 0 6px;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .exam-sub {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.88);
+  }
+  .meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+    color: #e2e8f0;
+    border-top: 1px dashed rgba(255,255,255,0.28);
+    padding-top: 10px;
+  }
+  .meta-pill {
+    background: rgba(255,255,255,0.12);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  /* 分卷标题 */
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 18px 2px 10px;
+    padding-left: 10px;
+    border-left: 4px solid var(--accent);
+  }
+  .sec-head h2 {
+    margin: 0;
+    font-size: 15.5px;
+    color: #0f172a;
+  }
+  .sec-head span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  /* 题目卡片 */
+  .q-card {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 13px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .q-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 8px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid #eef2f6;
+  }
+  .q-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 14px;
+    color: #0f172a;
+  }
+  .q-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+  }
+  .q-score {
+    font-size: 12px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .q-src {
+    font-size: 11.5px;
+    color: var(--muted);
+    text-decoration: none;
+    background: #f1f5f9;
+    padding: 2px 8px;
+    border-radius: 6px;
+    transition: background 0.15s;
+  }
+  .q-src:hover { background: #e2e8f0; color: var(--accent); }
+  .q-stem {
+    font-size: 14.5px;
+    margin: 0 0 10px;
+    color: var(--ink);
+  }
+  /* 图示容器 */
+  .fig-box {
+    background: #fafcff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 6px 4px;
+    margin: 8px 0 11px;
+    text-align: center;
+  }
+  .fig-box svg {
+    width: 100%;
+    max-width: 520px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .fig-cap {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  /* 选项按钮 */
+  .opts {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 6px;
+  }
+  .opt-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    width: 100%;
+    text-align: left;
+    background: #f8fafc;
+    border: 1.5px solid #dce3ec;
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-size: 14px;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    line-height: 1.55;
+  }
+  .opt-btn:active { transform: scale(0.99); }
+  .opt-key {
+    flex: 0 0 23px;
+    height: 23px;
+    border-radius: 50%;
+    background: #fff;
+    border: 1.5px solid #94a3b8;
+    color: #334155;
+    font-weight: 700;
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+  .opt-btn.selected {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .opt-btn.selected .opt-key {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .opt-btn.correct {
+    background: var(--ok-bg);
+    border-color: var(--ok);
+  }
+  .opt-btn.correct .opt-key {
+    background: var(--ok);
+    border-color: var(--ok);
+    color: #fff;
+  }
+  .opt-btn.wrong {
+    background: var(--bad-bg);
+    border-color: var(--bad);
+  }
+  .opt-btn.wrong .opt-key {
+    background: var(--bad);
+    border-color: var(--bad);
+    color: #fff;
+  }
+  .opt-btn.missed {
+    background: #fffbeb;
+    border-color: #d97706;
+    border-style: dashed;
+  }
+  .opt-btn.missed .opt-key {
+    background: #d97706;
+    border-color: #d97706;
+    color: #fff;
+  }
+  /* 填空/问答题小问 */
+  .sub-q {
+    margin: 7px 0;
+    font-size: 14.2px;
+  }
+  .blank-line {
+    display: inline-block;
+    min-width: 68px;
+    border-bottom: 1.5px solid #475569;
+    margin: 0 3px;
+    vertical-align: baseline;
+  }
+  .self-note {
+    width: 100%;
+    margin-top: 8px;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-family: inherit;
+    background: #f8fafc;
+    resize: vertical;
+    min-height: 46px;
+  }
+  .self-note:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: #fff;
+  }
+  /* 解析折叠区 */
+  .sol-toggle {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #1e293b;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sol-toggle:hover { background: #e2e8f0; }
+  .sol-box {
+    display: none;
+    margin-top: 10px;
+    padding: 11px 12px;
+    background: #f8fafc;
+    border-left: 3.5px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    font-size: 13.8px;
+    line-height: 1.7;
+  }
+  .sol-box.open { display: block; }
+  .ans-tag {
+    display: inline-block;
+    background: var(--ok-bg);
+    color: var(--ok);
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  .pitfall {
+    margin-top: 7px;
+    padding: 7px 9px;
+    background: var(--warn-bg);
+    color: #78350f;
+    border-radius: 7px;
+    font-size: 13px;
+  }
+  /* CSS 数学分式与根号 */
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 2px;
+    line-height: 1.15;
+    font-size: 0.92em;
+  }
+  .frac .num {
+    border-bottom: 1.2px solid currentColor;
+    padding: 0 3px 1px;
+  }
+  .frac .den {
+    padding: 1px 3px 0;
+  }
+  .sqrt {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+  }
+  .sqrt-bar {
+    border-top: 1.2px solid currentColor;
+    padding: 0 2px;
+    margin-left: -1px;
+  }
+  .math-line {
+    display: block;
+    margin: 4px 0;
+    padding: 5px 8px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 13.6px;
+  }
+  /* 试卷来源汇总卡片 */
+  .src-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px;
+    margin-top: 16px;
+  }
+  .src-card h3 {
+    margin: 0 0 8px;
+    font-size: 14.5px;
+    color: #0f172a;
+  }
+  .src-item {
+    display: block;
+    padding: 7px 9px;
+    margin-bottom: 6px;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 13px;
+    border: 1px solid #e2e8f0;
+  }
+  .src-item:last-child { margin-bottom: 0; }
+  .src-item small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+  /* 底部悬浮交卷栏 */
+  .sticky-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid #cbd5e1;
+    padding: 9px 12px;
+    z-index: 50;
+  }
+  .sticky-inner {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .score-readout {
+    font-size: 13px;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .score-readout b { color: var(--accent); font-size: 16px; }
+  .bar-btns { display: flex; gap: 7px; }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-ghost {
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- 试卷抬头 -->
+  <header class="exam-header">
+    <div class="exam-kicker">2026–2027 全国名校模拟卷专题仿真卷（二）</div>
+    <h1 class="exam-title">高中物理 · 动量守恒与实验压轴专练</h1>
+    <p class="exam-sub">补齐《验证动量守恒定律》双主流实验（斜槽平抛 + 气垫导轨光电门）与重庆一中 / 鄂陕晋名校好题</p>
+    <div class="meta-bar">
+      <span class="meta-pill">满分：100分</span>
+      <span class="meta-pill">建议用时：45分钟</span>
+      <span class="meta-pill">共8题（3单选 + 2多选 + 2实验 + 1压轴）</span>
+    </div>
+  </header>
+
+  <!-- 一、单项选择题 -->
+  <div class="sec-head">
+    <h2>一、单项选择题</h2>
+    <span>共3小题，每小题6分，共18分</span>
+  </div>
+
+  <!-- Q1 -->
+  <article class="q-card" data-qid="1" data-type="single" data-ans="D" data-pts="6">
+    <div class="q-top">
+      <div class="q-badge"><span class="q-num">1</span> <span>动量定理 · 反向击回</span> <span class="q-score">6分</span></div>
+      <a class="q-src" href="https://app.gaokaozhitongche.com/newsexam/pc/dwA4d7nM" target="_blank" rel="noopener">2027陕晋10月联考 Q2 ↗</a>
+    </div>
+    <p class="q-stem">
+      2026年8月17日 WTT 欧洲大满贯瑞典站女单决赛中，质量为 <i>m</i> = 2.7 g 的乒乓球以速率 <i>v</i><sub>1</sub> = 20 m/s 水平飞向球拍，被球拍以速率 <i>v</i><sub>2</sub> = 20 m/s 沿原直线反向击回。不计重力和空气阻力，下列说法正确的是（　）
+    </p>
+    <div class="fig-box">
+      <svg viewBox="0 0 420 110" aria-label="乒乓球反向击回示意图">
+        <defs>
+          <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 1 L9 5 L0 9 Z" fill="#1d4ed8"/>
+          </marker>
+          <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 1 L9 5 L0 9 Z" fill="#dc2626"/>
+          </marker>
+        </defs>
+        <!-- 球拍 -->
+        <rect x="330" y="18" width="12" height="68" rx="5" fill="#334155"/>
+        <rect x="333" y="86" width="6" height="18" rx="2" fill="#94a3b8"/>
+        <text x="352" y="56" font-size="12" fill="#334155" font-weight="600">球拍</text>
+        <!-- 入射球 -->
+        <circle cx="95" cy="36" r="10" fill="#fde047" stroke="#ca8a04" stroke-width="1.8"/>
+        <line x1="112" y1="36" x2="295" y2="36" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arrB)"/>
+        <text x="165" y="27" font-size="12.5" fill="#1d4ed8" font-weight="600">v₁ = 20 m/s（正方向）</text>
+        <!-- 反向击回球 -->
+        <circle cx="285" cy="70" r="10" fill="#fde047" stroke="#ca8a04" stroke-width="1.8"/>
+        <line x1="268" y1="70" x2="95" y2="70" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arrR)"/>
+        <text x="150" y="90" font-size="12.5" fill="#dc2626" font-weight="600">v₂ = -20 m/s（反向击回）</text>
+      </svg>
+      <div class="fig-cap">图1：击球前后速度反向，求 Δp 必须先规定正方向</div>
+    </div>
+    <div class="opts">
+      <button class="opt-btn" data-val="A"><span class="opt-key">A</span><span>乒乓球被击球前后的速度相同</span></button>
+      <button class="opt-btn" data-val="B"><span class="opt-key">B</span><span>乒乓球动量变化量的大小为 0.054 kg·m/s</span></button>
+      <button class="opt-btn" data-val="C"><span class="opt-key">C</span><span>球拍对乒乓球的冲量方向与击球前速度方向相同</span></button>
+      <button class="opt-btn" data-val="D"><span class="opt-key">D</span><span>若击球时间为 0.002 s，球拍对乒乓球的平均作用力大小为 54 N</span></button>
+    </div>
+    <button class="sol-toggle" onclick="toggleSol(this)">查看保姆级解析</button>
+    <div class="sol-box">
+      <div class="ans-tag">参考答案：D</div>
+      <div>1. <b>矢量方向</b>：击球前后速率相等但方向相反，速度不同（A 错）。</div>
+      <div>2. <b>动量变化量</b>：取击球后方向为正，<i>v</i><sub>1</sub> = -20 m/s，<i>v</i><sub>2</sub> = +20 m/s，<i>m</i> = 2.7×10<sup>-3</sup> kg：</div>
+      <div class="math-line">Δp = m(v₂ - v₁) = 2.7×10⁻³ × [20 - (-20)] = 0.108 kg·m/s</div>
+      <div>方向与击球后速度方向相同（即与击球前相反），故 B、C 均错。</div>
+      <div>3. <b>平均作用力</b>：由动量定理 <i>F</i>Δ<i>t</i> = Δ<i>p</i>：</div>
+      <div class="math-line">F = <span class="frac"><span class="num">0.108</span><span class="den">0.002</span></span> = 54 N（D 正确）</div>
+      <div class="pitfall">避坑提醒：反向反弹时速度变化量是 <b>v₂ + v₁ = 40 m/s</b>，不是 20 m/s，也别忘了把克（g）换算成千克（kg）！</div>
+    </div>
+  </article>
+
+  <!-- Q2 -->
+  <article class="q-card" data-qid="2" data-type="single" data-ans="C" data-pts="6">
+    <div class="q-top">
+      <div class="q-badge"><span class="q-num">2</span> <span>流体微元 · 直升机悬停</span> <span class="q-score">6分</span></div>
+      <a class="q-src" href="https://app.gaokaozhitongche.com/newsexam/h/3gqVE9mD" target="_blank" rel="noopener">2027重庆一中9月月考 Q5 ↗</a>
+    </div>
+    <p class="q-stem">
+      一架质量为 <i>M</i> 的直升机悬停在空中，已知空气密度为 <i>ρ</i>，旋翼桨叶旋转时扫过的面积为 <i>S</i>，重力加速度为 <i>g</i>。假设桨叶将原本静止的空气以恒定速率 <i>v</i> 竖直向下吹出，则下列结论正确的是（　）
+    </p>
+    <div class="fig-box">
+      <svg viewBox="0 0 420 132" aria-label="直升机悬停空气柱微元模型">
+        <defs>
+          <marker id="arrD" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 1 L9 5 L0 9 Z" fill="#0284c7"/>
+          </marker>
+        </defs>
+        <!-- 机身与桨叶 -->
+        <ellipse cx="210" cy="36" rx="34" ry="12" fill="#334155"/>
+        <line x1="210" y1="24" x2="210" y2="14" stroke="#334155" stroke-width="3"/>
+        <line x1="125" y1="14" x2="295" y2="14" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>
+        <ellipse cx="210" cy="14" rx="85" ry="6" fill="none" stroke="#64748b" stroke-dasharray="4 3"/>
+        <text x="302" y="18" font-size="12" fill="#334155">扫风面积 S</text>
+        <!-- 空气柱微元 -->
+        <rect x="135" y="54" width="150" height="58" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-dasharray="5 3"/>
+        <line x1="165" y1="62" x2="165" y2="104" stroke="#0284c7" stroke-width="2" marker-end="url(#arrD)"/>
+        <line x1="210" y1="62" x2="210" y2="104" stroke="#0284c7" stroke-width="2" marker-end="url(#arrD)"/>
+        <line x1="255" y1="62" x2="255" y2="104" stroke="#0284c7" stroke-width="2" marker-end="url(#arrD)"/>
+        <text x="295" y="78" font-size="12" fill="#0369a1" font-weight="600">Δt 内空气柱</text>
+        <text x="295" y="96" font-size="12" fill="#0369a1">Δm = ρSvΔt</text>
+        <text x="150" y="126" font-size="11.5" fill="#475569">吹出空气速率 v（竖直向下）</text>
+      </svg>
+      <div class="fig-cap">图2：流体“柱状微元”模型（重庆一中高频必考）</div>
+    </div>
+    <div class="opts">
+      <button class="opt-btn" data-val="A"><span class="opt-key">A</span><span>空气被吹出的速率 <i>v</i> = 2<span class="sqrt">√<span class="sqrt-bar"><span class="frac"><span class="num">Mg</span><span class="den">ρS</span></span></span></span></span></button>
+      <button class="opt-btn" data-val="B"><span class="opt-key">B</span><span>空气被吹出的速率 <i>v</i> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="sqrt">√<span class="sqrt-bar"><span class="frac"><span class="num">Mg</span><span class="den">ρS</span></span></span></span></span></button>
+      <button class="opt-btn" data-val="C"><span class="opt-key">C</span><span>桨叶对空气做功的输出功率 <i>P</i> = <span class="frac"><span class="num">Mg</span><span class="den">2</span></span><span class="sqrt">√<span class="sqrt-bar"><span class="frac"><span class="num">Mg</span><span class="den">ρS</span></span></span></span></span></button>
+      <button class="opt-btn" data-val="D"><span class="opt-key">D</span><span>桨叶对空气做功的输出功率 <i>P</i> = <i>Mg</i><span class="sqrt">√<span class="sqrt-bar"><span class="frac"><span class="num">Mg</span><span class="den">ρS</span></span></span></span></span></button>
+    </div>
+    <button class="sol-toggle" onclick="toggleSol(this)">查看保姆级解析</button>
+    <div class="sol-box">
+      <div class="ans-tag">参考答案：C</div>
+      <div>1. <b>取微元列动量定理</b>：在极短时间 Δ<i>t</i> 内，被桨叶向下推开的空气质量为 Δ<i>m</i> = <i>ρSv</i>Δ<i>t</i>。悬停时空气对桨叶的升力等于 <i>Mg</i>，由牛顿第三定律，桨叶对空气的作用力 <i>F</i> = <i>Mg</i>：</div>
+      <div class="math-line">F·Δt = Δm·v - 0 ⇒ Mg·Δt = (ρSvΔt)·v ⇒ v = <span class="sqrt">√<span class="sqrt-bar"><span class="frac"><span class="num">Mg</span><span class="den">ρS</span></span></span></span></div>
+      <div>故 A、B 均错。</div>
+      <div>2. <b>求输出功率（千万别直接用 Fv！）</b>：桨叶做的功全部转化为这股空气的动能 Δ<i>E</i><sub>k</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>Δ<i>m</i>·<i>v</i><sup>2</sup>：</div>
+      <div class="math-line">P = <span class="frac"><span class="num">ΔEₖ</span><span class="den">Δt</span></span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>ρSv³ = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(ρSv²)v = <span class="frac"><span class="num">Mg</span><span class="den">2</span></span><span class="sqrt">√<span class="sqrt-bar"><span class="frac"><span class="num">Mg</span><span class="den">ρS</span></span></span></span></div>
+      <div class="pitfall">避坑提醒：为什么功率是 <b>½Fv</b> 而不是 <b>Fv</b>？因为空气初速度为 0、末速度为 v，平均速度是 ½v，直接套 P = Fv 会掉进 D 选项的经典陷阱！</div>
+    </div>
+  </article>
+
+  <!-- Q3 -->
+  <article class="q-card" data-qid="3" data-type="single" data-ans="C" data-pts="6">
+    <div class="q-top">
+      <div class="q-badge"><span class="q-num">3</span> <span>二维斜碰 · 动量正交分解</span> <span class="q-score">6分</span></div>
+      <a class="q-src" href="https://app.gaokaozhitongche.com/newsexam/pc/dwA4d7nM" target="_blank" rel="noopener">2027陕晋10月联考 Q7 ↗</a>
+    </div>
+    <p class="q-stem">
+      “打弹珠”游戏中，在光滑水平面上，质量为 <i>m</i><sub>1</sub> = 10 g 的弹珠 A 以 <i>v</i><sub>1</sub> = 5 m/s 的速度撞向静止的、质量为 <i>m</i><sub>2</sub> = 20 g 的弹珠 B。碰撞后弹珠 A 的速度方向与原方向成 37° 角，弹珠 B 的速度方向与原方向成 53° 角（sin37° = 0.6，cos37° = 0.8）。则碰后弹珠 A、B 的速度大小分别为（　）
+    </p>
+    <div class="fig-box">
+      <svg viewBox="0 0 420 140" aria-label="二维打弹珠碰撞示意图">
+        <defs>
+          <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 1 L9 5 L0 9 Z" fill="#1d4ed8"/>
+          </marker>
+          <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 1 L9 5 L0 9 Z" fill="#dc2626"/>
+          </marker>
+        </defs>
+        <!-- 参考水平虚线 -->
+        <line x1="40" y1="74" x2="380" y2="74" stroke="#94a3b8" stroke-dasharray="5 4"/>
+        <!-- 碰前A和B -->
+        <circle cx="80" cy="74" r="10" fill="#3b82f6"/>
+        <text x="76" y="78" font-size="11" fill="#fff" font-weight="700">A</text>
+        <line x1="94" y1="74" x2="178" y2="74" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#a1)"/>
+        <text x="108" y="64" font-size="12" fill="#1d4ed8" font-weight="600">v₁ = 5 m/s</text>
+        <circle cx="202" cy="74" r="13" fill="#e2e8f0" stroke="#475569" stroke-width="1.8"/>
+        <text x="197" y="78" font-size="11.5" fill="#1e293b" font-weight="700">B</text>
+        <!-- 碰后A（向上37°） -->
+        <line x1="212" y1="68" x2="320" y2="20" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#a1)"/>
+        <text x="326" y="24" font-size="12" fill="#1d4ed8" font-weight="600">v_A</text>
+        <text x="250" y="65" font-size="11.5" fill="#334155">37°</text>
+        <!-- 碰后B（向下53°） -->
+        <line x1="212" y1="80" x2="275" y2="128" stroke="#dc2626" stroke-width="2.2" marker-end="url(#a2)"/>
+        <text x="282" y="130" font-size="12" fill="#dc2626" font-weight="600">v_B</text>
+        <text x="236" y="96" font-size="11.5" fill="#334155">53°</text>
+      </svg>
+      <div class="fig-cap">图3：37° + 53° = 90°，碰后两动量矢量恰好相互垂直！</div>
+    </div>
+    <div class="opts">
+      <button class="opt-btn" data-val="A"><span class="opt-key">A</span><span>3 m/s、4 m/s</span></button>
+      <button class="opt-btn" data-val="B"><span class="opt-key">B</span><span>4 m/s、3 m/s</span></button>
+      <button class="opt-btn" data-val="C"><span class="opt-key">C</span><span>4 m/s、1.5 m/s</span></button>
+      <button class="opt-btn" data-val="D"><span class="opt-key">D</span><span>1.5 m/s、4 m/s</span></button>
+    </div>
+    <button class="sol-toggle" onclick="toggleSol(this)">查看保姆级解析</button>
+    <div class="sol-box">
+      <div class="ans-tag">参考答案：C</div>
+      <div><b>秒杀巧法（动量矢量直角三角形）</b>：因为 37° + 53° = 90°，碰后动量 <b>p</b><sub>A</sub> 与 <b>p</b><sub>B</sub> 垂直，且 <b>p</b><sub>A</sub> + <b>p</b><sub>B</sub> = <b>p</b><sub>1</sub>，构成以 <i>p</i><sub>1</sub> 为斜边的直角三角形：</div>
+      <div class="math-line">p_A = p₁ cos37° ⇒ m₁v_A = m₁v₁·0.8 ⇒ v_A = 5×0.8 = 4 m/s</div>
+      <div class="math-line">p_B = p₁ sin37° ⇒ m₂v_B = m₁v₁·0.6 ⇒ v_B = <span class="frac"><span class="num">10</span><span class="den">20</span></span>×5×0.6 = 1.5 m/s</div>
+      <div class="pitfall">避坑提醒：B 的质量是 A 的 2 倍，算完动量别直接当速度（容易错选 B）。</div>
+    </div>
+  </article>
+
+  <!-- 二、多项选择题 -->
+  <div class="sec-head">
+    <h2>二、多项选择题</h2>
+    <span>共2小题，每小题8分，共16分（选不全得4分，错选0分）</span>
+  </div>
+
+  <!-- Q4 -->
+  <article class="q-card" data-qid="4" data-type="multi" data-ans="AD" data-pts="8">
+    <div class="q-top">
+      <div class="q-badge"><span class="q-num">4</span> <span>恒定功率启动 · 微元动量定理</span> <span class="q-score">8分</span></div>
+      <a class="q-src" href="https://app.gaokaozhitongche.com/newsexam/pc/dwA4d7nM" target="_blank" rel="noopener">2027陕晋10月联考 Q9 ↗</a>
+    </div>
+    <p class="q-stem">
+      质量为 <i>m</i> 的新型汽车在平直公路上测试，行驶中所受阻力与速度成正比，即 <i>f</i> = <i>kv</i>（<i>k</i> 为已知常量）。汽车以恒定功率 <i>P</i> 从静止开始加速，经过时间 <i>t</i> 恰好达到最大速度，已知此过程中牵引力的冲量大小为 <i>I</i>。下列说法正确的是（　）
+    </p>
+    <div class="fig-box">
+      <svg viewBox="0 0 420 110" aria-label="恒定功率汽车启动受力图">
+        <defs>
+          <marker id="arG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 1 L9 5 L0 9 Z" fill="#15803d"/>
+          </marker>
+          <marker id="arO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 1 L9 5 L0 9 Z" fill="#ea580c"/>
+          </marker>
+        </defs>
+        <line x1="20" y1="86" x2="400" y2="86" stroke="#475569" stroke-width="2"/>
+        <!-- 车身 -->
+        <rect x="155" y="54" width="106" height="24" rx="6" fill="#1e293b"/>
+        <path d="M172 54 L186 36 L232 36 L246 54 Z" fill="#3b82f6"/>
+        <circle cx="178" cy="80" r="9" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+        <circle cx="238" cy="80" r="9" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+        <!-- 牵引力与阻力 -->
+        <line x1="265" y1="66" x2="345" y2="66" stroke="#15803d" stroke-width="2.5" marker-end="url(#arG)"/>
+        <text x="275" y="56" font-size="12.5" fill="#15803d" font-weight="700">F = P / v</text>
+        <line x1="150" y1="66" x2="75" y2="66" stroke="#ea580c" stroke-width="2.5" marker-end="url(#arO)"/>
+        <text x="78" y="56" font-size="12.5" fill="#ea580c" font-weight="700">f = kv</text>
+        <text x="155" y="22" font-size="12" fill="#334155">v₀ = 0 → v_m，用时 t，牵引力冲量 I</text>
+      </svg>
+      <div class="fig-cap">图4：见到 f = kv（阻力与速度成正比），立刻联想微元动量定理 ∑kvΔt = kx！</div>
+    </div>
+    <div class="opts">
+      <button class="opt-btn" data-val="A"><span class="opt-key">A</span><span>汽车能达到的最大速度为 <span class="sqrt">√<span class="sqrt-bar"><span class="frac"><span class="num">P</span><span class="den">k</span></span></span></span></span></button>
+      <button class="opt-btn" data-val="B"><span class="opt-key">B</span><span>当速度为最大速度的一半时，汽车的加速度为 <span class="frac"><span class="num"><span class="sqrt">√<span class="sqrt-bar">kP</span></span></span><span class="den">m</span></span></span></button>
+      <button class="opt-btn" data-val="C"><span class="opt-key">C</span><span>在时间 <i>t</i> 内汽车克服阻力做的功为 <i>P</i>(<i>t</i> − <span class="frac"><span class="num">m</span><span class="den">k</span></span>)</span></button>
+      <button class="opt-btn" data-val="D"><span class="opt-key">D</span><span>在时间 <i>t</i> 内汽车行驶的位移为 <span class="frac"><span class="num">1</span><span class="den">k</span></span>(<i>I</i> − <i>m</i><span class="sqrt">√<span class="sqrt-bar"><span class="frac"><span class="num">P</span><span class="den">k</span></span></span></span>)</span></button>
+    </div>
+    <button class="sol-toggle" onclick="toggleSol(this)">查看保姆级解析</button>
+    <div class="sol-box">
+      <div class="ans-tag">参考答案：AD</div>
+      <div><b>A 正确</b>：达最大速度时牵引力等于阻力，<span class="frac"><span class="num">P</span><span class="den">v_m</span></span> = <i>kv</i><sub>m</sub> ⇒ <i>v</i><sub>m</sub> = <span class="sqrt">√<span class="sqrt-bar"><span class="frac"><span class="num">P</span><span class="den">k</span></span></span></span>。</div>
+      <div><b>B 错误</b>：当 <i>v</i> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><i>v</i><sub>m</sub> 时，<i>F</i> = <span class="frac"><span class="num">P</span><span class="den">v_m/2</span></span> = 2<i>kv</i><sub>m</sub>，<i>f</i> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><i>kv</i><sub>m</sub>，所以：</div>
+      <div class="math-line">a = <span class="frac"><span class="num">2kv_m − 0.5kv_m</span><span class="den">m</span></span> = <span class="frac"><span class="num">3<span class="sqrt">√<span class="sqrt-bar">kP</span></span></span><span class="den">2m</span></span></div>
+      <div><b>C 错误</b>：由动能定理 <i>Pt</i> − <i>W</i><sub>f</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><i>mv</i><sub>m</sub><sup>2</sup> = <span class="frac"><span class="num">mP</span><span class="den">2k</span></span>，故 <i>W</i><sub>f</sub> = <i>P</i>(<i>t</i> − <span class="frac"><span class="num">m</span><span class="den">2k</span></span>)。</div>
+      <div><b>D 正确</b>：对全过程用微元动量定理，阻力冲量 <i>I</i><sub>f</sub> = ∑<i>kv</i>Δ<i>t</i> = <i>kx</i>：</div>
+      <div class="math-line">I − kx = mv_m − 0 ⇒ x = <span class="frac"><span class="num">1</span><span class="den">k</span></span>(I − m<span class="sqrt">√<span class="sqrt-bar"><span class="frac"><span class="num">P</span><span class="den">k</span></span></span></span>)</div>
+    </div>
+  </article>
+
+  <!-- Q5 -->
+  <article class="q-card" data-qid="5" data-type="multi" data-ans="BC" data-pts="8">
+    <div class="q-top">
+      <div class="q-badge"><span class="q-num">5</span> <span>斜面多次弹性碰撞 · 追及最远</span> <span class="q-score">8分</span></div>
+      <a class="q-src" href="https://app.gaokaozhitongche.com/newsexam/h/RMeQ8kEM" target="_blank" rel="noopener">2026湖北荆州元月质检 Q10 ↗</a>
+    </div>
+    <p class="q-stem">
+      一足够长的固定斜面倾角 <i>θ</i> = 37°，质量为 <i>m</i><sub>B</sub> = 3 kg 的滑块 B 恰好静止在斜面上距斜面顶端 <i>l</i> = <span class="frac"><span class="num">1</span><span class="den">3</span></span> m 处。将质量为 <i>m</i><sub>A</sub> = 1 kg 的光滑小球 A 从斜面顶端由静止释放，A 与 B 发生多次弹性碰撞且碰撞时间极短，A、B 均可视为质点。不计空气阻力，设最大静摩擦力等于滑动摩擦力，<i>g</i> = 10 m/s<sup>2</sup>，sin37° = 0.6，cos37° = 0.8。下列说法正确的是（　）
+    </p>
+    <div class="fig-box">
+      <svg viewBox="0 0 420 155" aria-label="斜面小球A撞静止滑块B示意图">
+        <!-- 斜面 -->
+        <polygon points="45,25 45,140 365,140" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+        <!-- 小球 A（顶端） -->
+        <circle cx="62" cy="24" r="9" fill="#2563eb"/>
+        <text x="58" y="28" font-size="10.5" fill="#fff" font-weight="700">A</text>
+        <text x="76" y="24" font-size="11.5" fill="#1d4ed8">光滑 m_A = 1 kg</text>
+        <!-- 滑块 B（斜面上） -->
+        <g transform="translate(178,66) rotate(19.8)">
+          <rect x="-15" y="-12" width="30" height="16" rx="2" fill="#f59e0b" stroke="#92400e" stroke-width="1.6"/>
+          <text x="-4" y="0" font-size="11" fill="#fff" font-weight="700">B</text>
+        </g>
+        <text x="206" y="65" font-size="11.5" fill="#92400e">恰好静止 m_B = 3 kg</text>
+        <!-- 距离 l 标注 -->
+        <line x1="68" y1="38" x2="162" y2="72" stroke="#64748b" stroke-width="1.3" stroke-dasharray="3 2"/>
+        <text x="102" y="68" font-size="11.5" fill="#334155" font-weight="600">l = 1/3 m</text>
+        <!-- 倾角 -->
+        <text x="305" y="133" font-size="12" fill="#334155">θ = 37°</text>
+      </svg>
+      <div class="fig-cap">图5：关键隐含条件“B 恰好静止” ⇒ 滑动摩擦力恰好抵消下滑分力！</div>
+    </div>
+    <div class="opts">
+      <button class="opt-btn" data-val="A"><span class="opt-key">A</span><span>每次碰后，滑块 B 均做匀加速直线运动</span></button>
+      <button class="opt-btn" data-val="B"><span class="opt-key">B</span><span>小球 A 与滑块 B 第一次碰撞前 A 的速度为 2 m/s</span></button>
+      <button class="opt-btn" data-val="C"><span class="opt-key">C</span><span>小球 A 与滑块 B 第一次碰撞后到第二次碰撞前的最远距离为 <span class="frac"><span class="num">1</span><span class="den">3</span></span> m</span></button>
+      <button class="opt-btn" data-val="D"><span class="opt-key">D</span><span>小球 A 与滑块 B 每相邻两次碰撞经历的时间相同，都是 <span class="frac"><span class="num">1</span><span class="den">3</span></span> s</span></button>
+    </div>
+    <button class="sol-toggle" onclick="toggleSol(this)">查看保姆级解析</button>
+    <div class="sol-box">
+      <div class="ans-tag">参考答案：BC</div>
+      <div><b>A 错误</b>：B 恰好静止 ⇒ <i>f</i><sub>max</sub> = <i>μm</i><sub>B</sub><i>g</i>cos37° = <i>m</i><sub>B</sub><i>g</i>sin37°。碰后 B 向下滑动时合力为 0，做<b>匀速直线运动</b>！</div>
+      <div><b>B 正确</b>：A 光滑下滑，<i>a</i><sub>A</sub> = <i>g</i>sin37° = 6 m/s<sup>2</sup>，第一次碰前速度：</div>
+      <div class="math-line">v₀ = <span class="sqrt">√<span class="sqrt-bar">2a_A l</span></span> = <span class="sqrt">√<span class="sqrt-bar">2×6×(1/3)</span></span> = 2 m/s</div>
+      <div><b>C 正确</b>：第一次弹性碰撞（一动碰一静，沿斜面向下为正）：</div>
+      <div class="math-line">v_A1 = <span class="frac"><span class="num">1 − 3</span><span class="den">1 + 3</span></span>×2 = −1 m/s，v_B1 = <span class="frac"><span class="num">2×1</span><span class="den">1 + 3</span></span>×2 = 1 m/s</div>
+      <div>碰后 A 匀加速（初速 −1 m/s，<i>a</i><sub>A</sub> = 6 m/s<sup>2</sup>），B 匀速（1 m/s）。当两者共速时相距最远：</div>
+      <div class="math-line">−1 + 6t₁ = 1 ⇒ t₁ = <span class="frac"><span class="num">1</span><span class="den">3</span></span> s，Δx_max = <span class="frac"><span class="num">v_B1 − v_A1</span><span class="den">2</span></span>t₁ = <span class="frac"><span class="num">1 − (−1)</span><span class="den">2</span></span>×<span class="frac"><span class="num">1</span><span class="den">3</span></span> = <span class="frac"><span class="num">1</span><span class="den">3</span></span> m</div>
+      <div><b>D 错误</b>：由匀变速对称性，从碰后分离到共速用时 <i>t</i><sub>1</sub> = <span class="frac"><span class="num">1</span><span class="den">3</span></span> s，从共速到再次追上撞击再用时 <i>t</i><sub>1</sub> = <span class="frac"><span class="num">1</span><span class="den">3</span></span> s，故相邻两次碰撞时间间隔为 <b>2<i>t</i><sub>1</sub> = <span class="frac"><span class="num">2</span><span class="den">3</span></span> s</b>！</div>
+    </div>
+  </article>
+
+  <!-- 三、非选择题 -->
+  <div class="sec-head">
+    <h2>三、非选择题（实验 + 压轴计算）</h2>
+    <span>共3小题，共66分</span>
+  </div>
+
+  <!-- Q6 实验题一 -->
+  <article class="q-card" data-qid="6" data-type="subjective" data-pts="14">
+    <div class="q-top">
+      <div class="q-badge"><span class="q-num">6</span> <span>实验一 · 斜槽平抛验证动量守恒</span> <span class="q-score">14分</span></div>
+      <a class="q-src" href="https://app.gaokaozhitongche.com/newsexam/h/RMeQ8kEM" target="_blank" rel="noopener">2026湖北荆州元月质检 Q11 ↗</a>
+    </div>
+    <p class="q-stem">
+      用图甲所示装置“验证动量守恒定律”：斜槽轨道固定在水平桌面上，末段水平，右侧端点在地面白纸上的垂直投影点为 <i>O</i>。
+      步骤一：将小球 1 从斜槽固定位置 <i>S</i> 由静止释放，重复 10 次，确定平均落点 <i>P</i>；
+      步骤二：将小球 2 放在水平轨道右端，仍将小球 1 从 <i>S</i> 由静止释放，两球碰撞后重复 10 次，确定平均落点 <i>M</i>、<i>N</i>。
+    </p>
+    <div class="fig-box">
+      <svg viewBox="0 0 460 175" aria-label="斜槽平抛验证动量守恒与画圆法图">
+        <!-- 左半：斜槽装置 -->
+        <text x="16" y="16" font-size="11.5" fill="#475569" font-weight="700">图甲（装置）</text>
+        <path d="M25,40 Q55,95 105,95 L138,95" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+        <rect x="18" y="96" width="120" height="8" fill="#cbd5e1"/>
+        <!-- 释放点S、两球 -->
+        <circle cx="38" cy="54" r="6" fill="#2563eb"/>
+        <text x="48" y="54" font-size="11" fill="#1d4ed8" font-weight="700">S(球1)</text>
+        <circle cx="136" cy="88" r="6" fill="#f97316"/>
+        <text x="144" y="88" font-size="11" fill="#c2410c">球2</text>
+        <!-- 重垂线与地面 -->
+        <line x1="138" y1="95" x2="138" y2="155" stroke="#94a3b8" stroke-dasharray="4 3"/>
+        <line x1="120" y1="155" x2="295" y2="155" stroke="#1e293b" stroke-width="2"/>
+        <!-- 三条平抛轨迹 -->
+        <path d="M138,95 Q172,95 182,155" fill="none" stroke="#2563eb" stroke-width="1.4" stroke-dasharray="3 2"/>
+        <path d="M138,95 Q205,95 232,155" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="3 2"/>
+        <path d="M138,95 Q245,95 278,155" fill="none" stroke="#f97316" stroke-width="1.4" stroke-dasharray="3 2"/>
+        <!-- O M P N 标记 -->
+        <circle cx="138" cy="155" r="2.8" fill="#1e293b"/><text x="134" y="170" font-size="11.5" font-weight="700">O</text>
+        <circle cx="182" cy="155" r="2.8" fill="#2563eb"/><text x="177" y="170" font-size="11.5" fill="#1d4ed8" font-weight="700">M</text>
+        <circle cx="232" cy="155" r="2.8" fill="#0f172a"/><text x="228" y="170" font-size="11.5" font-weight="700">P</text>
+        <circle cx="278" cy="155" r="2.8" fill="#f97316"/><text x="273" y="170" font-size="11.5" fill="#c2410c" font-weight="700">N</text>
+        <!-- 右半：图丙画圆找平均落点 -->
+        <line x1="312" y1="12" x2="312" y2="165" stroke="#e2e8f0" stroke-width="1.5"/>
+        <text x="324" y="16" font-size="11.5" fill="#475569" font-weight="700">图丙（落点画圆）</text>
+        <!-- 密集落点群 -->
+        <circle cx="378" cy="82" r="2.3" fill="#0f172a"/>
+        <circle cx="385" cy="76" r="2.3" fill="#0f172a"/>
+        <circle cx="390" cy="86" r="2.3" fill="#0f172a"/>
+        <circle cx="374" cy="91" r="2.3" fill="#0f172a"/>
+        <circle cx="383" cy="94" r="2.3" fill="#0f172a"/>
+        <circle cx="394" cy="78" r="2.3" fill="#0f172a"/>
+        <circle cx="370" cy="84" r="2.3" fill="#0f172a"/>
+        <circle cx="386" cy="84" r="2.3" fill="#0f172a"/>
+        <!-- 一个偏远偶然误差点 -->
+        <circle cx="426" cy="116" r="2.4" fill="#dc2626"/>
+        <text x="415" y="132" font-size="10" fill="#dc2626">偏远点</text>
+        <!-- 圆a（过小漏点） -->
+        <circle cx="382" cy="84" r="10" fill="none" stroke="#94a3b8" stroke-dasharray="2 2"/>
+        <text x="366" y="69" font-size="10.5" fill="#64748b">a</text>
+        <!-- 圆b（最小圆圈住绝大多数点，最优） -->
+        <circle cx="382" cy="85" r="18" fill="none" stroke="#15803d" stroke-width="2"/>
+        <text x="398" y="69" font-size="11" fill="#15803d" font-weight="700">b</text>
+        <!-- 圆c（强行包入偏远点，过大） -->
+        <circle cx="398" cy="96" r="37" fill="none" stroke="#dc2626" stroke-dasharray="4 3"/>
+        <text x="430" y="75" font-size="11" fill="#dc2626">c</text>
+      </svg>
+      <div class="fig-cap">图6：斜槽平抛经典装置 + 画圆法确定平均落点（a 过小，b 圈住绝大多数点，c 强行包含偶然偏差点）</div>
+    </div>
+    <div class="sub-q">（1）图丙中关于确定平均落点位置，最合理的是取 <span class="blank-line"></span>（填“A. a圆圆心”“B. b圆圆心”或“C. c圆圆心”）。</div>
+    <div class="sub-q">（2）测得两球质量 <i>m</i><sub>1</sub>、<i>m</i><sub>2</sub> 及距离 <i>OP</i>、<i>OM</i>、<i>ON</i>。若两球碰撞为<b>弹性碰撞</b>，则除动量守恒外还应满足表达式：<span class="blank-line"></span>。</div>
+    <div class="sub-q">（3）李同学发现两球碰撞后的总动量总是<b>小于</b>碰撞前的总动量，造成该现象的可能原因是 <span class="blank-line"></span>（多选，填字母）：<br/>
+      A. 轨道表面过于粗糙　　　　　B. 两球发生的不是弹性碰撞<br/>
+      C. 步骤二释放球 1 时白纸向右移动了少许　D. 步骤二释放球 1 的位置在 <i>S</i> 点下方某处
+    </div>
+    <textarea class="self-note" placeholder="草稿区：在这里记下你的 (1)(2)(3) 答案再展开核对…"></textarea>
+    <button class="sol-toggle" onclick="toggleSol(this)">查看保姆级解析</button>
+    <div class="sol-box">
+      <div class="ans-tag">参考答案：(1) B　(2) m₁·OP² = m₁·OM² + m₂·ON²（或 OP + OM = ON）　(3) CD</div>
+      <div><b>(1) 画圆法则</b>：用<b>尽可能小的圆</b>把<b>绝大多数</b>落点圈在圆内，舍去个别偏差极大的偶然误差点（红点），圆心即为平均落点，选 <b>B</b>。</div>
+      <div><b>(2) 弹性碰撞判据</b>：平抛下落高度相同、时间 <i>t</i> 相同，水平位移 <i>x</i> ∝ <i>v</i>。动能守恒：<span class="frac"><span class="num">1</span><span class="den">2</span></span><i>m</i><sub>1</sub><i>v</i><sub>0</sub><sup>2</sup> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><i>m</i><sub>1</sub><i>v</i><sub>1</sub><sup>2</sup> + <span class="frac"><span class="num">1</span><span class="den">2</span></span><i>m</i><sub>2</sub><i>v</i><sub>2</sub><sup>2</sup> ⇒ <b><i>m</i><sub>1</sub><i>OP</i><sup>2</sup> = <i>m</i><sub>1</sub><i>OM</i><sup>2</sup> + <i>m</i><sub>2</sub><i>ON</i><sup>2</sup></b>；联立动量守恒还可化简为更简洁的 <b><i>OP</i> + <i>OM</i> = <i>ON</i></b>（任意写一个均满分）。</div>
+      <div><b>(3) 误差深度拆解</b>：
+        <br/>• A 错：只要每次从同一位置 <i>S</i> 静止释放，轨道粗糙不影响到达末端的初速度一致性。
+        <br/>• B 错：非弹性碰撞只损失机械能，水平方向依然动量守恒！
+        <br/>• C 对：白纸向右移，意味着球落点相对纸上原标记点 <i>O</i> 整体偏左，测得的 <i>OM</i>、<i>ON</i> 偏小 ⇒ 碰后总动量偏小。
+        <br/>• D 对：释放点偏低 ⇒ 步骤二入射初速偏小 ⇒ <i>OM</i>、<i>ON</i> 偏小 ⇒ 碰后总动量偏小。
+      </div>
+    </div>
+  </article>
+
+  <!-- Q7 实验题二 -->
+  <article class="q-card" data-qid="7" data-type="subjective" data-pts="20">
+    <div class="q-top">
+      <div class="q-badge"><span class="q-num">7</span> <span>实验二 · 气垫导轨光电门 + 漏测误差</span> <span class="q-score">20分</span></div>
+      <a class="q-src" href="https://app.gaokaozhitongche.com/newsexam/h/3gqVE9mD" target="_blank" rel="noopener">2027重庆一中9月月考 Q12 ↗</a>
+    </div>
+    <p class="q-stem">
+      某实验小组用水平气垫导轨和双光电门验证动量守恒定律，滑块 A、B（质量测得为 <i>m</i><sub>1</sub>、<i>m</i><sub>2</sub>，且 <i>m</i><sub>1</sub> &lt; <i>m</i><sub>2</sub>）上装有弹性碰撞架和完全相同的遮光条（宽均为 <i>d</i>）。
+    </p>
+    <div class="fig-box">
+      <svg viewBox="0 0 460 135" aria-label="气垫导轨双光电门实验装置图">
+        <!-- 气垫导轨 -->
+        <rect x="28" y="88" width="404" height="14" rx="2" fill="#cbd5e1" stroke="#475569" stroke-width="1.6"/>
+        <!-- 左右调节旋钮 P 和 Q -->
+        <rect x="64" y="102" width="12" height="16" fill="#475569"/>
+        <ellipse cx="70" cy="119" rx="12" ry="4" fill="#1e293b"/>
+        <text x="58" y="133" font-size="11.5" fill="#1e293b" font-weight="700">旋钮P</text>
+        <rect x="384" y="102" width="12" height="16" fill="#475569"/>
+        <ellipse cx="390" cy="119" rx="12" ry="4" fill="#1e293b"/>
+        <text x="378" y="133" font-size="11.5" fill="#1e293b" font-weight="700">旋钮Q</text>
+        <!-- 光电门 1 和 2 -->
+        <path d="M168,88 L168,36 L178,36 L178,88" fill="none" stroke="#0f172a" stroke-width="2.5"/>
+        <text x="150" y="28" font-size="11.5" fill="#0f172a" font-weight="700">光电门1</text>
+        <path d="M312,88 L312,36 L322,36 L322,88" fill="none" stroke="#0f172a" stroke-width="2.5"/>
+        <text x="294" y="28" font-size="11.5" fill="#0f172a" font-weight="700">光电门2</text>
+        <!-- 滑块 A（门1左侧） -->
+        <rect x="86" y="66" width="46" height="22" rx="3" fill="#2563eb"/>
+        <rect x="106" y="48" width="6" height="18" fill="#0f172a"/>
+        <text x="103" y="81" font-size="12" fill="#fff" font-weight="700">A</text>
+        <!-- 滑块 B（两门之间） -->
+        <rect x="224" y="66" width="54" height="22" rx="3" fill="#f97316"/>
+        <rect x="248" y="48" width="6" height="18" fill="#0f172a"/>
+        <text x="246" y="81" font-size="12" fill="#fff" font-weight="700">B</text>
+        <text x="234" y="42" font-size="10.5" fill="#475569">遮光条</text>
+      </svg>
+      <div class="fig-cap">图7：轻球 A 撞重球 B 后反弹再次穿过光电门 1，注意速度符号！</div>
+    </div>
+    <div class="sub-q">（1）接通气源，向右轻推滑块 A，记录其通过光电门 1、2 的遮光时间分别为 Δ<i>t</i><sub>a</sub>、Δ<i>t</i><sub>b</sub>。若发现 Δ<i>t</i><sub>a</sub> &gt; Δ<i>t</i><sub>b</sub>，说明导轨未水平，应调高旋钮 <span class="blank-line"></span>（填“P”或“Q”）。</div>
+    <div class="sub-q">（2）调平后将滑块 B 静置于两光电门之间，给 A 向右的初速度使其穿过光电门 1 后与 B 碰撞，碰后 A <b>反弹</b>再次穿过光电门 1，B 向右穿过光电门 2。测得光电门 1 两次遮光时间为 Δ<i>t</i><sub>1</sub>、Δ<i>t</i><sub>2</sub>，光电门 2 遮光时间为 Δ<i>t</i><sub>3</sub>。若碰撞过程动量守恒，应满足关系式：<span class="blank-line"></span>（用 <i>m</i><sub>1</sub>、<i>m</i><sub>2</sub>、Δ<i>t</i><sub>1</sub>、Δ<i>t</i><sub>2</sub>、Δ<i>t</i><sub>3</sub> 表示）。</div>
+    <div class="sub-q">（3）若碰撞为<b>弹性碰撞</b>，则三个遮光时间应满足不含质量的简洁关系式：<span class="blank-line"></span>。</div>
+    <div class="sub-q">（4）【高能压轴空】若小组同学测滑块质量时<b>漏测了两个相同遮光条的质量 <i>m</i><sub>0</sub></b>（其余操作与读数均精确无误，且碰撞为弹性碰撞），则用测得数据算出的“碰撞前总动量”将 <span class="blank-line"></span>（填“大于”“等于”或“小于”）“碰撞后总动量”。</div>
+    <textarea class="self-note" placeholder="草稿区：重点推一下第 (4) 空，看看漏测 m₀ 到底偏大还是偏小…"></textarea>
+    <button class="sol-toggle" onclick="toggleSol(this)">查看保姆级解析</button>
+    <div class="sol-box">
+      <div class="ans-tag">参考答案：(1) Q　(2) m₁/Δt₁ = −m₁/Δt₂ + m₂/Δt₃　(3) 1/Δt₁ = 1/Δt₂ + 1/Δt₃　(4) 小于</div>
+      <div><b>(1) 调平判断</b>：Δ<i>t</i><sub>a</sub> &gt; Δ<i>t</i><sub>b</sub> ⇒ <i>v</i><sub>1</sub> &lt; <i>v</i><sub>2</sub>，说明滑块向右加速（左高右低），因此应调高右端旋钮 <b>Q</b>。</div>
+      <div><b>(2) 动量守恒式</b>：取向右为正，<i>v</i><sub>0</sub> = <i>d</i>/Δ<i>t</i><sub>1</sub>，A 反弹故 <i>v</i><sub>1</sub> = −<i>d</i>/Δ<i>t</i><sub>2</sub>，<i>v</i><sub>2</sub> = <i>d</i>/Δ<i>t</i><sub>3</sub>。消去遮光条宽度 <i>d</i>：</div>
+      <div class="math-line"><span class="frac"><span class="num">m₁</span><span class="den">Δt₁</span></span> = −<span class="frac"><span class="num">m₁</span><span class="den">Δt₂</span></span> + <span class="frac"><span class="num">m₂</span><span class="den">Δt₃</span></span></div>
+      <div><b>(3) 弹性碰撞式</b>：弹性碰撞速度推论 <i>v</i><sub>0</sub> + <i>v</i><sub>1</sub> = <i>v</i><sub>2</sub>，代入带符号的速度：</div>
+      <div class="math-line"><span class="frac"><span class="num">1</span><span class="den">Δt₁</span></span> − <span class="frac"><span class="num">1</span><span class="den">Δt₂</span></span> = <span class="frac"><span class="num">1</span><span class="den">Δt₃</span></span> ⇒ <span class="frac"><span class="num">1</span><span class="den">Δt₁</span></span> = <span class="frac"><span class="num">1</span><span class="den">Δt₂</span></span> + <span class="frac"><span class="num">1</span><span class="den">Δt₃</span></span></div>
+      <div><b>(4) 漏测遮光条质量 <i>m</i><sub>0</sub> 的神级推导</b>：真实动量守恒方程为：</div>
+      <div class="math-line">(m₁ + m₀)<span class="frac"><span class="num">1</span><span class="den">Δt₁</span></span> = −(m₁ + m₀)<span class="frac"><span class="num">1</span><span class="den">Δt₂</span></span> + (m₂ + m₀)<span class="frac"><span class="num">1</span><span class="den">Δt₃</span></span></div>
+      <div>把不含 <i>m</i><sub>0</sub> 的测量项放左边，含 <i>m</i><sub>0</sub> 的项移到右边：</div>
+      <div class="math-line">p_前测 − p_后测 = m₀(<span class="frac"><span class="num">1</span><span class="den">Δt₃</span></span> − <span class="frac"><span class="num">1</span><span class="den">Δt₁</span></span> − <span class="frac"><span class="num">1</span><span class="den">Δt₂</span></span>)</div>
+      <div>代入第 (3) 问结论 <span class="frac"><span class="num">1</span><span class="den">Δt₃</span></span> − <span class="frac"><span class="num">1</span><span class="den">Δt₁</span></span> = −<span class="frac"><span class="num">1</span><span class="den">Δt₂</span></span>，右边 = −<span class="frac"><span class="num">2m₀</span><span class="den">Δt₂</span></span> &lt; 0！故 <b>p_前测 &lt; p_后测</b>（填<b>小于</b>）。</div>
+    </div>
+  </article>
+
+  <!-- Q8 压轴计算题 -->
+  <article class="q-card" data-qid="8" data-type="subjective" data-pts="32">
+    <div class="q-top">
+      <div class="q-badge"><span class="q-num">8</span> <span>压轴计算 · 弹簧 + 半圆滑槽双过程</span> <span class="q-score">32分</span></div>
+      <a class="q-src" href="https://app.gaokaozhitongche.com/newsexam/h/RMeQ8kEM" target="_blank" rel="noopener">2026湖北荆州元月质检 Q14 ↗</a>
+    </div>
+    <p class="q-stem">
+      如图所示，半径为 <i>R</i> 的半圆形光滑滑槽 P 静止在光滑水平面上，其底端与水平面平滑相切。水平面左侧固定一压缩的轻质弹簧，将质量为 <i>m</i> 的小球（可视为质点）紧靠弹簧右端由静止释放，小球被弹出后向右滑上滑槽 P。
+      已知：若将滑槽 P <b>固定不动</b>，小球恰好能通过半圆轨道的最高点；若滑槽 P 可以在光滑水平面上<b>自由滑动</b>，小球恰好能上升到与半圆圆心 <i>O</i> 等高的位置，随后滑下返回水平面。重力加速度为 <i>g</i>，不计一切摩擦与空气阻力。求：
+    </p>
+    <div class="fig-box">
+      <svg viewBox="0 0 460 155" aria-label="弹簧弹出小球滑上半圆滑槽P示意图">
+        <!-- 地面与左墙 -->
+        <line x1="30" y1="25" x2="30" y2="132" stroke="#334155" stroke-width="3"/>
+        <line x1="30" y1="132" x2="435" y2="132" stroke="#334155" stroke-width="2.5"/>
+        <!-- 压缩弹簧 -->
+        <polyline points="30,120 42,113 52,127 62,113 72,127 82,113 92,120 104,120" fill="none" stroke="#475569" stroke-width="2.2"/>
+        <!-- 小球 m -->
+        <circle cx="114" cy="120" r="10" fill="#2563eb"/>
+        <text x="109" y="124" font-size="11" fill="#fff" font-weight="700">m</text>
+        <line x1="128" y1="120" x2="176" y2="120" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="136" y="110" font-size="11.5" fill="#1d4ed8" font-weight="600">弹出 v₀</text>
+        <!-- 半圆形滑槽 P -->
+        <path d="M275,132 L365,132 L365,24 L275,24 A54,54 0 0,1 275,132 Z" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+        <!-- 圆心 O 与半径 R -->
+        <circle cx="275" cy="78" r="3" fill="#dc2626"/>
+        <text x="260" y="82" font-size="11.5" fill="#dc2626" font-weight="700">O</text>
+        <line x1="275" y1="78" x2="329" y2="78" stroke="#dc2626" stroke-dasharray="3 2"/>
+        <text x="296" y="73" font-size="11.5" fill="#dc2626" font-weight="600">R</text>
+        <text x="333" y="82" font-size="11" fill="#b91c1c">圆心等高点</text>
+        <text x="265" y="17" font-size="11" fill="#334155">最高点(固定时)</text>
+        <text x="336" y="122" font-size="12.5" fill="#0f172a" font-weight="700">P (M)</text>
+      </svg>
+      <div class="fig-cap">图8：滑槽固定 vs 自由滑动双情景——高考力学大题最经典母题！</div>
+    </div>
+    <div class="sub-q">（1）初始压缩弹簧所具有的弹性势能 <i>E</i><sub>p</sub>；</div>
+    <div class="sub-q">（2）半圆形滑槽 P 的质量 <i>M</i>；</div>
+    <div class="sub-q">（3）滑槽 P 自由滑动时，小球滑下返回水平面瞬间，小球的速度大小 <i>v</i><sub>2</sub> 和滑槽 P 的速度大小 <i>v</i><sub>3</sub>。</div>
+    <textarea class="self-note" placeholder="草稿区：写下你的三个结果（如 E_p = ? mgR，M = ? m，v₂、v₃ = ?）再核对…"></textarea>
+    <button class="sol-toggle" onclick="toggleSol(this)">查看保姆级解析</button>
+    <div class="sol-box">
+      <div class="ans-tag">参考答案：(1) E_p = (5/2)mgR　(2) M = (2/3)m　(3) v₂ = (1/5)√(5gR)，v₃ = (6/5)√(5gR)</div>
+      <div><b>(1) 滑槽固定 → 圆周最高点临界 + 机械能守恒</b>：
+        <br/>恰好过半圆最高点时重力提供向心力：<i>mg</i> = <i>m</i><span class="frac"><span class="num">v_高²</span><span class="den">R</span></span> ⇒ <i>v</i><sub>高</sub> = <span class="sqrt">√<span class="sqrt-bar">gR</span></span>。
+        <br/>从释放到最高点能量守恒：
+      </div>
+      <div class="math-line">E_p = mg(2R) + <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv_高² = 2mgR + <span class="frac"><span class="num">1</span><span class="den">2</span></span>mgR = <span class="frac"><span class="num">5</span><span class="den">2</span></span>mgR</div>
+      <div>由此顺便得到小球离开弹簧时的初速度：<i>v</i><sub>0</sub> = <span class="sqrt">√<span class="sqrt-bar">5gR</span></span>。</div>
+      <div><b>(2) 滑槽自由 → 到达与圆心等高点（竖直速度为 0，水平共速）</b>：
+        <br/>水平方向合外力为 0，水平动量守恒且系统机械能守恒：
+      </div>
+      <div class="math-line">mv₀ = (m + M)v_共，　<span class="frac"><span class="num">1</span><span class="den">2</span></span>mv₀² = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(m + M)v_共² + mgR</div>
+      <div>把 <i>v</i><sub>共</sub> = <span class="frac"><span class="num">m</span><span class="den">m + M</span></span><i>v</i><sub>0</sub> 和 <i>v</i><sub>0</sub><sup>2</sup> = 5<i>gR</i> 代入第二式：</div>
+      <div class="math-line"><span class="frac"><span class="num">5</span><span class="den">2</span></span>mgR − <span class="frac"><span class="num">5m²gR</span><span class="den">2(m + M)</span></span> = mgR ⇒ <span class="frac"><span class="num">m</span><span class="den">m + M</span></span> = <span class="frac"><span class="num">3</span><span class="den">5</span></span> ⇒ M = <span class="frac"><span class="num">2</span><span class="den">3</span></span>m</div>
+      <div><b>(3) 返回水平面 → 等效“一动碰一静”弹性碰撞</b>：
+        <br/>全程无摩擦且回到同一水平高度，重力势能变化为 0，满足水平动量守恒 + 动能守恒！直接套弹性碰撞秒杀公式：
+      </div>
+      <div class="math-line">v₂ = <span class="frac"><span class="num">m − M</span><span class="den">m + M</span></span>v₀ = <span class="frac"><span class="num">1/3</span><span class="den">5/3</span></span><span class="sqrt">√<span class="sqrt-bar">5gR</span></span> = <span class="frac"><span class="num">1</span><span class="den">5</span></span><span class="sqrt">√<span class="sqrt-bar">5gR</span></span>（向右）</div>
+      <div class="math-line">v₃ = <span class="frac"><span class="num">2m</span><span class="den">m + M</span></span>v₀ = <span class="frac"><span class="num">2</span><span class="den">5/3</span></span><span class="sqrt">√<span class="sqrt-bar">5gR</span></span> = <span class="frac"><span class="num">6</span><span class="den">5</span></span><span class="sqrt">√<span class="sqrt-bar">5gR</span></span>（向右）</div>
+      <div class="pitfall">避坑提醒：因为 <i>m</i> &gt; <i>M</i>（重碰轻），小球离开滑槽时速度 <b>v₂ &gt; 0 仍然向右</b>，不是向左反弹！</div>
+    </div>
+  </article>
+
+  <!-- 原卷直达链接 -->
+  <section class="src-card">
+    <h3>本套仿真卷原卷出处（点击可查完整原卷）</h3>
+    <a class="src-item" href="https://app.gaokaozhitongche.com/newsexam/h/3gqVE9mD" target="_blank" rel="noopener">
+      1. 2027重庆一中高三9月月考物理试题及参考答案 ↗
+      <small>入选题目：第2题（直升机悬停）、第7题（气垫导轨验证动量守恒+漏测误差）</small>
+    </a>
+    <a class="src-item" href="https://app.gaokaozhitongche.com/newsexam/h/RMeQ8kEM" target="_blank" rel="noopener">
+      2. 2026湖北荆州市高三元月质量检测物理试题及参考答案 ↗
+      <small>入选题目：第5题（斜面多次弹性碰撞）、第6题（斜槽平抛实验）、第8题（弹簧+半圆滑槽压轴）</small>
+    </a>
+    <a class="src-item" href="https://app.gaokaozhitongche.com/newsexam/pc/dwA4d7nM" target="_blank" rel="noopener">
+      3. 2027陕西、山西省部分学校高三10月联考物理试题及参考答案 ↗
+      <small>入选题目：第1题（乒乓球反向击回）、第3题（二维打弹珠）、第4题（汽车恒定功率+微元动量定理）</small>
+    </a>
+  </section>
+
+</div>
+
+<!-- 底部交卷评分栏 -->
+<div class="sticky-bar">
+  <div class="sticky-inner">
+    <div class="score-readout" id="scoreReadout">客观题已选 <b>0/5</b></div>
+    <div class="bar-btns">
+      <button class="btn-ghost" onclick="resetExam()">重置</button>
+      <button class="btn-primary" onclick="gradeExam()">交卷批改客观题</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const picks = {};
+  document.querySelectorAll('.q-card[data-type="single"], .q-card[data-type="multi"]').forEach(card => {
+    const qid = card.dataset.qid;
+    const type = card.dataset.type;
+    picks[qid] = new Set();
+    card.querySelectorAll('.opt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (card.classList.contains('graded')) return;
+        const v = btn.dataset.val;
+        if (type === 'single') {
+          picks[qid].clear();
+          card.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+          picks[qid].add(v);
+          btn.classList.add('selected');
+        } else {
+          if (picks[qid].has(v)) {
+            picks[qid].delete(v);
+            btn.classList.remove('selected');
+          } else {
+            picks[qid].add(v);
+            btn.classList.add('selected');
+          }
+        }
+        updateCount();
+      });
+    });
+  });
+
+  function updateCount() {
+    const done = Object.values(picks).filter(s => s.size > 0).length;
+    document.getElementById('scoreReadout').innerHTML = `客观题已选 <b>${done}/5</b>`;
+  }
+
+  function gradeExam() {
+    let earned = 0;
+    let total = 0;
+    document.querySelectorAll('.q-card[data-type="single"], .q-card[data-type="multi"]').forEach(card => {
+      card.classList.add('graded');
+      const qid = card.dataset.qid;
+      const type = card.dataset.type;
+      const ans = card.dataset.ans;
+      const pts = parseInt(card.dataset.pts, 10);
+      total += pts;
+      const chosen = [...picks[qid]].sort().join('');
+      let qScore = 0;
+      if (type === 'single') {
+        if (chosen === ans) qScore = pts;
+      } else {
+        if (chosen === ans) {
+          qScore = pts;
+        } else if (chosen.length > 0 && [...chosen].every(c => ans.includes(c))) {
+          qScore = pts / 2;
+        }
+      }
+      earned += qScore;
+      card.querySelectorAll('.opt-btn').forEach(btn => {
+        const v = btn.dataset.val;
+        const isAns = ans.includes(v);
+        const isPick = picks[qid].has(v);
+        btn.classList.remove('selected');
+        if (isPick && isAns) btn.classList.add('correct');
+        else if (isPick && !isAns) btn.classList.add('wrong');
+        else if (!isPick && isAns) btn.classList.add('missed');
+      });
+      const sol = card.querySelector('.sol-box');
+      if (sol) sol.classList.add('open');
+    });
+    document.getElementById('scoreReadout').innerHTML = `客观题得分：<b>${earned}/${total}</b>`;
+  }
+
+  function resetExam() {
+    document.querySelectorAll('.q-card').forEach(card => {
+      card.classList.remove('graded');
+      const qid = card.dataset.qid;
+      if (picks[qid]) picks[qid].clear();
+      card.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected', 'correct', 'wrong', 'missed'));
+      const sol = card.querySelector('.sol-box');
+      if (sol) sol.classList.remove('open');
+    });
+    updateCount();
+  }
+
+  function toggleSol(btn) {
+    const box = btn.nextElementSibling;
+    const isOpen = box.classList.toggle('open');
+    btn.textContent = isOpen ? '收起解析' : '查看保姆级解析';
+  }
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

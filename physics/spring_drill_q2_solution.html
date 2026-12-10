@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>第2题保姆级图解精讲 · 竖直弹簧落地反弹</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --ink: #172033;
+    --muted: #5a6782;
+    --line: #e2e8f2;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --orange: #ea580c;
+    --orange-soft: #fff7ed;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 15px;
+    padding: 12px 10px 36px;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .hero {
+    background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 100%);
+    color: #fff;
+    padding: 16px;
+    border-radius: var(--radius);
+  }
+  .pill-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .pill {
+    font-size: 12px; font-weight: 600; padding: 2px 9px;
+    border-radius: 999px; background: rgba(255,255,255,0.2);
+  }
+  .hero h1 { font-size: 19px; line-height: 1.35; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .sec-title {
+    font-size: 15.5px; font-weight: 700; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--purple); flex-shrink: 0; }
+
+  .ans-box { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ans-item {
+    background: var(--green-soft); border: 1.5px solid #a7f3d0;
+    border-radius: 10px; padding: 10px; text-align: center;
+  }
+  .ans-item .lbl { font-size: 12px; color: var(--green); font-weight: 700; margin-bottom: 3px; }
+  .ans-item .val { font-size: 19px; font-weight: 800; color: var(--ink); }
+
+  .case-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .c-btn {
+    padding: 9px 6px; border-radius: 10px; border: 1.5px solid var(--line);
+    background: #f8fafc; color: var(--muted); font-size: 13px; font-weight: 700;
+    cursor: pointer; text-align: center;
+  }
+  .c-btn.active { background: var(--purple-soft); border-color: var(--purple); color: var(--purple); }
+
+  .svg-box {
+    border: 1px solid var(--line); border-radius: 12px; background: #fafcff; overflow: hidden;
+  }
+  .svg-box svg { display: block; width: 100%; height: auto; }
+
+  .ebar-box {
+    margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+    background: #f8fafc; border: 1px solid var(--line);
+  }
+  .ebar-head {
+    display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700;
+    color: var(--muted); margin-bottom: 6px;
+  }
+  .brow { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 12.5px; }
+  .brow:last-child { margin-bottom: 0; }
+  .blabel { width: 88px; font-weight: 600; flex-shrink: 0; }
+  .btrack { flex: 1; height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .bfill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+  .bval { width: 66px; text-align: right; font-weight: 700; font-size: 12px; }
+
+  .case-note {
+    margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+    background: var(--purple-soft); border-left: 4px solid var(--purple); font-size: 13.5px;
+  }
+
+  .trick-box {
+    background: var(--orange-soft); border: 1.5px solid #fed7aa;
+    border-radius: 10px; padding: 11px 12px; font-size: 14px;
+  }
+  .step-block {
+    background: #f8fafc; border: 1px solid var(--line); border-radius: 10px;
+    padding: 11px 12px; margin-bottom: 10px;
+  }
+  .step-block:last-child { margin-bottom: 0; }
+  .step-head { font-size: 13.5px; font-weight: 700; color: var(--purple); margin-bottom: 6px; }
+  .eq {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+    font-family: "Times New Roman", Georgia, serif; font-size: 15.5px; margin: 5px 0;
+  }
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 0 2px; font-size: 13px; line-height: 1.1;
+  }
+  .frac .num { border-bottom: 1.3px solid var(--ink); padding: 0 3px 1px; }
+  .frac .den { padding: 1px 3px 0; }
+
+  .callout.red {
+    padding: 10px 12px; border-radius: 10px; font-size: 13.5px; margin-top: 8px;
+    background: var(--red-soft); border-left: 4px solid var(--red);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="pill-row">
+      <span class="pill">第 2 题 · 保姆级图解精讲</span>
+      <span class="pill">竖直弹簧落地反弹</span>
+    </div>
+    <h1>“消去 k”大招 + 双情境能量账本对比</h1>
+  </div>
+
+  <div class="card">
+    <div class="sec-title"><span class="dot" style="background:var(--green)"></span>最终答案</div>
+    <div class="ans-box">
+      <div class="ans-item">
+        <div class="lbl">(1) 弹簧最大伸长量 x</div>
+        <div class="val">0.60 m</div>
+      </div>
+      <div class="ans-item">
+        <div class="lbl">(2) 换物块 C 后高度 H'</div>
+        <div class="val">0.75 m</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title"><span class="dot"></span>双情境对比图（点切换看“为什么换了 C 弹簧伸长量不变”）</div>
+    <div class="case-tabs">
+      <button class="c-btn active" data-c="0">情境①：上方 B (m)</button>
+      <button class="c-btn" data-c="1">情境②：上方 C (2m)</button>
+    </div>
+    <div class="svg-box" id="svgBox"></div>
+    <div class="ebar-box">
+      <div class="ebar-head">
+        <span>落地后反弹至最高点：能量分配账本</span>
+        <span id="eHead" style="color:var(--green)"></span>
+      </div>
+      <div id="bars"></div>
+    </div>
+    <div class="case-note" id="caseNote"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title"><span class="dot" style="background:var(--orange)"></span>核心大招：题目没给 k，怎么消掉？</div>
+    <div class="trick-box">
+      <strong>A 刚好离开地面</strong> ⇒ 地面支持力 N = 0 ⇒ 弹簧拉力等于 A 的重力：<strong>kx = mg</strong><br>
+      把弹性势能拆开写：
+      <div class="eq" style="margin-top:6px;">
+        <span>E<sub>p</sub> = </span>
+        <span class="frac"><span class="num">1</span><span class="den">2</span></span>
+        <span>kx² = </span>
+        <span class="frac"><span class="num">1</span><span class="den">2</span></span>
+        <span>(kx) · x = </span>
+        <span class="frac"><span class="num">1</span><span class="den">2</span></span>
+        <span>mgx</span>
+      </div>
+      不需要知道 k 和 g 是多少，<strong>½kx² 直接变身 ½mgx</strong>，全式约掉 mg 就能秒出答案！
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title"><span class="dot" style="background:var(--blue)"></span>零跳跃保姆级推导</div>
+
+    <div class="step-block">
+      <div class="step-head">第(1)问：求最大伸长量 x（研究“B + 弹簧 + 地球”）</div>
+      <div class="eq"><span>下落 H 后 A 触地瞬间，B 的动能：E<sub>kB</sub> = mgH</span></div>
+      <div class="eq">
+        <span>反弹至最高点机械能守恒：mgH = mgx + </span>
+        <span class="frac"><span class="num">1</span><span class="den">2</span></span>
+        <span>kx²</span>
+      </div>
+      <div class="eq">
+        <span>代入 kx = mg：mgH = mgx + </span>
+        <span class="frac"><span class="num">1</span><span class="den">2</span></span>
+        <span>mgx = </span>
+        <span class="frac"><span class="num">3</span><span class="den">2</span></span>
+        <span>mgx</span>
+      </div>
+      <div class="eq">
+        <span>约去 mg：x = </span>
+        <span class="frac"><span class="num">2</span><span class="den">3</span></span>
+        <span>H = </span>
+        <span class="frac"><span class="num">2</span><span class="den">3</span></span>
+        <span> × 0.90 m = <strong>0.60 m</strong></span>
+      </div>
+    </div>
+
+    <div class="step-block">
+      <div class="step-head">第(2)问：换成质量 2m 的物块 C，求 H'</div>
+      <p style="font-size:13.5px; color:var(--muted);">A 仍是质量 m，故 A 恰离地时仍有 kx = mg ⇒ <strong>伸长量 x 仍是 0.60 m</strong>，弹性势能仍是 ½mgx！</p>
+      <div class="eq">
+        <span>对“C + 弹簧 + 地球”守恒：2mgH' = 2mgx + </span>
+        <span class="frac"><span class="num">1</span><span class="den">2</span></span>
+        <span>mgx</span>
+      </div>
+      <div class="eq">
+        <span>合并右边：2mgH' = </span>
+        <span class="frac"><span class="num">5</span><span class="den">2</span></span>
+        <span>mgx &nbsp;⇒&nbsp; H' = </span>
+        <span class="frac"><span class="num">5</span><span class="den">4</span></span>
+        <span>x = </span>
+        <span class="frac"><span class="num">5</span><span class="den">4</span></span>
+        <span> × 0.60 m = <strong>0.75 m</strong></span>
+      </div>
+    </div>
+
+    <div class="callout red">
+      <strong>两大避坑红线：</strong>① A 撞地停住时 A 的动能损失了，所以<strong>不能把“下落+撞地+反弹”当成整体列机械能守恒</strong>，必须从“A 刚停住”那一刻起只圈“上方物块 + 弹簧 + 地球”！② 换成 C 后，上升重力势能是 <strong>2mgx</strong>，但决定离地的还是 A，所以弹性势能依然是 <strong>½mgx</strong>（千万别写成 ½(2mg)x）！
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const cases = [
+    {
+      eHead: '初动能 = mgH = 0.90mg',
+      note: '<strong>情境①（B 质量 m）：</strong>B 落地瞬间拿了 0.90mg 的动能，弹回最高点时：自己爬高 x 消耗 0.60mg，把弹簧拉长 x 消耗 0.30mg，刚好凑齐 0.90mg！',
+      bars: [
+        { label: 'B 重力势能增量', pct: 66.7, val: 'mgx (2/3)', color: '#2563eb' },
+        { label: '弹簧弹性势能', pct: 33.3, val: '½mgx (1/3)', color: '#ea580c' }
+      ],
+      svg: `<svg viewBox="0 0 420 195" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="164" width="420" height="31" fill="#f1f5f9"/>
+        <line x1="0" y1="164" x2="420" y2="164" stroke="#475569" stroke-width="2.5"/>
+
+        <!-- Left: A landed -->
+        <text x="105" y="20" text-anchor="middle" font-size="12" font-weight="bold" fill="#475569">初态：A刚触地停住</text>
+        <rect x="81" y="64" width="48" height="30" rx="4" fill="#2563eb"/>
+        <text x="105" y="84" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#fff">B (m)</text>
+        <path d="M105 94 L105 100 L96 105 L114 112 L96 119 L114 126 L105 130 L105 134" fill="none" stroke="#334155" stroke-width="2.2"/>
+        <rect x="81" y="134" width="48" height="30" rx="4" fill="#059669"/>
+        <text x="105" y="154" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#fff">A (m)</text>
+        <text x="105" y="54" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#2563eb">EkB = mgH</text>
+
+        <!-- Arrow -->
+        <line x1="158" y1="104" x2="226" y2="104" stroke="#7c3aed" stroke-width="2.6"/>
+        <polygon points="234,104 224,98 224,110" fill="#7c3aed"/>
+        <text x="195" y="94" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#7c3aed">压缩后反弹</text>
+        <text x="195" y="122" text-anchor="middle" font-size="11" fill="#64748b">B+弹簧+地球守恒</text>
+
+        <!-- Right: highest -->
+        <text x="305" y="20" text-anchor="middle" font-size="12" font-weight="bold" fill="#7c3aed">末态：A刚好离地</text>
+        <rect x="281" y="28" width="48" height="30" rx="4" fill="#2563eb"/>
+        <text x="305" y="48" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#fff">B (m)</text>
+        <path d="M305 58 L305 68 L296 76 L314 88 L296 100 L314 112 L296 124 L305 130 L305 134" fill="none" stroke="#ea580c" stroke-width="2.4"/>
+        <rect x="281" y="134" width="48" height="30" rx="4" fill="#059669"/>
+        <text x="305" y="154" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#fff">A (m)</text>
+        <text x="366" y="47" text-anchor="middle" font-size="11" font-weight="bold" fill="#2563eb">上升 x=0.6m</text>
+        <text x="366" y="102" text-anchor="middle" font-size="11" font-weight="bold" fill="#ea580c">kx = mg</text>
+        <text x="366" y="153" text-anchor="middle" font-size="11" font-weight="bold" fill="#059669">N地 = 0</text>
+      </svg>`
+    },
+    {
+      eHead: '初动能 = 2mgH\' = 1.50mg',
+      note: '<strong>情境②（C 质量 2m）：</strong>因为底下还是质量为 m 的 A，拉离地面所需的伸长量 <strong>x 依然是 0.60m</strong>！C 爬高 x 需 2mgx，拉长弹簧仍只需 ½mgx，总共 2.5mgx，对应 H\' = 0.75m！',
+      bars: [
+        { label: 'C 重力势能增量', pct: 80, val: '2mgx (4/5)', color: '#7c3aed' },
+        { label: '弹簧弹性势能', pct: 20, val: '½mgx (1/5)', color: '#ea580c' }
+      ],
+      svg: `<svg viewBox="0 0 420 195" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="164" width="420" height="31" fill="#f1f5f9"/>
+        <line x1="0" y1="164" x2="420" y2="164" stroke="#475569" stroke-width="2.5"/>
+
+        <text x="105" y="20" text-anchor="middle" font-size="12" font-weight="bold" fill="#475569">初态：A刚触地停住</text>
+        <rect x="75" y="60" width="60" height="34" rx="4" fill="#7c3aed"/>
+        <text x="105" y="82" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#fff">C (2m)</text>
+        <path d="M105 94 L105 100 L96 105 L114 112 L96 119 L114 126 L105 130 L105 134" fill="none" stroke="#334155" stroke-width="2.2"/>
+        <rect x="81" y="134" width="48" height="30" rx="4" fill="#059669"/>
+        <text x="105" y="154" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#fff">A (m)</text>
+        <text x="105" y="51" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#7c3aed">EkC = 2mgH'</text>
+
+        <line x1="158" y1="104" x2="226" y2="104" stroke="#7c3aed" stroke-width="2.6"/>
+        <polygon points="234,104 224,98 224,110" fill="#7c3aed"/>
+        <text x="195" y="94" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#7c3aed">压缩后反弹</text>
+        <text x="195" y="122" text-anchor="middle" font-size="11" fill="#64748b">C+弹簧+地球守恒</text>
+
+        <text x="305" y="20" text-anchor="middle" font-size="12" font-weight="bold" fill="#7c3aed">末态：A刚好离地</text>
+        <rect x="275" y="24" width="60" height="34" rx="4" fill="#7c3aed"/>
+        <text x="305" y="46" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#fff">C (2m)</text>
+        <path d="M305 58 L305 68 L296 76 L314 88 L296 100 L314 112 L296 124 L305 130 L305 134" fill="none" stroke="#ea580c" stroke-width="2.4"/>
+        <rect x="281" y="134" width="48" height="30" rx="4" fill="#059669"/>
+        <text x="305" y="154" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#fff">A (m)</text>
+        <text x="372" y="45" text-anchor="middle" font-size="11" font-weight="bold" fill="#7c3aed">x 仍是0.6m!</text>
+        <text x="372" y="102" text-anchor="middle" font-size="11" font-weight="bold" fill="#ea580c">kx 仍是 mg</text>
+        <text x="372" y="153" text-anchor="middle" font-size="11" font-weight="bold" fill="#059669">N地 = 0</text>
+      </svg>`
+    }
+  ];
+
+  function render(i) {
+    const c = cases[i];
+    document.getElementById('svgBox').innerHTML = c.svg;
+    document.getElementById('eHead').textContent = c.eHead;
+    document.getElementById('caseNote').innerHTML = c.note;
+    document.getElementById('bars').innerHTML = c.bars.map(b => `
+      <div class="brow">
+        <span class="blabel" style="color:${b.color}">${b.label}</span>
+        <div class="btrack"><div class="bfill" style="width:${b.pct}%;background:${b.color}"></div></div>
+        <span class="bval" style="color:${b.color}">${b.val}</span>
+      </div>`).join('');
+  }
+  document.querySelectorAll('.c-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.c-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render(parseInt(btn.dataset.c, 10));
+    };
+  });
+  render(0);
+})();
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

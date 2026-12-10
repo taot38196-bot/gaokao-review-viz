@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>动量守恒定律作业 · 可视化保姆级精讲</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --accent: #ea580c;
+    --accent-soft: #fff7ed;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+    --border: #e2e8f0;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 12px 12px 48px;
+  }
+  /* Header */
+  .hero {
+    background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .hero h1 {
+    margin: 0 0 4px;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .hero p {
+    margin: 0;
+    font-size: 13px;
+    opacity: 0.92;
+  }
+  /* Main Problem Tabs */
+  .problem-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+    position: sticky;
+    top: 6px;
+    z-index: 30;
+    background: rgba(244, 246, 251, 0.92);
+    backdrop-filter: blur(8px);
+    padding: 4px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+  }
+  .ptab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .ptab.active {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+  }
+  .problem-pane { display: none; }
+  .problem-pane.active { display: block; }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .section-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .badge-blue { background: var(--primary-soft); color: var(--primary); }
+  .badge-orange { background: var(--accent-soft); color: var(--accent); }
+  .badge-green { background: var(--green-soft); color: var(--green); }
+  .badge-red { background: var(--red-soft); color: var(--red); }
+  .badge-purple { background: var(--purple-soft); color: var(--purple); }
+
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  /* Canvas Stage */
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    background: #0f172a;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 10px;
+    border: 1px solid #1e293b;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    flex: 1 1 auto;
+    text-align: center;
+    min-width: 72px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .btn-stage {
+    font-size: 12px;
+    padding: 6px 8px;
+    background: #f8fafc;
+  }
+  .btn-stage.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-color: var(--primary);
+  }
+  .btn-warn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* Live Telemetry */
+  .telemetry {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    margin-bottom: 8px;
+  }
+  .tele-item {
+    text-align: center;
+  }
+  .tele-label {
+    font-size: 11px;
+    color: var(--muted);
+    display: block;
+  }
+  .tele-val {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+  }
+  .stage-caption {
+    font-size: 13px;
+    color: #334155;
+    background: var(--primary-soft);
+    border-left: 3px solid var(--primary);
+    padding: 8px 10px;
+    border-radius: 0 8px 8px 0;
+    margin: 0;
+  }
+
+  /* Translate Grid */
+  .kw-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .kw-item {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+  .kw-tag {
+    display: inline-block;
+    background: #dbeafe;
+    color: #1e40af;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 1px 7px;
+    border-radius: 6px;
+    margin-right: 6px;
+  }
+
+  /* Formula Box & CSS Fraction */
+  .formula-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .f-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .f-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+  .f-note {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .math-line {
+    font-family: "Times New Roman", "STSong", Georgia, serif;
+    font-size: 16px;
+    color: #0f172a;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin: 6px 0;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    line-height: 1.9;
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    margin: 0 2px;
+    font-size: 0.88em;
+    line-height: 1.15;
+  }
+  .frac .num {
+    border-bottom: 1.2px solid #0f172a;
+    padding: 0 3px 1px;
+  }
+  .frac .den {
+    padding: 1px 3px 0;
+  }
+  .rad {
+    display: inline-block;
+    border-top: 1.2px solid #0f172a;
+    padding: 0 2px;
+    line-height: 1.1;
+  }
+  .sub { font-size: 0.72em; vertical-align: sub; }
+  .sup { font-size: 0.72em; vertical-align: super; }
+
+  /* Step-by-step Accordion */
+  .subq-box {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .subq-head {
+    width: 100%;
+    border: none;
+    background: #f8fafc;
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #0f172a;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .subq-head .arrow {
+    font-size: 12px;
+    color: var(--primary);
+    transition: transform 0.2s;
+  }
+  .subq-box.open .subq-head {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-bottom: 1px solid #dbeafe;
+  }
+  .subq-box.open .subq-head .arrow {
+    transform: rotate(180deg);
+  }
+  .subq-body {
+    display: none;
+    padding: 12px 14px;
+    font-size: 14px;
+    background: #fff;
+  }
+  .subq-box.open .subq-body {
+    display: block;
+  }
+  .step-p {
+    margin: 0 0 8px;
+  }
+  .step-label {
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .ans-box {
+    background: var(--green-soft);
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-weight: 700;
+    font-size: 14.5px;
+    margin-top: 8px;
+  }
+  .warn-inline {
+    background: var(--red-soft);
+    border-left: 3px solid var(--red);
+    color: #991b1b;
+    padding: 8px 10px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13.5px;
+    margin: 8px 0;
+  }
+
+  /* Pitfall Cards */
+  .pitfall-item {
+    background: var(--red-soft);
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    padding: 11px 13px;
+    margin-bottom: 8px;
+    font-size: 13.5px;
+    color: #7f1d1d;
+  }
+  .pitfall-item strong {
+    color: #b91c1c;
+    display: block;
+    margin-bottom: 3px;
+    font-size: 14px;
+  }
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin: 6px 0 10px;
+  }
+  .dot {
+    display: inline-block;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="hero">
+    <h1>第7章 动量守恒定律 · 可视化保姆级精讲</h1>
+    <p>先看动画建立物理直觉，再看零跳跃逐行推导（点击上方标签切换两道大题）</p>
+  </div>
+
+  <div class="problem-tabs">
+    <button class="ptab active" onclick="switchProblem(1)">第 1 题：传送带+可动圆弧</button>
+    <button class="ptab" onclick="switchProblem(2)">第 2 题：单摆碰弹簧振子</button>
+  </div>
+
+  <!-- ======================== PROBLEM 1 ======================== -->
+  <div id="pane-1" class="problem-pane active">
+    <div class="card">
+      <span class="section-badge badge-blue">交互动画演示 · 第 1 题</span>
+      <h2>三阶段全过程动态模拟（斜面 → 传送带 → 可动圆弧）</h2>
+      <div class="canvas-wrap">
+        <canvas id="canvas1" width="640" height="310"></canvas>
+      </div>
+      <div class="legend-row">
+        <span><i class="dot" style="background:#f97316"></i>物块 m=0.2kg</span>
+        <span><i class="dot" style="background:#38bdf8"></i>可动圆弧 M=1.8kg</span>
+        <span><i class="dot" style="background:#ef4444"></i>滑痕 Δx / 弹力 Fₙ</span>
+        <span><i class="dot" style="background:#22c55e"></i>速度矢量</span>
+      </div>
+      <div class="controls-row">
+        <button class="btn btn-primary" id="p1-play" onclick="p1TogglePlay()">暂停动画</button>
+        <button class="btn" onclick="p1Reset()">重播全程</button>
+      </div>
+      <div class="controls-row">
+        <button class="btn btn-stage active" id="p1-s0" onclick="p1Jump(0)">① 斜面下滑</button>
+        <button class="btn btn-stage" id="p1-s1" onclick="p1Jump(1)">② 传送带加速</button>
+        <button class="btn btn-stage" id="p1-s2" onclick="p1Jump(2)">③ 可动圆弧爬升</button>
+        <button class="btn btn-stage" id="p1-s3" onclick="p1Jump(3)">④ 最高点定格</button>
+      </div>
+      <div class="telemetry">
+        <div class="tele-item">
+          <span class="tele-label">物块水平速度 v₁</span>
+          <span class="tele-val" id="p1-v1">0.00 m/s</span>
+        </div>
+        <div class="tele-item">
+          <span class="tele-label">传送带 / 圆弧速度</span>
+          <span class="tele-val" id="p1-v2">5.00 m/s</span>
+        </div>
+        <div class="tele-item">
+          <span class="tele-label" id="p1-extra-lbl">当前滑痕 Δx</span>
+          <span class="tele-val" id="p1-extra">0.00 m</span>
+        </div>
+      </div>
+      <p class="stage-caption" id="p1-caption">阶段 ①：物块从 P 点静止沿光滑 30° 斜面下滑，重力势能全部转化为动能，到 B 点速度达 4 m/s。</p>
+    </div>
+
+    <div class="card">
+      <span class="section-badge badge-orange">模块一 · 大白话翻译题意与隐含条件</span>
+      <h2>把题干关键词翻译成“物理密码”</h2>
+      <div class="kw-list">
+        <div class="kw-item"><span class="kw-tag">其余接触面均光滑</span>斜面 AB、圆弧轨道内壁、圆弧轨道与地面之间全都没有摩擦力！只有传送带 BC 段有摩擦（μ = 0.25）。</div>
+        <div class="kw-item"><span class="kw-tag">传送带足够长</span>物块滑上传送带后，一定有足够的时间加速到和传送带一样快（共速 v<span class="sub">C</span> = v<span class="sub">0</span> = 5 m/s），不会在半路就提前掉下去。</div>
+        <div class="kw-item"><span class="kw-tag">可动半圆弧轨道</span>这是本题最大 Boss！物块向右冲进圆弧轨道后，轨道会被推着一起向右滑！系统<strong>水平方向不受外力 → 水平方向动量守恒</strong>，且光滑无摩擦 → <strong>系统机械能守恒</strong>。</div>
+        <div class="kw-item"><span class="kw-tag">即将离开最高点瞬间</span>物块从下端向右进入、绕过右半圆爬到最高点，此时物块<strong>相对于圆弧轨道一定是水平向左运动</strong>的！且在最高点瞬间，轨道在水平方向不受弹力，加速度瞬间为 0。</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="section-badge badge-purple">模块二 · 前置知识与公式工具箱</span>
+      <h2>解这道题只需这 5 把工具（取 g = 10 m/s²）</h2>
+      <div class="formula-grid">
+        <div class="f-card">
+          <div class="f-title">1. 光滑斜面下滑（机械能守恒）</div>
+          <div class="math-line">m g L sin30° = <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">B</span><span class="sup">2</span></div>
+          <div class="f-note">m=0.2 kg，L=1.6 m，v<span class="sub">B</span> 为 B 点速率。</div>
+        </div>
+        <div class="f-card">
+          <div class="f-title">2. 动能定理求摩擦力做功</div>
+          <div class="math-line">W<span class="sub">f</span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">C</span><span class="sup">2</span> − <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">B</span><span class="sup">2</span></div>
+          <div class="f-note">W<span class="sub">f</span> 单位为焦耳 (J)，比用 f·x 算更不容易代错位移。</div>
+        </div>
+        <div class="f-card">
+          <div class="f-title">3. 传送带滑痕长度（相对位移）</div>
+          <div class="math-line">Δx = | x<span class="sub">带</span> − x<span class="sub">物</span> |</div>
+          <div class="f-note">只算相对滑动的时间 t 内，传送带位移与物块位移之差。</div>
+        </div>
+        <div class="f-card">
+          <div class="f-title">4. 滑块 + 可动圆弧（水平动量守恒 + 机械能守恒）</div>
+          <div class="math-line">m v<span class="sub">C</span> = m v<span class="sub">1</span> + M v<span class="sub">2</span></div>
+          <div class="math-line"><span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">C</span><span class="sup">2</span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">1</span><span class="sup">2</span> + <span class="frac"><span class="num">1</span><span class="den">2</span></span> M v<span class="sub">2</span><span class="sup">2</span> + m g (2R)</div>
+          <div class="f-note">M=1.8 kg，R=0.36 m，最高点上升高度 H = 2R = 0.72 m。</div>
+        </div>
+        <div class="f-card">
+          <div class="f-title">5. 最高点向心力（必须用相对速度！）</div>
+          <div class="math-line">F<span class="sub">N</span> + m g = m <span class="frac"><span class="num">v<span class="sub">相</span><span class="sup">2</span></span><span class="den">R</span></span> ， 其中 v<span class="sub">相</span> = | v<span class="sub">1</span> − v<span class="sub">2</span> |</div>
+          <div class="f-note">最高点瞬间圆弧水平加速度为 0，以圆弧为参考系，物块以相对速率 v<span class="sub">相</span> 做圆周运动。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="section-badge badge-green">模块三 · 零跳跃保姆级推导过程</span>
+      <h2>点开每一小问，一步不跳算给你看</h2>
+
+      <div class="subq-box open">
+        <button class="subq-head" onclick="toggleSubq(this)">
+          <span>(1) 求滑到 B 点处的速度大小 v<span class="sub">B</span></span>
+          <span class="arrow">▼</span>
+        </button>
+        <div class="subq-body">
+          <p class="step-p"><span class="step-label">第一步（算下降高度）：</span>斜轨道倾角为 30°，P 到 B 的斜边长 L = 1.6 m，所以竖直下降高度为：</p>
+          <div class="math-line">h = L sin30° = 1.6 × 0.5 = 0.8 m</div>
+          <p class="step-p"><span class="step-label">第二步（列机械能守恒）：</span>AB 轨道光滑，从 P 到 B 只有重力做功，重力势能全部变成动能：</p>
+          <div class="math-line">m g h = <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">B</span><span class="sup">2</span></div>
+          <p class="step-p"><span class="step-label">第三步（约去 m 并代入数值）：</span>两边约掉 m，再两边乘以 2：</p>
+          <div class="math-line">v<span class="sub">B</span><span class="sup">2</span> = 2 g h = 2 × 10 × 0.8 = 16</div>
+          <div class="math-line">v<span class="sub">B</span> = √<span class="rad">16</span> = 4 m/s</div>
+          <div class="ans-box">答：(1) 滑到 B 点处的速度大小为 4 m/s。</div>
+        </div>
+      </div>
+
+      <div class="subq-box open">
+        <button class="subq-head" onclick="toggleSubq(this)">
+          <span>(2) 求从 B 到 C 摩擦力做的功 W<span class="sub">f</span></span>
+          <span class="arrow">▼</span>
+        </button>
+        <div class="subq-body">
+          <p class="step-p"><span class="step-label">第一步（判断运动趋势）：</span>物块刚上 B 点时速度 v<span class="sub">B</span> = 4 m/s，传送带顺时针转（上表面向右）速度 v<span class="sub">0</span> = 5 m/s。因为 4 &lt; 5，物块比传送带慢，所以传送带会给物块一个<strong>水平向右的滑动摩擦力</strong>，拽着它加速。</p>
+          <p class="step-p"><span class="step-label">第二步（确定末速度）：</span>题目说“传送带足够长”，物块最终一定加速到与传送带共速，即到达 C 点时：</p>
+          <div class="math-line">v<span class="sub">C</span> = v<span class="sub">0</span> = 5 m/s</div>
+          <p class="step-p"><span class="step-label">第三步（用动能定理直接算功）：</span>从 B 到 C 竖直方向重力和支持力不做功，只有摩擦力做功：</p>
+          <div class="math-line">W<span class="sub">f</span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">C</span><span class="sup">2</span> − <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">B</span><span class="sup">2</span></div>
+          <div class="math-line">W<span class="sub">f</span> = 0.5 × 0.2 × (5<span class="sup">2</span> − 4<span class="sup">2</span>) = 0.1 × (25 − 16) = 0.9 J</div>
+          <div class="ans-box">答：(2) 摩擦力对物块做的功为 0.9 J。</div>
+        </div>
+      </div>
+
+      <div class="subq-box open">
+        <button class="subq-head" onclick="toggleSubq(this)">
+          <span>(3) 求在传送带上产生的滑痕长度 Δx</span>
+          <span class="arrow">▼</span>
+        </button>
+        <div class="subq-body">
+          <p class="step-p"><span class="step-label">第一步（求加速度 a）：</span>加速阶段，物块受到的滑动摩擦力 f = μ m g，由牛顿第二定律 f = m a：</p>
+          <div class="math-line">a = μ g = 0.25 × 10 = 2.5 m/s<span class="sup">2</span></div>
+          <p class="step-p"><span class="step-label">第二步（求加速时间 t）：</span>从 4 m/s 加速到 5 m/s 需要的时间：</p>
+          <div class="math-line">t = <span class="frac"><span class="num">v<span class="sub">0</span> − v<span class="sub">B</span></span><span class="den">a</span></span> = <span class="frac"><span class="num">5 − 4</span><span class="den">2.5</span></span> = 0.4 s</div>
+          <p class="step-p"><span class="step-label">第三步（分别算物块和传送带的位移）：</span></p>
+          <div class="math-line">x<span class="sub">物</span> = <span class="frac"><span class="num">v<span class="sub">B</span> + v<span class="sub">0</span></span><span class="den">2</span></span> × t = <span class="frac"><span class="num">4 + 5</span><span class="den">2</span></span> × 0.4 = 4.5 × 0.4 = 1.8 m</div>
+          <div class="math-line">x<span class="sub">带</span> = v<span class="sub">0</span> × t = 5 × 0.4 = 2.0 m</div>
+          <p class="step-p"><span class="step-label">第四步（相减得滑痕长度）：</span>共速后无相对滑动，所以滑痕长度为：</p>
+          <div class="math-line">Δx = x<span class="sub">带</span> − x<span class="sub">物</span> = 2.0 − 1.8 = 0.2 m</div>
+          <div class="ans-box">答：(3) 产生的滑痕长度为 0.2 m。</div>
+        </div>
+      </div>
+
+      <div class="subq-box open">
+        <button class="subq-head" onclick="toggleSubq(this)">
+          <span>(4) 求即将离开最高点时受到的压力 F<span class="sub">N</span>（压轴核心！）</span>
+          <span class="arrow">▼</span>
+        </button>
+        <div class="subq-body">
+          <p class="step-p"><span class="step-label">第一步（规定正方向并列水平动量守恒）：</span>取水平向右为正方向。设物块到达最高点时对地水平速度为 v<span class="sub">1</span>，圆弧轨道对地速度为 v<span class="sub">2</span>。已知 m = 0.2 kg，M = 1.8 kg，v<span class="sub">C</span> = 5 m/s：</p>
+          <div class="math-line">m v<span class="sub">C</span> = m v<span class="sub">1</span> + M v<span class="sub">2</span></div>
+          <div class="math-line">0.2 × 5 = 0.2 v<span class="sub">1</span> + 1.8 v<span class="sub">2</span></div>
+          <p class="step-p">两边同时除以 0.2（注意 1.8 ÷ 0.2 = 9）：</p>
+          <div class="math-line">5 = v<span class="sub">1</span> + 9 v<span class="sub">2</span>  ⇒  v<span class="sub">1</span> = 5 − 9 v<span class="sub">2</span>   …… ①</div>
+
+          <p class="step-p"><span class="step-label">第二步（列系统机械能守恒）：</span>最高点比 C 点高出一个直径 2R = 2 × 0.36 = 0.72 m：</p>
+          <div class="math-line"><span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">C</span><span class="sup">2</span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">1</span><span class="sup">2</span> + <span class="frac"><span class="num">1</span><span class="den">2</span></span> M v<span class="sub">2</span><span class="sup">2</span> + m g (2R)</div>
+          <p class="step-p">两边同乘以 2 再除以 m（因为 M / m = 9）：</p>
+          <div class="math-line">v<span class="sub">C</span><span class="sup">2</span> = v<span class="sub">1</span><span class="sup">2</span> + 9 v<span class="sub">2</span><span class="sup">2</span> + 4 g R</div>
+          <p class="step-p">代入 v<span class="sub">C</span> = 5，g = 10，R = 0.36（注意 4 × 10 × 0.36 = 14.4）：</p>
+          <div class="math-line">25 = v<span class="sub">1</span><span class="sup">2</span> + 9 v<span class="sub">2</span><span class="sup">2</span> + 14.4</div>
+          <div class="math-line">v<span class="sub">1</span><span class="sup">2</span> + 9 v<span class="sub">2</span><span class="sup">2</span> = 10.6   …… ②</div>
+
+          <p class="step-p"><span class="step-label">第三步（联立求解一元二次方程）：</span>把 ① 式 v<span class="sub">1</span> = 5 − 9 v<span class="sub">2</span> 代入 ② 式：</p>
+          <div class="math-line">(5 − 9 v<span class="sub">2</span>)<span class="sup">2</span> + 9 v<span class="sub">2</span><span class="sup">2</span> = 10.6</div>
+          <p class="step-p">展开平方项（25 − 90 v<span class="sub">2</span> + 81 v<span class="sub">2</span><span class="sup">2</span>），合并同类项：</p>
+          <div class="math-line">90 v<span class="sub">2</span><span class="sup">2</span> − 90 v<span class="sub">2</span> + 25 − 10.6 = 0</div>
+          <div class="math-line">90 v<span class="sub">2</span><span class="sup">2</span> − 90 v<span class="sub">2</span> + 14.4 = 0</div>
+          <p class="step-p">两边同除以 90（14.4 ÷ 90 = 0.16）：</p>
+          <div class="math-line">v<span class="sub">2</span><span class="sup">2</span> − v<span class="sub">2</span> + 0.16 = 0</div>
+          <p class="step-p">十字相乘（−0.2 与 −0.8 相加为 −1，相乘为 0.16）：</p>
+          <div class="math-line">(v<span class="sub">2</span> − 0.2)(v<span class="sub">2</span> − 0.8) = 0</div>
+          <p class="step-p">解得两组数学解：</p>
+          <div class="math-line">解A：v<span class="sub">2</span> = 0.2 m/s，则 v<span class="sub">1</span> = 5 − 1.8 = +3.2 m/s</div>
+          <div class="math-line">解B：v<span class="sub">2</span> = 0.8 m/s，则 v<span class="sub">1</span> = 5 − 7.2 = −2.2 m/s</div>
+
+          <div class="warn-inline">
+            <strong>为什么必须舍去解 A，只取解 B？</strong><br>
+            看图！半圆弧开口朝左，物块从底部向右滑入、绕过右半圆到达最高点时，物块<strong>相对于圆弧轨道一定是向左运动</strong>的（即 v<span class="sub">1</span> − v<span class="sub">2</span> &lt; 0）。<br>
+            解 A 中 v<span class="sub">1</span> − v<span class="sub">2</span> = +3.0 m/s &gt; 0（相对向右），违背轨道形状，必须舍去！<br>
+            解 B 中 v<span class="sub">1</span> − v<span class="sub">2</span> = −2.2 − 0.8 = −3.0 m/s &lt; 0（相对向左），完全符合！
+          </div>
+
+          <p class="step-p"><span class="step-label">第四步（用相对速度列最高点向心力方程）：</span>在最高点瞬间，物块对轨道的压力竖直向上，圆弧轨道水平方向不受力，所以这一瞬间轨道水平加速度为 0（是瞬时惯性系）。以轨道为参考系，物块圆周运动速率为：</p>
+          <div class="math-line">v<span class="sub">相</span> = | v<span class="sub">1</span> − v<span class="sub">2</span> | = | −2.2 − 0.8 | = 3 m/s</div>
+          <p class="step-p">竖直向下为正，由牛顿第二定律：</p>
+          <div class="math-line">F<span class="sub">N</span> + m g = m <span class="frac"><span class="num">v<span class="sub">相</span><span class="sup">2</span></span><span class="den">R</span></span></div>
+          <div class="math-line">F<span class="sub">N</span> + 0.2 × 10 = 0.2 × <span class="frac"><span class="num">3<span class="sup">2</span></span><span class="den">0.36</span></span></div>
+          <p class="step-p">先算右边：9 ÷ 0.36 = 25，再乘以 0.2 得 5 N：</p>
+          <div class="math-line">F<span class="sub">N</span> + 2 = 5  ⇒  F<span class="sub">N</span> = 3 N</div>
+          <div class="ans-box">答：(4) 即将离开圆弧轨道最高点瞬间，物块受到轨道的压力大小为 3 N。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="section-badge badge-red">模块四 · 复盘与防踩坑红线速查卡</span>
+      <h2>第 1 题最容易丢分的 3 个深坑</h2>
+      <div class="pitfall-item">
+        <strong>红线 1：用对地速度 v₁ 算最高点向心力（直接全错！）</strong>
+        轨道本身在以 0.8 m/s 向右动，圆心也在向右动！算圆周运动向心力必须代入<strong>相对圆心的速度 v<span class="sub">相</span> = |v<span class="sub">1</span> − v<span class="sub">2</span>| = 3 m/s</strong>，绝不能代对地速度 −2.2 m/s。
+      </div>
+      <div class="pitfall-item">
+        <strong>红线 2：把半圆弧当成“固定轨道”</strong>
+        没看清“质量 M=1.8 kg、置于光滑水平面上的可动半圆弧”几个字，直接用 mgh 算单个物体机械能守恒，会直接丢掉第 (4) 问全部分数。
+      </div>
+      <div class="pitfall-item">
+        <strong>红线 3：没舍去增根 v₂ = 0.2 m/s</strong>
+        凡是动量 + 能量联立解出两个根，一定要检查<strong>相对速度的方向是否符合轨道几何形状</strong>。
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== PROBLEM 2 ======================== -->
+  <div id="pane-2" class="problem-pane">
+    <div class="card">
+      <span class="section-badge badge-blue">交互动画演示 · 第 2 题</span>
+      <h2>单摆弹性碰撞 + 弹簧双振子与“质心定速巡航”</h2>
+      <div class="canvas-wrap">
+        <canvas id="canvas2" width="640" height="310"></canvas>
+      </div>
+      <div class="legend-row">
+        <span><i class="dot" style="background:#f97316"></i>小球 a (m)</span>
+        <span><i class="dot" style="background:#38bdf8"></i>物块 b (2m)</span>
+        <span><i class="dot" style="background:#22c55e"></i>物块 c (m)</span>
+        <span><i class="dot" style="background:#facc15"></i>b+c 系统质心 (匀速!)</span>
+      </div>
+      <div class="controls-row">
+        <button class="btn btn-primary" id="p2-play" onclick="p2TogglePlay()">暂停动画</button>
+        <button class="btn" onclick="p2Reset()">重播全程</button>
+      </div>
+      <div class="controls-row">
+        <button class="btn btn-stage active" id="p2-s0" onclick="p2Jump(0)">① 单摆下摆</button>
+        <button class="btn btn-stage" id="p2-s1" onclick="p2Jump(1)">② 弹性碰撞</button>
+        <button class="btn btn-stage" id="p2-s2" onclick="p2Jump(2)">③ 弹簧振子运动</button>
+      </div>
+      <div class="controls-row">
+        <button class="btn btn-stage btn-warn" id="p2-s3" onclick="p2Jump(3)">定格：压缩态 (a₀向右)</button>
+        <button class="btn btn-stage btn-warn" id="p2-s4" onclick="p2Jump(4)">定格：伸长态 (a₀向左)</button>
+      </div>
+      <div class="telemetry">
+        <div class="tele-item">
+          <span class="tele-label">弹簧状态</span>
+          <span class="tele-val" id="p2-spring">原长</span>
+        </div>
+        <div class="tele-item">
+          <span class="tele-label">质心速度 v<span class="sub">质</span></span>
+          <span class="tele-val" id="p2-vcm">0</span>
+        </div>
+        <div class="tele-item">
+          <span class="tele-label">位移关系</span>
+          <span class="tele-val" id="p2-rel">2x<span class="sub">b</span>+x<span class="sub">c</span>=2v<span class="sub">b</span>t</span>
+        </div>
+      </div>
+      <p class="stage-caption" id="p2-caption">阶段 ①：小球 a 从与 O 等高处静止下摆，到达最低点瞬间速率 v₀ = √(2gL)，绳子拉力 T = 3mg。</p>
+    </div>
+
+    <div class="card">
+      <span class="section-badge badge-orange">模块一 · 大白话翻译题意与隐含条件</span>
+      <h2>抓住这 4 个词，第 (3) 问压轴直接秒杀</h2>
+      <div class="kw-list">
+        <div class="kw-item"><span class="kw-tag">拉至悬点等高处静止释放</span>小球下落高度恰好等于绳长 L，摆到最低点时 v<span class="sub">0</span> = √(2gL)，且最低点绳子拉力 T = 3mg（高考经典二级结论，推导只需两行）。</div>
+        <div class="kw-item"><span class="kw-tag">弹性碰撞（时间极短）</span>两层意思：① <strong>弹性</strong> = 动量守恒 + 动能守恒；② <strong>时间极短</strong> = 弹簧还没来得及被压缩，弹力为 0，物块 c 瞬间纹丝不动，只算 a 和 b 两球相撞！</div>
+        <div class="kw-item"><span class="kw-tag">光滑水平面 + 轻弹簧</span>碰后 b、c 和弹簧组成孤立系统，水平方向不受外力，<strong>动量时刻守恒</strong> → 系统的<strong>质心永远以恒定速度向右匀速运动</strong>（平均动量守恒：2m x<span class="sub">b</span> + m x<span class="sub">c</span> = 2m v<span class="sub">b</span> t）。</div>
+        <div class="kw-item"><span class="kw-tag">物块 c 的加速度大小为 a₀</span>超级大坑！只说了“大小”，<strong>没说方向</strong>！弹簧压缩时弹力向右（a<span class="sub">0</span> 向右），弹簧伸长时弹力向左（a<span class="sub">0</span> 向左），所以第 (3) 问一定有<strong>两个答案</strong>！</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="section-badge badge-purple">模块二 · 前置知识与公式工具箱</span>
+      <h2>本道题用到的 4 组核心公式</h2>
+      <div class="formula-grid">
+        <div class="f-card">
+          <div class="f-title">1. 单摆下摆与最低点向心力</div>
+          <div class="math-line">m g L = <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">0</span><span class="sup">2</span> ， T − m g = m <span class="frac"><span class="num">v<span class="sub">0</span><span class="sup">2</span></span><span class="den">L</span></span></div>
+          <div class="f-note">注意最后要由牛顿第三定律说明“球对绳的拉力 = 绳对球的拉力”。</div>
+        </div>
+        <div class="f-card">
+          <div class="f-title">2. 一维弹性碰撞（动量 + 动能守恒）</div>
+          <div class="math-line">m v<span class="sub">0</span> = m v<span class="sub">a</span> + 2m v<span class="sub">b</span></div>
+          <div class="math-line"><span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">0</span><span class="sup">2</span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">a</span><span class="sup">2</span> + <span class="frac"><span class="num">1</span><span class="den">2</span></span> (2m) v<span class="sub">b</span><span class="sup">2</span></div>
+          <div class="f-note">小质量撞大质量（m 撞 2m），碰后小球 a 一定会向左反弹！</div>
+        </div>
+        <div class="f-card">
+          <div class="f-title">3. 人船模型升级版：平均动量守恒（质心匀速）</div>
+          <div class="math-line">2m x<span class="sub">b</span> + m x<span class="sub">c</span> = 2m v<span class="sub">b</span> t</div>
+          <div class="f-note">因为任意时刻 2m v<span class="sub">b</span>(t') + m v<span class="sub">c</span>(t') = 2m v<span class="sub">b</span>，两边乘以极小时间 Δt 再累加，速度就变成了位移！</div>
+        </div>
+        <div class="f-card">
+          <div class="f-title">4. 胡克定律 + 牛顿第二定律（求弹簧形变量）</div>
+          <div class="math-line">k Δx = m a<span class="sub">0</span>  ⇒  Δx = <span class="frac"><span class="num">m a<span class="sub">0</span></span><span class="den">k</span></span></div>
+          <div class="f-note">压缩时 x<span class="sub">b</span> − x<span class="sub">c</span> = Δx；伸长时 x<span class="sub">c</span> − x<span class="sub">b</span> = Δx。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="section-badge badge-green">模块三 · 零跳跃保姆级推导过程</span>
+      <h2>逐行拆解，带你看懂每一处变形</h2>
+
+      <div class="subq-box open">
+        <button class="subq-head" onclick="toggleSubq(this)">
+          <span>(1) 求小球 a 碰前瞬间对轻绳的拉力大小</span>
+          <span class="arrow">▼</span>
+        </button>
+        <div class="subq-body">
+          <p class="step-p"><span class="step-label">第一步（机械能守恒求最低点速度 v₀）：</span>从悬点等高处静止下摆到最低点，下降高度为 L：</p>
+          <div class="math-line">m g L = <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">0</span><span class="sup">2</span></div>
+          <p class="step-p">两边约去 m 并乘以 2，得到：</p>
+          <div class="math-line">v<span class="sub">0</span><span class="sup">2</span> = 2 g L  ⇒  v<span class="sub">0</span> = √<span class="rad">2 g L</span></div>
+          <p class="step-p"><span class="step-label">第二步（最低点列牛顿第二定律）：</span>在最低点，小球受向上的绳拉力 T 和向下的重力 mg，合力提供向上的向心力：</p>
+          <div class="math-line">T − m g = m <span class="frac"><span class="num">v<span class="sub">0</span><span class="sup">2</span></span><span class="den">L</span></span></div>
+          <p class="step-p">把 v<span class="sub">0</span><span class="sup">2</span> = 2 g L 整体代入（不用开根号再平方，最省事！）：</p>
+          <div class="math-line">T − m g = m <span class="frac"><span class="num">2 g L</span><span class="den">L</span></span> = 2 m g</div>
+          <div class="math-line">T = 3 m g</div>
+          <p class="step-p"><span class="step-label">第三步（牛顿第三定律转化）：</span>题目问的是“小球对轻绳的拉力”，与“轻绳对小球的拉力”大小相等：</p>
+          <div class="math-line">T' = T = 3 m g</div>
+          <div class="ans-box">答：(1) 小球 a 对轻绳的拉力大小为 3mg。</div>
+        </div>
+      </div>
+
+      <div class="subq-box open">
+        <button class="subq-head" onclick="toggleSubq(this)">
+          <span>(2) 求碰后瞬间小球 a、物块 b 的速度大小</span>
+          <span class="arrow">▼</span>
+        </button>
+        <div class="subq-body">
+          <p class="step-p"><span class="step-label">第一步（列弹性碰撞方程）：</span>碰撞时间极短，物块 c 速度仍为 0。取水平向右为正方向，设碰后 a、b 速度为 v<span class="sub">a</span>、v<span class="sub">b</span>：</p>
+          <div class="math-line">动量守恒：m v<span class="sub">0</span> = m v<span class="sub">a</span> + 2m v<span class="sub">b</span></div>
+          <div class="math-line">动能守恒：<span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">0</span><span class="sup">2</span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">a</span><span class="sup">2</span> + <span class="frac"><span class="num">1</span><span class="den">2</span></span> (2m) v<span class="sub">b</span><span class="sup">2</span></div>
+          <p class="step-p"><span class="step-label">第二步（无痛化简技巧：移项做平方差！）：</span></p>
+          <p class="step-p">动量式两边除以 m，把 v<span class="sub">a</span> 移到左边：</p>
+          <div class="math-line">v<span class="sub">0</span> − v<span class="sub">a</span> = 2 v<span class="sub">b</span>   …… ①</div>
+          <p class="step-p">动能式两边乘以 2 再除以 m，把 v<span class="sub">a</span><span class="sup">2</span> 移到左边并因式分解：</p>
+          <div class="math-line">v<span class="sub">0</span><span class="sup">2</span> − v<span class="sub">a</span><span class="sup">2</span> = 2 v<span class="sub">b</span><span class="sup">2</span></div>
+          <div class="math-line">(v<span class="sub">0</span> − v<span class="sub">a</span>)(v<span class="sub">0</span> + v<span class="sub">a</span>) = 2 v<span class="sub">b</span><span class="sup">2</span>   …… ②</div>
+          <p class="step-p"><span class="step-label">第三步（② ÷ ① 瞬间降次）：</span>因为 v<span class="sub">b</span> ≠ 0，用 ② 除以 ①：</p>
+          <div class="math-line">v<span class="sub">0</span> + v<span class="sub">a</span> = v<span class="sub">b</span>   …… ③</div>
+          <p class="step-p"><span class="step-label">第四步（联立 ① 和 ③ 解出速度）：</span>把 ③ 代入 ①：</p>
+          <div class="math-line">v<span class="sub">0</span> − v<span class="sub">a</span> = 2(v<span class="sub">0</span> + v<span class="sub">a</span>) = 2 v<span class="sub">0</span> + 2 v<span class="sub">a</span></div>
+          <div class="math-line">−v<span class="sub">0</span> = 3 v<span class="sub">a</span>  ⇒  v<span class="sub">a</span> = −<span class="frac"><span class="num">1</span><span class="den">3</span></span> v<span class="sub">0</span> = −<span class="frac"><span class="num">√<span class="rad">2 g L</span></span><span class="den">3</span></span></div>
+          <p class="step-p">负号表示小球 a 碰后向左反弹！把 v<span class="sub">a</span> 代回 ③ 求 v<span class="sub">b</span>：</p>
+          <div class="math-line">v<span class="sub">b</span> = v<span class="sub">0</span> − <span class="frac"><span class="num">1</span><span class="den">3</span></span> v<span class="sub">0</span> = <span class="frac"><span class="num">2</span><span class="den">3</span></span> v<span class="sub">0</span> = <span class="frac"><span class="num">2√<span class="rad">2 g L</span></span><span class="den">3</span></span></div>
+          <div class="ans-box">答：(2) 小球 a 的速度大小为 <span class="frac"><span class="num">√<span class="rad">2 g L</span></span><span class="den">3</span></span>（方向向左），物块 b 的速度大小为 <span class="frac"><span class="num">2√<span class="rad">2 g L</span></span><span class="den">3</span></span>（方向向右）。</div>
+        </div>
+      </div>
+
+      <div class="subq-box open">
+        <button class="subq-head" onclick="toggleSubq(this)">
+          <span>(3) 求碰后时间 t 内，物块 c 运动的位移大小（必考双解！）</span>
+          <span class="arrow">▼</span>
+        </button>
+        <div class="subq-body">
+          <p class="step-p"><span class="step-label">第一步（用平均动量守恒建立 x<span class="sub">b</span> 与 x<span class="sub">c</span> 的总关系）：</span>碰后 b、c 与弹簧系统水平方向动量时刻守恒，任意瞬时都有：</p>
+          <div class="math-line">2m v<span class="sub">b</span>(t') + m v<span class="sub">c</span>(t') = 2m v<span class="sub">b</span></div>
+          <p class="step-p">把时间 t 分成无数个极小段 Δt，每一段两边同乘 Δt 再全部加起来（即速度对时间累加变位移）：</p>
+          <div class="math-line">2m x<span class="sub">b</span> + m x<span class="sub">c</span> = 2m v<span class="sub">b</span> t</div>
+          <p class="step-p">两边同时除以 m，并代入 v<span class="sub">b</span> = <span class="frac"><span class="num">2√<span class="rad">2 g L</span></span><span class="den">3</span></span>：</p>
+          <div class="math-line">2 x<span class="sub">b</span> + x<span class="sub">c</span> = 2 v<span class="sub">b</span> t = <span class="frac"><span class="num">4 t √<span class="rad">2 g L</span></span><span class="den">3</span></span>   …… ④</div>
+
+          <p class="step-p"><span class="step-label">第二步（由加速度 a₀ 求 t 时刻弹簧形变量 Δx）：</span>物块 c 水平方向只受弹簧弹力 F = k Δx，由牛顿第二定律：</p>
+          <div class="math-line">k Δx = m a<span class="sub">0</span>  ⇒  Δx = <span class="frac"><span class="num">m a<span class="sub">0</span></span><span class="den">k</span></span></div>
+
+          <div class="warn-inline">
+            <strong>第三步（核心分类讨论：压缩 vs 伸长）：</strong><br>
+            题目只说 c 的加速度<strong>大小</strong>为 a<span class="sub">0</span>，弹簧在 t 时刻既可能被压缩，也可能被拉长！
+          </div>
+
+          <p class="step-p"><span class="step-label">情况 1：弹簧处于压缩状态</span>（b 比 c 多走了 Δx，c 加速度向右）：</p>
+          <div class="math-line">x<span class="sub">b</span> − x<span class="sub">c</span> = Δx  ⇒  x<span class="sub">b</span> = x<span class="sub">c</span> + <span class="frac"><span class="num">m a<span class="sub">0</span></span><span class="den">k</span></span></div>
+          <p class="step-p">代入 ④ 式 2 x<span class="sub">b</span> + x<span class="sub">c</span> = <span class="frac"><span class="num">4 t √<span class="rad">2 g L</span></span><span class="den">3</span></span>：</p>
+          <div class="math-line">2 ( x<span class="sub">c</span> + <span class="frac"><span class="num">m a<span class="sub">0</span></span><span class="den">k</span></span> ) + x<span class="sub">c</span> = <span class="frac"><span class="num">4 t √<span class="rad">2 g L</span></span><span class="den">3</span></span></div>
+          <div class="math-line">3 x<span class="sub">c</span> + <span class="frac"><span class="num">2 m a<span class="sub">0</span></span><span class="den">k</span></span> = <span class="frac"><span class="num">4 t √<span class="rad">2 g L</span></span><span class="den">3</span></span></div>
+          <p class="step-p">移项再两边同除以 3：</p>
+          <div class="math-line">x<span class="sub">c</span> = <span class="frac"><span class="num">4 t √<span class="rad">2 g L</span></span><span class="den">9</span></span> − <span class="frac"><span class="num">2 m a<span class="sub">0</span></span><span class="den">3 k</span></span></div>
+
+          <p class="step-p"><span class="step-label">情况 2：弹簧处于伸长状态</span>（c 比 b 多走了 Δx，c 加速度向左）：</p>
+          <div class="math-line">x<span class="sub">c</span> − x<span class="sub">b</span> = Δx  ⇒  x<span class="sub">b</span> = x<span class="sub">c</span> − <span class="frac"><span class="num">m a<span class="sub">0</span></span><span class="den">k</span></span></div>
+          <p class="step-p">同理代入 ④ 式：</p>
+          <div class="math-line">2 ( x<span class="sub">c</span> − <span class="frac"><span class="num">m a<span class="sub">0</span></span><span class="den">k</span></span> ) + x<span class="sub">c</span> = <span class="frac"><span class="num">4 t √<span class="rad">2 g L</span></span><span class="den">3</span></span></div>
+          <div class="math-line">3 x<span class="sub">c</span> − <span class="frac"><span class="num">2 m a<span class="sub">0</span></span><span class="den">k</span></span> = <span class="frac"><span class="num">4 t √<span class="rad">2 g L</span></span><span class="den">3</span></span></div>
+          <div class="math-line">x<span class="sub">c</span> = <span class="frac"><span class="num">4 t √<span class="rad">2 g L</span></span><span class="den">9</span></span> + <span class="frac"><span class="num">2 m a<span class="sub">0</span></span><span class="den">3 k</span></span></div>
+
+          <div class="ans-box">
+            答：(3) 物块 c 运动的位移大小为<br>
+            <span class="frac"><span class="num">4 t √<span class="rad">2 g L</span></span><span class="den">9</span></span> − <span class="frac"><span class="num">2 m a<span class="sub">0</span></span><span class="den">3 k</span></span> （弹簧压缩）或 <span class="frac"><span class="num">4 t √<span class="rad">2 g L</span></span><span class="den">9</span></span> + <span class="frac"><span class="num">2 m a<span class="sub">0</span></span><span class="den">3 k</span></span> （弹簧伸长）。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="section-badge badge-red">模块四 · 复盘与防踩坑红线速查卡</span>
+      <h2>第 2 题最容易丢分的 3 个深坑</h2>
+      <div class="pitfall-item">
+        <strong>红线 1：第 (3) 问漏掉“弹簧伸长”的解（直接扣一半！）</strong>
+        高考看到“加速度<strong>大小</strong>为 a<span class="sub">0</span>”或“弹力<strong>大小</strong>为 F”，条件反射就要问自己：弹簧能压缩，能不能伸长？两种情况正负号正好相反！
+      </div>
+      <div class="pitfall-item">
+        <strong>红线 2：企图用匀变速公式算 c 的位移</strong>
+        弹簧弹力一直在变，b 和 c 做的是<strong>变加速运动</strong>（简谐振动），绝对不能用 x = ½ a t²！看到“求变加速两物体的位移 + 给定时间 t”，立刻祭出<strong>平均动量守恒（m₁x₁ + m₂x₂ = p<span class="sub">总</span>·t）</strong>！
+      </div>
+      <div class="pitfall-item">
+        <strong>红线 3：第 (2) 问把速度大小写成负数</strong>
+        算出来 v<span class="sub">a</span> = −√(2gL)/3，题目问的是<strong>速度大小</strong>，答卷最后一定要去掉负号，或者写明“大小为 √(2gL)/3，方向水平向左”。
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================= UI HELPERS =================
+let activeProblem = 1;
+function switchProblem(num) {
+  activeProblem = num;
+  document.querySelectorAll('.ptab').forEach((b, i) => b.classList.toggle('active', i + 1 === num));
+  document.querySelectorAll('.problem-pane').forEach((p, i) => p.classList.toggle('active', i + 1 === num));
+}
+function toggleSubq(btn) {
+  btn.parentElement.classList.toggle('open');
+}
+
+function setupCanvas(id) {
+  const c = document.getElementById(id);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = 640, h = 310;
+  c.width = w * dpr;
+  c.height = h * dpr;
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { c, ctx, w, h };
+}
+
+function drawArrow(ctx, x1, y1, x2, y2, color, width = 2.5, label = '', labelOffset = {x: 0, y: -8}) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len < 2) return;
+  const ang = Math.atan2(dy, dx);
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+  const head = 8;
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+  ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+  ctx.closePath();
+  ctx.fill();
+  if (label) {
+    ctx.font = 'bold 13px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, (x1 + x2) / 2 + labelOffset.x, (y1 + y2) / 2 + labelOffset.y);
+  }
+  ctx.restore();
+}
+
+// ================= PROBLEM 1 SIMULATION =================
+const c1 = setupCanvas('canvas1');
+let p1State = {
+  playing: true,
+  phase: 0, // 0: slope, 1: belt, 2: arc, 3: top-freeze
+  t: 0,     // normalized progress within phase [0, 1]
+  beltScroll: 0
+};
+
+const p1Captions = [
+  "阶段 ①：物块从 P 点静止沿光滑 30° 斜面下滑，重力势能转化为动能，滑到 B 点速率 v_B = 4 m/s。",
+  "阶段 ②：v_B = 4 < v₀ = 5 m/s，受向右滑动摩擦力匀加速 0.4 s 后共速；红色线段为传送带上留下的 0.2 m 滑痕。",
+  "阶段 ③：滑入可动半圆弧后，系统水平动量守恒！物块向上爬并掉头向左，同时推动圆弧轨道向右加速滑动。",
+  "阶段 ④（定格）：到达最高点瞬间，轨道向右 v₂ = 0.8 m/s（水平加速度为 0），物块对地向左 v₁ = -2.2 m/s，相对向左 v_相 = 3.0 m/s，压力 F_N = 3 N。"
+];
+
+function p1UpdateButtons() {
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('p1-s' + i).classList.toggle('active', p1State.phase === i);
+  }
+  document.getElementById('p1-play').textContent = p1State.playing ? '暂停动画' : '继续播放';
+  document.getElementById('p1-caption').textContent = p1Captions[p1State.phase];
+}
+
+function p1TogglePlay() {
+  if (p1State.phase === 3 && !p1State.playing) {
+    p1Reset();
+    return;
+  }
+  p1State.playing = !p1State.playing;
+  p1UpdateButtons();
+}
+
+function p1Reset() {
+  p1State.phase = 0;
+  p1State.t = 0;
+  p1State.playing = true;
+  p1UpdateButtons();
+}
+
+function p1Jump(ph) {
+  p1State.phase = ph;
+  p1State.t = ph === 3 ? 1 : 0;
+  p1State.playing = ph !== 3;
+  p1UpdateButtons();
+}
+
+function renderP1(dt) {
+  const { ctx, w, h } = c1;
+  ctx.clearRect(0, 0, w, h);
+
+  // Advance simulation
+  p1State.beltScroll = (p1State.beltScroll + dt * 75) % 24;
+  if (p1State.playing) {
+    const speeds = [0.65, 0.45, 0.42, 0];
+    p1State.t += dt * speeds[p1State.phase];
+    if (p1State.t >= 1) {
+      if (p1State.phase < 3) {
+        p1State.phase++;
+        p1State.t = p1State.phase === 3 ? 1 : 0;
+        if (p1State.phase === 3) p1State.playing = false;
+        p1UpdateButtons();
+      } else {
+        p1State.t = 1;
+        p1State.playing = false;
+        p1UpdateButtons();
+      }
+    }
+  }
+
+  // Geometry coordinates
+  const groundY = 235;
+  const bx = 175, by = groundY;
+  const slopeLen = 140;
+  const angle = Math.PI / 6; // 30 deg
+  const ax = bx - slopeLen * Math.cos(angle);
+  const ay = by - slopeLen * Math.sin(angle);
+  const cx = 405; // end of belt C
+  const R = 52;   // visual radius of semicircle
+
+  // Compute block & arc positions
+  let mx = ax, my = ay;
+  let arcShift = 0;
+  let v1 = 0, v2 = 5.0, extraVal = '0.00 m', extraLbl = '当前滑痕 Δx';
+
+  if (p1State.phase === 0) {
+    // Uniformly accelerated along slope: s ~ t^2
+    const u = p1State.t;
+    const s = u * u;
+    mx = ax + (bx - ax) * s;
+    my = ay + (by - ay) * s;
+    v1 = 4.0 * u;
+    v2 = 5.0;
+    extraLbl = '下滑速度 v';
+    extraVal = v1.toFixed(2) + ' m/s';
+  } else if (p1State.phase === 1) {
+    // 0 -> 0.72: accelerating from 4 to 5, 0.72 -> 1.0: constant speed 5
+    const u = p1State.t;
+    if (u < 0.72) {
+      const k = u / 0.72; // time ratio
+      v1 = 4.0 + 1.0 * k;
+      const distRatio = (4 * k + 0.5 * k * k) / 4.5; // 0..1 of accel dist
+      mx = bx + (cx - bx) * 0.72 * distRatio;
+      extraVal = (0.2 * k * k).toFixed(2) + ' m';
+    } else {
+      const k = (u - 0.72) / 0.28;
+      v1 = 5.0;
+      mx = bx + (cx - bx) * (0.72 + 0.28 * k);
+      extraVal = '0.20 m (共速)';
+    }
+    my = groundY;
+    v2 = 5.0;
+    extraLbl = '传送带滑痕 Δx';
+  } else {
+    // Phase 2 or 3: climbing movable semicircle
+    const u = p1State.phase === 3 ? 1 : p1State.t;
+    const theta = u * Math.PI; // 0 at bottom, PI at top
+    // Smooth arc shift representing horizontal momentum conservation
+    // At theta = PI, arc has moved right by ~58px
+    arcShift = 58 * (0.5 - 0.5 * Math.cos(theta) + 0.18 * Math.sin(theta));
+    if (p1State.phase === 3) arcShift = 58;
+    const arcCenterX = cx + 10 + arcShift;
+    const arcCenterY = groundY - R;
+    mx = arcCenterX + R * Math.sin(theta);
+    my = arcCenterY + R * Math.cos(theta);
+    // Approximate velocities for live readout (exact at ends)
+    v2 = 0.8 * Math.pow(u, 0.85);
+    v1 = 5.0 - 9 * v2;
+    if (p1State.phase === 3) { v2 = 0.80; v1 = -2.20; }
+    extraLbl = '相对速度 |v₁-v₂|';
+    extraVal = Math.abs(v1 - v2).toFixed(2) + ' m/s';
+  }
+
+  // Update telemetry
+  document.getElementById('p1-v1').textContent = (v1 >= 0 ? '+' : '') + v1.toFixed(2) + ' m/s';
+  document.getElementById('p1-v2').textContent = '+' + v2.toFixed(2) + ' m/s';
+  document.getElementById('p1-extra-lbl').textContent = extraLbl;
+  document.getElementById('p1-extra').textContent = extraVal;
+
+  // Draw Ground
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(15, groundY + 26);
+  ctx.lineTo(w - 15, groundY + 26);
+  ctx.stroke();
+  // Smooth ground right of C
+  ctx.strokeStyle = '#64748b';
+  ctx.beginPath();
+  ctx.moveTo(cx + 2, groundY + 1);
+  ctx.lineTo(w - 15, groundY + 1);
+  ctx.stroke();
+
+  // Draw Slope AB
+  ctx.fillStyle = '#1e293b';
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(ax, ay);
+  ctx.lineTo(bx, by);
+  ctx.lineTo(ax, by + 26);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Angle arc 30 deg
+  ctx.strokeStyle = '#facc15';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(bx, by, 30, Math.PI, Math.PI + angle);
+  ctx.stroke();
+  ctx.fillStyle = '#facc15';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('30°', bx - 52, by - 6);
+
+  // Labels A/P, B, C
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('P', ax - 4, ay - 12);
+  ctx.fillText('B', bx - 4, by - 12);
+  ctx.fillText('C', cx - 4, by - 12);
+
+  // Draw Conveyor Belt BC
+  const beltH = 24;
+  ctx.fillStyle = '#334155';
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(bx, groundY, cx - bx, beltH, 12);
+  ctx.fill();
+  ctx.stroke();
+  // Moving ticks on top surface
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 1.5;
+  for (let x = bx + 12 + p1State.beltScroll; x < cx - 12; x += 24) {
+    ctx.beginPath();
+    ctx.moveTo(x, groundY + 2);
+    ctx.lineTo(x + 6, groundY + 2);
+    ctx.stroke();
+  }
+  // Belt direction arrow
+  drawArrow(ctx, (bx + cx) / 2 - 28, groundY + 12, (bx + cx) / 2 + 28, groundY + 12, '#38bdf8', 2, 'v₀=5m/s', {x: 0, y: 26});
+
+  // Draw Skid Mark (滑痕) on belt during phase 1+
+  if (p1State.phase >= 1) {
+    const skidRatio = p1State.phase === 1 ? Math.min(1, p1State.t / 0.72) : 1;
+    const skidLen = 36 * skidRatio * skidRatio;
+    const skidStart = Math.min(mx, cx - 20);
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(skidStart, groundY + 1);
+    ctx.lineTo(skidStart + skidLen, groundY + 1);
+    ctx.stroke();
+    if (p1State.phase === 1 && skidLen > 8) {
+      ctx.fillStyle = '#fca5a5';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('滑痕 Δx', skidStart + skidLen / 2 - 16, groundY - 8);
+    }
+  }
+
+  // Draw Movable Semicircle Track (mass M)
+  const arcCX = cx + 10 + arcShift;
+  const arcCY = groundY - R;
+  ctx.save();
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 3;
+  // Outer housing box + inner semicircle cutout
+  ctx.beginPath();
+  ctx.moveTo(arcCX, groundY);
+  ctx.lineTo(arcCX + R + 16, groundY);
+  ctx.lineTo(arcCX + R + 16, groundY - 2 * R - 10);
+  ctx.lineTo(arcCX, groundY - 2 * R - 10);
+  ctx.lineTo(arcCX, groundY - 2 * R);
+  ctx.arc(arcCX, arcCY, R, -Math.PI / 2, Math.PI / 2, false);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#7dd3fc';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('M=1.8kg', arcCX + R - 28, groundY - R + 4);
+  ctx.restore();
+
+  // Draw Block m
+  ctx.save();
+  ctx.translate(mx, my - (p1State.phase < 2 ? 7 : 0));
+  if (p1State.phase === 0) ctx.rotate(angle);
+  ctx.fillStyle = '#f97316';
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(-8, -8, 16, 16, 3);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  // Phase-specific Vector Annotations
+  if (p1State.phase === 1 && p1State.t < 0.72) {
+    drawArrow(ctx, mx, my - 20, mx + 36, my - 20, '#ef4444', 2.2, 'f=μmg', {x: 0, y: -8});
+  }
+  if (p1State.phase === 2) {
+    drawArrow(ctx, arcCX + R + 18, groundY - 22, arcCX + R + 54, groundY - 22, '#38bdf8', 2.5, 'v₂', {x: 0, y: -8});
+  }
+  if (p1State.phase === 3) {
+    // Freeze at top: show v1 (left), v2 (right), v_rel (left), mg & FN (down)
+    drawArrow(ctx, mx, my, mx - 58, my, '#22c55e', 2.8, 'v₁=-2.2', {x: -4, y: -10});
+    drawArrow(ctx, mx, my + 8, mx, my + 46, '#ef4444', 2.6, 'Fₙ+mg', {x: 28, y: 6});
+    drawArrow(ctx, arcCX + R + 18, groundY - 24, arcCX + R + 58, groundY - 24, '#38bdf8', 2.8, 'v₂=+0.8', {x: 4, y: -10});
+    // Relative velocity callout badge
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(18, 16, 265, 62, 10);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#facc15';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('最高点瞬时：轨道水平加速度 a = 0', 30, 38);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '12.5px sans-serif';
+    ctx.fillText('相对速度 v_相 = |-2.2 - 0.8| = 3.0 m/s', 30, 60);
+  }
+}
+
+// ================= PROBLEM 2 SIMULATION =================
+const c2 = setupCanvas('canvas2');
+let p2State = {
+  playing: true,
+  phase: 0, // 0: swing, 1: collision, 2: spring osc, 3: freeze-compress, 4: freeze-stretch
+  t: 0
+};
+
+const p2Captions = [
+  "阶段 ①：小球 a 从与 O 等高处静止下摆，到达最低点瞬间速率 v₀ = √(2gL)，绳子拉力 T = 3mg。",
+  "阶段 ②：弹性碰撞时间极短！小球 a 以 v₀/3 向左反弹，物块 b 以 2v₀/3 向右冲出，此时弹簧原长、物块 c 速度仍为 0。",
+  "阶段 ③：碰后 b、c 与弹簧系统动量守恒！注意看金色菱形【质心】：无论 b、c 怎么伸缩震荡，质心始终匀速向右走！",
+  "定格【压缩态】：t 时刻弹簧被压缩 Δx = ma₀/k，c 受向右弹力（a₀ 向右），x_b − x_c = Δx，得 x_c 较小解。",
+  "定格【伸长态】：t 时刻弹簧被拉长 Δx = ma₀/k，c 受向左弹力（a₀ 向左），x_c − x_b = Δx，得 x_c 较大解。"
+];
+
+function p2UpdateButtons() {
+  for (let i = 0; i < 5; i++) {
+    document.getElementById('p2-s' + i).classList.toggle('active', p2State.phase === i);
+  }
+  document.getElementById('p2-play').textContent = p2State.playing ? '暂停动画' : '继续播放';
+  document.getElementById('p2-caption').textContent = p2Captions[p2State.phase];
+}
+
+function p2TogglePlay() {
+  if (p2State.phase >= 3 && !p2State.playing) {
+    p2Jump(2);
+    return;
+  }
+  p2State.playing = !p2State.playing;
+  p2UpdateButtons();
+}
+
+function p2Reset() {
+  p2State.phase = 0;
+  p2State.t = 0;
+  p2State.playing = true;
+  p2UpdateButtons();
+}
+
+function p2Jump(ph) {
+  p2State.phase = ph;
+  p2State.t = 0;
+  p2State.playing = ph < 3;
+  p2UpdateButtons();
+}
+
+function drawSpring(ctx, x1, x2, y, coils = 8, amp = 9, color = '#94a3b8') {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(x1, y);
+  const len = x2 - x1;
+  const pad = 8;
+  const body = Math.max(8, len - 2 * pad);
+  ctx.lineTo(x1 + pad, y);
+  for (let i = 0; i < coils; i++) {
+    const px = x1 + pad + (i + 0.5) * (body / coils);
+    const py = y + (i % 2 === 0 ? -amp : amp);
+    ctx.lineTo(px, py);
+  }
+  ctx.lineTo(x2 - pad, y);
+  ctx.lineTo(x2, y);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function renderP2(dt) {
+  const { ctx, w, h } = c2;
+  ctx.clearRect(0, 0, w, h);
+
+  if (p2State.playing) {
+    const speeds = [0.75, 0.6, 0.28, 0, 0];
+    p2State.t += dt * speeds[p2State.phase];
+    if (p2State.t >= 1) {
+      if (p2State.phase < 2) {
+        p2State.phase++;
+        p2State.t = 0;
+        p2UpdateButtons();
+      } else {
+        p2State.t = 0; // loop spring oscillation smoothly
+      }
+    }
+  }
+
+  // Geometry
+  const ox = 165, oy = 46;
+  const L = 175;
+  const groundY = oy + L + 16;
+  const b0 = ox + 22;
+  const restLen = 96;
+  const c0 = b0 + restLen;
+
+  // Draw Ceiling & Pivot O
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(ox - 36, oy - 8);
+  ctx.lineTo(ox + 36, oy - 8);
+  ctx.stroke();
+  ctx.fillStyle = '#cbd5e1';
+  ctx.beginPath();
+  ctx.arc(ox, oy, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('O', ox + 10, oy + 5);
+
+  // Dashed vertical reference
+  ctx.save();
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(ox, oy);
+  ctx.lineTo(ox, groundY);
+  ctx.stroke();
+  ctx.restore();
+
+  // Smooth ground
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(20, groundY);
+  ctx.lineTo(w - 20, groundY);
+  ctx.stroke();
+
+  // Compute positions for a, b, c
+  let ax, ay, bx = b0, cx = c0;
+  let springStatus = '原长', vcmText = '0';
+  let springColor = '#94a3b8';
+
+  if (p2State.phase === 0) {
+    // Pendulum swing from -PI/2 to 0
+    const ang = -Math.PI / 2 * (1 - p2State.t * p2State.t);
+    ax = ox + L * Math.sin(ang);
+    ay = oy + L * Math.cos(ang);
+    // Draw arc guide
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(249, 115, 22, 0.35)';
+    ctx.beginPath();
+    ctx.arc(ox, oy, L, Math.PI / 2, Math.PI);
+    ctx.stroke();
+    ctx.restore();
+    springStatus = '原长 (静止)';
+    vcmText = '0';
+  } else if (p2State.phase === 1) {
+    // Rebound of a, initial kick of b
+    const u = p2State.t;
+    const ang = -0.35 * Math.sin(u * Math.PI / 2);
+    ax = ox + L * Math.sin(ang);
+    ay = oy + L * Math.cos(ang);
+    bx = b0 + 14 * u;
+    cx = c0;
+    springStatus = '刚碰完 (原长)';
+    vcmText = '4√(2gL)/9';
+  } else {
+    // Spring double-oscillator exact kinematics:
+    // Center of mass moves with constant speed v_cm; relative oscillation is sin(wt)
+    let tau;
+    if (p2State.phase === 2) {
+      tau = p2State.t * 2.2 * Math.PI; // slightly more than 1 full period
+    } else if (p2State.phase === 3) {
+      tau = 0.5 * Math.PI; // max compression (a_c right)
+    } else {
+      tau = 1.5 * Math.PI; // max stretch (a_c left)
+    }
+    // Rebounded ball a stays gently on left
+    const angA = -0.38;
+    ax = ox + L * Math.sin(angA);
+    ay = oy + L * Math.cos(angA);
+
+    const vcmPx = 38; // px per rad
+    const ampRel = 34; // max delta x in px
+    // Relative coord r = x_b - x_c = ampRel * sin(tau)
+    // Since 2*(x_b - x_cm) + 1*(x_c - x_cm) = 0:
+    // x_b = x_cm + (1/3)*r, x_c = x_cm - (2/3)*r
+    const xcmShift = vcmPx * tau;
+    const r = ampRel * Math.sin(tau);
+    bx = b0 + xcmShift + (1 / 3) * r;
+    cx = c0 + xcmShift - (2 / 3) * r;
+
+    vcmText = '4√(2gL)/9 (恒定)';
+    if (r > 3) {
+      springStatus = '压缩 (a₀向右)';
+      springColor = '#ef4444';
+    } else if (r < -3) {
+      springStatus = '伸长 (a₀向左)';
+      springColor = '#38bdf8';
+    } else {
+      springStatus = '恢复原长';
+      springColor = '#94a3b8';
+    }
+  }
+
+  document.getElementById('p2-spring').textContent = springStatus;
+  document.getElementById('p2-vcm').textContent = vcmText;
+
+  // Draw string & ball a
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(ox, oy);
+  ctx.lineTo(ax, ay);
+  ctx.stroke();
+
+  ctx.fillStyle = '#f97316';
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.arc(ax, ay, 11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('a', ax, ay + 4);
+
+  // Draw Spring between b and c
+  drawSpring(ctx, bx + 16, cx - 14, groundY - 15, 8, 9, springColor);
+
+  // Draw Block b (mass 2m)
+  ctx.fillStyle = '#0284c7';
+  ctx.strokeStyle = '#e0f2fe';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.roundRect(bx - 16, groundY - 32, 32, 32, 5);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('b', bx, groundY - 17);
+  ctx.font = '10px sans-serif';
+  ctx.fillText('2m', bx, groundY - 5);
+
+  // Draw Block c (mass m)
+  ctx.fillStyle = '#059669';
+  ctx.strokeStyle = '#d1fae5';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.roundRect(cx - 14, groundY - 28, 28, 28, 5);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('c', cx, groundY - 14);
+  ctx.font = '10px sans-serif';
+  ctx.fillText('m', cx, groundY - 4);
+
+  // Draw Center of Mass (质心) marker for b+c
+  const cmX = (2 * bx + 1 * cx) / 3;
+  const cmY = groundY - 52;
+  ctx.save();
+  ctx.fillStyle = '#facc15';
+  ctx.beginPath();
+  ctx.moveTo(cmX, cmY - 7);
+  ctx.lineTo(cmX + 7, cmY);
+  ctx.lineTo(cmX, cmY + 7);
+  ctx.lineTo(cmX - 7, cmY);
+  ctx.closePath();
+  ctx.fill();
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('质心(匀速)', cmX, cmY - 11);
+  // Vertical drop line from CM
+  ctx.setLineDash([3, 3]);
+  ctx.strokeStyle = 'rgba(250, 204, 21, 0.5)';
+  ctx.beginPath();
+  ctx.moveTo(cmX, cmY + 8);
+  ctx.lineTo(cmX, groundY);
+  ctx.stroke();
+  ctx.restore();
+
+  // Phase annotations
+  if (p2State.phase === 0 && p2State.t > 0.85) {
+    drawArrow(ctx, ax, ay - 12, ax, ay - 62, '#22c55e', 2.5, 'T=3mg', {x: 26, y: 0});
+    drawArrow(ctx, ax, ay + 12, ax, ay + 36, '#ef4444', 2.2, 'mg', {x: 18, y: 4});
+  }
+  if (p2State.phase === 1) {
+    drawArrow(ctx, ax - 14, ay, ax - 48, ay, '#f97316', 2.5, 'v_a=-v₀/3', {x: -6, y: -12});
+    drawArrow(ctx, bx + 18, groundY - 16, bx + 64, groundY - 16, '#38bdf8', 2.5, 'v_b=2v₀/3', {x: 6, y: -14});
+  }
+  if (p2State.phase === 3) {
+    // Compression freeze callout
+    drawArrow(ctx, cx + 16, groundY - 14, cx + 56, groundY - 14, '#ef4444', 2.8, 'a₀(向右)', {x: 4, y: -12});
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(220, 16, 395, 58, 10);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#fca5a5';
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('情况 1：弹簧压缩 Δx = ma₀/k（b 比 c 多走 Δx）', 234, 38);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '12.5px sans-serif';
+    ctx.fillText('x_b − x_c = Δx 联立 2x_b + x_c = 2v_b t ⇒ x_c 取“减号”解', 234, 59);
+  }
+  if (p2State.phase === 4) {
+    // Stretch freeze callout
+    drawArrow(ctx, cx - 16, groundY - 40, cx - 56, groundY - 40, '#38bdf8', 2.8, 'a₀(向左)', {x: -4, y: -10});
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(220, 16, 395, 58, 10);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#7dd3fc';
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('情况 2：弹簧伸长 Δx = ma₀/k（c 比 b 多走 Δx）', 234, 38);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '12.5px sans-serif';
+    ctx.fillText('x_c − x_b = Δx 联立 2x_b + x_c = 2v_b t ⇒ x_c 取“加号”解', 234, 59);
+  }
+}
+
+// Main Animation Loop
+let lastTime = performance.now();
+function tick(now) {
+  const dt = Math.min((now - lastTime) / 1000, 0.05);
+  lastTime = now;
+  if (activeProblem === 1) renderP1(dt);
+  else renderP2(dt);
+  requestAnimationFrame(tick);
+}
+p1UpdateButtons();
+p2UpdateButtons();
+requestAnimationFrame(tick);
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

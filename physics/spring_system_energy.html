@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>弹簧连接体·系统机械能守恒可视化精讲</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --ink: #172033;
+    --muted: #5a6782;
+    --line: #e2e8f2;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --orange: #ea580c;
+    --orange-soft: #fff7ed;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 15px;
+    padding: 12px 10px 36px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .hero {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    color: #fff;
+    padding: 18px 16px;
+    border-radius: var(--radius);
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.18);
+  }
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .pill {
+    font-size: 12px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+    font-weight: 600;
+  }
+  .hero h1 {
+    font-size: 20px;
+    line-height: 1.35;
+    margin-bottom: 6px;
+  }
+  .hero p {
+    font-size: 13.5px;
+    opacity: 0.92;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .sec-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .sec-title .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--blue);
+    flex-shrink: 0;
+  }
+  /* Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .tab-btn {
+    border: 1.5px solid var(--line);
+    background: #f8fafc;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 4px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: center;
+  }
+  .tab-btn.active {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+  /* Canvas */
+  .canvas-box {
+    position: relative;
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: #fafcff;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 250px;
+    touch-action: manipulation;
+  }
+  .status-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .stat-tag {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 8px;
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+  .stat-tag.ok { background: var(--green-soft); color: var(--green); }
+  .stat-tag.warn { background: var(--orange-soft); color: var(--orange); }
+  .stat-tag.alert { background: var(--red-soft); color: var(--red); }
+
+  /* Controls */
+  .ctrl-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .btn {
+    flex: 1;
+    min-width: 78px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .btn.primary {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+  .btn.quick {
+    font-size: 12.5px;
+    padding: 7px 6px;
+    background: #f8fafc;
+    color: var(--blue);
+    border-color: #cbd5e1;
+  }
+  .btn:active { transform: scale(0.98); }
+
+  .sliders {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #f8fafc;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+  }
+  .slider-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .slider-item label {
+    min-width: 96px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .slider-item input[type="range"] {
+    flex: 1;
+    accent-color: var(--blue);
+    height: 6px;
+  }
+  .slider-val {
+    min-width: 58px;
+    text-align: right;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    color: var(--blue);
+    font-weight: 700;
+  }
+
+  /* Energy Bars */
+  .energy-panel {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+  }
+  .energy-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--muted);
+  }
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+  }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-label {
+    width: 72px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .bar-track {
+    flex: 1;
+    height: 12px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    width: 0%;
+    transition: width 0.04s linear;
+  }
+  .bar-num {
+    width: 52px;
+    text-align: right;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* Mode hint box */
+  .mode-note {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--blue-soft);
+    border-left: 4px solid var(--blue);
+    font-size: 13.5px;
+  }
+
+  /* Static Step SVG */
+  .step-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .step-btn {
+    flex: 1;
+    padding: 7px 6px;
+    border-radius: 8px;
+    border: 1.5px solid var(--line);
+    background: #f8fafc;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .step-btn.active {
+    background: var(--purple-soft);
+    border-color: var(--purple);
+    color: var(--purple);
+  }
+  .svg-wrap {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #ffffff;
+    overflow: hidden;
+  }
+  .svg-wrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .step-desc {
+    margin-top: 8px;
+    font-size: 13.5px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+  }
+
+  /* Math formula styling */
+  .formula-box {
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 8px 0;
+    font-size: 14.5px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .eq-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 15.5px;
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 2px;
+    font-size: 13px;
+    line-height: 1.1;
+  }
+  .frac .num {
+    border-bottom: 1.3px solid var(--ink);
+    padding: 0 3px 1px;
+  }
+  .frac .den {
+    padding: 1px 3px 0;
+  }
+  .callout {
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    margin-top: 8px;
+  }
+  .callout.red { background: var(--red-soft); border-left: 4px solid var(--red); }
+  .callout.green { background: var(--green-soft); border-left: 4px solid var(--green); }
+
+  /* Roadmap */
+  .roadmap {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .rm-item {
+    text-align: center;
+    padding: 8px 4px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #f8fafc;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .rm-item.now {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+    color: var(--blue);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="badge-row">
+      <span class="pill">高考一轮复习 · 物理</span>
+      <span class="pill">阶段 1：直觉与守恒边界</span>
+    </div>
+    <h1>弹簧连接的系统机械能守恒</h1>
+    <p>先看动图和能量柱怎么“内部转账”，再搞懂为什么单个物体不守恒、但系统死死守恒。</p>
+  </div>
+
+  <!-- Interactive Lab -->
+  <div class="card">
+    <div class="sec-title"><span class="dot"></span>1. 交互实验室：三大高考经典模型</div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-mode="horiz">水平双滑块</button>
+      <button class="tab-btn" data-mode="vert">竖直弹簧振子</button>
+      <button class="tab-btn" data-mode="wall">靠墙双滑块</button>
+    </div>
+
+    <div class="canvas-box">
+      <canvas id="simCanvas"></canvas>
+    </div>
+
+    <div class="status-strip" id="statusStrip"></div>
+
+    <div class="ctrl-row">
+      <button class="btn primary" id="btnPlay">暂停</button>
+      <button class="btn" id="btnReset">重置</button>
+      <button class="btn quick" id="btnKey1">定格：临界点1</button>
+      <button class="btn quick" id="btnKey2">定格：临界点2</button>
+    </div>
+
+    <div class="sliders" id="sliderBox"></div>
+
+    <div class="energy-panel">
+      <div class="energy-head">
+        <span>实时能量监控（观察总能量条）</span>
+        <span id="eTotalText">E总 = 0.0 J</span>
+      </div>
+      <div id="energyBars"></div>
+    </div>
+
+    <div class="mode-note" id="modeNote"></div>
+  </div>
+
+  <!-- Step-by-step SVG -->
+  <div class="card">
+    <div class="sec-title"><span class="dot" style="background:var(--purple)"></span>2. 分步图解：为什么单个物体不守恒？</div>
+    <div class="step-tabs">
+      <button class="step-btn active" data-step="0">① 只看物体A</button>
+      <button class="step-btn" data-step="1">② 只看物体B</button>
+      <button class="step-btn" data-step="2">③ 看整个系统</button>
+    </div>
+    <div class="svg-wrap" id="svgWrap"></div>
+    <div class="step-desc" id="stepDesc"></div>
+  </div>
+
+  <!-- Core Formula & Intuition -->
+  <div class="card">
+    <div class="sec-title"><span class="dot" style="background:var(--green)"></span>3. 阶段 1 核心底层逻辑</div>
+    <p>把“物体 A + 物体 B + 弹簧（竖直时再加上地球）”圈进同一个虚线框里。框内弹簧弹力属于<strong>系统内力</strong>，它把 A 的动能抽走存进弹簧（弹性势能），再转手发给 B。</p>
+
+    <div class="formula-box">
+      <div class="eq-line">
+        <span>E<sub>kA</sub> + E<sub>kB</sub> + E<sub>p重</sub> + E<sub>p弹</sub> = 恒量</span>
+      </div>
+      <div class="eq-line" style="color:var(--muted); font-size:14px;">
+        <span>其中弹性势能：E<sub>p弹</sub> = </span>
+        <span class="frac"><span class="num">1</span><span class="den">2</span></span>
+        <span>kx²（x 为形变量，压缩和伸长都为正）</span>
+      </div>
+    </div>
+
+    <div class="callout green">
+      <strong>大白话口诀：</strong>弹簧就是一个“免费中转站”，只要外界没有摩擦力、推力等非保守力往系统里塞钱或抽水，总机械能一分钱都不会少。
+    </div>
+    <div class="callout red">
+      <strong>第一大高频坑：</strong>千万别把“墙对 A 有弹力”当成机械能不守恒！墙虽然推着 A（导致系统<strong>动量不守恒</strong>），但 A 靠墙期间位移为 0，墙的弹力<strong>不做功</strong>，所以系统<strong>机械能依然守恒</strong>！切到上方“靠墙双滑块”亲眼验证。
+    </div>
+  </div>
+
+  <!-- Progress Card -->
+  <div class="card">
+    <div class="sec-title"><span class="dot" style="background:var(--orange)"></span>一轮复习进度</div>
+    <div class="roadmap">
+      <div class="rm-item now">阶段 1<br>直觉与边界</div>
+      <div class="rm-item">阶段 2<br>共速与分离</div>
+      <div class="rm-item">阶段 3<br>高考母题</div>
+      <div class="rm-item">阶段 4<br>速查总卡</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+  const statusStrip = document.getElementById('statusStrip');
+  const sliderBox = document.getElementById('sliderBox');
+  const energyBars = document.getElementById('energyBars');
+  const eTotalText = document.getElementById('eTotalText');
+  const modeNote = document.getElementById('modeNote');
+  const btnPlay = document.getElementById('btnPlay');
+  const btnReset = document.getElementById('btnReset');
+  const btnKey1 = document.getElementById('btnKey1');
+  const btnKey2 = document.getElementById('btnKey2');
+
+  let mode = 'horiz';
+  let playing = true;
+  let simTime = 0;
+  let lastTs = 0;
+
+  const params = {
+    horiz: { v0: 4.0, k: 40, mA: 2.0, mB: 2.0 },
+    vert:  { m: 2.0, k: 50, g: 10 },
+    wall:  { x0: 0.6, k: 80, mA: 2.0, mB: 2.0 }
+  };
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function drawSpring(x1, y1, x2, y2, coils, amp, color) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 6) return;
+    const angle = Math.atan2(dy, dx);
+    ctx.save();
+    ctx.translate(x1, y1);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.strokeStyle = color || '#334155';
+    ctx.lineWidth = 2.4;
+    ctx.lineJoin = 'round';
+    const lead = Math.min(12, len * 0.14);
+    const usable = len - 2 * lead;
+    ctx.moveTo(0, 0);
+    ctx.lineTo(lead, 0);
+    for (let i = 0; i < coils; i++) {
+      const px1 = lead + usable * ((i + 0.25) / coils);
+      const px2 = lead + usable * ((i + 0.75) / coils);
+      const px3 = lead + usable * ((i + 1) / coils);
+      ctx.lineTo(px1, -amp);
+      ctx.lineTo(px2, amp);
+      ctx.lineTo(px3, 0);
+    }
+    ctx.lineTo(len, 0);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawArrow(x1, y1, x2, y2, color, label, labelOffsetY) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 4) return;
+    const ang = Math.atan2(dy, dx);
+    const head = 8;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - head * Math.cos(ang - 0.42), y2 - head * Math.sin(ang - 0.42));
+    ctx.lineTo(x2 - head * Math.cos(ang + 0.42), y2 - head * Math.sin(ang + 0.42));
+    ctx.closePath();
+    ctx.fill();
+    if (label) {
+      ctx.font = 'bold 12px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, (x1 + x2) / 2, (y1 + y2) / 2 + (labelOffsetY || -8));
+    }
+    ctx.restore();
+  }
+
+  function buildSliders() {
+    if (mode === 'horiz') {
+      const p = params.horiz;
+      btnKey1.textContent = '定格：共速(最短)';
+      btnKey2.textContent = '定格：恢复原长';
+      sliderBox.innerHTML = `
+        <div class="slider-item">
+          <label>A的初速度 v₀</label>
+          <input type="range" id="sl1" min="2" max="6" step="0.5" value="${p.v0}">
+          <span class="slider-val" id="sv1">${p.v0.toFixed(1)} m/s</span>
+        </div>
+        <div class="slider-item">
+          <label>劲度系数 k</label>
+          <input type="range" id="sl2" min="20" max="80" step="10" value="${p.k}">
+          <span class="slider-val" id="sv2">${p.k} N/m</span>
+        </div>`;
+      document.getElementById('sl1').oninput = e => {
+        p.v0 = parseFloat(e.target.value);
+        document.getElementById('sv1').textContent = p.v0.toFixed(1) + ' m/s';
+        simTime = 0;
+      };
+      document.getElementById('sl2').oninput = e => {
+        p.k = parseFloat(e.target.value);
+        document.getElementById('sv2').textContent = p.k + ' N/m';
+        simTime = 0;
+      };
+      modeNote.innerHTML = '<strong>观察重点：</strong>光滑水平面无外力，系统<strong>动量+机械能双守恒</strong>。点“定格：共速(最短)”看一看：两滑块速度相等瞬间，弹簧压缩到最短，弹性势能最大！';
+    } else if (mode === 'vert') {
+      const p = params.vert;
+      btnKey1.textContent = '定格：平衡点(v最大)';
+      btnKey2.textContent = '定格：最低点(v=0)';
+      sliderBox.innerHTML = `
+        <div class="slider-item">
+          <label>物块质量 m</label>
+          <input type="range" id="sl1" min="1" max="4" step="0.5" value="${p.m}">
+          <span class="slider-val" id="sv1">${p.m.toFixed(1)} kg</span>
+        </div>
+        <div class="slider-item">
+          <label>劲度系数 k</label>
+          <input type="range" id="sl2" min="30" max="90" step="10" value="${p.k}">
+          <span class="slider-val" id="sv2">${p.k} N/m</span>
+        </div>`;
+      document.getElementById('sl1').oninput = e => {
+        p.m = parseFloat(e.target.value);
+        document.getElementById('sv1').textContent = p.m.toFixed(1) + ' kg';
+        simTime = 0;
+      };
+      document.getElementById('sl2').oninput = e => {
+        p.k = parseFloat(e.target.value);
+        document.getElementById('sv2').textContent = p.k + ' N/m';
+        simTime = 0;
+      };
+      modeNote.innerHTML = '<strong>观察重点：</strong>从弹簧原长静止释放。下降时先加速后减速，在 <strong>kx = mg（平衡点）速度最大</strong>，最低点压缩量是平衡点的 <strong>2 倍</strong>。重力势能 + 动能 + 弹性势能总和恒定！';
+    } else {
+      const p = params.wall;
+      btnKey1.textContent = '定格：离墙瞬间';
+      btnKey2.textContent = '定格：离墙后共速';
+      sliderBox.innerHTML = `
+        <div class="slider-item">
+          <label>初始压缩量 x₀</label>
+          <input type="range" id="sl1" min="0.3" max="0.9" step="0.1" value="${p.x0}">
+          <span class="slider-val" id="sv1">${p.x0.toFixed(1)} m</span>
+        </div>
+        <div class="slider-item">
+          <label>劲度系数 k</label>
+          <input type="range" id="sl2" min="40" max="120" step="20" value="${p.k}">
+          <span class="slider-val" id="sv2">${p.k} N/m</span>
+        </div>`;
+      document.getElementById('sl1').oninput = e => {
+        p.x0 = parseFloat(e.target.value);
+        document.getElementById('sv1').textContent = p.x0.toFixed(1) + ' m';
+        simTime = 0;
+      };
+      document.getElementById('sl2').oninput = e => {
+        p.k = parseFloat(e.target.value);
+        document.getElementById('sv2').textContent = p.k + ' N/m';
+        simTime = 0;
+      };
+      modeNote.innerHTML = '<strong>观察重点：</strong>A 靠墙阶段，墙给 A 向右的弹力但不做功 → <strong>机械能守恒、动量不守恒</strong>！弹簧恢复原长瞬间 A 离墙，之后双守恒，再次共速时弹簧拉到最长。';
+    }
+  }
+
+  function renderEnergyBars(items, total) {
+    eTotalText.textContent = `E总 = ${total.toFixed(1)} J（恒定）`;
+    const maxVal = Math.max(total, 0.01);
+    energyBars.innerHTML = items.map(it => {
+      const pct = Math.max(0, Math.min(100, (it.val / maxVal) * 100));
+      return `
+        <div class="bar-row">
+          <span class="bar-label" style="color:${it.color}">${it.label}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${it.color}"></div></div>
+          <span class="bar-num">${it.val.toFixed(1)} J</span>
+        </div>`;
+    }).join('');
+  }
+
+  function drawHoriz(w, h) {
+    const { v0, k, mA, mB } = params.horiz;
+    const mu = (mA * mB) / (mA + mB);
+    const omega = Math.sqrt(k / mu);
+    const vcm = (mA * v0) / (mA + mB);
+    const u = -(v0 / omega) * Math.sin(omega * simTime);
+    const du = -v0 * Math.cos(omega * simTime);
+    const vA = vcm - (mB / (mA + mB)) * du;
+    const vB = vcm + (mA / (mA + mB)) * du;
+
+    const EkA = 0.5 * mA * vA * vA;
+    const EkB = 0.5 * mB * vB * vB;
+    const Ep = 0.5 * k * u * u;
+    const Etot = 0.5 * mA * v0 * v0;
+
+    // Ground & scrolling grid to convey rightward CM motion
+    const groundY = h - 54;
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(0, groundY, w, h - groundY);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, groundY);
+    ctx.lineTo(w, groundY);
+    ctx.stroke();
+
+    const scrollPx = (vcm * simTime * 46) % 32;
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.5;
+    for (let gx = -scrollPx; gx < w; gx += 32) {
+      ctx.beginPath();
+      ctx.moveTo(gx, groundY);
+      ctx.lineTo(gx - 10, groundY + 14);
+      ctx.stroke();
+    }
+
+    // Positions relative to center of canvas
+    const L0px = Math.min(150, w * 0.36);
+    const scale = Math.min(95, (L0px - 44) / Math.max(v0 / omega, 0.35));
+    const centerX = w * 0.5;
+    const curLen = L0px + u * scale;
+    const bw = 46, bh = 40;
+    const xA = centerX - curLen / 2 - bw / 2;
+    const xB = centerX + curLen / 2 + bw / 2;
+
+    // Dashed system boundary
+    ctx.save();
+    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(xA - bw / 2 - 12, groundY - bh - 44, (xB - xA) + bw + 24, bh + 52);
+    ctx.fillStyle = '#2563eb';
+    ctx.font = 'bold 12px -apple-system, sans-serif';
+    ctx.fillText('虚线框：A + B + 弹簧系统（光滑面无外力）', xA - bw / 2 - 8, groundY - bh - 50);
+    ctx.restore();
+
+    // Spring
+    const springColor = u < -0.02 ? '#ea580c' : (u > 0.02 ? '#7c3aed' : '#334155');
+    drawSpring(xA + bw / 2, groundY - bh / 2, xB - bw / 2, groundY - bh / 2, 10, 10, springColor);
+
+    // Blocks
+    ctx.fillStyle = '#2563eb';
+    ctx.fillRect(xA - bw / 2, groundY - bh, bw, bh);
+    ctx.fillStyle = '#059669';
+    ctx.fillRect(xB - bw / 2, groundY - bh, bw, bh);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 15px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('A', xA, groundY - bh / 2 + 5);
+    ctx.fillText('B', xB, groundY - bh / 2 + 5);
+
+    // Velocity arrows
+    const vScale = 12;
+    drawArrow(xA, groundY - bh - 12, xA + vA * vScale, groundY - bh - 12, '#1d4ed8', `vA=${vA.toFixed(1)}`, -8);
+    drawArrow(xB, groundY - bh - 12, xB + vB * vScale, groundY - bh - 12, '#047857', `vB=${vB.toFixed(1)}`, -8);
+
+    // Info footer inside canvas
+    ctx.fillStyle = '#475569';
+    ctx.font = '12px -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    const stateLabel = Math.abs(vA - vB) < 0.12
+      ? (u < 0 ? '★ 共速瞬间！弹簧最短，Ep最大' : '★ 共速瞬间！弹簧最长，Ep最大')
+      : (Math.abs(u) < 0.03 ? '★ 恢复原长！Ep = 0' : (u < 0 ? '弹簧处于压缩状态' : '弹簧处于伸长状态'));
+    ctx.fillText(`形变量 x = ${Math.abs(u).toFixed(2)} m   |   ${stateLabel}`, 12, h - 18);
+
+    statusStrip.innerHTML = `
+      <span class="stat-tag ok">系统机械能：守恒</span>
+      <span class="stat-tag ok">系统动量：守恒</span>
+      <span class="stat-tag ${Math.abs(vA - vB) < 0.15 ? 'warn' : ''}">${stateLabel}</span>`;
+
+    renderEnergyBars([
+      { label: 'A动能 EkA', val: EkA, color: '#2563eb' },
+      { label: 'B动能 EkB', val: EkB, color: '#059669' },
+      { label: '弹性势能 Ep', val: Ep, color: '#ea580c' }
+    ], Etot);
+  }
+
+  function drawVert(w, h) {
+    const { m, k, g } = params.vert;
+    const yEq = (m * g) / k;
+    const yMax = 2 * yEq;
+    const omega = Math.sqrt(k / m);
+    const y = yEq * (1 - Math.cos(omega * simTime));
+    const v = yEq * omega * Math.sin(omega * simTime);
+
+    const EpG = m * g * (yMax - y);
+    const EpS = 0.5 * k * y * y;
+    const Ek = 0.5 * m * v * v;
+    const Etot = m * g * yMax;
+
+    const floorY = h - 24;
+    const topY = 46;
+    const maxStrokePx = 110;
+    const pxPerM = maxStrokePx / Math.max(yMax, 0.2);
+    const blockY = topY + y * pxPerM;
+    const eqY = topY + yEq * pxPerM;
+    const lowY = topY + yMax * pxPerM;
+    const cx = w * 0.42;
+
+    // Ground
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(cx - 56, floorY, 112, 10);
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 56, floorY);
+    ctx.lineTo(cx + 56, floorY);
+    ctx.stroke();
+
+    // Reference lines
+    const marks = [
+      { y: topY, text: 'O 原长释放点 (v=0)', color: '#64748b' },
+      { y: eqY, text: 'E 平衡点 kx=mg (v最大!)', color: '#059669' },
+      { y: lowY, text: 'B 最低点 x=2mg/k (v=0)', color: '#dc2626' }
+    ];
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.font = 'bold 11.5px -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    marks.forEach(mk => {
+      ctx.strokeStyle = mk.color;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(cx + 26, mk.y);
+      ctx.lineTo(w - 14, mk.y);
+      ctx.stroke();
+      ctx.fillStyle = mk.color;
+      ctx.fillText(mk.text, cx + 32, mk.y - 4);
+    });
+    ctx.restore();
+
+    // Spring
+    drawSpring(cx, floorY, cx, blockY + 18, 9, 12, '#ea580c');
+
+    // Block
+    const bw = 44, bh = 36;
+    ctx.fillStyle = '#2563eb';
+    ctx.fillRect(cx - bw / 2, blockY - bh / 2, bw, bh);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 14px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('m', cx, blockY + 5);
+
+    // Force vectors
+    const fScale = 1.6;
+    const mgLen = Math.min(48, m * g * fScale);
+    const fkLen = Math.min(92, k * y * fScale);
+    drawArrow(cx - 32, blockY, cx - 32, blockY + mgLen, '#dc2626', 'mg', 4);
+    if (fkLen > 4) {
+      drawArrow(cx - 12, blockY - bh / 2, cx - 12, blockY - bh / 2 - fkLen, '#ea580c', 'F弹', -4);
+    }
+
+    const posTag = Math.abs(y - yEq) < yEq * 0.08
+      ? '★ 经过平衡点：合力为0，速度最大！'
+      : (y > yMax * 0.94 ? '★ 到达最低点：v=0，加速度向上为g' : (y < yEq ? 'mg > F弹，向下加速 / 向上减速' : 'F弹 > mg，向下减速 / 向上加速'));
+
+    statusStrip.innerHTML = `
+      <span class="stat-tag ok">物块+弹簧+地球：机械能守恒</span>
+      <span class="stat-tag warn">${posTag}</span>`;
+
+    renderEnergyBars([
+      { label: '重力势能', val: EpG, color: '#7c3aed' },
+      { label: '物块动能', val: Ek, color: '#2563eb' },
+      { label: '弹性势能', val: EpS, color: '#ea580c' }
+    ], Etot);
+  }
+
+  function drawWall(w, h) {
+    const { x0, k, mA, mB } = params.wall;
+    const omega1 = Math.sqrt(k / mB);
+    const T1 = (Math.PI / 2) / omega1;
+    const vB1 = x0 * omega1;
+    const mu = (mA * mB) / (mA + mB);
+    const omega2 = Math.sqrt(k / mu);
+    const T2 = (2 * Math.PI) / omega2;
+    const cycleT = T1 + T2 * 0.85;
+    const t = simTime % cycleT;
+
+    let u, vA, vB, xAphys, xBphys, againstWall;
+    const L0phys = 1.2;
+
+    if (t <= T1) {
+      againstWall = true;
+      u = -x0 * Math.cos(omega1 * t);
+      vA = 0;
+      vB = x0 * omega1 * Math.sin(omega1 * t);
+      xAphys = 0;
+      xBphys = L0phys + u;
+    } else {
+      againstWall = false;
+      const tau = t - T1;
+      const vcm = (mB * vB1) / (mA + mB);
+      u = (vB1 / omega2) * Math.sin(omega2 * tau);
+      const du = vB1 * Math.cos(omega2 * tau);
+      xAphys = vcm * tau - (mB / (mA + mB)) * u;
+      xBphys = L0phys + vcm * tau + (mA / (mA + mB)) * u;
+      vA = vcm - (mB / (mA + mB)) * du;
+      vB = vcm + (mA / (mA + mB)) * du;
+    }
+
+    const EkA = 0.5 * mA * vA * vA;
+    const EkB = 0.5 * mB * vB * vB;
+    const Ep = 0.5 * k * u * u;
+    const Etot = 0.5 * k * x0 * x0;
+
+    const groundY = h - 54;
+    const wallX = 28;
+    const bw = 40, bh = 38;
+    const pxScale = Math.min(72, (w - 130) / 3.4);
+
+    // Wall & ground
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(0, 32, wallX, groundY - 32);
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(0, groundY, w, h - groundY);
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(wallX, 32);
+    ctx.lineTo(wallX, groundY);
+    ctx.lineTo(w, groundY);
+    ctx.stroke();
+
+    const xA = wallX + bw / 2 + xAphys * pxScale;
+    const xB = wallX + bw / 2 + xBphys * pxScale;
+
+    // Spring
+    const springColor = u < -0.02 ? '#ea580c' : (u > 0.02 ? '#7c3aed' : '#334155');
+    drawSpring(xA + bw / 2, groundY - bh / 2, xB - bw / 2, groundY - bh / 2, 9, 10, springColor);
+
+    // Blocks
+    ctx.fillStyle = '#2563eb';
+    ctx.fillRect(xA - bw / 2, groundY - bh, bw, bh);
+    ctx.fillStyle = '#059669';
+    ctx.fillRect(xB - bw / 2, groundY - bh, bw, bh);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 14px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('A', xA, groundY - bh / 2 + 5);
+    ctx.fillText('B', xB, groundY - bh / 2 + 5);
+
+    // Wall normal force arrow when against wall
+    if (againstWall && Math.abs(u) > 0.03) {
+      drawArrow(wallX, groundY - bh / 2, wallX + 34, groundY - bh / 2, '#dc2626', 'N墙(不做功)', -14);
+    }
+
+    // Velocity arrows
+    const vScale = 8;
+    if (vA > 0.08) drawArrow(xA, groundY - bh - 12, xA + vA * vScale, groundY - bh - 12, '#1d4ed8', `vA=${vA.toFixed(1)}`, -8);
+    if (vB > 0.08) drawArrow(xB, groundY - bh - 12, xB + vB * vScale, groundY - bh - 12, '#047857', `vB=${vB.toFixed(1)}`, -8);
+
+    ctx.fillStyle = '#475569';
+    ctx.font = '12px -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    const phaseText = againstWall
+      ? '阶段① 靠墙加速：墙推A但不做功 → 机械能守恒，动量不守恒'
+      : '阶段② 已离墙：无水平外力 → 机械能守恒，动量也守恒';
+    ctx.fillText(phaseText, 12, h - 18);
+
+    statusStrip.innerHTML = `
+      <span class="stat-tag ok">系统机械能：全程守恒</span>
+      <span class="stat-tag ${againstWall ? 'alert' : 'ok'}">系统动量：${againstWall ? '靠墙阶段不守恒' : '离墙后守恒'}</span>`;
+
+    renderEnergyBars([
+      { label: 'A动能 EkA', val: EkA, color: '#2563eb' },
+      { label: 'B动能 EkB', val: EkB, color: '#059669' },
+      { label: '弹性势能 Ep', val: Ep, color: '#ea580c' }
+    ], Etot);
+  }
+
+  function renderFrame(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min((ts - lastTs) / 1000, 0.04);
+    lastTs = ts;
+    if (playing) simTime += dt * 0.72;
+
+    const w = canvas.getBoundingClientRect().width;
+    const h = canvas.getBoundingClientRect().height;
+    ctx.clearRect(0, 0, w, h);
+
+    if (mode === 'horiz') drawHoriz(w, h);
+    else if (mode === 'vert') drawVert(w, h);
+    else drawWall(w, h);
+
+    requestAnimationFrame(renderFrame);
+  }
+
+  // Controls
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mode = btn.dataset.mode;
+      simTime = 0;
+      playing = true;
+      btnPlay.textContent = '暂停';
+      buildSliders();
+    };
+  });
+
+  btnPlay.onclick = () => {
+    playing = !playing;
+    btnPlay.textContent = playing ? '暂停' : '继续播放';
+  };
+  btnReset.onclick = () => {
+    simTime = 0;
+    playing = true;
+    btnPlay.textContent = '暂停';
+  };
+  btnKey1.onclick = () => {
+    playing = false;
+    btnPlay.textContent = '继续播放';
+    if (mode === 'horiz') {
+      const { k, mA, mB } = params.horiz;
+      const omega = Math.sqrt(k / ((mA * mB) / (mA + mB)));
+      simTime = (Math.PI / 2) / omega;
+    } else if (mode === 'vert') {
+      const { m, k } = params.vert;
+      simTime = (Math.PI / 2) / Math.sqrt(k / m);
+    } else {
+      const { k, mB } = params.wall;
+      simTime = (Math.PI / 2) / Math.sqrt(k / mB);
+    }
+  };
+  btnKey2.onclick = () => {
+    playing = false;
+    btnPlay.textContent = '继续播放';
+    if (mode === 'horiz') {
+      const { k, mA, mB } = params.horiz;
+      const omega = Math.sqrt(k / ((mA * mB) / (mA + mB)));
+      simTime = Math.PI / omega;
+    } else if (mode === 'vert') {
+      const { m, k } = params.vert;
+      simTime = Math.PI / Math.sqrt(k / m);
+    } else {
+      const { k, mA, mB } = params.wall;
+      const T1 = (Math.PI / 2) / Math.sqrt(k / mB);
+      const omega2 = Math.sqrt(k / ((mA * mB) / (mA + mB)));
+      simTime = T1 + (Math.PI / 2) / omega2;
+    }
+  };
+
+  // Static Step SVG
+  const stepData = [
+    {
+      desc: '<strong>① 只看物体 A：</strong>弹簧对 A 施加向左的弹力，与 A 向右运动方向相反，弹力对 A 做<strong>负功</strong>，所以 A 的机械能一直在<strong>减少</strong>（不守恒）。',
+      svg: `<svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="110" width="420" height="40" fill="#f1f5f9"/>
+        <line x1="0" y1="110" x2="420" y2="110" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="64" y="42" width="94" height="76" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,4"/>
+        <text x="111" y="34" text-anchor="middle" font-size="12" font-weight="bold" fill="#dc2626">只圈 A：机械能减少</text>
+        <rect x="86" y="68" width="50" height="42" rx="4" fill="#2563eb"/>
+        <text x="111" y="94" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">A</text>
+        <path d="M136 89 L152 89 L160 77 L172 101 L184 77 L196 101 L208 77 L220 101 L232 89 L250 89" fill="none" stroke="#ea580c" stroke-width="2.5"/>
+        <rect x="250" y="68" width="50" height="42" rx="4" fill="#cbd5e1"/>
+        <text x="275" y="94" text-anchor="middle" font-size="16" font-weight="bold" fill="#475569">B</text>
+        <line x1="86" y1="89" x2="36" y2="89" stroke="#dc2626" stroke-width="3"/>
+        <polygon points="30,89 40,83 40,95" fill="#dc2626"/>
+        <text x="58" y="80" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#dc2626">F弹(负功)</text>
+        <line x1="111" y1="58" x2="152" y2="58" stroke="#1d4ed8" stroke-width="2.5"/>
+        <polygon points="158,58 148,53 148,63" fill="#1d4ed8"/>
+        <text x="134" y="53" text-anchor="middle" font-size="11" font-weight="bold" fill="#1d4ed8">vA</text>
+      </svg>`
+    },
+    {
+      desc: '<strong>② 只看物体 B：</strong>弹簧对 B 施加向右的弹力，与 B 向右运动方向相同，弹力对 B 做<strong>正功</strong>，所以 B 的机械能一直在<strong>增加</strong>（也不守恒）。',
+      svg: `<svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="110" width="420" height="40" fill="#f1f5f9"/>
+        <line x1="0" y1="110" x2="420" y2="110" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="228" y="42" width="96" height="76" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2" stroke-dasharray="5,4"/>
+        <text x="276" y="34" text-anchor="middle" font-size="12" font-weight="bold" fill="#059669">只圈 B：机械能增加</text>
+        <rect x="86" y="68" width="50" height="42" rx="4" fill="#cbd5e1"/>
+        <text x="111" y="94" text-anchor="middle" font-size="16" font-weight="bold" fill="#475569">A</text>
+        <path d="M136 89 L152 89 L160 77 L172 101 L184 77 L196 101 L208 77 L220 101 L232 89 L250 89" fill="none" stroke="#ea580c" stroke-width="2.5"/>
+        <rect x="250" y="68" width="50" height="42" rx="4" fill="#059669"/>
+        <text x="275" y="94" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">B</text>
+        <line x1="300" y1="89" x2="354" y2="89" stroke="#059669" stroke-width="3"/>
+        <polygon points="362,89 352,83 352,95" fill="#059669"/>
+        <text x="334" y="80" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#059669">F弹(正功)</text>
+      </svg>`
+    },
+    {
+      desc: '<strong>③ 圈起整个系统（A + B + 弹簧）：</strong>弹力变成<strong>内力</strong>，A 减少的动能 = 弹簧增加的弹性势能 + B 增加的动能。账本内部转账，总机械能严格守恒！',
+      svg: `<svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="110" width="420" height="40" fill="#f1f5f9"/>
+        <line x1="0" y1="110" x2="420" y2="110" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="64" y="34" width="260" height="84" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="6,4"/>
+        <text x="194" y="24" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#2563eb">圈住 A + 弹簧 + B：内部转账，总量不变！</text>
+        <rect x="86" y="68" width="50" height="42" rx="4" fill="#2563eb"/>
+        <text x="111" y="94" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">A</text>
+        <path d="M136 89 L152 89 L160 77 L172 101 L184 77 L196 101 L208 77 L220 101 L232 89 L250 89" fill="none" stroke="#ea580c" stroke-width="2.5"/>
+        <rect x="250" y="68" width="50" height="42" rx="4" fill="#059669"/>
+        <text x="275" y="94" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">B</text>
+        <text x="193" y="58" text-anchor="middle" font-size="12" font-weight="bold" fill="#ea580c">EkA ⇄ Ep弹 ⇄ EkB</text>
+      </svg>`
+    }
+  ];
+
+  function renderStep(idx) {
+    document.getElementById('svgWrap').innerHTML = stepData[idx].svg;
+    document.getElementById('stepDesc').innerHTML = stepData[idx].desc;
+  }
+  document.querySelectorAll('.step-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderStep(parseInt(btn.dataset.step, 10));
+    };
+  });
+
+  buildSliders();
+  renderStep(0);
+  requestAnimationFrame(renderFrame);
+})();
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

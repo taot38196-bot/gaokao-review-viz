@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>中位线 vs 同比例平行 · 交互直观图解</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --accent: #ea580c;
+    --accent-soft: #fff7ed;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.65; overflow-x: hidden;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 12px 12px 34px; }
+  .hero {
+    background: linear-gradient(135deg, #2563eb 0%, #059669 100%);
+    color: #fff; border-radius: var(--radius); padding: 15px 16px; margin-bottom: 12px;
+  }
+  .hero-tag {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    background: rgba(255,255,255,0.22); padding: 2px 8px; border-radius: 999px; margin-bottom: 5px;
+  }
+  .hero h1 { font-size: 18px; font-weight: 700; margin-bottom: 3px; }
+  .hero p { font-size: 12.5px; opacity: 0.94; }
+
+  .card {
+    background: var(--card); border-radius: var(--radius); padding: 14px;
+    margin-bottom: 12px; border: 1px solid var(--line);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+
+  .mode-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+  .mode-btn {
+    border: 1.5px solid var(--line); background: #f8fafc; color: var(--ink);
+    border-radius: 10px; padding: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .mode-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+
+  .preset-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+  .preset-btn {
+    border: 1px solid var(--line); background: #f8fafc; color: #334155;
+    border-radius: 9px; padding: 7px 5px; font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: center;
+  }
+  .preset-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .stage-wrap {
+    position: relative; width: 100%; aspect-ratio: 4 / 3;
+    min-height: 270px; max-height: 360px;
+    background: radial-gradient(circle at 50% 45%, #ffffff 0%, #eff6ff 100%);
+    border-radius: 12px; border: 1px solid #dbeafe;
+    overflow: hidden; margin-bottom: 10px;
+  }
+  canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+  .status-badge {
+    position: absolute; right: 10px; top: 8px; font-size: 11.5px; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--green-soft); color: var(--green);
+    border: 1px solid #a7f3d0; pointer-events: none;
+  }
+  .stage-tip {
+    position: absolute; left: 10px; top: 8px; font-size: 11px; color: #475569;
+    background: rgba(255,255,255,0.9); padding: 3px 8px; border-radius: 999px;
+    border: 1px solid rgba(148,163,184,0.3); pointer-events: none;
+  }
+
+  .slider-group {
+    background: #f8fafc; border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
+  }
+  .s-row { margin-bottom: 8px; }
+  .s-row:last-child { margin-bottom: 0; }
+  .s-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; }
+  input[type="range"] { width: 100%; accent-color: var(--primary); height: 6px; cursor: pointer; }
+
+  .lock-row {
+    display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700;
+    color: var(--primary); margin-bottom: 8px; cursor: pointer;
+  }
+  .lock-row input { width: 16px; height: 16px; accent-color: var(--primary); }
+
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .metric {
+    background: var(--primary-soft); border: 1px solid #dbeafe;
+    border-radius: 10px; padding: 8px 6px; text-align: center;
+  }
+  .metric.hi { background: var(--green-soft); border-color: #a7f3d0; }
+  .metric.warn { background: var(--red-soft); border-color: #fecaca; }
+  .metric-k { font-size: 11px; color: var(--muted); }
+  .metric-v { font-size: 14px; font-weight: 800; color: var(--ink); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  .note-box {
+    background: #f8fafc; border-left: 3px solid var(--primary);
+    border-radius: 0 8px 8px 0; padding: 10px 12px; font-size: 13.5px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-tag">一眼看穿“父子关系” · 动态演示</div>
+    <h1>中位线（1:1）vs 同比例平行（任意比）</h1>
+    <p>拖动滑块同时改变两边比例，再试试取消锁定看“比例不等”时线段怎么瞬间歪掉！</p>
+  </div>
+
+  <div class="card">
+    <div class="mode-row" id="viewMode">
+      <button class="mode-btn active" data-vm="2d">平面剥离图（△PBD）</button>
+      <button class="mode-btn" data-vm="3d">放回 3D 四棱锥（可旋转）</button>
+    </div>
+
+    <div class="preset-row" id="presetBtns">
+      <button class="preset-btn active" data-p="mid">1:1 中位线特例</button>
+      <button class="preset-btn" data-p="two">2:1 第4题比例</button>
+      <button class="preset-btn" data-p="bad">比例不等(反例)</button>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="scene"></canvas>
+      <div class="stage-tip" id="stageTip">看同位角是否相等</div>
+      <div class="status-badge" id="statusBadge">中位线！OM ∥ PB</div>
+    </div>
+
+    <div class="slider-group">
+      <label class="lock-row">
+        <input type="checkbox" id="chkLock" checked> 锁定两边同比例（DM/DP = DO/DB）
+      </label>
+      <div class="s-row">
+        <div class="s-head"><span>左边比例 DM / DP</span><span id="lVal" style="color:#2563eb">50% (1:1)</span></div>
+        <input type="range" id="sLeft" min="0.15" max="0.85" step="0.005" value="0.50">
+      </div>
+      <div class="s-row">
+        <div class="s-head"><span>右边比例 DO / DB</span><span id="rVal" style="color:#059669">50% (1:1)</span></div>
+        <input type="range" id="sRight" min="0.15" max="0.85" step="0.005" value="0.50">
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-k">左比 DM : MP</div>
+        <div class="metric-v" id="m1">1.00 : 1</div>
+      </div>
+      <div class="metric">
+        <div class="metric-k">右比 DO : OB</div>
+        <div class="metric-v" id="m2">1.00 : 1</div>
+      </div>
+      <div class="metric hi" id="m3Box">
+        <div class="metric-k">OM 与 PB 关系</div>
+        <div class="metric-v" id="m3">平行 · 0.50倍</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot"></span>当前状态结论（考场怎么写）</div>
+    <div class="note-box" id="noteBox"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+
+  let viewMode = '2d';
+  let tL = 0.50, tR = 0.50;
+  let locked = true;
+  let yaw = 0.62, pitch = 0.34;
+
+  const sLeft = document.getElementById('sLeft');
+  const sRight = document.getElementById('sRight');
+  const chkLock = document.getElementById('chkLock');
+  const lVal = document.getElementById('lVal');
+  const rVal = document.getElementById('rVal');
+  const m1 = document.getElementById('m1');
+  const m2 = document.getElementById('m2');
+  const m3 = document.getElementById('m3');
+  const m3Box = document.getElementById('m3Box');
+  const badge = document.getElementById('statusBadge');
+  const noteBox = document.getElementById('noteBox');
+  const stageTip = document.getElementById('stageTip');
+
+  function fmtRatio(t) {
+    const r = t / (1 - t);
+    if (Math.abs(r - 1) < 0.03) return '1 : 1';
+    if (Math.abs(r - 2) < 0.05) return '2 : 1';
+    if (Math.abs(r - 0.5) < 0.03) return '1 : 2';
+    return r.toFixed(2) + ' : 1';
+  }
+
+  function updateReadout() {
+    lVal.textContent = Math.round(tL * 100) + '% (' + fmtRatio(tL) + ')';
+    rVal.textContent = Math.round(tR * 100) + '% (' + fmtRatio(tR) + ')';
+    m1.textContent = fmtRatio(tL);
+    m2.textContent = fmtRatio(tR);
+
+    const same = Math.abs(tL - tR) < 0.012;
+    const isMid = same && Math.abs(tL - 0.5) < 0.015;
+
+    if (isMid) {
+      badge.textContent = '1:1 中位线特例！OM ∥ PB';
+      badge.style.background = '#ecfdf5'; badge.style.color = '#059669'; badge.style.borderColor = '#a7f3d0';
+      m3.textContent = '平行 · 1/2倍';
+      m3Box.className = 'metric hi';
+      noteBox.innerHTML = '<strong>这就是中位线定理！</strong>因为 DM/DP = DO/DB = 1/2（刚好对半切），小 △DOM 就是大 △DPB 的一半大小。考场直接写：<strong>“由中位线定理得 OM ∥ PB”</strong>。';
+    } else if (same) {
+      badge.textContent = '同比例相似！OM ∥ PB';
+      badge.style.background = '#fff7ed'; badge.style.color = '#ea580c'; badge.style.borderColor = '#fed7aa';
+      m3.textContent = '平行 · ' + tL.toFixed(2) + '倍';
+      m3Box.className = 'metric hi';
+      noteBox.innerHTML = '<strong>这就是第 4 题的父级定理！</strong>虽然不是中点，但只要从顶点 D 出发两边比例相等（DM/DP = DO/DB = ' + tL.toFixed(2) + '），小 △DOM 依然相似于大 △DPB，同位角相等 ⇒ <strong>OM ∥ PB</strong>！考场写：<strong>“因为 DM/MP = DO/OB，所以 OM ∥ PB”</strong>（别写中位线）。';
+    } else {
+      badge.textContent = '比例不等！OM 歪了，不平行';
+      badge.style.background = '#fef2f2'; badge.style.color = '#dc2626'; badge.style.borderColor = '#fecaca';
+      m3.textContent = '不平行！';
+      m3Box.className = 'metric warn';
+      noteBox.innerHTML = '<strong>反例警告！</strong>左边切了 ' + Math.round(tL*100) + '%，右边切了 ' + Math.round(tR*100) + '%，比例不一样，你看红线 OM 立刻歪了，同位角不再相等，<strong>OM 与 PB 不平行</strong>！';
+    }
+  }
+
+  function draw2D(w, h) {
+    // Triangle D (top-left), P (bottom-left), B (bottom-right)
+    const D = [w * 0.24, h * 0.16];
+    const P = [w * 0.14, h * 0.84];
+    const B = [w * 0.86, h * 0.84];
+
+    const M = [D[0] + tL * (P[0] - D[0]), D[1] + tL * (P[1] - D[1])];
+    const O = [D[0] + tR * (B[0] - D[0]), D[1] + tR * (B[1] - D[1])];
+    const same = Math.abs(tL - tR) < 0.012;
+
+    // Fill small triangle DOM
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(D[0], D[1]); ctx.lineTo(M[0], M[1]); ctx.lineTo(O[0], O[1]); ctx.closePath();
+    ctx.fillStyle = same ? 'rgba(5, 150, 105, 0.14)' : 'rgba(220, 38, 38, 0.10)';
+    ctx.fill();
+    ctx.restore();
+
+    // Big triangle edges
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(D[0], D[1]); ctx.lineTo(P[0], P[1]); ctx.lineTo(B[0], B[1]); ctx.closePath();
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.restore();
+
+    // Highlight base PB (orange)
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(P[0], P[1]); ctx.lineTo(B[0], B[1]);
+    ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.stroke();
+    ctx.restore();
+
+    // Highlight segment MO (green if parallel, red if not)
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(M[0], M[1]); ctx.lineTo(O[0], O[1]);
+    ctx.strokeStyle = same ? '#059669' : '#dc2626';
+    ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.stroke();
+    ctx.restore();
+
+    // Angle arcs at B and O to show corresponding angles
+    function drawAngleArc(v, p1, p2, col) {
+      const a1 = Math.atan2(p1[1]-v[1], p1[0]-v[0]);
+      const a2 = Math.atan2(p2[1]-v[1], p2[0]-v[0]);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(v[0], v[1], 24, a1, a2, false);
+      ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.restore();
+    }
+    drawAngleArc(B, P, D, '#ea580c');
+    drawAngleArc(O, M, D, same ? '#059669' : '#dc2626');
+
+    // Points & labels
+    function pt(p, col, txt, ox, oy) {
+      ctx.save(); ctx.beginPath(); ctx.arc(p[0], p[1], 5, 0, Math.PI*2);
+      ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.font = '700 13px -apple-system, sans-serif'; ctx.fillStyle = col;
+      ctx.fillText(txt, p[0] + ox, p[1] + oy);
+      ctx.restore();
+    }
+    pt(D, '#1e293b', 'D(公共顶点)', -28, -12);
+    pt(P, '#ea580c', 'P', -18, 16);
+    pt(B, '#ea580c', 'B', 10, 14);
+    pt(M, same ? '#059669' : '#dc2626', 'M', -22, 4);
+    pt(O, same ? '#059669' : '#dc2626', 'O', 10, -4);
+  }
+
+  function draw3D(w, h) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const scale = Math.min(w, h) * 0.145;
+    const cx = w * 0.5, cyScr = h * 0.54;
+    function proj(p) {
+      const dx = p[0], dy = p[1] + 0.2, dz = p[2] - 1.1;
+      const rx = -sy*dx + cy*dy;
+      const ry = -sp*cy*dx - sp*sy*dy + cp*dz;
+      const depth = cp*cy*dx + cp*sy*dy + sp*dz;
+      const persp = 1 / (1 - depth * 0.05);
+      return { x: cx + rx*scale*persp, y: cyScr - ry*scale*persp, z: depth };
+    }
+    function line(a, b, col, lw, dash) {
+      const sa = proj(a), sb = proj(b);
+      ctx.save(); ctx.beginPath();
+      if (dash) ctx.setLineDash(dash);
+      ctx.moveTo(sa.x, sa.y); ctx.lineTo(sb.x, sb.y);
+      ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.stroke(); ctx.restore();
+    }
+    function poly(pts, fill, stroke) {
+      const sp = pts.map(proj);
+      ctx.save(); ctx.beginPath();
+      sp.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.closePath();
+      ctx.fillStyle = fill; ctx.fill();
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.6; ctx.stroke(); }
+      ctx.restore();
+    }
+    function pt(p, col, txt, ox, oy) {
+      const s = proj(p);
+      ctx.save(); ctx.beginPath(); ctx.arc(s.x, s.y, 4.2, 0, Math.PI*2);
+      ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.font = '700 11.5px -apple-system, sans-serif'; ctx.fillStyle = col;
+      ctx.fillText(txt, s.x + ox, s.y + oy);
+      ctx.restore();
+    }
+
+    const A=[1.8,-1.6,0], D=[-1.8,-1.6,0], B=[1.4,1.5,0], C=[-1.4,1.5,0], P=[0.3,0.1,2.9];
+    const M=[D[0]+tL*(P[0]-D[0]), D[1]+tL*(P[1]-D[1]), D[2]+tL*(P[2]-D[2])];
+    const O=[D[0]+tR*(B[0]-D[0]), D[1]+tR*(B[1]-D[1]), 0];
+    const same = Math.abs(tL - tR) < 0.012;
+
+    [[A,B],[B,C],[C,D],[D,A],[P,A],[P,C],[P,D]].forEach(e => line(e[0], e[1], '#cbd5e1', 1.3, [4,3]));
+    poly([P,B,D], 'rgba(37,99,235,0.10)', '#93c5fd');
+    line(B, D, '#94a3b8', 1.5, [4,3]);
+    line(P, B, '#ea580c', 3.4, null);
+    line(M, O, same ? '#059669' : '#dc2626', 3.4, null);
+    pt(P, '#ea580c', 'P', 6, -5);
+    pt(B, '#ea580c', 'B', 7, 8);
+    pt(D, '#1e293b', 'D', -16, 4);
+    pt(M, same ? '#059669' : '#dc2626', 'M', -18, -4);
+    pt(O, same ? '#059669' : '#dc2626', 'O', -14, 12);
+  }
+
+  function render() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    if (canvas.width !== Math.round(rect.width*dpr) || canvas.height !== Math.round(rect.height*dpr)) {
+      canvas.width = Math.round(rect.width*dpr); canvas.height = Math.round(rect.height*dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    updateReadout();
+    if (viewMode === '2d') draw2D(rect.width, rect.height);
+    else draw3D(rect.width, rect.height);
+  }
+
+  document.getElementById('viewMode').addEventListener('click', e => {
+    const btn = e.target.closest('.mode-btn');
+    if (!btn) return;
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    viewMode = btn.dataset.vm;
+    stageTip.textContent = viewMode === '2d' ? '看同位角是否相等' : '单指拖拽旋转 3D 四棱锥';
+    render();
+  });
+
+  document.getElementById('presetBtns').addEventListener('click', e => {
+    const btn = e.target.closest('.preset-btn');
+    if (!btn) return;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const p = btn.dataset.p;
+    if (p === 'mid') { locked = true; chkLock.checked = true; tL = 0.50; tR = 0.50; }
+    else if (p === 'two') { locked = true; chkLock.checked = true; tL = 0.667; tR = 0.667; }
+    else if (p === 'bad') { locked = false; chkLock.checked = false; tL = 0.45; tR = 0.75; }
+    sLeft.value = tL; sRight.value = tR;
+    render();
+  });
+
+  chkLock.addEventListener('change', e => {
+    locked = e.target.checked;
+    if (locked) { tR = tL; sRight.value = tR; render(); }
+  });
+
+  sLeft.addEventListener('input', e => {
+    tL = parseFloat(e.target.value);
+    if (locked) { tR = tL; sRight.value = tR; }
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    render();
+  });
+  sRight.addEventListener('input', e => {
+    tR = parseFloat(e.target.value);
+    if (locked) { tL = tR; sLeft.value = tL; }
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    render();
+  });
+
+  let dragging = false, lx = 0, ly = 0;
+  canvas.addEventListener('pointerdown', e => {
+    if (viewMode !== '3d') return;
+    canvas.setPointerCapture(e.pointerId); dragging = true; lx = e.clientX; ly = e.clientY;
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging || viewMode !== '3d') return;
+    yaw -= (e.clientX - lx) * 0.011;
+    pitch = Math.max(-Math.PI/2 + 0.02, Math.min(Math.PI/2 - 0.02, pitch + (e.clientY - ly) * 0.011));
+    lx = e.clientX; ly = e.clientY;
+    render();
+  });
+  canvas.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('pointercancel', () => { dragging = false; });
+  window.addEventListener('resize', render);
+
+  render();
+})();
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

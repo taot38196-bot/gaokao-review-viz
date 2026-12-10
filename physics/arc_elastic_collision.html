@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>圆弧轨道与二次弹性碰撞 · 可视化保姆级精讲</title>
+<style>
+  :root {
+    --bg: #f3f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --orange: #d97706;
+    --orange-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --radius: 14px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 12px 12px 36px;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 14px rgba(29, 78, 216, 0.22);
+  }
+
+  .header-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 2px 8px;
+    border-radius: 99px;
+    margin-bottom: 6px;
+  }
+
+  .header h1 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    line-height: 1.35;
+  }
+
+  .header p {
+    margin: 0;
+    font-size: 13px;
+    opacity: 0.92;
+    line-height: 1.5;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    border: 1px solid var(--border);
+  }
+
+  .card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 12px;
+    color: #0f172a;
+  }
+
+  .badge-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--blue);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .canvas-box {
+    position: relative;
+    width: 100%;
+    background: #fafcff;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .status-banner {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    gap: 6px;
+  }
+
+  .pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+
+  .pill.hit {
+    background: #fef2f2;
+    color: #b91c1c;
+    border-color: #fecaca;
+  }
+
+  .pill.run {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-color: #bfdbfe;
+  }
+
+  .pill.done {
+    background: #ecfdf5;
+    color: #065f46;
+    border-color: #a7f3d0;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .btn {
+    flex: 1 1 auto;
+    min-width: 60px;
+    padding: 7px 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn.primary {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+  }
+
+  .btn.stage-active {
+    background: var(--blue-bg);
+    color: var(--blue);
+    border-color: var(--blue);
+  }
+
+  .slider-wrap {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+  }
+
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    accent-color: var(--blue);
+    cursor: pointer;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .metric {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 5px;
+    text-align: center;
+  }
+
+  .metric-label {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.3;
+  }
+
+  .metric-val {
+    font-size: 13.5px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .c-blue { color: var(--blue); }
+  .c-green { color: var(--green); }
+  .c-red { color: var(--red); }
+  .c-orange { color: var(--orange); }
+  .c-purple { color: var(--purple); }
+
+  .stage-note {
+    background: #fffbeb;
+    border-left: 4px solid var(--orange);
+    border-radius: 6px;
+    padding: 9px 11px;
+    font-size: 13.5px;
+    margin-top: 8px;
+    color: #78350f;
+  }
+
+  /* 公式与分式排版 */
+  .formula-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 3px solid var(--blue);
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin: 8px 0;
+    font-size: 15px;
+    line-height: 1.95;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .formula-line {
+    display: block;
+    margin: 2px 0;
+  }
+
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 3px;
+    font-size: 0.9em;
+    line-height: 1.15;
+  }
+
+  .frac-num {
+    border-bottom: 1.4px solid currentColor;
+    padding: 0 3px 1px;
+  }
+
+  .frac-den {
+    padding: 1px 3px 0;
+  }
+
+  .q-quote {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    color: #334155;
+    margin-bottom: 12px;
+  }
+
+  .kw-block {
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 9px 11px;
+    margin-bottom: 8px;
+    border-left: 3px solid #94a3b8;
+  }
+
+  .kw-block strong {
+    color: #0f172a;
+  }
+
+  .tool-item {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+
+  .tool-name {
+    font-weight: 700;
+    color: var(--blue);
+    font-size: 14px;
+    margin-bottom: 2px;
+  }
+
+  .step-tag {
+    display: inline-block;
+    background: #e0e7ff;
+    color: #1e40af;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin: 10px 0 4px;
+  }
+
+  .sub-q {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .sub-q:first-of-type {
+    margin-top: 4px;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .sub-q-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 8px;
+    padding: 6px 10px;
+    background: var(--blue-bg);
+    border-radius: 8px;
+  }
+
+  .ans-box {
+    background: var(--green-bg);
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin: 10px 0 4px;
+    font-size: 14.5px;
+  }
+
+  .alert-box {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    padding: 9px 11px;
+    border-radius: 8px;
+    margin: 8px 0;
+    font-size: 14px;
+  }
+
+  .pitfall {
+    background: var(--red-bg);
+    border: 1px solid #fecaca;
+    border-left: 4px solid var(--red);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+
+  .pitfall-title {
+    font-weight: 700;
+    color: #991b1b;
+    margin-bottom: 3px;
+  }
+
+  .cheat-card {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #f8fafc;
+    border-radius: 12px;
+    padding: 14px 15px;
+    margin-top: 12px;
+    font-size: 13.5px;
+  }
+
+  .cheat-card h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    color: #93c5fd;
+  }
+
+  .cheat-row {
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .cheat-row:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  p {
+    margin: 6px 0;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- 顶部标题 -->
+  <div class="header">
+    <div class="header-tag">高中物理 · 动量守恒与圆周运动 · 保姆级可视化精讲</div>
+    <h1>第 2 题：圆弧轨道 + 二次弹性正碰全过程</h1>
+    <p>这题最大暗坑是“反弹上弧再滑下，还会追上 B 发生第二次碰撞”！先看动画亲眼见证全程，再跟做零跳跃推导。</p>
+  </div>
+
+  <!-- 模块 1：交互式全程动画与局部放大标尺 -->
+  <div class="card">
+    <div class="card-title"><span class="badge-num">1</span>全程运动动画与粗糙地面放大标尺</div>
+
+    <div class="canvas-box">
+      <canvas id="mainCanvas" width="640" height="295"></canvas>
+      <div class="status-banner">
+        <span id="stagePill" class="pill run">① P点静止释放</span>
+        <span id="eventPill" class="pill">光滑圆弧下滑</span>
+      </div>
+    </div>
+
+    <!-- 5 个关键节点一键跳转 -->
+    <div class="btn-row">
+      <button class="btn stage-active" id="btnK0" onclick="jumpKey(0)">① Q点最低点</button>
+      <button class="btn" id="btnK1" onclick="jumpKey(1)">② 一碰瞬间</button>
+      <button class="btn" id="btnK2" onclick="jumpKey(2)">③ A冲上圆弧</button>
+      <button class="btn" id="btnK3" onclick="jumpKey(3)">④ 二碰瞬间</button>
+      <button class="btn" id="btnK4" onclick="jumpKey(4)">⑤ 最终静止</button>
+    </div>
+
+    <!-- 播放与重置 -->
+    <div class="btn-row">
+      <button class="btn primary" id="btnPlay" onclick="togglePlay()">▶ 播放全程动画</button>
+      <button class="btn" onclick="resetAnim()">↺ 回到起点 P</button>
+    </div>
+
+    <!-- 进度滑块 -->
+    <div class="slider-wrap">
+      <div class="slider-head">
+        <span>拖动查看任意瞬间</span>
+        <span class="c-blue" id="progText">阶段 1 / 5</span>
+      </div>
+      <input type="range" id="progSlider" min="0" max="1000" value="0" step="1" oninput="onSlider(this.value)">
+    </div>
+
+    <!-- 实时读数仪表盘 -->
+    <div class="metrics-grid">
+      <div class="metric">
+        <div class="metric-label">物块 A 速度 v<sub>A</sub></div>
+        <div class="metric-val c-blue" id="mVA">0.00 m/s</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">物块 B 速度 v<sub>B</sub></div>
+        <div class="metric-val c-orange" id="mVB">0.00 m/s</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">A、B 水平间距</div>
+        <div class="metric-val c-red" id="mDist">7.50 m</div>
+      </div>
+    </div>
+
+    <!-- 粗糙地面 NE 局部放大标尺图 -->
+    <div class="canvas-box" style="margin-bottom:6px;">
+      <canvas id="zoomCanvas" width="640" height="145"></canvas>
+    </div>
+
+    <div class="stage-note" id="stageNote">
+      <strong>当前解说：</strong>点击“播放全程动画”或直接点上方 5 个关键节点按钮，观察 A 如何滑下、一碰反弹、回弧再下、追上 B 发生二碰，最后两者相距 1.04 m 停稳！
+    </div>
+  </div>
+
+  <!-- 模块 2：大白话翻译题意与隐含条件 -->
+  <div class="card">
+    <div class="card-title"><span class="badge-num">2</span>大白话翻译题意与隐含条件</div>
+
+    <div class="q-quote">
+      <strong>原题速览：</strong>光滑 1/4 圆弧 PQ（R = 5 m）平滑连光滑水平段 QN（l = 2.5 m），N 点右侧是足够长粗糙地面 NE（μ = 0.5）。A（m = 1 kg）从与圆心 O 等高的 P 点静止滑下，在 N 点与静止的 B（M = 4 kg）发生弹性正碰（时间极短），g = 10 m/s²。求：(1) A 首次过 Q 时对轨道的压力；(2) 首次碰后 A、B 速度大小；(3) A、B 均停止后的距离。
+    </div>
+
+    <div class="kw-block">
+      <strong>① “光滑 1/4 圆弧 PQ + 光滑水平段 QN”</strong> → 只要在 N 点左侧运动，就<strong>完全没有摩擦力</strong>，机械能守恒！所以 A 从 Q 到 N 速度不变；碰后反弹冲上圆弧再滑回 N 点时，速度大小也丝毫没有损失！
+    </div>
+    <div class="kw-block">
+      <strong>② “弹性正碰，碰撞时间极短”</strong> → 同时满足<strong>动量守恒</strong>和<strong>动能守恒</strong>；且碰撞瞬间在原地完成，摩擦力冲量可忽略。因为是“轻球（1 kg）撞重球（4 kg）”，A 一定会被<strong>反向弹回</strong>！
+    </div>
+    <div class="kw-block">
+      <strong>③ “A、B 与地面 NE 动摩擦因数均为 μ = 0.5”</strong> → 在 N 点右侧粗糙地面滑行时，无论质量多大，两者的匀减速加速度大小都是 a = μg = 0.5 × 10 = <strong>5 m/s²</strong>。
+    </div>
+    <div class="kw-block">
+      <strong>④ 隐藏大 Boss（必查项！）</strong> → 第 (3) 问问“均停止后”，千万别以为碰一次就结束了！A 被反弹回圆弧后会再滑回 N 点冲上粗糙地面，<strong>必须检验它会不会追上 B 发生第二次碰撞</strong>，以及二碰后还会不会有第三次碰撞！
+    </div>
+  </div>
+
+  <!-- 模块 3：前置知识与公式工具箱 -->
+  <div class="card">
+    <div class="card-title"><span class="badge-num">3</span>前置知识与公式工具箱</div>
+
+    <div class="tool-item">
+      <div class="tool-name">1. 机械能守恒 / 动能定理（圆弧下滑）</div>
+      <div class="formula-box">
+        m g R = <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> m v₀²
+      </div>
+      <div>R：圆弧半径（5 m）；v₀：到达最低点 Q 时的速度（m/s）。</div>
+    </div>
+
+    <div class="tool-item">
+      <div class="tool-name">2. 圆周运动最低点牛顿第二定律</div>
+      <div class="formula-box">
+        F<sub>N</sub> − m g = m <span class="frac"><span class="frac-num">v₀²</span><span class="frac-den">R</span></span>
+      </div>
+      <div>F<sub>N</sub>：轨道向上的支持力；再由牛顿第三定律，压力大小等于 F<sub>N</sub>。</div>
+    </div>
+
+    <div class="tool-item">
+      <div class="tool-name">3. 一维弹性正碰（动量守恒 + 动能守恒）</div>
+      <div class="formula-box">
+        <span class="formula-line">m v₀ = m v₁ + M v₂</span>
+        <span class="formula-line"><span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> m v₀² = <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> m v₁² + <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> M v₂²</span>
+        <span class="formula-line">常用动碰静结论：v₁ = <span class="frac"><span class="frac-num">m − M</span><span class="frac-den">m + M</span></span> v₀ ， v₂ = <span class="frac"><span class="frac-num">2m</span><span class="frac-den">m + M</span></span> v₀</span>
+      </div>
+      <div>注意正方向：规定向右为正，算出的 v₁ 为负号就代表方向水平向左！</div>
+    </div>
+
+    <div class="tool-item">
+      <div class="tool-name">4. 粗糙水平面匀减速公式</div>
+      <div class="formula-box">
+        <span class="formula-line">a = μ g = 0.5 × 10 = 5 m/s²</span>
+        <span class="formula-line">v<sub>末</sub>² − v<sub>初</sub>² = −2 a x ， 停下距离 x = <span class="frac"><span class="frac-num">v<sub>初</sub>²</span><span class="frac-den">2a</span></span></span>
+      </div>
+      <div>t = v<sub>初</sub> ÷ a 可用来算物体滑到停下所用的时间。</div>
+    </div>
+  </div>
+
+  <!-- 模块 4：零跳跃保姆级推导过程 -->
+  <div class="card">
+    <div class="card-title"><span class="badge-num">4</span>零跳跃保姆级推导过程</div>
+
+    <!-- 第 (1) 问 -->
+    <div class="sub-q">
+      <div class="sub-q-title">第 (1) 问：求 A 首次经过最低点 Q 时对轨道的压力大小</div>
+
+      <div class="step-tag">第一步：求 A 滑到最低点 Q 的速度 v₀</div>
+      <p>A 从 P 点滑到 Q 点，轨道光滑只有重力做功，下降高度就是半径 R = 5 m。列动能定理：</p>
+      <div class="formula-box">
+        <span class="formula-line">m g R = <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> m v₀² − 0</span>
+        <span class="formula-line">两边约去 m：v₀² = 2 g R</span>
+        <span class="formula-line">v₀² = 2 × 10 × 5 = 100</span>
+        <span class="formula-line">v₀ = √100 = 10 m/s</span>
+      </div>
+
+      <div class="step-tag">第二步：在最低点 Q 列向心力方程求支持力 F<sub>N</sub></div>
+      <p>在 Q 点，A 受竖直向上的支持力 F<sub>N</sub> 和竖直向下的重力 mg，合力指向圆心 O（竖直向上）：</p>
+      <div class="formula-box">
+        <span class="formula-line">F<sub>N</sub> − m g = m <span class="frac"><span class="frac-num">v₀²</span><span class="frac-den">R</span></span></span>
+        <span class="formula-line">F<sub>N</sub> − 1 × 10 = 1 × <span class="frac"><span class="frac-num">100</span><span class="frac-den">5</span></span></span>
+        <span class="formula-line">F<sub>N</sub> − 10 = 20</span>
+        <span class="formula-line">F<sub>N</sub> = 20 + 10 = 30 N</span>
+      </div>
+
+      <div class="step-tag">第三步：由牛顿第三定律转成“对轨道的压力”</div>
+      <p>题目问的是“A 对轨道的压力”，大小等于轨道对 A 的支持力：F<sub>N</sub>' = F<sub>N</sub> = 30 N（方向竖直向下）。</p>
+
+      <div class="ans-box">第 (1) 问答案：A 对轨道的压力大小为 30 N。</div>
+    </div>
+
+    <!-- 第 (2) 问 -->
+    <div class="sub-q">
+      <div class="sub-q-title">第 (2) 问：求第一次碰撞后瞬间 A、B 的速度大小</div>
+
+      <div class="step-tag">第一步：确认碰前速度并规定正方向</div>
+      <p>因为 QN 段光滑，A 从 Q 到 N 做匀速直线运动，到达 N 点碰前速度仍是 v₀ = 10 m/s。规定<strong>水平向右为正方向</strong>。</p>
+
+      <div class="step-tag">第二步：列弹性正碰的两个守恒方程</div>
+      <p>① 动量守恒（m = 1 kg，M = 4 kg）：</p>
+      <div class="formula-box">
+        <span class="formula-line">m v₀ = m v₁ + M v₂</span>
+        <span class="formula-line">1 × 10 = 1 · v₁ + 4 · v₂</span>
+        <span class="formula-line">整理得：v₁ = 10 − 4 v₂ &nbsp;…… (式①)</span>
+      </div>
+
+      <p>② 机械能（动能）守恒：</p>
+      <div class="formula-box">
+        <span class="formula-line"><span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> m v₀² = <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> m v₁² + <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> M v₂²</span>
+        <span class="formula-line">两边同乘 2 并代入数字：</span>
+        <span class="formula-line">1 × 10² = 1 · v₁² + 4 · v₂²</span>
+        <span class="formula-line">100 = v₁² + 4 v₂² &nbsp;…… (式②)</span>
+      </div>
+
+      <div class="step-tag">第三步：把 (式①) 代入 (式②) 零跳跃解方程</div>
+      <div class="formula-box">
+        <span class="formula-line">(10 − 4 v₂)² + 4 v₂² = 100</span>
+        <span class="formula-line">100 − 80 v₂ + 16 v₂² + 4 v₂² = 100</span>
+        <span class="formula-line">两边减去 100 并合并同类项：</span>
+        <span class="formula-line">20 v₂² − 80 v₂ = 0</span>
+        <span class="formula-line">20 v₂ (v₂ − 4) = 0</span>
+      </div>
+      <p>碰撞后 B 一定动起来，所以 v₂ ≠ 0，解得 <strong>v₂ = 4 m/s</strong>（方向向右）。</p>
+      <p>把 v₂ = 4 代回 (式①)：</p>
+      <div class="formula-box">
+        <span class="formula-line">v₁ = 10 − 4 × 4 = 10 − 16 = −6 m/s</span>
+      </div>
+      <p>负号表示 A 被弹回，方向水平向左，速度大小为 6 m/s。</p>
+
+      <div class="ans-box">第 (2) 问答案：第一次碰后瞬间，A 的速度大小为 6 m/s，B 的速度大小为 4 m/s。</div>
+    </div>
+
+    <!-- 第 (3) 问 -->
+    <div class="sub-q">
+      <div class="sub-q-title">第 (3) 问：求 A、B 均停止运动后，二者之间的距离</div>
+
+      <div class="step-tag">第一步：算 B 在粗糙地面滑行多远、多久停下</div>
+      <p>B 在 NE 段受滑动摩擦力，匀减速加速度大小：</p>
+      <div class="formula-box">a = μ g = 0.5 × 10 = 5 m/s²</div>
+      <p>B 从 N 点出发，初速度 v₂ = 4 m/s，停下时的位移 x<sub>B</sub> 和时间 t<sub>B</sub>：</p>
+      <div class="formula-box">
+        <span class="formula-line">x<sub>B</sub> = <span class="frac"><span class="frac-num">v₂²</span><span class="frac-den">2 a</span></span> = <span class="frac"><span class="frac-num">4²</span><span class="frac-den">2 × 5</span></span> = <span class="frac"><span class="frac-num">16</span><span class="frac-den">10</span></span> = 1.6 m</span>
+        <span class="formula-line">t<sub>B</sub> = <span class="frac"><span class="frac-num">v₂</span><span class="frac-den">a</span></span> = <span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span> = 0.8 s</span>
+      </div>
+
+      <div class="step-tag">第二步：追踪被弹回的 A（确认它回到 N 点时 B 已停稳）</div>
+      <p>A 以 6 m/s 向左滑上光滑圆弧，先检查会不会从 P 点飞出去：</p>
+      <div class="formula-box">
+        h<sub>max</sub> = <span class="frac"><span class="frac-num">v₁²</span><span class="frac-den">2 g</span></span> = <span class="frac"><span class="frac-num">36</span><span class="frac-den">20</span></span> = 1.8 m &lt; R = 5 m
+      </div>
+      <p>不会飞出！A 爬到 1.8 m 高处停住，再原路滑回 N 点。因为 NQ 和 PQ 全程光滑，A 再次回到 N 点时速度大小仍是 <strong>6 m/s</strong>（方向变为向右）。</p>
+      <p>算一下时间：仅在光滑水平段 NQ 往返一趟（路程 2l = 5 m）就要用时 t<sub>水</sub> = 5 ÷ 6 ≈ 0.833 s &gt; t<sub>B</sub>（0.8 s）！再加上在圆弧上往返的时间，<strong>A 回到 N 点时，B 早就稳稳停在 N 点右侧 1.6 m 处了！</strong></p>
+
+      <div class="step-tag">第三步：判断会不会发生第二次碰撞！</div>
+      <p>如果前面没人挡路，A 以 6 m/s 冲进粗糙地面 NE，最多能滑行：</p>
+      <div class="formula-box">
+        x<sub>A0</sub> = <span class="frac"><span class="frac-num">6²</span><span class="frac-den">2 × 5</span></span> = <span class="frac"><span class="frac-num">36</span><span class="frac-den">10</span></span> = 3.6 m &gt; 1.6 m
+      </div>
+      <div class="alert-box">
+        <strong>警报拉响！</strong>3.6 m 大于 B 停靠的位置 1.6 m，所以 A 一定会追上静止的 B，在 <strong>N 点右侧 1.6 m 处发生第二次弹性正碰</strong>！
+      </div>
+
+      <div class="step-tag">第四步：求第二次碰撞前瞬间 A 的速度 v<sub>A</sub>'</div>
+      <p>A 从 N 点（初速度 6 m/s）在粗糙地面匀减速滑行 x<sub>B</sub> = 1.6 m 到达 B 处，由速度位移公式：</p>
+      <div class="formula-box">
+        <span class="formula-line">v<sub>A</sub>'² − 6² = −2 a x<sub>B</sub></span>
+        <span class="formula-line">v<sub>A</sub>'² − 36 = −2 × 5 × 1.6</span>
+        <span class="formula-line">v<sub>A</sub>'² − 36 = −16</span>
+        <span class="formula-line">v<sub>A</sub>'² = 36 − 16 = 20</span>
+        <span class="formula-line">v<sub>A</sub>' = √20 = 2√5 m/s（方向向右）</span>
+      </div>
+
+      <div class="step-tag">第五步：求第二次弹性正碰后 A、B 的速度 v₁'、v₂'</div>
+      <p>依然是 m = 1 kg 的 A 撞静止的 M = 4 kg 的 B，直接套用弹性正碰比例公式（与第 2 问推导完全一致）：</p>
+      <div class="formula-box">
+        <span class="formula-line">v₁' = <span class="frac"><span class="frac-num">m − M</span><span class="frac-den">m + M</span></span> v<sub>A</sub>' = <span class="frac"><span class="frac-num">1 − 4</span><span class="frac-den">1 + 4</span></span> × 2√5 = −<span class="frac"><span class="frac-num">6√5</span><span class="frac-den">5</span></span> m/s</span>
+        <span class="formula-line">v₂' = <span class="frac"><span class="frac-num">2 m</span><span class="frac-den">m + M</span></span> v<sub>A</sub>' = <span class="frac"><span class="frac-num">2 × 1</span><span class="frac-den">1 + 4</span></span> × 2√5 = <span class="frac"><span class="frac-num">4√5</span><span class="frac-den">5</span></span> m/s</span>
+      </div>
+      <p>先分别算出速度平方（后面算距离不用开根号，超级干净！）：</p>
+      <div class="formula-box">
+        <span class="formula-line">v₁'² = <span class="frac"><span class="frac-num">36 × 5</span><span class="frac-den">25</span></span> = <span class="frac"><span class="frac-num">36</span><span class="frac-den">5</span></span> = 7.2 m²/s²</span>
+        <span class="formula-line">v₂'² = <span class="frac"><span class="frac-num">16 × 5</span><span class="frac-den">25</span></span> = <span class="frac"><span class="frac-num">16</span><span class="frac-den">5</span></span> = 3.2 m²/s²</span>
+      </div>
+
+      <div class="step-tag">第六步：算二碰后各自滑行距离，并确认不再有第三次碰撞</div>
+      <p>① A 被反弹，从 x = 1.6 m 处<strong>向左</strong>匀减速滑行距离 s<sub>A</sub>：</p>
+      <div class="formula-box">
+        <span class="formula-line">s<sub>A</sub> = <span class="frac"><span class="frac-num">v₁'²</span><span class="frac-den">2 a</span></span> = <span class="frac"><span class="frac-num">7.2</span><span class="frac-den">2 × 5</span></span> = <span class="frac"><span class="frac-num">7.2</span><span class="frac-den">10</span></span> = 0.72 m</span>
+      </div>
+      <p><strong>关键检验：</strong>因为 0.72 m &lt; 1.6 m，A 根本退不回 N 点左侧光滑区，直接停在 N 点右侧 1.6 − 0.72 = <strong>0.88 m</strong> 处，彻底熄火，<strong>不会再发生第三次碰撞</strong>！</p>
+
+      <p>② B 从 x = 1.6 m 处继续<strong>向右</strong>匀减速滑行距离 s<sub>B</sub>：</p>
+      <div class="formula-box">
+        <span class="formula-line">s<sub>B</sub> = <span class="frac"><span class="frac-num">v₂'²</span><span class="frac-den">2 a</span></span> = <span class="frac"><span class="frac-num">3.2</span><span class="frac-den">2 × 5</span></span> = <span class="frac"><span class="frac-num">3.2</span><span class="frac-den">10</span></span> = 0.32 m</span>
+      </div>
+      <p>B 最终停在 N 点右侧 1.6 + 0.32 = <strong>1.92 m</strong> 处。</p>
+
+      <p>③ 最终二者之间的距离 Δx（二碰后背向滑行，直接相加）：</p>
+      <div class="formula-box">
+        <span class="formula-line">Δx = s<sub>A</sub> + s<sub>B</sub> = 0.72 + 0.32 = 1.04 m</span>
+        <span class="formula-line">（核对坐标差：1.92 − 0.88 = 1.04 m）</span>
+      </div>
+
+      <div class="ans-box">第 (3) 问答案：A、B 均停止运动后，二者之间的距离为 1.04 m。</div>
+    </div>
+  </div>
+
+  <!-- 模块 5：复盘与防踩坑速查卡 -->
+  <div class="card">
+    <div class="card-title"><span class="badge-num">5</span>复盘与防踩坑速查卡</div>
+
+    <div class="pitfall">
+      <div class="pitfall-title">避坑 1：漏掉“二次碰撞”是本题最大失分点！</div>
+      <div>看到“轻球撞重球反弹”+“左边有光滑圆弧”，脑子里必须立刻亮红灯：反弹的球一定会沿圆弧原路滑回来！千万别直接拿 3.6 − 1.6 = 2.0 m 交卷！</div>
+    </div>
+
+    <div class="pitfall">
+      <div class="pitfall-title">避坑 2：必须顺手检验“时间”和“有没有三次碰撞”</div>
+      <div>① 检验 B 停下时间 t<sub>B</sub> = 0.8 s 小于 A 在 QN 往返时间 0.833 s，证明二碰时 B 确实已静止；② 检验二碰后 A 左滑 0.72 m &lt; 1.6 m，证明 A 不会再滑上圆弧回来撞第三次。高考大题写出这两句，阅卷老师直接给满分！</div>
+    </div>
+
+    <div class="pitfall">
+      <div class="pitfall-title">避坑 3：第 (1) 问记得写“牛顿第三定律”</div>
+      <div>F<sub>N</sub> − mg = mv²/R 算出的是轨道对 A 的支持力，题目问的是“A 对轨道的压力”，最后必须补一句由牛顿第三定律得压力大小为 30 N，避免白扣 1 分步骤分。</div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>考场通关速查卡（可截图保存）</h3>
+      <div class="cheat-row"><strong>① 圆弧最低点秒杀：</strong>1/4 光滑圆弧静止滑下，v₀ = √(2gR) = 10 m/s，压力恒为 3mg = 30 N</div>
+      <div class="cheat-row"><strong>② 动碰静弹性正碰：</strong>m=1, M=4 → v₁ = −3/5 v₀ = −6 m/s，v₂ = 2/5 v₀ = 4 m/s</div>
+      <div class="cheat-row"><strong>③ 二次碰撞闭环：</strong>B 停在 1.6 m → A 返回减速至 2√5 m/s 二碰 → 碰后 A 左滑 0.72 m、B 右滑 0.32 m → Δx = 1.04 m</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// 动画进度 p ∈ [0, 1]，分段映射 5 个物理阶段：
+// [0.00, 0.22] 阶段1：A 从 P 沿 1/4 圆弧滑到 Q，再滑到 N (p=0.14 在 Q 点，p=0.22 到达 N 点一碰)
+// [0.22, 0.56] 阶段2：一碰后，B 从 0 滑到 1.6m 停下(在 p=0.38 停稳)；A 左滑到 Q -> 上弧到 h=1.8m (p=0.41) -> 滑回 Q -> 回到 N (p=0.56)
+// [0.56, 0.74] 阶段3：A 从 N 冲进粗糙地面减速滑到 1.6m 撞上静止的 B (p=0.74 二碰瞬间)
+// [0.74, 1.00] 阶段4：二碰后，A 左滑 0.72m 停在 0.88m，B 右滑 0.32m 停在 1.92m (p=1.00 均静止)
+
+let prog = 0.14; // 初始直接停在 Q 点最低点，首屏即有清晰受力图！
+let playing = false;
+let lastTs = null;
+
+const KEY_PROGS = [0.14, 0.22, 0.41, 0.74, 1.00];
+
+function setupHiDPI(canvas, logicalW, logicalH) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(logicalW * dpr);
+  canvas.height = Math.round(logicalH * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+
+function drawArrow(ctx, x1, y1, x2, y2, color, label, ox, oy) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len < 3) return;
+  const ang = Math.atan2(dy, dx);
+  const head = Math.min(9, Math.max(5, len * 0.28));
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+  ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+  ctx.closePath();
+  ctx.fill();
+  if (label) {
+    ctx.font = 'bold 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    const mx = (x1 + x2) / 2 + (ox || 0);
+    const my = (y1 + y2) / 2 + (oy || -10);
+    const tw = ctx.measureText(label).width;
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.fillRect(mx - tw / 2 - 3, my - 9, tw + 6, 15);
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, mx, my - 1);
+  }
+  ctx.restore();
+}
+
+// 计算当前进度 p 下 A、B 的物理状态
+// 坐标系约定：以 N 点为 x=0，向右为正。Q 点在 x = -2.5 m，P 点在圆弧上 x = -7.5 m, y = 5 m
+function getState(p) {
+  let aOnArc = false;
+  let aTheta = 0; // 圆弧上与竖直向下方向的夹角（0 在 Q，π/2 在 P）
+  let xA = -7.5, yA = 5.0, vA = 0;
+  let xB = 0.0, vB = 0;
+  let stageIdx = 0;
+  let stageLabel = '', eventLabel = '', eventCls = 'pill', noteHtml = '';
+  let showQForce = false;
+  let flashN = false;
+  let flashHit2 = false;
+
+  if (p <= 0.14) {
+    // P -> Q 下滑
+    const u = p / 0.14; // 0 -> 1
+    // 角度从 π/2 变到 0，加速感用 u^1.5
+    const frac = Math.pow(u, 1.35);
+    aTheta = (Math.PI / 2) * (1 - frac);
+    aOnArc = true;
+    xA = -2.5 - 5.0 * Math.sin(aTheta);
+    yA = 5.0 * (1 - Math.cos(aTheta));
+    vA = Math.sqrt(2 * 10 * (5.0 - yA));
+    xB = 0; vB = 0;
+    stageIdx = 0;
+    if (p >= 0.135) {
+      showQForce = true;
+      stageLabel = '① 最低点 Q（第 1 问）';
+      eventLabel = 'Fₙ = 30 N（3mg）';
+      eventCls = 'pill run';
+      noteHtml = '<strong>第 (1) 问关键帧（最低点 Q）：</strong>A 速度达 v₀ = 10 m/s。竖直方向 F<sub>N</sub> − mg = mv₀²/R，得轨道支持力 30 N，故 A 对轨道压力为 <strong>30 N</strong>。';
+    } else {
+      stageLabel = '① 光滑圆弧下滑';
+      eventLabel = '机械能守恒';
+      eventCls = 'pill run';
+      noteHtml = '<strong>P → Q 下滑过程：</strong>圆弧光滑无摩擦，重力势能全部转化为动能，到 Q 点时速度恰好为 10 m/s。';
+    }
+  } else if (p <= 0.22) {
+    // Q -> N 匀速
+    const u = (p - 0.14) / 0.08;
+    xA = -2.5 + 2.5 * u;
+    yA = 0;
+    vA = 10.0;
+    xB = 0; vB = 0;
+    stageIdx = (p >= 0.215) ? 1 : 0;
+    if (p >= 0.215) {
+      flashN = true;
+      vA = -6.0;
+      vB = 4.0;
+      stageLabel = '② N 点第一次弹性正碰';
+      eventLabel = 'vₐ = -6, vᵦ = +4 m/s';
+      eventCls = 'pill hit';
+      noteHtml = '<strong>第 (2) 问关键帧（一碰瞬间）：</strong>轻球 A (1 kg) 撞重球 B (4 kg)，动量与动能双守恒！A 被反弹（v₁ = −6 m/s 向左），B 获得 v₂ = 4 m/s 向右冲进粗糙地面！';
+    } else {
+      stageLabel = '① 光滑水平段 QN';
+      eventLabel = '匀速 10 m/s 冲向 B';
+      eventCls = 'pill run';
+      noteHtml = '<strong>Q → N 过程：</strong>水平轨道 QN 光滑，A 保持 v₀ = 10 m/s 匀速直线冲向静止在 N 点的 B。';
+    }
+  } else if (p <= 0.56) {
+    // 一碰后：B 在 [0.22, 0.38] 匀减速到 1.6m 停下；
+    // A 在 [0.22, 0.30] 从 N 左滑到 Q，[0.30, 0.41] 上弧到 h=1.8m，[0.41, 0.50] 滑回 Q，[0.50, 0.56] 右滑回 N
+    const uB = Math.min(1, (p - 0.22) / 0.16);
+    vB = 4.0 * (1 - uB);
+    xB = 1.6 * (1 - Math.pow(1 - uB, 2));
+
+    const maxArcTheta = Math.acos(1 - 1.8 / 5.0); // arccos(0.64) ≈ 0.876 rad (50.2°)
+
+    if (p <= 0.30) {
+      const u = (p - 0.22) / 0.08;
+      xA = -2.5 * u;
+      yA = 0;
+      vA = -6.0;
+    } else if (p <= 0.41) {
+      const u = (p - 0.30) / 0.11;
+      aOnArc = true;
+      aTheta = maxArcTheta * Math.sin(u * Math.PI / 2);
+      xA = -2.5 - 5.0 * Math.sin(aTheta);
+      yA = 5.0 * (1 - Math.cos(aTheta));
+      vA = -Math.sqrt(Math.max(0, 36 - 20 * yA));
+    } else if (p <= 0.50) {
+      const u = (p - 0.41) / 0.09;
+      aOnArc = true;
+      aTheta = maxArcTheta * Math.cos(u * Math.PI / 2);
+      xA = -2.5 - 5.0 * Math.sin(aTheta);
+      yA = 5.0 * (1 - Math.cos(aTheta));
+      vA = Math.sqrt(Math.max(0, 36 - 20 * yA));
+    } else {
+      const u = (p - 0.50) / 0.06;
+      xA = -2.5 + 2.5 * u;
+      yA = 0;
+      vA = 6.0;
+    }
+    stageIdx = 2;
+    stageLabel = '③ A 反弹上弧并原路滑回';
+    eventLabel = (uB >= 1) ? 'B 已停在 1.60 m 处' : 'B 向右减速中';
+    eventCls = 'pill run';
+    noteHtml = '<strong>关键过渡阶段：</strong>B 只用 0.8 s 就稳稳停在 N 点右侧 1.60 m 处；而 A 反弹上弧到最大高度 h = 1.8 m（不飞出）后原路返回，回到 N 点时速度大小仍是 <strong>6 m/s</strong>（向右）！';
+  } else if (p <= 0.74) {
+    // A 从 N (x=0) 减速到 x=1.6m 撞上静止的 B
+    const u = (p - 0.56) / 0.18;
+    // 速度从 6 均匀减到 2√5 ≈ 4.4721
+    const vEnd = Math.sqrt(20);
+    vA = 6.0 - (6.0 - vEnd) * u;
+    xA = (36 - vA * vA) / 10.0;
+    yA = 0;
+    xB = 1.6;
+    vB = 0;
+    stageIdx = 3;
+    if (p >= 0.735) {
+      flashHit2 = true;
+      vA = -6 * Math.sqrt(5) / 5; // -2.683
+      vB = 4 * Math.sqrt(5) / 5;  // +1.789
+      stageLabel = '④ x = 1.60 m 处二次弹性正碰！';
+      eventLabel = '二碰！A 反弹 B 前冲';
+      eventCls = 'pill hit';
+      noteHtml = '<strong>最易漏掉的暗坑（二碰瞬间）：</strong>A 冲进粗糙地面滑行 1.6 m 时速度还剩 2√5 ≈ 4.47 m/s，猛地追上静止的 B 发生<strong>第二次弹性正碰</strong>！碰后 A 向左 6√5/5 m/s，B 向右 4√5/5 m/s。';
+    } else {
+      stageLabel = '④ A 冲入粗糙地面追击 B';
+      eventLabel = '即将发生第二次碰撞';
+      eventCls = 'pill hit';
+      noteHtml = '<strong>追击阶段：</strong>A 若无人阻挡能滑 3.6 m，大于 B 的位置 1.6 m，必然追上 B 发生第二次碰撞！';
+    }
+  } else {
+    // 二碰后背向匀减速至静止
+    // A: v0 = -6√5/5 (-2.683), tA = 0.5367s, sA = 0.72m -> xA_end = 0.88m
+    // B: v0 = +4√5/5 (+1.789), tB = 0.3578s, sB = 0.32m -> xB_end = 1.92m
+    const u = (p - 0.74) / 0.26;
+    const tMax = (6 * Math.sqrt(5) / 5) / 5.0; // ≈ 0.5367s
+    const tCur = u * tMax;
+
+    const vA0 = 6 * Math.sqrt(5) / 5;
+    const tAStop = vA0 / 5.0;
+    const ta = Math.min(tCur, tAStop);
+    vA = -(vA0 - 5.0 * ta);
+    xA = 1.6 - (vA0 * ta - 2.5 * ta * ta);
+
+    const vB0 = 4 * Math.sqrt(5) / 5;
+    const tBStop = vB0 / 5.0;
+    const tb = Math.min(tCur, tBStop);
+    vB = vB0 - 5.0 * tb;
+    xB = 1.6 + (vB0 * tb - 2.5 * tb * tb);
+
+    stageIdx = 4;
+    if (p >= 0.995) {
+      vA = 0; vB = 0; xA = 0.88; xB = 1.92;
+      stageLabel = '⑤ 均彻底静止（第 3 问）';
+      eventLabel = '最终间距 Δx = 1.04 m';
+      eventCls = 'pill done';
+      noteHtml = '<strong>第 (3) 问答案揭晓：</strong>二碰后 A 向左只滑了 0.72 m（停在 0.88 m，退不回光滑区，不再碰！），B 向右滑了 0.32 m（停在 1.92 m），最终二者相距 0.72 + 0.32 = <strong>1.04 m</strong>！';
+    } else {
+      stageLabel = '⑤ 二碰后背向匀减速';
+      eventLabel = 'a = 5 m/s² 减速中';
+      eventCls = 'pill run';
+      noteHtml = '<strong>二碰后背向滑行：</strong>A 向左减速（不会退回 N 点），B 向右减速。注意看下方放大标尺图中的精确刻度！';
+    }
+  }
+
+  return { aOnArc, aTheta, xA, yA, vA, xB, vB, stageIdx, stageLabel, eventLabel, eventCls, noteHtml, showQForce, flashN, flashHit2 };
+}
+
+// 绘制主全景画布
+function drawMain(st) {
+  const canvas = document.getElementById('mainCanvas');
+  const W = 640, H = 295;
+  const ctx = setupHiDPI(canvas, W, H);
+  ctx.clearRect(0, 0, W, H);
+
+  // 坐标映射：1 m = 38 px
+  // 圆心 O 在 (240, 56)，R = 5 m = 190 px -> Q 点在 (240, 246), P 点在 (50, 56)
+  // N 点在 x=0 -> (240 + 2.5*38, 246) = (335, 246)
+  // E 点到 (615, 246) 约 7.3 m 宽裕空间
+  const sc = 38;
+  const ox = 240, oy = 56;
+  const Rpx = 5 * sc; // 190
+  const qx = ox, qy = oy + Rpx; // (240, 246)
+  const nx = qx + 2.5 * sc;     // 335
+  const ex = 615;
+
+  const toX = x => nx + x * sc;
+  const toY = y => qy - y * sc;
+
+  // 虚线辅助：O 到 P，O 到 Q
+  ctx.save();
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.setLineDash([5, 4]);
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(ox - Rpx, oy);
+  ctx.lineTo(ox, oy);
+  ctx.lineTo(ox, qy);
+  ctx.stroke();
+  ctx.restore();
+
+  // 圆心 O 与半径 R
+  ctx.fillStyle = '#334155';
+  ctx.beginPath();
+  ctx.arc(ox, oy, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('O', ox + 7, oy + 5);
+  ctx.fillStyle = '#64748b';
+  ctx.font = '12px sans-serif';
+  ctx.fillText('R = 5 m', ox - 48, oy + Rpx * 0.5);
+
+  // 1/4 光滑圆弧 PQ
+  ctx.strokeStyle = '#2563eb';
+  ctx.lineWidth = 3.2;
+  ctx.beginPath();
+  ctx.arc(ox, oy, Rpx, Math.PI / 2, Math.PI, false);
+  ctx.stroke();
+
+  // 光滑水平段 QN
+  ctx.strokeStyle = '#2563eb';
+  ctx.lineWidth = 3.2;
+  ctx.beginPath();
+  ctx.moveTo(qx, qy);
+  ctx.lineTo(nx, qy);
+  ctx.stroke();
+
+  // 粗糙水平地面 NE
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 3.2;
+  ctx.beginPath();
+  ctx.moveTo(nx, qy);
+  ctx.lineTo(ex, qy);
+  ctx.stroke();
+
+  // 粗糙斜纹
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 1.3;
+  for (let gx = nx + 4; gx <= ex - 4; gx += 11) {
+    ctx.beginPath();
+    ctx.moveTo(gx, qy);
+    ctx.lineTo(gx - 6, qy + 9);
+    ctx.stroke();
+  }
+
+  // 区域文字与关键点标注
+  ctx.fillStyle = '#1e40af';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('P', ox - Rpx - 15, oy + 4);
+  ctx.fillText('Q', qx - 5, qy + 22);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText('N', nx - 5, qy + 22);
+  ctx.fillText('E', ex - 10, qy + 22);
+
+  ctx.fillStyle = '#3b82f6';
+  ctx.font = '11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('光滑 l=2.5m', (qx + nx) / 2, qy + 22);
+  ctx.fillStyle = '#64748b';
+  ctx.fillText('粗糙地面 (μ = 0.5)', (nx + ex) / 2, qy + 24);
+  ctx.textAlign = 'left';
+
+  // 标记二次碰撞位置 1.6m 虚线
+  const hit2X = toX(1.6);
+  ctx.save();
+  ctx.strokeStyle = '#fca5a5';
+  ctx.setLineDash([3, 3]);
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(hit2X, qy - 52);
+  ctx.lineTo(hit2X, qy);
+  ctx.stroke();
+  ctx.fillStyle = '#b91c1c';
+  ctx.font = '10.5px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('1.6m', hit2X, qy - 56);
+  ctx.restore();
+
+  // 绘制物块 A 和 B
+  const ax = toX(st.xA);
+  const ay = toY(st.yA);
+  const bx = toX(st.xB);
+  const by = toY(0);
+
+  // 物块 B（橙色方块，18x16）
+  ctx.fillStyle = '#f59e0b';
+  ctx.strokeStyle = '#b45309';
+  ctx.lineWidth = 2;
+  ctx.fillRect(bx - 1, by - 18, 20, 17);
+  ctx.strokeRect(bx - 1, by - 18, 20, 17);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('B', bx + 9, by - 5.5);
+
+  // 物块 A（蓝色方块，16x14，在圆弧上自动切向旋转）
+  ctx.save();
+  ctx.translate(ax, ay);
+  if (st.aOnArc) {
+    ctx.rotate(st.aTheta);
+  }
+  ctx.fillStyle = '#2563eb';
+  ctx.strokeStyle = '#1e3a8a';
+  ctx.lineWidth = 2;
+  ctx.fillRect(-15, -15, 16, 14);
+  ctx.strokeRect(-15, -15, 16, 14);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 10.5px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('A', -7, -4);
+  ctx.restore();
+
+  // Q 点受力分析矢量（仅在 Q 点关键帧显示）
+  if (st.showQForce) {
+    drawArrow(ctx, ax - 7, ay - 8, ax - 7, ay - 76, '#059669', 'Fₙ = 30N', 46, 0);
+    drawArrow(ctx, ax - 7, ay - 8, ax - 7, ay + 28, '#dc2626', 'mg = 10N', 46, 6);
+    drawArrow(ctx, ax + 2, ay - 8, ax + 56, ay - 8, '#7c3aed', 'v₀=10m/s', 12, -12);
+  }
+
+  // 碰撞火花与速度箭头
+  if (st.flashN) {
+    ctx.fillStyle = 'rgba(220, 38, 38, 0.2)';
+    ctx.beginPath();
+    ctx.arc(nx, qy - 10, 18, 0, Math.PI * 2);
+    ctx.fill();
+    drawArrow(ctx, nx - 12, qy - 34, nx - 64, qy - 34, '#2563eb', 'v₁=-6m/s', 0, -11);
+    drawArrow(ctx, nx + 14, qy - 34, nx + 56, qy - 34, '#d97706', 'v₂=+4m/s', 6, -11);
+  }
+
+  if (st.flashHit2) {
+    ctx.fillStyle = 'rgba(220, 38, 38, 0.25)';
+    ctx.beginPath();
+    ctx.arc(hit2X, qy - 10, 18, 0, Math.PI * 2);
+    ctx.fill();
+    drawArrow(ctx, hit2X - 10, qy - 34, hit2X - 52, qy - 34, '#2563eb', 'A反弹', 0, -11);
+    drawArrow(ctx, hit2X + 14, qy - 34, hit2X + 52, qy - 34, '#d97706', 'B前冲', 4, -11);
+  }
+}
+
+// 绘制粗糙地面 NE 局部放大标尺图（0 ~ 2.2 m）
+function drawZoom(st) {
+  const canvas = document.getElementById('zoomCanvas');
+  const W = 640, H = 145;
+  const ctx = setupHiDPI(canvas, W, H);
+  ctx.clearRect(0, 0, W, H);
+
+  const leftX = 52, rightX = 595;
+  const groundY = 98;
+  const maxM = 2.2;
+  const toX = m => leftX + (m / maxM) * (rightX - leftX);
+
+  // 标题
+  ctx.fillStyle = '#334155';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('粗糙地面 NE 局部放大标尺（0 ~ 2.2 m）', 14, 20);
+
+  // 地面线与斜纹
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(leftX - 18, groundY);
+  ctx.lineTo(rightX + 12, groundY);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 1.2;
+  for (let gx = leftX; gx <= rightX + 8; gx += 12) {
+    ctx.beginPath();
+    ctx.moveTo(gx, groundY);
+    ctx.lineTo(gx - 6, groundY + 8);
+    ctx.stroke();
+  }
+
+  // 关键刻度
+  const ticks = [
+    { m: 0, label: 'N (0m)', col: '#475569' },
+    { m: 0.88, label: '0.88m (A终)', col: '#2563eb' },
+    { m: 1.60, label: '1.60m (二碰点)', col: '#dc2626' },
+    { m: 1.92, label: '1.92m (B终)', col: '#d97706' }
+  ];
+
+  ticks.forEach(t => {
+    const tx = toX(t.m);
+    ctx.strokeStyle = t.col;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(tx, groundY - 5);
+    ctx.lineTo(tx, groundY + 5);
+    ctx.stroke();
+    ctx.fillStyle = t.col;
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(t.label, tx, groundY + 22);
+  });
+
+  // 画出二碰后左右滑行标尺（仅当进入最后阶段）
+  if (prog >= 0.74) {
+    const xHit = toX(1.60);
+    const xAcur = toX(Math.max(0, st.xA));
+    const xBcur = toX(st.xB);
+
+    // 最终距离高亮红条
+    if (xBcur - xAcur > 8) {
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(xAcur, 44);
+      ctx.lineTo(xBcur, 44);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(xAcur, 38);
+      ctx.lineTo(xAcur, 50);
+      ctx.moveTo(xBcur, 38);
+      ctx.lineTo(xBcur, 50);
+      ctx.stroke();
+
+      const dist = (st.xB - st.xA).toFixed(2);
+      ctx.fillStyle = '#dc2626';
+      ctx.font = 'bold 12.5px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`间距 Δx = ${dist} m`, (xAcur + xBcur) / 2, 36);
+    }
+
+    // 二碰点垂直虚线
+    ctx.save();
+    ctx.strokeStyle = '#fca5a5';
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(xHit, 50);
+    ctx.lineTo(xHit, groundY);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 在放大图上画 B
+  const bx = toX(st.xB);
+  ctx.fillStyle = '#f59e0b';
+  ctx.strokeStyle = '#b45309';
+  ctx.lineWidth = 2;
+  ctx.fillRect(bx, groundY - 26, 26, 24);
+  ctx.strokeRect(bx, groundY - 26, 26, 24);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('B', bx + 13, groundY - 9);
+
+  // 如果 A 在 N 点附近或右侧（xA >= -0.05），也在放大图上画出 A
+  if (st.xA >= -0.05) {
+    const ax = toX(st.xA);
+    ctx.fillStyle = '#2563eb';
+    ctx.strokeStyle = '#1e3a8a';
+    ctx.lineWidth = 2;
+    ctx.fillRect(ax - 22, groundY - 22, 22, 20);
+    ctx.strokeRect(ax - 22, groundY - 22, 22, 20);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('A', ax - 11, groundY - 7.5);
+  } else {
+    ctx.fillStyle = '#64748b';
+    ctx.font = '11.5px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('← A 当前在 N 点左侧光滑轨道上', leftX + 6, groundY - 36);
+  }
+}
+
+function render() {
+  const st = getState(prog);
+  drawMain(st);
+  drawZoom(st);
+
+  document.getElementById('stagePill').textContent = st.stageLabel;
+  const ep = document.getElementById('eventPill');
+  ep.textContent = st.eventLabel;
+  ep.className = st.eventCls;
+
+  document.getElementById('stageNote').innerHTML = st.noteHtml;
+  document.getElementById('progText').textContent = `阶段 ${st.stageIdx + 1} / 5`;
+
+  const vaSign = st.vA > 0.01 ? '+' : '';
+  const vbSign = st.vB > 0.01 ? '+' : '';
+  document.getElementById('mVA').textContent = `${vaSign}${st.vA.toFixed(2)} m/s`;
+  document.getElementById('mVB').textContent = `${vbSign}${st.vB.toFixed(2)} m/s`;
+  document.getElementById('mDist').textContent = `${Math.abs(st.xB - st.xA).toFixed(2)} m`;
+
+  for (let i = 0; i < 5; i++) {
+    document.getElementById('btnK' + i).classList.toggle('stage-active', i === st.stageIdx);
+  }
+}
+
+function jumpKey(idx) {
+  stopAnim();
+  prog = KEY_PROGS[idx];
+  document.getElementById('progSlider').value = Math.round(prog * 1000);
+  render();
+}
+
+function onSlider(val) {
+  stopAnim();
+  prog = Number(val) / 1000;
+  render();
+}
+
+function stopAnim() {
+  playing = false;
+  lastTs = null;
+  document.getElementById('btnPlay').textContent = '▶ 播放全程动画';
+}
+
+function togglePlay() {
+  if (playing) {
+    stopAnim();
+    return;
+  }
+  if (prog >= 0.995) {
+    prog = 0;
+  }
+  playing = true;
+  lastTs = null;
+  document.getElementById('btnPlay').textContent = '⏸ 暂停动画';
+  requestAnimationFrame(tick);
+}
+
+function resetAnim() {
+  stopAnim();
+  prog = 0;
+  document.getElementById('progSlider').value = 0;
+  render();
+}
+
+function tick(ts) {
+  if (!playing) return;
+  if (lastTs === null) lastTs = ts;
+  const dt = Math.min((ts - lastTs) / 1000, 0.05);
+  lastTs = ts;
+
+  // 全程约 8.5 秒播完，方便肉眼看清二次碰撞
+  prog += dt / 8.5;
+  if (prog >= 1.0) {
+    prog = 1.0;
+    document.getElementById('progSlider').value = 1000;
+    stopAnim();
+    render();
+    return;
+  }
+  document.getElementById('progSlider').value = Math.round(prog * 1000);
+  render();
+  requestAnimationFrame(tick);
+}
+
+// 初始渲染
+document.getElementById('progSlider').value = Math.round(prog * 1000);
+render();
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

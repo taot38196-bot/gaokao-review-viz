@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>第1题 · 弹簧连接体真题实战图解</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --ink: #172033;
+    --muted: #5a6782;
+    --line: #e2e8f2;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --orange: #ea580c;
+    --orange-soft: #fff7ed;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 15px;
+    padding: 12px 10px 32px;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+    color: #fff;
+    padding: 16px;
+    border-radius: var(--radius);
+  }
+  .pill-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .pill {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.18);
+  }
+  .hero h1 { font-size: 19px; line-height: 1.35; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .sec-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--blue); flex-shrink: 0;
+  }
+  .problem-text {
+    font-size: 15px;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .problem-text p { margin-bottom: 6px; }
+  .problem-text p:last-child { margin-bottom: 0; }
+  .tag-q {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--blue);
+    background: var(--blue-soft);
+    padding: 1px 7px;
+    border-radius: 6px;
+    margin-right: 4px;
+  }
+  .step-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .step-btn {
+    padding: 8px 4px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    background: #f8fafc;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .step-btn.active {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+  .svg-box {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fafcff;
+    overflow: hidden;
+  }
+  .svg-box svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .hint-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--orange-soft);
+    border-left: 4px solid var(--orange);
+    font-size: 13.5px;
+  }
+  .check-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #f8fafc;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .check-item input {
+    margin-top: 3px;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--green);
+    flex-shrink: 0;
+  }
+  .footer-tip {
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    padding: 4px 8px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="pill-row">
+      <span class="pill">渐进实战 · 第 1 / 3 题</span>
+      <span class="pill">保底基础题</span>
+      <span class="pill">高考同源经典题</span>
+    </div>
+    <h1>靠墙弹簧双滑块：两阶段守恒辨析</h1>
+  </div>
+
+  <div class="card">
+    <div class="sec-title"><span class="dot"></span>题目内容</div>
+    <div class="problem-text">
+      <p>如图所示，光滑水平面上，轻弹簧两端分别拴住质量均为 <strong>m</strong> 的小物块 A 和 B，物块 B 紧靠左侧竖直墙壁。现用水平向左的外力缓慢推物块 A，使 A、B 间的轻弹簧被压缩；当弹簧的弹性势能为 <strong>E</strong> 时撤去该外力，让 A、B 在光滑水平面上运动。求：</p>
+      <p><span class="tag-q">第(1)问</span>当物块 B 恰要离开墙壁时，物块 A 的速度大小；</p>
+      <p><span class="tag-q">第(2)问</span>当弹簧达到最大长度时，A、B 的速度大小。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title"><span class="dot" style="background:var(--orange)"></span>审题情境图（点击切换阶段视角，不剧透答案）</div>
+    <div class="step-tabs">
+      <button class="step-btn active" data-view="0">① 撤力瞬间</button>
+      <button class="step-btn" data-view="1">② 过程一提示</button>
+      <button class="step-btn" data-view="2">③ 过程二提示</button>
+    </div>
+    <div class="svg-box" id="svgBox"></div>
+    <div class="hint-box" id="hintBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title"><span class="dot" style="background:var(--green)"></span>动笔前自检思路（勾一勾再算）</div>
+    <div class="check-list">
+      <label class="check-item">
+        <input type="checkbox">
+        <span>先想第(1)问：B 恰要离开墙壁的瞬间，弹簧是压缩、原长还是伸长？此时 B 的速度是多少？</span>
+      </label>
+      <label class="check-item">
+        <input type="checkbox">
+        <span>再想第(1)问：墙壁一直推着 B，这个过程中“A+B+弹簧”系统机械能守恒吗？动量守恒吗？</span>
+      </label>
+      <label class="check-item">
+        <input type="checkbox">
+        <span>最后想第(2)问：B 离墙后水平方向还有外力吗？弹簧拉到“最大长度”时，A 和 B 满足什么速度关系？</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="footer-tip">算出两问的表达式或写下思路后，直接回聊天框发给我，咱们逐行核对！</div>
+</div>
+
+<script>
+(function() {
+  const views = [
+    {
+      hint: '<strong>① 初始状态（撤去外力瞬间）：</strong>B 紧贴左墙静止，弹簧处于压缩状态且弹性势能为 <strong>E</strong>，A 静止。外力刚撤去，系统开始自由演化。',
+      svg: `<svg viewBox="0 0 420 175" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="132" width="420" height="43" fill="#f1f5f9"/>
+        <rect x="0" y="24" width="32" height="108" fill="#cbd5e1"/>
+        <line x1="32" y1="24" x2="32" y2="132" stroke="#475569" stroke-width="2.5"/>
+        <line x1="0" y1="132" x2="420" y2="132" stroke="#475569" stroke-width="2.5"/>
+        <text x="16" y="84" text-anchor="middle" font-size="11" font-weight="bold" fill="#334155">墙</text>
+        <text x="210" y="156" text-anchor="middle" font-size="12" fill="#64748b">光滑水平面（无摩擦）</text>
+
+        <!-- Block B -->
+        <rect x="33" y="88" width="48" height="44" rx="4" fill="#059669"/>
+        <text x="57" y="115" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">B</text>
+        <text x="57" y="79" text-anchor="middle" font-size="12" font-weight="bold" fill="#059669">m (静止)</text>
+
+        <!-- Compressed spring -->
+        <path d="M81 110 L91 110 L96 97 L104 123 L112 97 L120 123 L128 97 L136 123 L144 97 L152 123 L157 110 L167 110" fill="none" stroke="#ea580c" stroke-width="2.8" stroke-linejoin="round"/>
+        <text x="124" y="88" text-anchor="middle" font-size="12" font-weight="bold" fill="#ea580c">压缩：Ep = E</text>
+
+        <!-- Block A -->
+        <rect x="167" y="88" width="48" height="44" rx="4" fill="#2563eb"/>
+        <text x="191" y="115" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">A</text>
+        <text x="191" y="79" text-anchor="middle" font-size="12" font-weight="bold" fill="#2563eb">m (刚撤去外力)</text>
+      </svg>`
+    },
+    {
+      hint: '<strong>② 过程一（从撤力到 B 恰要离墙）：</strong>弹簧把 A 往右推，同时把 B 往左顶在墙上，墙给 B 向右的弹力 N墙。想想：<strong>B 没发生位移</strong>，N墙做功了吗？该列什么方程求 vA？',
+      svg: `<svg viewBox="0 0 420 175" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="132" width="420" height="43" fill="#f1f5f9"/>
+        <rect x="0" y="24" width="32" height="108" fill="#cbd5e1"/>
+        <line x1="32" y1="24" x2="32" y2="132" stroke="#475569" stroke-width="2.5"/>
+        <line x1="0" y1="132" x2="420" y2="132" stroke="#475569" stroke-width="2.5"/>
+
+        <!-- System box -->
+        <rect x="36" y="42" width="234" height="94" rx="10" fill="#eff6ff" fill-opacity="0.55" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="6,4"/>
+        <text x="153" y="34" text-anchor="middle" font-size="12" font-weight="bold" fill="#2563eb">研究系统：A + B + 弹簧</text>
+
+        <!-- Block B -->
+        <rect x="33" y="88" width="48" height="44" rx="4" fill="#059669"/>
+        <text x="57" y="115" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">B</text>
+
+        <!-- Wall force -->
+        <line x1="32" y1="110" x2="72" y2="110" stroke="#dc2626" stroke-width="3"/>
+        <polygon points="78,110 68,104 68,116" fill="#dc2626"/>
+        <text x="64" y="79" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#dc2626">N墙 (位移=0)</text>
+
+        <!-- Natural length spring -->
+        <path d="M81 110 L97 110 L106 98 L120 122 L134 98 L148 122 L162 98 L176 122 L190 98 L200 110 L214 110" fill="none" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>
+        <text x="148" y="88" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#475569">恢复原长瞬间？</text>
+
+        <!-- Block A -->
+        <rect x="214" y="88" width="48" height="44" rx="4" fill="#2563eb"/>
+        <text x="238" y="115" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">A</text>
+        <line x1="262" y1="106" x2="312" y2="106" stroke="#1d4ed8" stroke-width="2.8"/>
+        <polygon points="320,106 310,100 310,112" fill="#1d4ed8"/>
+        <text x="292" y="96" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d4ed8">vA = ?</text>
+
+        <text x="210" y="156" text-anchor="middle" font-size="12" fill="#64748b">提示：此时 B 刚要离墙，N墙 恰好降为 0</text>
+      </svg>`
+    },
+    {
+      hint: '<strong>③ 过程二（B 离墙后到弹簧达到最大长度）：</strong>B 离开墙壁后，A、B 和弹簧组成的系统在水平方向<strong>完全不受外力</strong>！想想：弹簧拉到最长那一刻，A 和 B 的速度满足什么关系？',
+      svg: `<svg viewBox="0 0 420 175" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="132" width="420" height="43" fill="#f1f5f9"/>
+        <rect x="0" y="24" width="32" height="108" fill="#cbd5e1"/>
+        <line x1="32" y1="24" x2="32" y2="132" stroke="#475569" stroke-width="2.5"/>
+        <line x1="0" y1="132" x2="420" y2="132" stroke="#475569" stroke-width="2.5"/>
+
+        <!-- System box -->
+        <rect x="78" y="42" width="298" height="94" rx="10" fill="#ecfdf5" fill-opacity="0.55" stroke="#059669" stroke-width="1.8" stroke-dasharray="6,4"/>
+        <text x="227" y="34" text-anchor="middle" font-size="12" font-weight="bold" fill="#059669">已离墙：水平方向合外力为 0！</text>
+
+        <!-- Block B detached -->
+        <rect x="88" y="88" width="48" height="44" rx="4" fill="#059669"/>
+        <text x="112" y="115" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">B</text>
+        <line x1="112" y1="74" x2="152" y2="74" stroke="#059669" stroke-width="2.5"/>
+        <polygon points="159,74 149,69 149,79" fill="#059669"/>
+        <text x="134" y="65" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#059669">vB</text>
+
+        <!-- Stretched spring -->
+        <path d="M136 110 L152 110 L166 99 L186 121 L206 99 L226 121 L246 99 L266 121 L286 99 L300 110 L316 110" fill="none" stroke="#7c3aed" stroke-width="2.6" stroke-linejoin="round"/>
+        <text x="226" y="88" text-anchor="middle" font-size="12" font-weight="bold" fill="#7c3aed">弹簧达到最大长度</text>
+
+        <!-- Block A -->
+        <rect x="316" y="88" width="48" height="44" rx="4" fill="#2563eb"/>
+        <text x="340" y="115" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">A</text>
+        <line x1="340" y1="74" x2="380" y2="74" stroke="#2563eb" stroke-width="2.5"/>
+        <polygon points="387,74 377,69 377,79" fill="#2563eb"/>
+        <text x="362" y="65" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#2563eb">vA</text>
+
+        <text x="210" y="156" text-anchor="middle" font-size="12" fill="#64748b">提示：弹簧最长瞬间，vA 与 vB 什么关系？</text>
+      </svg>`
+    }
+  ];
+
+  function showView(i) {
+    document.getElementById('svgBox').innerHTML = views[i].svg;
+    document.getElementById('hintBox').innerHTML = views[i].hint;
+  }
+  document.querySelectorAll('.step-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      showView(parseInt(btn.dataset.view, 10));
+    };
+  });
+  showView(0);
+})();
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

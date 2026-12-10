@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>正方体万能排雷机 · 空间命题反例与截面 3D 图解</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --accent: #ea580c;
+    --accent-soft: #fff7ed;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --purple: #7c3aed;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.65; overflow-x: hidden;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 12px 12px 36px; }
+  .hero {
+    background: linear-gradient(135deg, #b91c1c 0%, #ea580c 100%);
+    color: #fff; border-radius: var(--radius); padding: 15px 16px; margin-bottom: 12px;
+  }
+  .hero-tag {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 999px; margin-bottom: 5px;
+  }
+  .hero h1 { font-size: 18px; font-weight: 700; margin-bottom: 3px; }
+  .hero p { font-size: 12.5px; opacity: 0.92; }
+
+  .card {
+    background: var(--card); border-radius: var(--radius); padding: 14px;
+    margin-bottom: 12px; border: 1px solid var(--line);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+
+  .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 10px; }
+  .tab-btn {
+    border: 1.5px solid var(--line); background: #f8fafc; color: var(--ink);
+    border-radius: 10px; padding: 8px 9px; font-size: 12px; font-weight: 700;
+    text-align: left; cursor: pointer;
+  }
+  .tab-btn span { display: block; font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+  .tab-btn.active { border-color: var(--accent); background: var(--accent-soft); color: #c2410c; }
+  .tab-btn.active span { color: #9a3412; }
+
+  .stage-wrap {
+    position: relative; width: 100%; aspect-ratio: 4 / 3;
+    min-height: 280px; max-height: 380px;
+    background: radial-gradient(circle at 50% 45%, #ffffff 0%, #fff7ed 100%);
+    border-radius: 12px; border: 1px solid #fed7aa;
+    overflow: hidden; margin-bottom: 10px;
+  }
+  canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .stage-tip {
+    position: absolute; left: 10px; top: 8px; font-size: 11px; color: #475569;
+    background: rgba(255,255,255,0.9); padding: 3px 8px; border-radius: 999px;
+    border: 1px solid rgba(148,163,184,0.3); pointer-events: none;
+  }
+  .status-badge {
+    position: absolute; right: 10px; top: 8px; font-size: 11px; font-weight: 700;
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--red-soft); color: var(--red);
+    border: 1px solid #fecaca; pointer-events: none;
+  }
+  .zoom-box { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
+  .zoom-btn {
+    width: 30px; height: 30px; border-radius: 8px;
+    border: 1px solid #cbd5e1; background: rgba(255,255,255,0.92);
+    font-size: 16px; font-weight: 700; cursor: pointer;
+  }
+
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .pill-btn {
+    flex: 1 1 auto; min-width: 70px; padding: 6px 8px;
+    font-size: 12px; font-weight: 600; border-radius: 8px;
+    border: 1px solid var(--line); background: #f8fafc;
+    color: #334155; cursor: pointer; text-align: center;
+  }
+  .pill-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .verdict-box {
+    background: #f8fafc; border-left: 3px solid var(--red);
+    border-radius: 0 8px 8px 0; padding: 10px 12px; font-size: 13.5px;
+  }
+  .verdict-box.ok { border-left-color: var(--green); }
+  .tag-false {
+    display: inline-block; background: var(--red); color: #fff;
+    font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-right: 6px;
+  }
+  .tag-true {
+    display: inline-block; background: var(--green); color: #fff;
+    font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-right: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-tag">高考选填排雷神器 · 正方体万能反例库</div>
+    <h1>5 大假命题秒杀反例 + 正六边形截面 3D</h1>
+    <p>考场拿不准空间命题真假？直接把条件塞进这个正方体里，1 秒抓出反例！</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot"></span>点选一个高考高频坑 / 模型</div>
+    <div class="tabs" id="modeTabs">
+      <button class="tab-btn active" data-id="c1">坑1：a⊥l 且 b⊥l ⇒ a∥b？<span>垂直不能传递！</span></button>
+      <button class="tab-btn" data-id="c2">坑2：a∥α 且 b⊂α ⇒ a∥b？<span>线面平行推不出线线平行</span></button>
+      <button class="tab-btn" data-id="c3">坑3：a∥α 且 b∥α ⇒ a∥b？<span>天花板上的相交/异面线</span></button>
+      <button class="tab-btn" data-id="c4">坑4：α⊥γ 且 β⊥γ ⇒ α∥β？<span>教室两面墙都垂直地板</span></button>
+      <button class="tab-btn" data-id="c5">压轴：正方体正六边形截面<span>6 条棱中点共面演示</span></button>
+      <button class="tab-btn" data-id="c6">真题：2022新高考I卷第9题<span>BC₁⊥DA₁ 与 BC₁⊥CA₁</span></button>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="scene"></canvas>
+      <div class="stage-tip">单指拖拽 360° 旋转</div>
+      <div class="status-badge" id="statusBadge">假命题！抓到反例</div>
+      <div class="zoom-box">
+        <button class="zoom-btn" id="zoomOut">−</button>
+        <button class="zoom-btn" id="zoomIn">+</button>
+      </div>
+    </div>
+
+    <div class="ctrl-row" id="viewBtns">
+      <button class="pill-btn active" data-view="free">自由 3D</button>
+      <button class="pill-btn" data-view="top">俯视 xOy</button>
+      <button class="pill-btn" data-view="front">正视 xOz</button>
+      <button class="pill-btn" data-view="side">侧视 yOz</button>
+    </div>
+
+    <div class="verdict-box" id="verdictBox"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  let cur = 'c1';
+  let yaw = 0.62, pitch = 0.36, zoom = 1.0;
+
+  const A=[2,0,0], B=[2,2,0], C=[0,2,0], D=[0,0,0];
+  const A1=[2,0,2], B1=[2,2,2], C1=[0,2,2], D1=[0,0,2];
+
+  const DB = {
+    c1: {
+      ok: false,
+      badge: '假命题！垂直不传递',
+      html: '<span class="tag-false">假命题</span><strong>反例看图：</strong>竖棱 AA₁（黑色）同时垂直于 AB（蓝色）和 AD（橙色），但 AB 与 AD <strong>相交</strong>；它还同时垂直于 C₁D₁（紫色），但 AD 与 C₁D₁ <strong>异面</strong>！结论：空间里垂直于同一直线的两直线可能平行、相交或异面。'
+    },
+    c2: {
+      ok: false,
+      badge: '假命题！可能异面',
+      html: '<span class="tag-false">假命题</span><strong>反例看图：</strong>顶棱 A₁B₁（橙色）平行于底面 ABCD（蓝色），底面内直线 AD（绿色）在底面内，但 A₁B₁ 与 AD 并不平行，而是<strong>异面</strong>！必须用面与面交线才能推出线线平行。'
+    },
+    c3: {
+      ok: false,
+      badge: '假命题！可相交或异面',
+      html: '<span class="tag-false">假命题</span><strong>反例看图：</strong>顶面上的 A₁B₁（橙色）和 A₁D₁（绿色）全都平行于底面 ABCD（蓝色），但它们俩在 A₁ 处<strong>相交</strong>！同理还可找两条异面直线都平行于底面。'
+    },
+    c4: {
+      ok: false,
+      badge: '假命题！两墙相交',
+      html: '<span class="tag-false">假命题</span><strong>反例看图：</strong>前面 ABB₁A₁（橙色）和左面 ADD₁A₁（绿色）都垂直于底面 ABCD（蓝色），但这两面墙并不平行，而是交于红线 <strong>AA₁</strong>！'
+    },
+    c5: {
+      ok: true,
+      badge: '高频压轴：正六边形截面',
+      html: '<span class="tag-true">截面通法</span><strong>看清怎么画出来的：</strong>取 6 条棱的中点（AB、BC、CC₁、C₁D₁、D₁A₁、A₁A 中点），对边分别平行（利用“平行平面被第三平面截得的交线平行”），连起来就是一个完美的<strong>正六边形</strong>！'
+    },
+    c6: {
+      ok: true,
+      badge: '2022新高考I卷第9题',
+      html: '<span class="tag-true">真题秒杀</span><strong>A/B/D 全对，C 错：</strong>把 DA₁（绿色）平移到 CB₁（绿虚线），与 BC₁（橙色）是正方形两条对角线，夹角 <strong>90°</strong>（A对）；又 BC₁ 垂直面 A₁B₁CD，故 BC₁ ⊥ CA₁（紫色，B对）；BC₁ 与底面夹角即 ∠C₁BC = <strong>45°</strong>（D对）。'
+    }
+  };
+
+  function makeProjector(w, h) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const scale = Math.min(w, h) * 0.21 * zoom;
+    const cx = w * 0.5, cyScr = h * 0.52;
+    return function(p) {
+      const dx = p[0]-1, dy = p[1]-1, dz = p[2]-1;
+      const rx = -sy*dx + cy*dy;
+      const ry = -sp*cy*dx - sp*sy*dy + cp*dz;
+      const depth = cp*cy*dx + cp*sy*dy + sp*dz;
+      const persp = 1 / (1 - depth * 0.08);
+      return { x: cx + rx*scale*persp, y: cyScr - ry*scale*persp, z: depth };
+    };
+  }
+
+  function drawLine(proj, p1, p2, color, lw, dash) {
+    const a = proj(p1), b = proj(p2);
+    ctx.save(); ctx.beginPath();
+    if (dash) ctx.setLineDash(dash);
+    ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round';
+    ctx.stroke(); ctx.restore();
+  }
+  function drawPoly(proj, pts, fill, stroke, lw) {
+    const sp = pts.map(proj);
+    ctx.save(); ctx.beginPath();
+    sp.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); }
+    ctx.restore();
+  }
+  function drawPoint(proj, p, color, rad, label, off) {
+    const s = proj(p);
+    ctx.save(); ctx.beginPath(); ctx.arc(s.x, s.y, rad, 0, Math.PI*2);
+    ctx.fillStyle = color; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.stroke();
+    if (label) {
+      ctx.font = '700 11px -apple-system, sans-serif'; ctx.fillStyle = color;
+      ctx.fillText(label, s.x + (off ? off[0] : 6), s.y + (off ? off[1] : -5));
+    }
+    ctx.restore();
+  }
+
+  function drawCube(proj) {
+    [[A,B],[B,C],[C,D],[D,A],[A1,B1],[B1,C1],[C1,D1],[D1,A1],[A,A1],[B,B1],[C,C1],[D,D1]]
+      .forEach(e => drawLine(proj, e[0], e[1], '#cbd5e1', 1.3, [4,3]));
+    drawPoint(proj, A, '#64748b', 2.8, 'A', [-14, 12]);
+    drawPoint(proj, B, '#64748b', 2.8, 'B', [6, 10]);
+    drawPoint(proj, C, '#64748b', 2.8, 'C', [6, 4]);
+    drawPoint(proj, D, '#64748b', 2.8, 'D', [-16, 4]);
+    drawPoint(proj, A1, '#64748b', 2.8, 'A₁', [-18, -4]);
+    drawPoint(proj, B1, '#64748b', 2.8, 'B₁', [6, -4]);
+    drawPoint(proj, C1, '#64748b', 2.8, 'C₁', [6, -6]);
+    drawPoint(proj, D1, '#64748b', 2.8, 'D₁', [-18, -6]);
+  }
+
+  function updateUI() {
+    const d = DB[cur];
+    const badge = document.getElementById('statusBadge');
+    badge.textContent = d.badge;
+    badge.style.background = d.ok ? '#ecfdf5' : '#fef2f2';
+    badge.style.color = d.ok ? '#059669' : '#dc2626';
+    badge.style.borderColor = d.ok ? '#a7f3d0' : '#fecaca';
+    const vb = document.getElementById('verdictBox');
+    vb.className = 'verdict-box' + (d.ok ? ' ok' : '');
+    vb.innerHTML = d.html;
+  }
+
+  function render() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    if (canvas.width !== Math.round(rect.width*dpr) || canvas.height !== Math.round(rect.height*dpr)) {
+      canvas.width = Math.round(rect.width*dpr); canvas.height = Math.round(rect.height*dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    const proj = makeProjector(rect.width, rect.height);
+    drawCube(proj);
+
+    if (cur === 'c1') {
+      drawLine(proj, A, A1, '#0f172a', 3.4, null);
+      drawLine(proj, A, B, '#2563eb', 3.2, null);
+      drawLine(proj, A, D, '#ea580c', 3.2, null);
+      drawLine(proj, C1, D1, '#7c3aed', 3.0, null);
+    } else if (cur === 'c2') {
+      drawPoly(proj, [A,B,C,D], 'rgba(37,99,235,0.22)', '#2563eb', 1.6);
+      drawLine(proj, A1, B1, '#ea580c', 3.4, null);
+      drawLine(proj, A, D, '#059669', 3.4, null);
+    } else if (cur === 'c3') {
+      drawPoly(proj, [A,B,C,D], 'rgba(37,99,235,0.22)', '#2563eb', 1.6);
+      drawLine(proj, A1, B1, '#ea580c', 3.4, null);
+      drawLine(proj, A1, D1, '#059669', 3.4, null);
+      drawPoint(proj, A1, '#dc2626', 4.5, '相交于A₁', [-52, -6]);
+    } else if (cur === 'c4') {
+      drawPoly(proj, [A,B,C,D], 'rgba(37,99,235,0.20)', '#2563eb', 1.5);
+      drawPoly(proj, [A,B,B1,A1], 'rgba(234,88,12,0.20)', '#ea580c', 1.6);
+      drawPoly(proj, [A,D,D1,A1], 'rgba(5,150,105,0.20)', '#059669', 1.6);
+      drawLine(proj, A, A1, '#dc2626', 4.0, null);
+    } else if (cur === 'c5') {
+      const m1=[2,1,0], m2=[1,2,0], m3=[0,2,1], m4=[0,1,2], m5=[1,0,2], m6=[2,0,1];
+      drawPoly(proj, [m1,m2,m3,m4,m5,m6], 'rgba(234,88,12,0.25)', '#ea580c', 2.6);
+      [m1,m2,m3,m4,m5,m6].forEach(p => drawPoint(proj, p, '#ea580c', 4, null));
+    } else if (cur === 'c6') {
+      drawPoly(proj, [A,B,C,D], 'rgba(37,99,235,0.14)', '#2563eb', 1.2);
+      drawLine(proj, B, C1, '#ea580c', 3.4, null);
+      drawLine(proj, D, A1, '#059669', 3.0, null);
+      drawLine(proj, C, B1, '#059669', 2.4, [5, 4]);
+      drawLine(proj, C, A1, '#7c3aed', 3.0, null);
+      drawLine(proj, B, C, '#2563eb', 2.4, null);
+    }
+  }
+
+  document.getElementById('modeTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    cur = btn.dataset.id;
+    updateUI();
+    render();
+  });
+
+  document.getElementById('viewBtns').addEventListener('click', e => {
+    const btn = e.target.closest('.pill-btn');
+    if (!btn) return;
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const v = btn.dataset.view;
+    if (v === 'free') { yaw = 0.62; pitch = 0.36; }
+    else if (v === 'top') { yaw = 0.0; pitch = Math.PI/2 - 0.002; }
+    else if (v === 'front') { yaw = -Math.PI/2; pitch = 0.0; }
+    else if (v === 'side') { yaw = 0.0; pitch = 0.0; }
+    render();
+  });
+
+  document.getElementById('zoomIn').addEventListener('click', () => { zoom = Math.min(1.8, zoom + 0.15); render(); });
+  document.getElementById('zoomOut').addEventListener('click', () => { zoom = Math.max(0.6, zoom - 0.15); render(); });
+
+  let dragging = false, lx = 0, ly = 0;
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId); dragging = true; lx = e.clientX; ly = e.clientY;
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    yaw -= (e.clientX - lx) * 0.011;
+    pitch = Math.max(-Math.PI/2 + 0.02, Math.min(Math.PI/2 - 0.02, pitch + (e.clientY - ly) * 0.011));
+    lx = e.clientX; ly = e.clientY;
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    render();
+  });
+  canvas.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('pointercancel', () => { dragging = false; });
+  window.addEventListener('resize', render);
+
+  updateUI();
+  render();
+})();
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

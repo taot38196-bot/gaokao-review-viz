@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>动量与动量定理 · 三大核心模型交互精讲</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #4f46e5;
+    --primary-soft: #eef2ff;
+    --teal: #0f766e;
+    --teal-soft: #f0fdfa;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.6; overflow-x: hidden;
+  }
+  .container { max-width: 680px; margin: 0 auto; padding: 14px 12px 40px; }
+  .header {
+    background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #6366f1 100%);
+    color: #fff; border-radius: 16px; padding: 18px 16px; margin-bottom: 14px;
+    box-shadow: 0 6px 20px rgba(79, 70, 229, 0.24);
+  }
+  .header-tag {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    background: rgba(255,255,255,0.2); padding: 2px 8px;
+    border-radius: 99px; margin-bottom: 6px;
+  }
+  .header h1 { margin: 0 0 6px; font-size: 20px; line-height: 1.3; }
+  .header p { margin: 0; font-size: 13px; opacity: 0.92; }
+
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .tab-btn {
+    border: 1.5px solid var(--border); background: var(--card); color: var(--text);
+    border-radius: 12px; padding: 10px 6px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; text-align: center; line-height: 1.3;
+  }
+  .tab-btn small { display: block; font-size: 10.5px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+  .tab-btn.active {
+    background: var(--primary); color: #fff; border-color: var(--primary);
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+  }
+  .tab-btn.active small { color: rgba(255,255,255,0.85); }
+
+  .card {
+    background: var(--card); border-radius: 14px; padding: 14px;
+    margin-bottom: 12px; border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .section-title {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 15px; font-weight: 700; margin: 0 0 10px; color: #0f172a;
+  }
+  .section-title .badge {
+    display: inline-block; width: 4px; height: 16px; border-radius: 2px; background: var(--primary);
+  }
+  .canvas-wrap {
+    width: 100%; background: #f8fafc; border: 1px solid #e2e8f0;
+    border-radius: 12px; overflow: hidden;
+  }
+  canvas { display: block; width: 100%; height: auto; }
+  .status-bar {
+    margin-top: 10px; padding: 8px 10px; background: var(--primary-soft);
+    border-radius: 10px; font-size: 12.5px; color: #3730a3; font-weight: 600;
+  }
+  .controls-row { display: flex; gap: 8px; margin-top: 10px; }
+  .ctrl-btn {
+    flex: 1; padding: 9px 10px; border-radius: 10px; border: none;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .btn-play { background: var(--primary); color: #fff; }
+  .btn-reset { background: #e2e8f0; color: #334155; }
+  .mode-btn {
+    flex: 1; padding: 8px 10px; border-radius: 9px; border: 1.5px solid var(--border);
+    background: #fff; color: #334155; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .mode-btn.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+
+  .sliders { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .slider-item { display: flex; flex-direction: column; gap: 4px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 12.5px; color: #334155; font-weight: 600; }
+  .slider-val { color: var(--primary); font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--primary); height: 6px; cursor: pointer; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; font-size: 11.5px; color: var(--muted); }
+  .legend-item { display: flex; align-items: center; gap: 4px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+  .formula-box {
+    background: #f8fafc; border-left: 3.5px solid var(--primary);
+    border-radius: 8px; padding: 10px 12px; margin: 8px 0; font-size: 14px;
+  }
+  .formula-line {
+    margin: 5px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; line-height: 1.5;
+  }
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 0 2px; font-size: 0.88em; line-height: 1.15;
+  }
+  .frac .num { border-bottom: 1.2px solid currentColor; padding: 0 3px 1px; }
+  .frac .den { padding: 1px 3px 0; }
+  .tag-pill {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    padding: 2px 7px; border-radius: 6px; margin-right: 4px;
+  }
+  .pill-indigo { background: var(--primary-soft); color: var(--primary); }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); }
+  .pill-red { background: var(--danger-soft); color: var(--danger); }
+  .pill-amber { background: var(--warn-soft); color: var(--warn); }
+
+  .logic-p { margin: 6px 0; font-size: 14px; color: #334155; }
+  .example-box {
+    background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px;
+    padding: 12px; font-size: 13.5px;
+  }
+  .toggle-ans-btn {
+    margin-top: 10px; width: 100%; padding: 9px; border-radius: 9px;
+    border: 1.5px solid var(--warn); background: #fff; color: #b45309;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .ans-content {
+    display: none; margin-top: 10px; padding-top: 10px;
+    border-top: 1px dashed #f59e0b; font-size: 13.5px; color: #1e293b;
+  }
+  .ans-content.show { display: block; }
+
+  .pitfall-item {
+    background: var(--danger-soft); border-left: 3.5px solid var(--danger);
+    border-radius: 8px; padding: 9px 11px; margin-bottom: 8px;
+    font-size: 13px; color: #7f1d1d;
+  }
+  .pitfall-item:last-child { margin-bottom: 0; }
+
+  .model-panel { display: none; }
+  .model-panel.active { display: block; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-tag">高考物理一轮复习 · 动量专题</div>
+    <h1>动量与动量定理：矢量、缓冲与微元法精讲</h1>
+    <p>直观感受“矢量减法 Δp”、“F−t 图像面积与缓冲降力”以及高考拉分王牌“流体微元冲击模型”。</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('buffer', this)">
+      1. Δp 矢量与缓冲
+      <small>F−t 面积与反弹坑</small>
+    </button>
+    <button class="tab-btn" onclick="switchTab('fluid', this)">
+      2. 流体微元模型
+      <small>水枪/风力 F=ρSv²</small>
+    </button>
+    <button class="tab-btn" onclick="switchTab('whole', this)">
+      3. 全过程动量定理
+      <small>下落缓冲一步到位</small>
+    </button>
+  </div>
+
+  <!-- ================= TAB 1: VECTOR DELTA P & BUFFERING ================= -->
+  <div id="panel-buffer" class="model-panel active">
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>动态交互演示：撞墙反弹与缓冲垫降力（m = 2 kg）</div>
+      <div class="canvas-wrap">
+        <canvas id="cv-buffer" width="640" height="390"></canvas>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background:#2563eb"></span>初动量 p₁（向右为正）</div>
+        <div class="legend-item"><span class="dot" style="background:#10b981"></span>末动量 p₂</div>
+        <div class="legend-item"><span class="dot" style="background:#ef4444"></span>动量变化量 Δp = p₂ − p₁ / F−t 冲量面积</div>
+      </div>
+      <div id="status-buffer" class="status-bar">状态：拖动滑块实时对比冲量面积与冲击力</div>
+      <div class="controls-row">
+        <button class="ctrl-btn btn-play" id="btn-buffer-play" onclick="resetSim('buffer')">重新播放撞击</button>
+      </div>
+      <div class="sliders">
+        <div class="slider-item">
+          <div class="slider-head"><span>撞击作用时间 Δt（调大 = 垫海绵缓冲！）</span><span class="slider-val" id="val-buf-dt">0.10 s</span></div>
+          <input type="range" id="sl-buf-dt" min="0.02" max="0.30" step="0.02" value="0.10" oninput="updateParams('buffer')">
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>反弹末速度 v₂（初速度 v₁ = +6 m/s，负值代表反弹！）</span><span class="slider-val" id="val-buf-v2">-4.0 m/s</span></div>
+          <input type="range" id="sl-buf-v2" min="-6" max="2" step="1" value="-4" oninput="updateParams('buffer')">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>大白话底层逻辑</div>
+      <p class="logic-p">
+        <strong>动量 p = mv 是矢量！</strong>算变化量 Δp = p₂ − p₁ 必须先定正方向。把下面滑块 v₂ 调到 −4 m/s 看左下角矢量图：小球原本向右跑（+12），撞墙后向左反弹（−8），速度方向掉了个头，动量变化量是 <strong>(−8) − (+12) = −20 kg·m/s</strong>，绝对不是 12 − 8 = 4！
+      </p>
+      <p class="logic-p">
+        再把作用时间 Δt 从 0.02 s 拉大到 0.28 s 看右下角 F−t 图：<strong>面积（冲量 I = Δp）保持不变</strong>，时间 Δt 越长，图形越矮胖，平均冲击力 F 就暴跌！这就是安全气囊、跳远沙坑、落地屈膝的底层原理。
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>核心公式与矢量法则</div>
+      <div class="formula-box">
+        <div class="formula-line"><span class="tag-pill pill-indigo">动量定理</span> I合 = F合 · Δt = p₂ − p₁ = mv₂ − mv₁</div>
+        <div class="formula-line"><span class="tag-pill pill-red">F−t 图像</span> 图线与时间轴围成的<strong>面积 = 冲量 I</strong>（求变力冲量利器）</div>
+        <div class="formula-line"><span class="tag-pill pill-amber">竖直落地坑</span> 选向上为正：(F地 − mg)Δt = mv₂ − (−mv₁) ⇒ <strong>别漏掉 mg！</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>高考母题实战（点击展开逐行解析）</div>
+      <div class="example-box">
+        <strong>【母题】</strong>质量 m = 0.5 kg 的弹性小球从高处落下，以 v₁ = 6 m/s 的速度竖直撞击水平地面，作用时间 Δt = 0.1 s 后以 v₂ = 4 m/s 的速度竖直反弹（g = 10 m/s²）。求地面对小球的平均作用力 F。
+        <button class="toggle-ans-btn" onclick="toggleAns('ans-buf', this)">展开逐行保姆级解析 ▼</button>
+        <div id="ans-buf" class="ans-content">
+          <strong>【答案】</strong>55 N，方向竖直向上。<br><br>
+          <strong>【逐行解析】</strong><br>
+          ① 先定正方向：规定<strong>竖直向上</strong>为正方向。<br>
+          ② 标出速度正负：撞地前向下，v₁ = −6 m/s；反弹后向上，v₂ = +4 m/s。<br>
+          ③ 受力分析（极易漏重力！）：撞击期间小球同时受向上的支持力 F 和向下的重力 mg，合外力 F合 = F − mg。<br>
+          ④ 列动量定理：(F − mg)Δt = mv₂ − mv₁。<br>
+          ⑤ 代入数据：(F − 0.5 × 10) × 0.1 = 0.5 × 4 − 0.5 × (−6) = 2 + 3 = 5 N·s。<br>
+          ⑥ 解得：F − 5 = 50 ⇒ F = 55 N，正号表示方向竖直向上。
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>避坑红线速查</div>
+      <div class="pitfall-item"><strong>红线 1（符号死穴）：</strong>撞墙或落地反弹时，v₁ 与 v₂ 一正一负，Δp 的大小是 |mv₂| + |mv₁|，千万不能直接拿大小相减！</div>
+      <div class="pitfall-item"><strong>红线 2（漏掉重力冲量）：</strong>动量定理左边是<strong>合外力的冲量</strong>，不是单个撞击力的冲量！竖直撞击地面时，除非题干明确说“重力可忽略”，否则必须算上 mgΔt。</div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 2: FLUID MICRO-ELEMENT ================= -->
+  <div id="panel-fluid" class="model-panel">
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>动态交互演示：高压水枪流体微元冲击（ρ = 1000 kg/m³）</div>
+      <div class="canvas-wrap">
+        <canvas id="cv-fluid" width="640" height="360"></canvas>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background:#0ea5e9"></span>连续水流（流速 v）</div>
+        <div class="legend-item"><span class="dot" style="background:#f59e0b"></span>截取 Δt 时间微元水柱（长 vΔt）</div>
+        <div class="legend-item"><span class="dot" style="background:#ef4444"></span>水柱对挡板的冲击力 F</div>
+      </div>
+      <div id="status-fluid" class="status-bar">状态：观察橙色微元水柱</div>
+      <div class="controls-row">
+        <button class="mode-btn active" id="btn-mode-stop" onclick="setFluidMode(false)">撞后顺板流下 (v₂ = 0)</button>
+        <button class="mode-btn" id="btn-mode-bounce" onclick="setFluidMode(true)">撞后原速反弹 (v₂ = −v)</button>
+      </div>
+      <div class="sliders">
+        <div class="slider-item">
+          <div class="slider-head"><span>水流喷射速度 v（看冲击力按 v² 暴涨！）</span><span class="slider-val" id="val-fl-v">10 m/s</span></div>
+          <input type="range" id="sl-fl-v" min="4" max="16" step="1" value="10" oninput="updateParams('fluid')">
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>喷口截面积 S</span><span class="slider-val" id="val-fl-S">5.0 cm²</span></div>
+          <input type="range" id="sl-fl-S" min="2" max="10" step="1" value="5" oninput="updateParams('fluid')">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>大白话底层逻辑（三步微元通法）</div>
+      <p class="logic-p">
+        水流、强风、光束、沙流都是连续不断撞上来的，没法直接找单个物体质量 m，怎么办？用<strong>“切香肠法”（微元法）</strong>！
+      </p>
+      <p class="logic-p">
+        拿一把想象中的刀，切出<strong>极短时间 Δt 内刚好撞到板上的那一截橙色水柱</strong>：它的长度是 vΔt，体积是 S·vΔt，质量就是 <strong>Δm = ρSvΔt</strong>。对这一小截水柱用动量定理，等式两边的 Δt 瞬间消掉，冲击力 F 直接就出来了！
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>不跳步推导与二级结论</div>
+      <div class="formula-box">
+        <div class="formula-line"><span class="tag-pill pill-indigo">第 1 步·切微元</span> Δt 内撞板水柱质量 Δm = ρV = ρ · S · vΔt</div>
+        <div class="formula-line"><span class="tag-pill pill-teal">第 2 步·列定理</span> 撞后速度归零：−F'Δt = 0 − Δm · v = −ρSv²Δt</div>
+        <div class="formula-line"><span class="tag-pill pill-red">第 3 步·得结论</span> 消去 Δt 并由牛三：<strong>F = ρSv²</strong>（不反弹）</div>
+        <div class="formula-line"><span class="tag-pill pill-amber">若原速反弹</span> 速度变化 2v ⇒ 冲击力翻倍：<strong>F = 2ρSv²</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>高考母题实战（点击展开逐行解析）</div>
+      <div class="example-box">
+        <strong>【母题】</strong>消防高压水枪喷口截面积 S = 10 cm²，水的密度 ρ = 1.0 × 10³ kg/m³，水流以 v = 20 m/s 水平垂直喷射到竖直墙面上，撞墙后水速度迅速减为 0 并沿墙流下。求：(1) 水流对墙面的平均冲击力 F；(2) 若将水流速度提高到原来的 2 倍，冲击力变为原来的几倍？
+        <button class="toggle-ans-btn" onclick="toggleAns('ans-fluid', this)">展开逐行保姆级解析 ▼</button>
+        <div id="ans-fluid" class="ans-content">
+          <strong>【答案】</strong>(1) 400 N；(2) 4 倍。<br><br>
+          <strong>【逐行解析】</strong><br>
+          ① 单位换算（极易错！）：S = 10 cm² = 10 × 10⁻⁴ m² = 1.0 × 10⁻³ m²。<br>
+          ② 选取 Δt 时间内撞击墙面的水柱为研究对象，其质量 Δm = ρSvΔt。<br>
+          ③ 规定水流初速度方向为正，由动量定理：−F'Δt = 0 − Δm·v = −ρSv²Δt。<br>
+          ④ 解得墙对水的力 F' = ρSv² = 1000 × 10⁻³ × 20² = 400 N。由牛顿第三定律，水对墙的冲击力 F = 400 N。<br>
+          ⑤ 由 F = ρSv² 可知，冲击力与流速的平方成正比，流速变为 2 倍，冲击力变为 4 倍！（注意：不仅是每个水分子动量变 2 倍，单位时间撞上来的水量也变 2 倍，所以是 2 × 2 = 4 倍！）
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>避坑红线速查</div>
+      <div class="pitfall-item"><strong>红线 1（截面积换算）：</strong>1 cm² = 10⁻⁴ m²，1 mm² = 10⁻⁶ m²，千万别当成 10⁻²！</div>
+      <div class="pitfall-item"><strong>红线 2（若挡板也在移动）：</strong>如果小船顺风跑或汽车迎风开，撞击的相对流速变成 v相对 = |v风 − v车|，Δm 和速度变化都必须用相对速度！</div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 3: WHOLE-PROCESS MOMENTUM THEOREM ================= -->
+  <div id="panel-whole" class="model-panel">
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>动态交互演示：高空下落 + 泥潭缓冲（全过程一步到位）</div>
+      <div class="canvas-wrap">
+        <canvas id="cv-whole" width="640" height="360"></canvas>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background:#2563eb"></span>重力全程向下冲量 mg(t₁+t₂)</div>
+        <div class="legend-item"><span class="dot" style="background:#ef4444"></span>泥潭阻力向上冲量 F阻·t₂</div>
+      </div>
+      <div id="status-whole" class="status-bar">状态：观察重力冲量与阻力冲量面积完美相等</div>
+      <div class="controls-row">
+        <button class="ctrl-btn btn-play" id="btn-whole-play" onclick="resetSim('whole')">重新下落</button>
+      </div>
+      <div class="sliders">
+        <div class="slider-item">
+          <div class="slider-head"><span>空中自由下落时间 t₁</span><span class="slider-val" id="val-wh-t1">1.2 s</span></div>
+          <input type="range" id="sl-wh-t1" min="0.4" max="2.0" step="0.2" value="1.2" oninput="updateParams('whole')">
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>陷入泥潭缓冲时间 t₂</span><span class="slider-val" id="val-wh-t2">0.3 s</span></div>
+          <input type="range" id="sl-wh-t2" min="0.1" max="0.8" step="0.1" value="0.3" oninput="updateParams('whole')">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>大白话底层逻辑</div>
+      <p class="logic-p">
+        动量定理最大的爽点在于<strong>“只看开头和结尾，无视中间过程”</strong>！物体从静止自由下落 t₁，再陷入泥潭减速 t₂ 后再次静止。
+      </p>
+      <p class="logic-p">
+        新手会先算触地速度 v = gt₁，再在泥潭里列一次方程；高手直接对<strong>全过程</strong>列动量定理：初动量是 0，末动量还是 0！所以全过程<strong>重力向下的总冲量 = 泥潭阻力向上的总冲量</strong>，根本不用算触地速度，一行出答案！
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>全过程一步秒杀公式</div>
+      <div class="formula-box">
+        <div class="formula-line"><span class="tag-pill pill-indigo">全过程列式</span> 选向下为正：mg(t₁ + t₂) − F阻 · t₂ = 0 − 0</div>
+        <div class="formula-line"><span class="tag-pill pill-red">秒出平均阻力</span> F阻 = mg · <span class="frac"><span class="num">t₁ + t₂</span><span class="den">t₂</span></span> = mg(1 + <span class="frac"><span class="num">t₁</span><span class="den">t₂</span></span>)</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>避坑红线速查</div>
+      <div class="pitfall-item"><strong>红线 1（各力作用时间不同）：</strong>全过程列动量定理时，每个力乘以的必须是<strong>它自己真正起作用的那段时间</strong>！重力作用了全程 (t₁ + t₂)，泥潭阻力只作用了 t₂。</div>
+      <div class="pitfall-item"><strong>红线 2（多阶段含变力照样成立）：</strong>哪怕中间泥潭阻力是变力，算出来的 F阻 就是这段时间内的<strong>时间平均阻力</strong>。</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const g = 10;
+let activeTab = 'buffer';
+let lastTime = performance.now();
+
+function toggleAns(id, btn) {
+  const el = document.getElementById(id);
+  const showing = el.classList.toggle('show');
+  btn.textContent = showing ? '收起解析 ▲' : '展开逐行保姆级解析 ▼';
+}
+
+function switchTab(name, btn) {
+  activeTab = name;
+  document.querySelectorAll('.model-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  drawCurrent();
+}
+
+function setupCanvas(id) {
+  const cv = document.getElementById(id);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = parseInt(cv.getAttribute('width'), 10);
+  const h = parseInt(cv.getAttribute('height'), 10);
+  cv.width = w * dpr;
+  cv.height = h * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { cv, ctx, w, h };
+}
+
+function drawArrow(ctx, x1, y1, x2, y2, color, label, pos = 'top') {
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len < 3) return;
+  const ang = Math.atan2(dy, dx);
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  const hl = 8;
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - hl * Math.cos(ang - 0.45), y2 - hl * Math.sin(ang - 0.45));
+  ctx.lineTo(x2 - hl * Math.cos(ang + 0.45), y2 - hl * Math.sin(ang + 0.45));
+  ctx.closePath(); ctx.fill();
+  if (label) {
+    ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(label, (x1 + x2) / 2, (y1 + y2) / 2 + (pos === 'top' ? -8 : 16));
+  }
+  ctx.restore();
+}
+
+// ==========================================
+// TAB 1: BUFFER & DELTA P
+// ==========================================
+const bufCtx = setupCanvas('cv-buffer');
+const bufState = {
+  m: 2, v1: 6, v2: -4, dt: 0.10,
+  animT: 0, phase: 'approach'
+};
+
+function resetBuf() { bufState.animT = 0; }
+
+function stepBuf(dt) {
+  bufState.animT += dt;
+  if (bufState.animT > 2.6) bufState.animT = 0;
+}
+
+function drawBuf() {
+  const { ctx, w, h } = bufCtx;
+  const s = bufState;
+  ctx.clearRect(0, 0, w, h);
+
+  const p1 = s.m * s.v1;
+  const p2 = s.m * s.v2;
+  const dp = p2 - p1;
+  const Favg = Math.abs(dp) / s.dt;
+
+  // Top scene: ball hitting cushion wall (y: 12..145)
+  const wallX = 520, gy = 115;
+  const padW = Math.min(75, 10 + s.dt * 210);
+  const padLeft = wallX - padW;
+
+  // Ground & Wall
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(20, gy); ctx.lineTo(wallX + 20, gy); ctx.stroke();
+  ctx.fillStyle = '#334155'; ctx.fillRect(wallX, 30, 18, gy - 30);
+
+  // Cushion pad
+  let comp = 0;
+  let bx = 100;
+  const hitStart = 0.85, hitDur = 0.25 + s.dt * 1.4;
+  if (s.animT < hitStart) {
+    const f = s.animT / hitStart;
+    bx = 70 + f * (padLeft - 18 - 70);
+  } else if (s.animT < hitStart + hitDur) {
+    const f = (s.animT - hitStart) / hitDur;
+    comp = Math.sin(f * Math.PI) * Math.min(padW * 0.65, 36);
+    bx = padLeft - 18 + comp;
+  } else {
+    const f = Math.min(1, (s.animT - hitStart - hitDur) / 0.9);
+    if (s.v2 < 0) {
+      bx = (padLeft - 18) + (s.v2 / s.v1) * f * 240;
+    } else if (s.v2 === 0) {
+      bx = padLeft - 18;
+    } else {
+      bx = (padLeft - 18) - f * 10; // slow stop/crawl visual
+    }
+  }
+
+  ctx.fillStyle = s.dt > 0.08 ? '#fde68a' : '#cbd5e1';
+  ctx.strokeStyle = s.dt > 0.08 ? '#d97706' : '#64748b';
+  ctx.lineWidth = 2;
+  ctx.fillRect(padLeft + comp, 45, padW - comp, gy - 45);
+  ctx.strokeRect(padLeft + comp, 45, padW - comp, gy - 45);
+  ctx.fillStyle = '#78350f'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(s.dt > 0.08 ? '缓冲垫' : '硬墙', padLeft + comp + (padW - comp)/2, 38);
+
+  // Ball
+  ctx.fillStyle = '#4f46e5';
+  ctx.beginPath(); ctx.arc(bx, gy - 18, 18, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('2kg', bx, gy - 14);
+
+  // Positive direction indicator
+  drawArrow(ctx, 35, 34, 95, 34, '#64748b', '正方向 (+)', 'top');
+
+  // Bottom Left: Vector Diagram for p1, p2, Delta p
+  const vx = 16, vy = 158, vw = 300, vh = 216;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(vx, vy, vw, vh, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('一维矢量动量对比（单位：kg·m/s）', vx + 10, vy + 20);
+
+  const midX = vx + 155;
+  const vScale = 5.2;
+  ctx.strokeStyle = '#cbd5e1'; ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(midX, vy + 36); ctx.lineTo(midX, vy + 180); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#94a3b8'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('0', midX, vy + 194);
+
+  drawArrow(ctx, midX, vy + 62, midX + p1 * vScale, vy + 62, '#2563eb', `p₁ = +${p1}`, 'top');
+  if (Math.abs(p2) > 0.1) {
+    drawArrow(ctx, midX, vy + 108, midX + p2 * vScale, vy + 108, '#10b981', `p₂ = ${p2 > 0 ? '+' : ''}${p2}`, 'top');
+  } else {
+    ctx.fillStyle = '#10b981'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText('p₂ = 0（停住）', midX, vy + 108);
+  }
+  drawArrow(ctx, midX, vy + 158, midX + dp * vScale, vy + 158, '#ef4444', `Δp = p₂−p₁ = ${dp}`, 'top');
+
+  // Bottom Right: F-t Graph
+  const gx = 328, gy2 = 158, gw = 296, gh = 216;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#e2e8f0';
+  ctx.beginPath(); ctx.roundRect(gx, gy2, gw, gh, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(`F−t 图像（面积 I = ${Math.abs(dp).toFixed(0)} N·s）`, gx + 10, gy2 + 20);
+
+  const ox = gx + 36, oy = gy2 + gh - 28, pw = gw - 52, ph = gh - 64;
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(ox, oy - ph); ctx.lineTo(ox, oy); ctx.lineTo(ox + pw, oy); ctx.stroke();
+  ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif';
+  ctx.fillText('F(N)', ox - 28, oy - ph + 6);
+  ctx.fillText('t(s)', ox + pw - 8, oy + 15);
+
+  // Draw rectangle/bell curve representing F_avg over dt
+  const rectW = (s.dt / 0.32) * (pw - 10);
+  const maxFVis = 1000;
+  const rectH = Math.min(ph - 4, (Favg / maxFVis) * ph);
+  ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+  ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
+  ctx.fillRect(ox + 8, oy - rectH, rectW, rectH);
+  ctx.strokeRect(ox + 8, oy - rectH, rectW, rectH);
+
+  ctx.fillStyle = '#dc2626'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(`平均冲击力 F = ${Favg.toFixed(0)} N`, ox + 12, gy2 + 44);
+  ctx.fillStyle = '#475569'; ctx.font = '11px sans-serif';
+  ctx.fillText(`作用时间 Δt = ${s.dt.toFixed(2)} s`, ox + 12, gy2 + 60);
+
+  document.getElementById('status-buffer').textContent =
+    `Δp = ${dp} kg·m/s | 冲量 |I| = ${Math.abs(dp)} N·s | 平均冲击力 F = ${Favg.toFixed(0)} N`;
+}
+
+// ==========================================
+// TAB 2: FLUID MICRO-ELEMENT
+// ==========================================
+const flCtx = setupCanvas('cv-fluid');
+const flState = {
+  v: 10, Scm2: 5, bounce: false, rho: 1000,
+  animOffset: 0
+};
+
+function setFluidMode(isBounce) {
+  flState.bounce = isBounce;
+  document.getElementById('btn-mode-stop').classList.toggle('active', !isBounce);
+  document.getElementById('btn-mode-bounce').classList.toggle('active', isBounce);
+  drawFluid();
+}
+
+function stepFluid(dt) {
+  flState.animOffset = (flState.animOffset + dt * flState.v * 18) % 60;
+}
+
+function drawFluid() {
+  const { ctx, w, h } = flCtx;
+  const s = flState;
+  ctx.clearRect(0, 0, w, h);
+
+  const nozzleX = 75, wallX = 460, midY = 135;
+  const streamH = 14 + s.Scm2 * 3.2;
+
+  // Nozzle
+  ctx.fillStyle = '#334155';
+  ctx.beginPath();
+  ctx.roundRect(20, midY - streamH/2 - 6, nozzleX - 20, streamH + 12, 4);
+  ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('水枪', 48, midY + 4);
+
+  // Main water stream
+  ctx.fillStyle = 'rgba(14, 165, 233, 0.35)';
+  ctx.fillRect(nozzleX, midY - streamH/2, wallX - nozzleX, streamH);
+
+  // Moving droplets inside stream
+  ctx.fillStyle = '#0284c7';
+  for (let px = nozzleX + s.animOffset; px < wallX - 8; px += 30) {
+    ctx.beginPath(); ctx.roundRect(px, midY - 2, 12, 4, 2); ctx.fill();
+  }
+
+  // Highlighted micro-element cylinder (length proportional to v)
+  const elemLen = 40 + s.v * 5;
+  const elemX = wallX - elemLen;
+  ctx.fillStyle = 'rgba(245, 158, 11, 0.45)';
+  ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2.5;
+  ctx.fillRect(elemX, midY - streamH/2, elemLen, streamH);
+  ctx.strokeRect(elemX, midY - streamH/2, elemLen, streamH);
+
+  // Micro-element dimension bracket
+  ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(elemX, midY - streamH/2 - 12); ctx.lineTo(elemX, midY - streamH/2 - 20);
+  ctx.lineTo(wallX, midY - streamH/2 - 20); ctx.lineTo(wallX, midY - streamH/2 - 12);
+  ctx.stroke();
+  ctx.fillStyle = '#b45309'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('微元长度 l = v·Δt（质量 Δm = ρSvΔt）', (elemX + wallX)/2, midY - streamH/2 - 26);
+
+  // Target Plate
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(wallX, 45, 16, 180);
+
+  // Splash or Bounce visual
+  ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 3;
+  if (!s.bounce) {
+    // Flows down and up along plate
+    drawArrow(ctx, wallX - 4, midY - streamH/2, wallX - 4, 52, '#0284c7', '沿板散开 v₂=0', 'top');
+    drawArrow(ctx, wallX - 4, midY + streamH/2, wallX - 4, 218, '#0284c7', '', 'bottom');
+  } else {
+    // Rebound arrows
+    drawArrow(ctx, wallX - 10, midY - streamH/2 - 10, wallX - 85, midY - streamH/2 - 10, '#0ea5e9', '原速反弹 v₂=−v', 'top');
+    drawArrow(ctx, wallX - 10, midY + streamH/2 + 12, wallX - 85, midY + streamH/2 + 12, '#0ea5e9', '', 'bottom');
+  }
+
+  // Force arrow on plate
+  const Sm2 = s.Scm2 * 1e-4;
+  const factor = s.bounce ? 2 : 1;
+  const F = factor * s.rho * Sm2 * s.v * s.v;
+  const fArrowLen = Math.min(130, 30 + F * 0.35);
+  drawArrow(ctx, wallX + 16, midY, wallX + 16 + fArrowLen, midY, '#ef4444', `F = ${F.toFixed(1)} N`, 'top');
+
+  // Bottom Formula & Live Breakdown Card
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(20, 242, 600, 102, 10); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(`实时微元计算（${s.bounce ? '原速反弹模式：F = 2ρSv²' : '顺板流下模式：F = ρSv²'}）`, 36, 268);
+  ctx.font = '12.5px sans-serif'; ctx.fillStyle = '#334155';
+  const massRate = s.rho * Sm2 * s.v;
+  ctx.fillText(`每秒撞板水量 Δm/Δt = ρSv = ${massRate.toFixed(2)} kg/s`, 36, 294);
+  ctx.fillText(`水流速度变化 |Δv| = ${s.bounce ? (2*s.v) : s.v} m/s`, 36, 318);
+  ctx.fillStyle = '#dc2626'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText(`冲击力 F = ${F.toFixed(1)} N`, 602, 306);
+
+  document.getElementById('status-fluid').textContent =
+    `v=${s.v} m/s | S=${s.Scm2} cm² | 冲击力 F = ${F.toFixed(1)} N（${s.bounce ? '反弹翻倍！' : '不反弹'}）`;
+}
+
+// ==========================================
+// TAB 3: WHOLE-PROCESS MOMENTUM THEOREM
+// ==========================================
+const whCtx = setupCanvas('cv-whole');
+const whState = {
+  t1: 1.2, t2: 0.3, m: 2,
+  animT: 0
+};
+
+function resetWh() { whState.animT = 0; }
+
+function stepWh(dt) {
+  const tot = whState.t1 + whState.t2 + 0.8;
+  whState.animT += dt;
+  if (whState.animT > tot) whState.animT = 0;
+}
+
+function drawWh() {
+  const { ctx, w, h } = whCtx;
+  const s = whState;
+  ctx.clearRect(0, 0, w, h);
+
+  const mg = s.m * g;
+  const Fres = mg * (s.t1 + s.t2) / s.t2;
+
+  // Left: Falling into mud scene (x: 16..200)
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#e2e8f0';
+  ctx.beginPath(); ctx.roundRect(16, 16, 184, 328, 8); ctx.fill(); ctx.stroke();
+
+  const topY = 48, mudY = 225, maxMudDepth = 85;
+  // Mud zone
+  ctx.fillStyle = '#d6d3d1';
+  ctx.fillRect(24, mudY, 168, 110);
+  ctx.strokeStyle = '#78716c'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(24, mudY); ctx.lineTo(192, mudY); ctx.stroke();
+  ctx.fillStyle = '#57534e'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('泥潭缓冲层', 30, mudY + 18);
+
+  // Ball position
+  let by = topY;
+  let stageTxt = '静止释放';
+  if (s.animT < s.t1) {
+    const f = s.animT / s.t1;
+    by = topY + f * f * (mudY - topY);
+    stageTxt = '自由落体中 (仅受 mg)';
+  } else if (s.animT < s.t1 + s.t2) {
+    const f = (s.animT - s.t1) / s.t2;
+    const ease = 1 - (1 - f) * (1 - f);
+    by = mudY + ease * maxMudDepth;
+    stageTxt = '泥潭减速中 (受 mg 与 F阻)';
+  } else {
+    by = mudY + maxMudDepth;
+    stageTxt = '最终静止 (v末 = 0)';
+  }
+
+  ctx.fillStyle = '#4f46e5';
+  ctx.beginPath(); ctx.arc(108, by, 14, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('2kg', 108, by + 3);
+
+  ctx.fillStyle = '#334155'; ctx.font = 'bold 11px sans-serif';
+  ctx.fillText(stageTxt, 108, 34);
+
+  // Right: Impulse Balance Visual (F-t area comparison)
+  const rx = 216, ry = 16, rw = 408, rh = 328;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#e2e8f0';
+  ctx.beginPath(); ctx.roundRect(rx, ry, rw, rh, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12.5px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('全过程冲量天平：两块面积严格相等！', rx + 14, ry + 24);
+
+  const ox = rx + 42, midY = ry + 178, pw = rw - 64;
+  const maxT = 2.9;
+  const t1Px = (s.t1 / maxT) * pw;
+  const t2Px = (s.t2 / maxT) * pw;
+
+  // Time axis
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(ox, midY); ctx.lineTo(ox + pw, midY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ox, ry + 48); ctx.lineTo(ox, ry + 290); ctx.stroke();
+
+  const fScale = 105 / Math.max(Fres, 120);
+  const mgH = Math.max(18, mg * fScale);
+  const frH = Math.min(115, Fres * fScale);
+
+  // Gravity downward impulse block (below axis or above axis - put mg below, Fres above)
+  ctx.fillStyle = 'rgba(37, 99, 235, 0.25)'; ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2;
+  ctx.fillRect(ox, midY, t1Px + t2Px, mgH);
+  ctx.strokeRect(ox, midY, t1Px + t2Px, mgH);
+
+  // Resistance upward impulse block (above axis, only during t2)
+  ctx.fillStyle = 'rgba(239, 68, 68, 0.25)'; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
+  ctx.fillRect(ox + t1Px, midY - frH, t2Px, frH);
+  ctx.strokeRect(ox + t1Px, midY - frH, t2Px, frH);
+
+  // Current time cursor
+  const curPx = ox + (Math.min(s.animT, s.t1 + s.t2) / maxT) * pw;
+  ctx.strokeStyle = '#0f172a'; ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.moveTo(curPx, ry + 50); ctx.lineTo(curPx, ry + 280); ctx.stroke();
+  ctx.setLineDash([]);
+
+  const Ig = mg * (s.t1 + s.t2);
+  ctx.fillStyle = '#1d4ed8'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(`向下重力冲量 I_G = mg(t₁+t₂) = ${Ig.toFixed(1)} N·s`, rx + 18, ry + 266);
+  ctx.fillStyle = '#dc2626';
+  ctx.fillText(`向上阻力冲量 I_f = F阻·t₂ = ${Ig.toFixed(1)} N·s`, rx + 18, ry + 288);
+  ctx.fillStyle = '#0f766e'; ctx.font = 'bold 13px sans-serif';
+  ctx.fillText(`一步秒出平均阻力：F阻 = ${Fres.toFixed(1)} N（是重力的 ${((s.t1+s.t2)/s.t2).toFixed(1)} 倍）`, rx + 18, ry + 314);
+
+  document.getElementById('status-whole').textContent =
+    `m=2kg (mg=20N) | t₁=${s.t1.toFixed(1)}s, t₂=${s.t2.toFixed(1)}s ⇒ 平均阻力 F阻 = ${Fres.toFixed(1)} N`;
+}
+
+// ==========================================
+// CONTROLS & MAIN LOOP
+// ==========================================
+function resetSim(name) {
+  if (name === 'buffer') resetBuf();
+  if (name === 'whole') resetWh();
+  drawCurrent();
+}
+
+function updateParams(name) {
+  if (name === 'buffer') {
+    bufState.dt = parseFloat(document.getElementById('sl-buf-dt').value);
+    bufState.v2 = parseFloat(document.getElementById('sl-buf-v2').value);
+    document.getElementById('val-buf-dt').textContent = bufState.dt.toFixed(2) + ' s';
+    document.getElementById('val-buf-v2').textContent = (bufState.v2 > 0 ? '+' : '') + bufState.v2.toFixed(1) + ' m/s';
+    resetBuf();
+  } else if (name === 'fluid') {
+    flState.v = parseFloat(document.getElementById('sl-fl-v').value);
+    flState.Scm2 = parseFloat(document.getElementById('sl-fl-S').value);
+    document.getElementById('val-fl-v').textContent = flState.v.toFixed(0) + ' m/s';
+    document.getElementById('val-fl-S').textContent = flState.Scm2.toFixed(1) + ' cm²';
+  } else if (name === 'whole') {
+    whState.t1 = parseFloat(document.getElementById('sl-wh-t1').value);
+    whState.t2 = parseFloat(document.getElementById('sl-wh-t2').value);
+    document.getElementById('val-wh-t1').textContent = whState.t1.toFixed(1) + ' s';
+    document.getElementById('val-wh-t2').textContent = whState.t2.toFixed(1) + ' s';
+    resetWh();
+  }
+  drawCurrent();
+}
+
+function drawCurrent() {
+  if (activeTab === 'buffer') drawBuf();
+  else if (activeTab === 'fluid') drawFluid();
+  else if (activeTab === 'whole') drawWh();
+}
+
+function animate(now) {
+  const dt = Math.min(0.03, (now - lastTime) / 1000);
+  lastTime = now;
+  if (activeTab === 'buffer') { stepBuf(dt); drawBuf(); }
+  else if (activeTab === 'fluid') { stepFluid(dt); drawFluid(); }
+  else if (activeTab === 'whole') { stepWh(dt); drawWh(); }
+  requestAnimationFrame(animate);
+}
+
+drawBuf();
+requestAnimationFrame(animate);
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

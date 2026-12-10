@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>全国模拟题实战 · 平行判定与性质 4 大题型 3D 图鉴</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --accent: #ea580c;
+    --accent-soft: #fff7ed;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --purple: #7c3aed;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.65; overflow-x: hidden;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 12px 12px 36px; }
+  .hero {
+    background: linear-gradient(135deg, #065f46 0%, #059669 100%);
+    color: #fff; border-radius: var(--radius); padding: 15px 16px; margin-bottom: 12px;
+  }
+  .hero-tag {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    background: rgba(255,255,255,0.22); padding: 2px 8px; border-radius: 999px; margin-bottom: 5px;
+  }
+  .hero h1 { font-size: 18px; font-weight: 700; margin-bottom: 3px; }
+  .hero p { font-size: 12.5px; opacity: 0.94; }
+
+  .card {
+    background: var(--card); border-radius: var(--radius); padding: 14px;
+    margin-bottom: 12px; border: 1px solid var(--line);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+
+  .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 10px; }
+  .tab-btn {
+    border: 1.5px solid var(--line); background: #f8fafc; color: var(--ink);
+    border-radius: 10px; padding: 8px 9px; font-size: 12px; font-weight: 700;
+    text-align: left; cursor: pointer;
+  }
+  .tab-btn span { display: block; font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+  .tab-btn.active { border-color: var(--green); background: var(--green-soft); color: #047857; }
+  .tab-btn.active span { color: #065f46; }
+
+  .q-box {
+    background: #f8fafc; border: 1px solid #cbd5e1;
+    border-radius: 10px; padding: 11px 12px; margin-bottom: 10px; font-size: 13.5px;
+  }
+  .q-src {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    color: #fff; background: #334155; padding: 1px 7px; border-radius: 5px; margin-bottom: 5px;
+  }
+
+  .stage-wrap {
+    position: relative; width: 100%; aspect-ratio: 4 / 3;
+    min-height: 280px; max-height: 380px;
+    background: radial-gradient(circle at 50% 45%, #ffffff 0%, #ecfdf5 100%);
+    border-radius: 12px; border: 1px solid #a7f3d0;
+    overflow: hidden; margin-bottom: 10px;
+  }
+  canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .stage-tip {
+    position: absolute; left: 10px; top: 8px; font-size: 11px; color: #475569;
+    background: rgba(255,255,255,0.9); padding: 3px 8px; border-radius: 999px;
+    border: 1px solid rgba(148,163,184,0.3); pointer-events: none;
+  }
+  .status-badge {
+    position: absolute; right: 10px; top: 8px; font-size: 11px; font-weight: 700;
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    border: 1px solid #fed7aa; pointer-events: none;
+  }
+  .zoom-box { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
+  .zoom-btn {
+    width: 30px; height: 30px; border-radius: 8px;
+    border: 1px solid #cbd5e1; background: rgba(255,255,255,0.92);
+    font-size: 16px; font-weight: 700; cursor: pointer;
+  }
+
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .pill-btn {
+    flex: 1 1 auto; min-width: 70px; padding: 6px 8px;
+    font-size: 12px; font-weight: 600; border-radius: 8px;
+    border: 1px solid var(--line); background: #f8fafc;
+    color: #334155; cursor: pointer; text-align: center;
+  }
+  .pill-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .toggle-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
+  .toggle-chip {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line);
+    background: #fff; font-size: 12px; font-weight: 600; color: #334155; cursor: pointer;
+  }
+  .toggle-chip input { accent-color: var(--green); width: 15px; height: 15px; }
+
+  .step-item { padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; }
+  .step-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .step-badge {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    color: #fff; background: var(--green);
+    border-radius: 5px; padding: 1px 6px; margin-right: 6px;
+  }
+  .score-hit {
+    color: var(--red); font-weight: 700;
+    background: var(--red-soft); padding: 1px 5px; border-radius: 4px;
+  }
+  .pitfall {
+    background: var(--red-soft); border: 1px solid #fecaca;
+    border-radius: 10px; padding: 10px 12px; font-size: 13px;
+  }
+  .pitfall strong { color: var(--red); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-tag">全国模拟题实战 · 平行证明 4 大核心题型</div>
+    <h1>看图直接套模板：大题第一问满分指南</h1>
+    <p>包含锯木料画线、鳖臑判定+性质、正三棱柱面面平行、梯形比例分点 4 大实战模型</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot"></span>切换 4 道全国实战题</div>
+    <div class="tabs" id="modeTabs">
+      <button class="tab-btn active" data-id="p1">1. 锯木料平行截面<span>2025广东三校·第18题</span></button>
+      <button class="tab-btn" data-id="p2">2. 判定+性质双连击<span>2025广东三校·第17题</span></button>
+      <button class="tab-btn" data-id="p3">3. 正三棱柱面面平行<span>2025广东三校·第15题</span></button>
+      <button class="tab-btn" data-id="p4">4. 梯形非中点比例法<span>全国高三模拟高频母题</span></button>
+    </div>
+
+    <div class="q-box">
+      <div><span class="q-src" id="qSrc"></span></div>
+      <div id="qText" style="margin-top:4px;"></div>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="scene"></canvas>
+      <div class="stage-tip">单指拖拽 360° 旋转</div>
+      <div class="status-badge" id="statusBadge"></div>
+      <div class="zoom-box">
+        <button class="zoom-btn" id="zoomOut">−</button>
+        <button class="zoom-btn" id="zoomIn">+</button>
+      </div>
+    </div>
+
+    <div class="ctrl-row" id="viewBtns">
+      <button class="pill-btn active" data-view="free">自由 3D</button>
+      <button class="pill-btn" data-view="top">俯视 xOy</button>
+      <button class="pill-btn" data-view="front">正视 xOz</button>
+      <button class="pill-btn" data-view="side">侧视 yOz</button>
+    </div>
+
+    <div class="toggle-row">
+      <label class="toggle-chip"><input type="checkbox" id="chkAux" checked> 显示绿色辅助线</label>
+      <label class="toggle-chip"><input type="checkbox" id="chkPlane" checked> 显示蓝色目标截面</label>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:#ea580c"></span>破题信号词与零跳跃踩分步骤（红字必写）</div>
+    <div id="stepsBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:#dc2626"></span>本题避坑提醒</div>
+    <div class="pitfall" id="pitfallBox"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  let cur = 'p1';
+  let yaw = 0.62, pitch = 0.34, zoom = 1.0;
+  let showAux = true, showPlane = true;
+
+  const DB = {
+    p1: {
+      src: '2025·广东三校联考 第18题（实际应用画线）',
+      text: '四棱锥木块 S-ABCD 中，SD ⊥ 平面 ABCD，底面 ABCD 为平行四边形。要经过点 B、D 将木料锯开，使得截面平行于侧棱 SA，在木料表面该怎样画线？并说明理由。',
+      badge: '取 SC 中点 M，连 BM、DM、BD',
+      steps: [
+        '<span class="step-badge">破题信号</span>“过 B、D 锯开且平行于 SA” → 找底面中心 O（BD 中点），在 △SAC 中构造中位线 OM ∥ SA！',
+        '<span class="step-badge">画线方案</span>取棱 SC 的中点 M，在木料表面依次画线段 <span class="score-hit">BD、BM、DM</span>，沿 △MBD 锯开即可。',
+        '<span class="step-badge">写全3条件</span>连接 AC 交 BD 于 O，由平行四边形性质知 O 为 AC 中点；又 M 为 SC 中点 ⇒ <span class="score-hit">OM ∥ SA</span>。因为 <span class="score-hit">SA ⊄ 面 MBD</span>，<span class="score-hit">OM ⊂ 面 MBD</span>，故 SA ∥ 面 MBD。'
+      ],
+      pitfall: '<strong>应用题别漏写“在木料表面怎么画”！</strong>不仅要证明 OM ∥ SA，还要明确答出“取 SC 中点 M，沿表面线段 BD、BM、DM 画线”，因为 OM 在木料内部看不到。'
+    },
+    p2: {
+      src: '2025·广东三校联考 第17题（《九章算术》鳖臑）',
+      text: '三棱锥 A-BCD 中，AB ⊥ 平面 BCD，BC ⊥ CD。E 为 AD 上一点，P、Q 分别为 BC、BE 的中点，平面 DPQ 与平面 ACD 的交线为 l。① 证 PQ ∥ 平面 ACD；② 判断 PQ 与 l 的位置关系并证明。',
+      badge: '判定(中位线) + 性质(交线l∥PQ)',
+      steps: [
+        '<span class="step-badge">第①问判定</span>连接 CE，在 △BCE 中，P、Q 分别为 BC、BE 中点 ⇒ <span class="score-hit">PQ ∥ CE</span>。又 E ∈ AD ⊂ 面 ACD，故 <span class="score-hit">CE ⊂ 面 ACD</span>；且 <span class="score-hit">PQ ⊄ 面 ACD</span> ⇒ PQ ∥ 平面 ACD。',
+        '<span class="step-badge">第②问判断</span>位置关系：<span class="score-hit">PQ ∥ l</span>（线面平行性质定理的标准考法！）。',
+        '<span class="step-badge">性质3条件</span>因为 <span class="score-hit">PQ ∥ 平面 ACD</span>，<span class="score-hit">PQ ⊂ 平面 DPQ</span>，且 <span class="score-hit">平面 DPQ ∩ 平面 ACD = l</span>，由线面平行性质定理得 PQ ∥ l。'
+      ],
+      pitfall: '<strong>第②问千万别硬找交线 l 的具体位置！</strong>直接套线面平行性质定理 3 行拿满分；漏写“PQ ⊂ 平面 DPQ”或“两面交线为 l”会直接扣分。'
+    },
+    p3: {
+      src: '2025·广东三校联考 第15题（正三棱柱面面平行）',
+      text: '正三棱柱 ABC-A₁B₁C₁ 中，E、F、G、H 分别是 AB、AC、A₁B₁、A₁C₁ 的中点。(1) 证 B、C、H、G 四点共面；(2) 证 平面 BCHG ∥ 平面 A₁EF。',
+      badge: '两组相交线平行 ⇒ 面面平行',
+      steps: [
+        '<span class="step-badge">证四点共面</span>在 △A₁B₁C₁ 中 GH ∥ B₁C₁；由棱柱性质 B₁C₁ ∥ BC ⇒ <span class="score-hit">GH ∥ BC</span>（基本事实 4），两平行直线确定唯一平面，故 B、C、H、G 四点共面。',
+        '<span class="step-badge">第一组线面∥</span>在 △ABC 中 EF ∥ BC，且 EF ⊄ 面 BCHG、BC ⊂ 面 BCHG ⇒ <span class="score-hit">EF ∥ 平面 BCHG</span>。',
+        '<span class="step-badge">第二组+相交</span>A₁G ∥ BE 且 A₁G = BE ⇒ 四边形 A₁EBG 是平行四边形 ⇒ <span class="score-hit">A₁E ∥ BG</span> ⇒ A₁E ∥ 面 BCHG。又 <span class="score-hit">A₁E ∩ EF = E</span>（均在面 A₁EF 内），故两面平行！'
+      ],
+      pitfall: '<strong>证面面平行最常忘写“两条直线相交”！</strong>最后一步必须红笔钉死：A₁E ⊂ 面 A₁EF，EF ⊂ 面 A₁EF，且 A₁E ∩ EF = E。'
+    },
+    p4: {
+      src: '全国高三模拟高频母题（梯形非中点比例法）',
+      text: '四棱锥 P-ABCD 中，底面 ABCD 为梯形，AD ∥ BC 且 AD = 2BC。点 M 在棱 PD 上，满足 DM = 2MP。求证：PB ∥ 平面 MAC。',
+      badge: '非中点！用底面 8 字相似比 2:1',
+      steps: [
+        '<span class="step-badge">破题信号</span>底面是梯形（AD = 2BC）且棱上是三等分点（DM = 2MP）→ 立刻放弃中位线，连底面对角线 BD 交 AC 于 O，用<span class="score-hit">8 字相似比</span>！',
+        '<span class="step-badge">算比例相等</span>因为 AD ∥ BC，所以 △AOD ∽ △COB ⇒ <span class="score-hit">DO / OB = AD / BC = 2 / 1</span>；又已知 <span class="score-hit">DM / MP = 2 / 1</span>。',
+        '<span class="step-badge">推线线∥</span>在 △PBD 中，DO / OB = DM / MP ⇒ <span class="score-hit">OM ∥ PB</span>。再写全 PB ⊄ 面 MAC、OM ⊂ 面 MAC，即证 PB ∥ 平面 MAC！'
+      ],
+      pitfall: '<strong>比例顺序别看反！</strong>一定要从同一个公共顶点 D 出发比（DM / MP = DO / OB），千万别把 DM = 2MP 误看成 PM = 2MD。'
+    }
+  };
+
+  function makeProjector(center, scaleFac, w, h) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const scale = Math.min(w, h) * scaleFac * zoom;
+    const cx = w * 0.5, cyScr = h * 0.54;
+    return function(p) {
+      const dx = p[0]-center[0], dy = p[1]-center[1], dz = p[2]-center[2];
+      const rx = -sy*dx + cy*dy;
+      const ry = -sp*cy*dx - sp*sy*dy + cp*dz;
+      const depth = cp*cy*dx + cp*sy*dy + sp*dz;
+      const persp = 1 / (1 - depth * 0.05);
+      return { x: cx + rx*scale*persp, y: cyScr - ry*scale*persp, z: depth };
+    };
+  }
+
+  function drawLine(proj, p1, p2, color, lw, dash) {
+    const a = proj(p1), b = proj(p2);
+    ctx.save(); ctx.beginPath();
+    if (dash) ctx.setLineDash(dash);
+    ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round';
+    ctx.stroke(); ctx.restore();
+  }
+  function drawPoly(proj, pts, fill, stroke, lw) {
+    const sp = pts.map(proj);
+    ctx.save(); ctx.beginPath();
+    sp.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); }
+    ctx.restore();
+  }
+  function drawPoint(proj, p, color, rad, label, off) {
+    const s = proj(p);
+    ctx.save(); ctx.beginPath(); ctx.arc(s.x, s.y, rad, 0, Math.PI*2);
+    ctx.fillStyle = color; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.stroke();
+    if (label) {
+      ctx.font = '700 11.5px -apple-system, sans-serif'; ctx.fillStyle = color;
+      ctx.fillText(label, s.x + (off ? off[0] : 6), s.y + (off ? off[1] : -5));
+    }
+    ctx.restore();
+  }
+
+  function updateUI() {
+    const d = DB[cur];
+    document.getElementById('qSrc').textContent = d.src;
+    document.getElementById('qText').textContent = d.text;
+    document.getElementById('statusBadge').textContent = d.badge;
+    document.getElementById('stepsBox').innerHTML = d.steps.map(s => '<div class="step-item">' + s + '</div>').join('');
+    document.getElementById('pitfallBox').innerHTML = d.pitfall;
+  }
+
+  function render() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    if (canvas.width !== Math.round(rect.width*dpr) || canvas.height !== Math.round(rect.height*dpr)) {
+      canvas.width = Math.round(rect.width*dpr); canvas.height = Math.round(rect.height*dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    const w = rect.width, h = rect.height;
+
+    if (cur === 'p1') {
+      // S-ABCD: SD perp base, ABCD parallelogram (AB=4, BC=2, angle BAD=60 => D=(0,0,0), A=(2,0,0)? Wait: AD=2, AB=4)
+      const s3 = Math.sqrt(3);
+      const D=[0,0,0], A=[2,0,0], B=[4, 2*s3, 0], C=[2, 2*s3, 0], S=[0,0,2.6];
+      const O=[2, s3, 0], M=[1, s3, 1.3];
+      const proj = makeProjector([1.8, s3, 1.0], 0.115, w, h);
+      [[A,B],[B,C],[C,D],[D,A],[S,B],[S,C],[S,D]].forEach(e => drawLine(proj, e[0], e[1], '#cbd5e1', 1.4, [4,3]));
+      if (showPlane) drawPoly(proj, [M,B,D], 'rgba(37,99,235,0.22)', '#2563eb', 2.0);
+      if (showAux) {
+        drawLine(proj, A, C, '#94a3b8', 1.2, [4,3]);
+        drawLine(proj, O, M, '#059669', 3.4, null);
+      }
+      drawLine(proj, S, A, '#ea580c', 3.4, null);
+      drawPoint(proj, S, '#ea580c', 4, 'S', [6,-6]);
+      drawPoint(proj, A, '#ea580c', 4, 'A', [-16,12]);
+      drawPoint(proj, B, '#2563eb', 3.5, 'B', [7,8]);
+      drawPoint(proj, C, '#64748b', 3.5, 'C', [7,2]);
+      drawPoint(proj, D, '#2563eb', 3.5, 'D', [-16,4]);
+      if (showAux) {
+        drawPoint(proj, O, '#059669', 4, 'O', [-14,12]);
+        drawPoint(proj, M, '#059669', 4.5, 'M(SC中点)', [7,-4]);
+      }
+    }
+    else if (cur === 'p2') {
+      // A-BCD: AB perp BCD, BC perp CD
+      const B=[0,0,0], C=[2.6,0,0], D=[2.6,2.8,0], A=[0,0,3.0];
+      const E=[1.3,1.4,1.5]; // mid of AD
+      const P=[1.3,0,0], Q=[0.65,0.7,0.75];
+      const L1=[2.6,2.8,0], L2=[1.3, 4.2, -1.5]; // direction parallel to CE = (-1.3, 1.4, 1.5)
+      const proj = makeProjector([1.3, 1.2, 1.1], 0.14, w, h);
+      [[B,C],[C,D],[D,B],[A,B],[A,C],[A,D]].forEach(e => drawLine(proj, e[0], e[1], '#cbd5e1', 1.4, [4,3]));
+      if (showPlane) drawPoly(proj, [A,C,D], 'rgba(37,99,235,0.18)', '#2563eb', 1.7);
+      if (showAux) {
+        drawLine(proj, B, E, '#94a3b8', 1.3, [4,3]);
+        drawLine(proj, C, E, '#059669', 3.2, null);
+        // Intersection line l through D parallel to CE
+        const dir = [E[0]-C[0], E[1]-C[1], E[2]-C[2]];
+        const Dp = [D[0] + 0.65*dir[0], D[1] + 0.65*dir[1], D[2] + 0.65*dir[2]];
+        drawLine(proj, D, Dp, '#dc2626', 3.0, [6,3]);
+        drawPoint(proj, Dp, '#dc2626', 3.5, '交线 l', [6,-4]);
+      }
+      drawLine(proj, P, Q, '#ea580c', 3.4, null);
+      drawPoint(proj, A, '#2563eb', 4, 'A', [6,-6]);
+      drawPoint(proj, B, '#64748b', 3.5, 'B', [-15,10]);
+      drawPoint(proj, C, '#2563eb', 3.5, 'C', [-16,12]);
+      drawPoint(proj, D, '#2563eb', 4, 'D', [7,8]);
+      drawPoint(proj, E, '#059669', 4, 'E', [7,-4]);
+      drawPoint(proj, P, '#ea580c', 4, 'P', [-16,10]);
+      drawPoint(proj, Q, '#ea580c', 4, 'Q', [-16,-4]);
+    }
+    else if (cur === 'p3') {
+      // Regular triangular prism ABC-A1B1C1
+      const s3 = Math.sqrt(3);
+      const A=[2.4,0,0], B=[0,1.4,0], C=[0,-1.4,0];
+      const A1=[2.4,0,2.6], B1=[0,1.4,2.6], C1=[0,-1.4,2.6];
+      const E=[1.2,0.7,0], F=[1.2,-0.7,0], G=[1.2,0.7,2.6], H=[1.2,-0.7,2.6];
+      const proj = makeProjector([1.0, 0, 1.3], 0.16, w, h);
+      [[A,B],[B,C],[C,A],[A1,B1],[B1,C1],[C1,A1],[A,A1],[B,B1],[C,C1]].forEach(e => drawLine(proj, e[0], e[1], '#cbd5e1', 1.3, [4,3]));
+      if (showPlane) {
+        drawPoly(proj, [B,C,H,G], 'rgba(37,99,235,0.22)', '#2563eb', 1.8);
+        drawPoly(proj, [A1,E,F], 'rgba(234,88,12,0.22)', '#ea580c', 1.8);
+      }
+      if (showAux) {
+        drawLine(proj, E, F, '#059669', 3.0, null);
+        drawLine(proj, B, C, '#059669', 3.0, null);
+        drawLine(proj, A1, E, '#7c3aed', 3.0, null);
+        drawLine(proj, B, G, '#7c3aed', 3.0, null);
+        drawPoint(proj, E, '#dc2626', 4.5, 'E(交点)', [6,10]);
+      }
+      drawPoint(proj, A1, '#ea580c', 4, 'A₁', [-18,-4]);
+      drawPoint(proj, B, '#2563eb', 3.5, 'B', [7,6]);
+      drawPoint(proj, C, '#2563eb', 3.5, 'C', [-16,4]);
+      drawPoint(proj, G, '#2563eb', 3.5, 'G', [7,-4]);
+      drawPoint(proj, H, '#2563eb', 3.5, 'H', [-16,-4]);
+      drawPoint(proj, F, '#ea580c', 3.5, 'F', [-16,8]);
+    }
+    else if (cur === 'p4') {
+      // Trapezoid base AD=4, BC=2, AD // BC; DM = 2MP
+      const A=[2.0,-1.8,0], D=[-2.0,-1.8,0], B=[1.0,1.4,0], C=[-1.0,1.4,0];
+      const P=[0.4, 0.2, 3.0];
+      // Intersection O of AC and BD: AD // BC with ratio 2:1 => O divides BD in 1:2 from B, i.e., O = (2B + D)/3
+      const O = [(2*B[0]+D[0])/3, (2*B[1]+D[1])/3, 0];
+      // M on PD with DM = 2MP => M = (2P + D)/3
+      const M = [(2*P[0]+D[0])/3, (2*P[1]+D[1])/3, (2*P[2]+D[2])/3];
+      const proj = makeProjector([0, -0.2, 1.1], 0.14, w, h);
+      [[A,B],[B,C],[C,D],[D,A],[P,A],[P,C],[P,D]].forEach(e => drawLine(proj, e[0], e[1], '#cbd5e1', 1.4, [4,3]));
+      if (showPlane) drawPoly(proj, [M,A,C], 'rgba(37,99,235,0.22)', '#2563eb', 1.8);
+      if (showAux) {
+        drawLine(proj, B, D, '#94a3b8', 1.4, [4,3]);
+        drawLine(proj, A, C, '#2563eb', 1.5, null);
+        drawLine(proj, O, M, '#059669', 3.4, null);
+      }
+      drawLine(proj, P, B, '#ea580c', 3.4, null);
+      drawPoint(proj, P, '#ea580c', 4, 'P', [6,-6]);
+      drawPoint(proj, A, '#2563eb', 3.5, 'A', [-14,12]);
+      drawPoint(proj, B, '#ea580c', 4, 'B', [7,8]);
+      drawPoint(proj, C, '#2563eb', 3.5, 'C', [7,2]);
+      drawPoint(proj, D, '#64748b', 3.5, 'D', [-16,4]);
+      if (showAux) {
+        drawPoint(proj, O, '#059669', 4, 'O(2:1)', [-28,14]);
+        drawPoint(proj, M, '#059669', 4.5, 'M(2:1)', [-42,-4]);
+      }
+    }
+  }
+
+  document.getElementById('modeTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    cur = btn.dataset.id;
+    updateUI();
+    render();
+  });
+
+  document.getElementById('viewBtns').addEventListener('click', e => {
+    const btn = e.target.closest('.pill-btn');
+    if (!btn) return;
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const v = btn.dataset.view;
+    if (v === 'free') { yaw = 0.62; pitch = 0.34; }
+    else if (v === 'top') { yaw = 0.0; pitch = Math.PI/2 - 0.002; }
+    else if (v === 'front') { yaw = -Math.PI/2; pitch = 0.0; }
+    else if (v === 'side') { yaw = 0.0; pitch = 0.0; }
+    render();
+  });
+
+  document.getElementById('chkAux').addEventListener('change', e => { showAux = e.target.checked; render(); });
+  document.getElementById('chkPlane').addEventListener('change', e => { showPlane = e.target.checked; render(); });
+  document.getElementById('zoomIn').addEventListener('click', () => { zoom = Math.min(1.8, zoom + 0.15); render(); });
+  document.getElementById('zoomOut').addEventListener('click', () => { zoom = Math.max(0.6, zoom - 0.15); render(); });
+
+  let dragging = false, lx = 0, ly = 0;
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId); dragging = true; lx = e.clientX; ly = e.clientY;
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    yaw -= (e.clientX - lx) * 0.011;
+    pitch = Math.max(-Math.PI/2 + 0.02, Math.min(Math.PI/2 - 0.02, pitch + (e.clientY - ly) * 0.011));
+    lx = e.clientX; ly = e.clientY;
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    render();
+  });
+  canvas.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('pointercancel', () => { dragging = false; });
+  window.addEventListener('resize', render);
+
+  updateUI();
+  render();
+})();
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

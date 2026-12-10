@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>第13题 &amp; 第15题(2) 直观交互图解</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --sub: #475569;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --teal: #0f766e;
+    --teal-soft: #f0fdfa;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --ok: #15803d;
+    --ok-soft: #dcfce7;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    font-size: 14.5px;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 12px 12px 32px;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: #e2e8f0;
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--sub);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 10px 8px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .tab-btn.active {
+    background: #ffffff;
+    color: var(--primary);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-soft);
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 17px;
+    line-height: 1.35;
+    margin-bottom: 6px;
+  }
+  .desc {
+    font-size: 13.5px;
+    color: var(--sub);
+    background: #f8fafc;
+    border-left: 3px solid var(--primary);
+    padding: 8px 10px;
+    border-radius: 0 8px 8px 0;
+  }
+  .canvas-box {
+    position: relative;
+    width: 100%;
+    height: 310px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+  }
+  .canvas-box canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .canvas-hint {
+    position: absolute;
+    left: 10px;
+    top: 8px;
+    font-size: 11.5px;
+    color: var(--muted);
+    background: rgba(255,255,255,0.9);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+  .ctrl-box {
+    margin-top: 10px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .ctrl-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .ctrl-title {
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  .status-pill {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .pill-ok { background: var(--ok-soft); color: var(--ok); }
+  .pill-no { background: var(--danger-soft); color: var(--danger); }
+  .pill-warn { background: var(--amber-soft); color: var(--amber); }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+    cursor: pointer;
+    margin: 4px 0 8px;
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill-btn {
+    border: 1px solid var(--border);
+    background: #ffffff;
+    color: var(--sub);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .pill-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .pill-btn.active {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .stat {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+  }
+  .stat-k {
+    font-size: 11px;
+    color: var(--muted);
+    display: block;
+  }
+  .stat-v {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .stat-blue { border-left: 3px solid #2563eb; }
+  .stat-amber { border-left: 3px solid #d97706; }
+  .stat-teal { border-left: 3px solid #0f766e; }
+  .sec-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sec-bar {
+    width: 4px;
+    height: 14px;
+    border-radius: 2px;
+    background: var(--primary);
+    display: inline-block;
+  }
+  .formula-box {
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin: 6px 0;
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 2px;
+    line-height: 1.15;
+    font-size: 0.92em;
+  }
+  .frac > span:first-child {
+    border-bottom: 1.2px solid var(--ink);
+    padding: 0 3px 1px;
+  }
+  .frac > span:last-child {
+    padding: 1px 3px 0;
+  }
+  .tip-card {
+    background: var(--amber-soft);
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 13.5px;
+    color: #78350f;
+    margin-top: 8px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" id="tabBtn13" data-tab="q13">第 13 题｜解三角形切割</button>
+    <button class="tab-btn" id="tabBtn15" data-tab="q15">第 15 题(2)｜水平线截交点</button>
+  </div>
+
+  <!-- ==================== 第 13 题 ==================== -->
+  <section class="panel active" id="panel-q13">
+    <div class="card">
+      <div class="badge">解三角形 · 等面积法直观拆解</div>
+      <h1>第 13 题：a = 2, b = 4, c = 2√7, C = 120°</h1>
+      <div class="desc">
+        (1) C = 120°；(2) a = 2, b = 4（b &gt; a）；(3) D 在 AB 上且 ∠DCA = 90°，把 120° 劈成 90° + 30°，求 △ADC 的面积。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="canvas-box" id="box13">
+        <canvas id="canvas13"></canvas>
+        <div class="canvas-hint">可拖动下方滑块或直接拖动点 D，观察两块面积之和恒等于 2√3</div>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot" style="background:#2563eb"></i>△ADC（目标面积）</span>
+        <span><i class="dot" style="background:#f59e0b"></i>△BDC（剩余面积）</span>
+        <span><i class="dot" style="background:#dc2626"></i>分割线 CD</span>
+      </div>
+
+      <div class="ctrl-box">
+        <div class="ctrl-head">
+          <div class="ctrl-title">调节夹角 ∠DCA = <span id="ang13Text">90°</span>（∠DCB = <span id="ang13Rest">30°</span>）</div>
+          <div class="status-pill pill-ok" id="status13">✓ 恰好满足 ∠DCA = 90°</div>
+        </div>
+        <input type="range" id="slider13" min="15" max="105" step="1" value="90">
+        <div class="btn-row">
+          <button class="pill-btn active" id="snap90">一键定位 ∠DCA = 90°（题设）</button>
+          <button class="pill-btn" id="snap60">看角平分线 60° + 60°</button>
+          <button class="pill-btn" id="toggleLabels13">隐藏/显示边长数值</button>
+        </div>
+
+        <div class="grid-3">
+          <div class="stat stat-blue">
+            <span class="stat-k">S(△ADC)</span>
+            <strong class="stat-v" id="areaADC">8√3/5 ≈ 2.771</strong>
+          </div>
+          <div class="stat stat-amber">
+            <span class="stat-k">S(△BDC)</span>
+            <strong class="stat-v" id="areaBDC">2√3/5 ≈ 0.693</strong>
+          </div>
+          <div class="stat stat-teal">
+            <span class="stat-k">CD 长度</span>
+            <strong class="stat-v" id="lenCD">4√3/5 ≈ 1.386</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span class="sec-bar"></span>一眼看懂为什么“等面积法”秒杀第 (3) 问</div>
+      <p>大三角形总面积固定为 <strong>S(△ABC) = 2√3 ≈ 3.464</strong>。不管 D 在 AB 上怎么移，蓝色 + 橙色永远拼成完整大三角形：</p>
+      <div class="formula-box">
+        设 CD = x，当 ∠DCA = 90°、∠DCB = 30° 时：<br>
+        蓝色 S(△ADC) = <span class="frac"><span>1</span><span>2</span></span> × 4 × x × sin90° = <strong>2x</strong><br>
+        橙色 S(△BDC) = <span class="frac"><span>1</span><span>2</span></span> × 2 × x × sin30° = <strong><span class="frac"><span>1</span><span>2</span></span>x</strong><br>
+        合起来：2x + <span class="frac"><span>1</span><span>2</span></span>x = <span class="frac"><span>5</span><span>2</span></span>x = 2√3 ⇒ x = <span class="frac"><span>4√3</span><span>5</span></span><br>
+        所以 S(△ADC) = 2x = <strong><span class="frac"><span>8√3</span><span>5</span></span></strong>（占总面积的 <span class="frac"><span>4</span><span>5</span></span>！）
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 第 15 题 (2) ==================== -->
+  <section class="panel" id="panel-q15">
+    <div class="card">
+      <div class="badge">导数与零点 · 水平线扫描直观理解</div>
+      <h1>第 15 题(2)：f(x) = (x - 1)eˣ 在 (-1, +∞) 与 y = a 的交点</h1>
+      <div class="desc">
+        方程 f(x) = a 在开区间 (-1, +∞) 上有两个实数解 ⇔ 水平直线 y = a 与曲线在 (-1, +∞) 这一段恰有 2 个交点。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="canvas-box" id="box15" style="cursor:ns-resize;">
+        <canvas id="canvas15"></canvas>
+        <div class="canvas-hint">上下拖动画面里的红色直线 y = a，实时数交点个数</div>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot" style="background:#2563eb"></i>区间 (-1,+∞) 有效曲线</span>
+        <span><i class="dot" style="background:#dc2626"></i>水平线 y = a 与交点</span>
+        <span><i class="dot" style="background:#16a34a"></i>2 交点安全区 (-1, -2/e)</span>
+      </div>
+
+      <div class="ctrl-box">
+        <div class="ctrl-head">
+          <div class="ctrl-title">当前水平线高度：a = <span id="valA">-0.850</span></div>
+          <div class="status-pill pill-ok" id="status15">✓ 恰有 2 个实数解</div>
+        </div>
+        <input type="range" id="slider15" min="-1.35" max="0.40" step="0.005" value="-0.85">
+        <div class="btn-row" id="presets15">
+          <button class="pill-btn" data-a="-1.15">a = -1.15 (0解)</button>
+          <button class="pill-btn" data-a="-1">a = -1 (谷底1解)</button>
+          <button class="pill-btn active" data-a="-0.85">a = -0.85 (2解 ✓)</button>
+          <button class="pill-btn" data-a="-0.735759">a = -2/e (撞空心点!)</button>
+          <button class="pill-btn" data-a="-0.30">a = -0.30 (上方1解)</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="stat stat-blue">
+            <span class="stat-k">当前区间 (-1, +∞) 内实根</span>
+            <strong class="stat-v" id="roots15">x₁ ≈ -0.60, x₂ ≈ 0.50</strong>
+          </div>
+          <div class="stat stat-teal">
+            <span class="stat-k">原因判断</span>
+            <strong class="stat-v" id="reason15">在 (-1, -2/e) 绿色带内</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span class="sec-bar"></span>一眼看穿为什么两端都不能取等号</div>
+      <div class="formula-box">
+        ① 下界 a = -1：刚好擦着谷底 (0, -1)，左右两支合二为一，只有 <strong>1 个解</strong>（x = 0）。<br>
+        ② 上界 a = -<span class="frac"><span>2</span><span>e</span></span> ≈ -0.736：左边刚好撞上 x = -1 的<strong>空心圆点</strong>（开区间取不到 -1！），右边只截到 1 个点，所以也只有 <strong>1 个解</strong>。<br>
+        ③ 只有严格夹在两条虚线之间：<strong>-1 &lt; a &lt; -<span class="frac"><span>2</span><span>e</span></span></strong>，才恰有 2 个解！
+      </div>
+      <div class="tip-card">
+        <strong>考场秒查技巧：</strong>点一下上方 <strong>“a = -2/e (撞空心点!)”</strong> 按钮，看左上角那个白色空心圈，以后遇到开区间零点题再也不会误写等号。
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function() {
+  // ================= Tabs =================
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const panels = {
+    q13: document.getElementById('panel-q13'),
+    q15: document.getElementById('panel-q15')
+  };
+  let activeTab = 'q13';
+
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeTab = btn.dataset.tab;
+      tabBtns.forEach(b => b.classList.toggle('active', b === btn));
+      Object.keys(panels).forEach(k => panels[k].classList.toggle('active', k === activeTab));
+      resizeAll();
+    });
+  });
+
+  // ================= Q13 Geometry =================
+  const box13 = document.getElementById('box13');
+  const canvas13 = document.getElementById('canvas13');
+  const ctx13 = canvas13.getContext('2d');
+  const slider13 = document.getElementById('slider13');
+
+  // Math coords for Q13:
+  // C = (0, 0), A = (4, 0), B = (2*cos(120°), 2*sin(120°)) = (-1, sqrt(3))
+  const S3 = Math.sqrt(3);
+  const C13 = { x: 0, y: 0 };
+  const A13 = { x: 4, y: 0 };
+  const B13 = { x: -1, y: S3 };
+  let thetaDeg = 90; // angle DCA in degrees (15..105)
+  let showLen13 = true;
+
+  function computeD13(deg) {
+    // Ray from C at angle theta: (t cos(theta), t sin(theta))
+    // Line AB: passes through A(4,0) and B(-1, sqrt(3))
+    // Parametric: P(u) = A + u*(B - A) = (4 - 5u, u*sqrt(3))
+    // Need tan(theta) = y / x => (4 - 5u)*sin(theta) = u*sqrt(3)*cos(theta)
+    // => 4 sin(theta) = u * (5 sin(theta) + sqrt(3) cos(theta))
+    const rad = deg * Math.PI / 180;
+    const s = Math.sin(rad), c = Math.cos(rad);
+    const u = (4 * s) / (5 * s + S3 * c);
+    const dx = 4 - 5 * u;
+    const dy = u * S3;
+    const cd = Math.hypot(dx, dy);
+    // Areas: S_ADC = 1/2 * 4 * cd * sin(rad) = 2 * dy
+    const areaADC = 2 * dy;
+    const totalArea = 2 * S3;
+    const areaBDC = totalArea - areaADC;
+    return { x: dx, y: dy, cd, areaADC, areaBDC, u };
+  }
+
+  function map13(pt, w, h) {
+    // Bounding box of triangle: x in [-1.5, 4.5], y in [-0.4, 2.2]
+    const padX = 36, padTop = 44, padBot = 36;
+    const spanX = 5.6;
+    const spanY = 2.2;
+    const scale = Math.min((w - padX * 2) / spanX, (h - padTop - padBot) / spanY);
+    const cx = w * 0.5 - 1.5 * scale; // shift so x=-1..4 centered around x=1.5
+    const cy = h - padBot - 0.1 * scale;
+    return {
+      x: cx + pt.x * scale,
+      y: cy - pt.y * scale,
+      scale
+    };
+  }
+
+  function unmap13(px, py, w, h) {
+    const padX = 36, padTop = 44, padBot = 36;
+    const scale = Math.min((w - padX * 2) / 5.6, (h - padTop - padBot) / 2.2);
+    const cx = w * 0.5 - 1.5 * scale;
+    const cy = h - padBot - 0.1 * scale;
+    return {
+      x: (px - cx) / scale,
+      y: (cy - py) / scale
+    };
+  }
+
+  function drawQ13() {
+    const w = box13.clientWidth;
+    const h = box13.clientHeight;
+    if (!w || !h) return;
+    ctx13.clearRect(0, 0, w, h);
+
+    const D = computeD13(thetaDeg);
+    const pC = map13(C13, w, h);
+    const pA = map13(A13, w, h);
+    const pB = map13(B13, w, h);
+    const pD = map13(D, w, h);
+
+    // Fill triangle ADC (blue)
+    ctx13.beginPath();
+    ctx13.moveTo(pC.x, pC.y);
+    ctx13.lineTo(pA.x, pA.y);
+    ctx13.lineTo(pD.x, pD.y);
+    ctx13.closePath();
+    ctx13.fillStyle = 'rgba(37, 99, 235, 0.16)';
+    ctx13.fill();
+
+    // Fill triangle BDC (amber)
+    ctx13.beginPath();
+    ctx13.moveTo(pC.x, pC.y);
+    ctx13.lineTo(pB.x, pB.y);
+    ctx13.lineTo(pD.x, pD.y);
+    ctx13.closePath();
+    ctx13.fillStyle = 'rgba(245, 158, 11, 0.20)';
+    ctx13.fill();
+
+    // Angle arcs at C
+    const rArc = Math.min(34, pC.scale * 0.42);
+    const rad = thetaDeg * Math.PI / 180;
+    // Arc for angle DCA (0 to rad in math => 0 to -rad in canvas)
+    ctx13.beginPath();
+    ctx13.moveTo(pC.x, pC.y);
+    ctx13.arc(pC.x, pC.y, rArc, 0, -rad, true);
+    ctx13.closePath();
+    ctx13.fillStyle = 'rgba(37, 99, 235, 0.22)';
+    ctx13.fill();
+
+    // Arc for angle DCB (rad to 120 deg)
+    ctx13.beginPath();
+    ctx13.moveTo(pC.x, pC.y);
+    ctx13.arc(pC.x, pC.y, rArc + 6, -rad, -2 * Math.PI / 3, true);
+    ctx13.closePath();
+    ctx13.fillStyle = 'rgba(245, 158, 11, 0.28)';
+    ctx13.fill();
+
+    // Right angle symbol when thetaDeg === 90
+    if (Math.abs(thetaDeg - 90) < 0.5) {
+      const sq = 13;
+      ctx13.beginPath();
+      ctx13.moveTo(pC.x + sq, pC.y);
+      ctx13.lineTo(pC.x + sq, pC.y - sq);
+      ctx13.lineTo(pC.x, pC.y - sq);
+      ctx13.strokeStyle = '#dc2626';
+      ctx13.lineWidth = 2;
+      ctx13.stroke();
+    }
+
+    // Outer edges of ABC
+    ctx13.beginPath();
+    ctx13.moveTo(pC.x, pC.y);
+    ctx13.lineTo(pA.x, pA.y);
+    ctx13.lineTo(pB.x, pB.y);
+    ctx13.closePath();
+    ctx13.strokeStyle = '#0f172a';
+    ctx13.lineWidth = 2.2;
+    ctx13.stroke();
+
+    // Segment CD
+    ctx13.beginPath();
+    ctx13.moveTo(pC.x, pC.y);
+    ctx13.lineTo(pD.x, pD.y);
+    ctx13.strokeStyle = '#dc2626';
+    ctx13.lineWidth = 2.6;
+    ctx13.stroke();
+
+    // Angle text labels
+    ctx13.font = '700 12px -apple-system, sans-serif';
+    const mid1 = rad * 0.5;
+    ctx13.fillStyle = '#1d4ed8';
+    ctx13.fillText(thetaDeg + '°', pC.x + Math.cos(mid1) * (rArc + 16) - 10, pC.y - Math.sin(mid1) * (rArc + 16) + 4);
+
+    const mid2 = (rad + 2 * Math.PI / 3) * 0.5;
+    ctx13.fillStyle = '#b45309';
+    ctx13.fillText((120 - thetaDeg) + '°', pC.x + Math.cos(mid2) * (rArc + 24) - 12, pC.y - Math.sin(mid2) * (rArc + 24) + 4);
+
+    // Side labels
+    if (showLen13) {
+      ctx13.font = '700 12.5px -apple-system, sans-serif';
+      ctx13.fillStyle = '#334155';
+      ctx13.fillText('b = AC = 4', (pC.x + pA.x) / 2 - 30, pC.y + 20);
+      ctx13.fillText('a = BC = 2', (pC.x + pB.x) / 2 - 66, (pC.y + pB.y) / 2 + 4);
+      ctx13.fillText('c = AB = 2√7', (pA.x + pB.x) / 2 + 4, (pA.y + pB.y) / 2 - 12);
+    }
+
+    // Area text inside sub-triangles
+    ctx13.font = '700 12px -apple-system, sans-serif';
+    const centADC = { x: (pC.x + pA.x + pD.x) / 3, y: (pC.y + pA.y + pD.y) / 3 };
+    ctx13.fillStyle = '#1e40af';
+    ctx13.fillText('S₁ ≈ ' + D.areaADC.toFixed(2), centADC.x - 24, centADC.y + 4);
+
+    const centBDC = { x: (pC.x + pB.x + pD.x) / 3, y: (pC.y + pB.y + pD.y) / 3 };
+    ctx13.fillStyle = '#92400e';
+    ctx13.fillText('S₂ ≈ ' + D.areaBDC.toFixed(2), centBDC.x - 24, centBDC.y + 4);
+
+    // Points
+    function ptDot(p, col, name, ox, oy, r) {
+      ctx13.beginPath();
+      ctx13.arc(p.x, p.y, r || 4.5, 0, Math.PI * 2);
+      ctx13.fillStyle = col;
+      ctx13.fill();
+      ctx13.strokeStyle = '#ffffff';
+      ctx13.lineWidth = 1.8;
+      ctx13.stroke();
+      ctx13.font = '800 13.5px -apple-system, sans-serif';
+      ctx13.fillStyle = '#0f172a';
+      ctx13.fillText(name, p.x + ox, p.y + oy);
+    }
+    ptDot(pC, '#0f172a', 'C', -14, 16);
+    ptDot(pA, '#0f172a', 'A', 8, 6);
+    ptDot(pB, '#0f172a', 'B', -18, -8);
+    ptDot(pD, '#dc2626', 'D', 6, -10, 6);
+  }
+
+  function updateQ13UI() {
+    const D = computeD13(thetaDeg);
+    document.getElementById('ang13Text').textContent = thetaDeg + '°';
+    document.getElementById('ang13Rest').textContent = (120 - thetaDeg) + '°';
+    const status = document.getElementById('status13');
+    const isExact90 = Math.abs(thetaDeg - 90) < 0.5;
+    if (isExact90) {
+      status.textContent = '✓ 恰好满足 ∠DCA = 90°（题设）';
+      status.className = 'status-pill pill-ok';
+      document.getElementById('areaADC').textContent = '8√3/5 ≈ 2.771';
+      document.getElementById('areaBDC').textContent = '2√3/5 ≈ 0.693';
+      document.getElementById('lenCD').textContent = '4√3/5 ≈ 1.386';
+    } else {
+      status.textContent = '总面积始终 = 2√3 ≈ 3.464';
+      status.className = 'status-pill pill-warn';
+      document.getElementById('areaADC').textContent = D.areaADC.toFixed(3);
+      document.getElementById('areaBDC').textContent = D.areaBDC.toFixed(3);
+      document.getElementById('lenCD').textContent = D.cd.toFixed(3);
+    }
+    document.getElementById('snap90').classList.toggle('active', isExact90);
+    document.getElementById('snap60').classList.toggle('active', Math.abs(thetaDeg - 60) < 0.5);
+    drawQ13();
+  }
+
+  slider13.addEventListener('input', () => {
+    thetaDeg = parseInt(slider13.value, 10);
+    updateQ13UI();
+  });
+  document.getElementById('snap90').addEventListener('click', () => {
+    thetaDeg = 90; slider13.value = 90; updateQ13UI();
+  });
+  document.getElementById('snap60').addEventListener('click', () => {
+    thetaDeg = 60; slider13.value = 60; updateQ13UI();
+  });
+  document.getElementById('toggleLabels13').addEventListener('click', () => {
+    showLen13 = !showLen13; drawQ13();
+  });
+
+  // Allow dragging point D on canvas13
+  let drag13 = false;
+  function handleDrag13(e) {
+    const rect = box13.getBoundingClientRect();
+    const m = unmap13(e.clientX - rect.left, e.clientY - rect.top, rect.width, rect.height);
+    if (m.y <= 0.05) return;
+    let deg = Math.round(Math.atan2(m.y, m.x) * 180 / Math.PI);
+    deg = Math.max(15, Math.min(105, deg));
+    thetaDeg = deg;
+    slider13.value = deg;
+    updateQ13UI();
+  }
+  box13.addEventListener('pointerdown', e => {
+    drag13 = true;
+    box13.setPointerCapture(e.pointerId);
+    handleDrag13(e);
+  });
+  box13.addEventListener('pointermove', e => { if (drag13) handleDrag13(e); });
+  box13.addEventListener('pointerup', () => { drag13 = false; });
+  box13.addEventListener('pointercancel', () => { drag13 = false; });
+
+  // ================= Q15(2) Function Plotter =================
+  const box15 = document.getElementById('box15');
+  const canvas15 = document.getElementById('canvas15');
+  const ctx15 = canvas15.getContext('2d');
+  const slider15 = document.getElementById('slider15');
+
+  const Y_CRIT = -2 / Math.E; // -0.73575888234
+  let valA = -0.85;
+
+  function f15(x) { return (x - 1) * Math.exp(x); }
+
+  // Find roots of f15(x) = a on (-1, +inf)
+  function findRoots15(a) {
+    const eps = 1e-4;
+    if (a < -1 - eps) return [];
+    if (Math.abs(a + 1) <= eps) return [0];
+
+    const roots = [];
+    // Left branch: strictly decreasing on (-1, 0), values from Y_CRIT down to -1
+    if (a < Y_CRIT - eps) {
+      let lo = -1, hi = 0;
+      for (let i = 0; i < 40; i++) {
+        const mid = (lo + hi) * 0.5;
+        if (f15(mid) > a) lo = mid; else hi = mid;
+      }
+      roots.push((lo + hi) * 0.5);
+    }
+    // Right branch: strictly increasing on (0, +inf), values from -1 to +inf
+    let lo = 0, hi = 2.5;
+    while (f15(hi) < a) hi += 1;
+    for (let i = 0; i < 40; i++) {
+      const mid = (lo + hi) * 0.5;
+      if (f15(mid) < a) lo = mid; else hi = mid;
+    }
+    roots.push((lo + hi) * 0.5);
+    return roots;
+  }
+
+  const XMIN = -1.45, XMAX = 1.45;
+  const YMIN = -1.42, YMAX = 0.52;
+
+  function map15(x, y, w, h) {
+    const padL = 44, padR = 20, padT = 34, padB = 30;
+    return {
+      px: padL + ((x - XMIN) / (XMAX - XMIN)) * (w - padL - padR),
+      py: padT + ((YMAX - y) / (YMAX - YMIN)) * (h - padT - padB)
+    };
+  }
+  function unmapY15(py, h) {
+    const padT = 34, padB = 30;
+    return YMAX - ((py - padT) / (h - padT - padB)) * (YMAX - YMIN);
+  }
+
+  function drawQ15() {
+    const w = box15.clientWidth;
+    const h = box15.clientHeight;
+    if (!w || !h) return;
+    ctx15.clearRect(0, 0, w, h);
+
+    // Shaded green safe zone: y in (-1, -2/e) for x > -1
+    const pBandTop = map15(-1, Y_CRIT, w, h);
+    const pBandBot = map15(XMAX, -1, w, h);
+    ctx15.fillStyle = 'rgba(22, 163, 74, 0.12)';
+    ctx15.fillRect(pBandTop.px, pBandTop.py, pBandBot.px - pBandTop.px, pBandBot.py - pBandTop.py);
+
+    // Label for safe zone
+    ctx15.font = '700 11.5px -apple-system, sans-serif';
+    ctx15.fillStyle = '#15803d';
+    ctx15.fillText('2 个交点安全区 (-1, -2/e)', pBandTop.px + 8, (pBandTop.py + pBandBot.py) / 2 + 4);
+
+    // Shaded excluded region x <= -1
+    const pLeftEdge = map15(XMIN, YMAX, w, h);
+    const pSplit = map15(-1, YMIN, w, h);
+    ctx15.fillStyle = 'rgba(148, 163, 184, 0.12)';
+    ctx15.fillRect(pLeftEdge.px, pLeftEdge.py, pSplit.px - pLeftEdge.px, pSplit.py - pLeftEdge.py);
+
+    // Axes
+    const pO = map15(0, 0, w, h);
+    const pX0 = map15(XMIN, 0, w, h), pX1 = map15(XMAX, 0, w, h);
+    const pY0 = map15(0, YMIN, w, h), pY1 = map15(0, YMAX, w, h);
+
+    ctx15.strokeStyle = '#94a3b8';
+    ctx15.lineWidth = 1.4;
+    ctx15.beginPath();
+    ctx15.moveTo(pX0.px, pX0.py); ctx15.lineTo(pX1.px, pX1.py);
+    ctx15.moveTo(pY0.px, pY0.py); ctx15.lineTo(pY1.px, pY1.py);
+    ctx15.stroke();
+
+    // Axis labels
+    ctx15.font = '700 12px -apple-system, sans-serif';
+    ctx15.fillStyle = '#475569';
+    ctx15.fillText('x', pX1.px - 10, pX1.py - 6);
+    ctx15.fillText('y', pY1.px + 6, pY1.py + 10);
+    ctx15.fillText('O', pO.px - 14, pO.py + 14);
+    // Tick x = 1, x = -1
+    const pTick1 = map15(1, 0, w, h);
+    const pTickM1 = map15(-1, 0, w, h);
+    ctx15.fillText('1', pTick1.px - 3, pTick1.py + 14);
+    ctx15.fillText('-1', pTickM1.px - 8, pTickM1.py + 14);
+
+    // Dashed vertical line x = -1
+    ctx15.save();
+    ctx15.setLineDash([4, 4]);
+    ctx15.strokeStyle = '#94a3b8';
+    ctx15.beginPath();
+    ctx15.moveTo(pTickM1.px, pY1.py);
+    ctx15.lineTo(pTickM1.px, pY0.py);
+    ctx15.stroke();
+
+    // Dashed horizontal lines y = -2/e and y = -1
+    const pCritL = map15(XMIN, Y_CRIT, w, h), pCritR = map15(XMAX, Y_CRIT, w, h);
+    const pMinL = map15(XMIN, -1, w, h), pMinR = map15(XMAX, -1, w, h);
+    ctx15.strokeStyle = '#16a34a';
+    ctx15.lineWidth = 1.1;
+    ctx15.beginPath();
+    ctx15.moveTo(pCritL.px, pCritL.py); ctx15.lineTo(pCritR.px, pCritR.py);
+    ctx15.moveTo(pMinL.px, pMinL.py); ctx15.lineTo(pMinR.px, pMinR.py);
+    ctx15.stroke();
+    ctx15.restore();
+
+    // Labels for y = -2/e and y = -1 on left
+    ctx15.font = '700 11px -apple-system, sans-serif';
+    ctx15.fillStyle = '#15803d';
+    ctx15.fillText('-2/e', 6, pCritL.py + 4);
+    ctx15.fillText('-1', 18, pMinL.py + 4);
+
+    // Curve for x <= -1 (faded dashed)
+    ctx15.save();
+    ctx15.setLineDash([4, 4]);
+    ctx15.strokeStyle = '#94a3b8';
+    ctx15.lineWidth = 1.8;
+    ctx15.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const x = XMIN + (i / 40) * (-1 - XMIN);
+      const pt = map15(x, f15(x), w, h);
+      if (i === 0) ctx15.moveTo(pt.px, pt.py); else ctx15.lineTo(pt.px, pt.py);
+    }
+    ctx15.stroke();
+    ctx15.restore();
+
+    // Curve for x > -1 (solid blue)
+    ctx15.beginPath();
+    for (let i = 0; i <= 180; i++) {
+      const x = -1 + (i / 180) * (XMAX + 1);
+      const y = f15(x);
+      if (y > YMAX + 0.5) break;
+      const pt = map15(x, y, w, h);
+      if (i === 0) ctx15.moveTo(pt.px, pt.py); else ctx15.lineTo(pt.px, pt.py);
+    }
+    ctx15.strokeStyle = '#2563eb';
+    ctx15.lineWidth = 2.8;
+    ctx15.stroke();
+
+    // Valley minimum point (0, -1) solid
+    const pValley = map15(0, -1, w, h);
+    ctx15.beginPath();
+    ctx15.arc(pValley.px, pValley.py, 4.5, 0, Math.PI * 2);
+    ctx15.fillStyle = '#2563eb';
+    ctx15.fill();
+
+    // Hollow endpoint (-1, -2/e)
+    const pHole = map15(-1, Y_CRIT, w, h);
+    ctx15.beginPath();
+    ctx15.arc(pHole.px, pHole.py, 5.5, 0, Math.PI * 2);
+    ctx15.fillStyle = '#ffffff';
+    ctx15.fill();
+    ctx15.strokeStyle = '#2563eb';
+    ctx15.lineWidth = 2.4;
+    ctx15.stroke();
+    ctx15.font = '700 11px -apple-system, sans-serif';
+    ctx15.fillStyle = '#1e40af';
+    ctx15.fillText('空心点(-1,-2/e)', pHole.px - 34, pHole.py - 10);
+
+    // Movable horizontal line y = a
+    const pAL = map15(XMIN, valA, w, h), pAR = map15(XMAX, valA, w, h);
+    ctx15.beginPath();
+    ctx15.moveTo(pAL.px, pAL.py);
+    ctx15.lineTo(pAR.px, pAR.py);
+    ctx15.strokeStyle = '#dc2626';
+    ctx15.lineWidth = 2.2;
+    ctx15.stroke();
+
+    // Label y = a
+    ctx15.font = '700 12px -apple-system, sans-serif';
+    ctx15.fillStyle = '#dc2626';
+    ctx15.fillText('y = ' + valA.toFixed(3), pAR.px - 74, pAR.py - 6);
+
+    // Intersection points
+    const roots = findRoots15(valA);
+    roots.forEach((rx, idx) => {
+      const pr = map15(rx, valA, w, h);
+      ctx15.beginPath();
+      ctx15.arc(pr.px, pr.py, 5.5, 0, Math.PI * 2);
+      ctx15.fillStyle = '#dc2626';
+      ctx15.fill();
+      ctx15.strokeStyle = '#ffffff';
+      ctx15.lineWidth = 1.8;
+      ctx15.stroke();
+      ctx15.font = '700 11.5px -apple-system, sans-serif';
+      ctx15.fillStyle = '#b91c1c';
+      ctx15.fillText('x' + (idx + 1) + '=' + rx.toFixed(2), pr.px - 18, pr.py + 18);
+    });
+  }
+
+  function updateQ15UI() {
+    const roots = findRoots15(valA);
+    const eps = 0.002;
+    document.getElementById('valA').textContent = Math.abs(valA - Y_CRIT) < eps
+      ? '-2/e ≈ -0.736'
+      : valA.toFixed(3);
+
+    const status = document.getElementById('status15');
+    const rootsEl = document.getElementById('roots15');
+    const reasonEl = document.getElementById('reason15');
+
+    if (roots.length === 2) {
+      status.textContent = '✓ 恰有 2 个实数解';
+      status.className = 'status-pill pill-ok';
+      rootsEl.textContent = `x₁ ≈ ${roots[0].toFixed(2)}, x₂ ≈ ${roots[1].toFixed(2)}`;
+      reasonEl.textContent = '严格夹在 (-1, -2/e) 内';
+    } else if (roots.length === 1) {
+      status.textContent = '✗ 只有 1 个实数解';
+      status.className = 'status-pill pill-no';
+      rootsEl.textContent = `x ≈ ${roots[0].toFixed(2)}`;
+      if (Math.abs(valA + 1) < eps) {
+        reasonEl.textContent = '刚好擦着谷底 (0, -1)';
+      } else if (Math.abs(valA - Y_CRIT) < eps) {
+        reasonEl.textContent = '左端撞上空心点，取不到！';
+      } else {
+        reasonEl.textContent = '高于 -2/e，左段截不到';
+      }
+    } else {
+      status.textContent = '✗ 0 个实数解';
+      status.className = 'status-pill pill-no';
+      rootsEl.textContent = '无交点';
+      reasonEl.textContent = '在谷底 y = -1 下方';
+    }
+
+    document.querySelectorAll('#presets15 .pill-btn').forEach(btn => {
+      const target = parseFloat(btn.dataset.a);
+      btn.classList.toggle('active', Math.abs(valA - target) < 0.008);
+    });
+    drawQ15();
+  }
+
+  slider15.addEventListener('input', () => {
+    valA = parseFloat(slider15.value);
+    updateQ15UI();
+  });
+  document.querySelectorAll('#presets15 .pill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      valA = parseFloat(btn.dataset.a);
+      slider15.value = valA;
+      updateQ15UI();
+    });
+  });
+
+  // Drag horizontal line directly on canvas15
+  let drag15 = false;
+  function handleDrag15(e) {
+    const rect = box15.getBoundingClientRect();
+    let y = unmapY15(e.clientY - rect.top, rect.height);
+    y = Math.max(-1.35, Math.min(0.40, y));
+    valA = y;
+    slider15.value = y;
+    updateQ15UI();
+  }
+  box15.addEventListener('pointerdown', e => {
+    drag15 = true;
+    box15.setPointerCapture(e.pointerId);
+    handleDrag15(e);
+  });
+  box15.addEventListener('pointermove', e => { if (drag15) handleDrag15(e); });
+  box15.addEventListener('pointerup', () => { drag15 = false; });
+  box15.addEventListener('pointercancel', () => { drag15 = false; });
+
+  // ================= Resize & Init =================
+  function resizeCanvas(box, canvas, ctx) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = box.clientWidth;
+    const h = box.clientHeight;
+    if (!w || !h) return;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function resizeAll() {
+    resizeCanvas(box13, canvas13, ctx13);
+    resizeCanvas(box15, canvas15, ctx15);
+    drawQ13();
+    drawQ15();
+  }
+
+  window.addEventListener('resize', resizeAll);
+  updateQ13UI();
+  updateQ15UI();
+  resizeAll();
+})();
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

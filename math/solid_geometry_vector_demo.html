@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>立体几何与空间向量 3D 交互示范 | 四棱锥建系与动点二面角</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --ok: #059669;
+    --ok-soft: #ecfdf5;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 12px 12px 36px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 15px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .badge.green { background: var(--ok-soft); color: var(--ok); }
+  .badge.amber { background: var(--warn-soft); color: var(--warn); }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    line-height: 1.35;
+    color: #0f172a;
+  }
+  .sub {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .canvas-box {
+    position: relative;
+    width: 100%;
+    height: 340px;
+    background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 100%);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #334155;
+    touch-action: none;
+    cursor: grab;
+  }
+  .canvas-box:active { cursor: grabbing; }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .canvas-tip {
+    position: absolute;
+    left: 10px;
+    top: 8px;
+    font-size: 11.5px;
+    color: #cbd5e1;
+    background: rgba(15, 23, 42, 0.72);
+    padding: 3px 8px;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+  .legend {
+    position: absolute;
+    right: 10px;
+    top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 11px;
+    color: #e2e8f0;
+    background: rgba(15, 23, 42, 0.72);
+    padding: 5px 8px;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .ctrl-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 10px 0 6px;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  button.chip {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button.chip.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+  button.chip.toggle.on {
+    background: #0f172a;
+    color: #ffffff;
+    border-color: #0f172a;
+  }
+
+  .slider-panel {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13.5px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .slider-head .val {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 6px;
+    cursor: pointer;
+  }
+  .readout-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .readout {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 9px;
+  }
+  .readout .k { font-size: 11.5px; color: var(--muted); }
+  .readout .v {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+  }
+  .readout.hit {
+    background: var(--ok-soft);
+    border-color: #6ee7b7;
+  }
+  .readout.hit .v { color: var(--ok); }
+
+  h2 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .tag.red { background: var(--danger-soft); color: var(--danger); }
+  .tag.green { background: var(--ok-soft); color: var(--ok); }
+  .tag.amber { background: var(--warn-soft); color: var(--warn); }
+
+  .step-block {
+    margin: 8px 0;
+    padding: 9px 11px;
+    background: #f8fafc;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    font-size: 14.5px;
+  }
+  .math-line {
+    display: block;
+    font-family: "Times New Roman", "Songti SC", serif;
+    font-size: 15.5px;
+    color: #0f172a;
+    margin: 3px 0;
+    word-break: break-word;
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 2px;
+    font-size: 0.9em;
+    line-height: 1.1;
+  }
+  .frac .num { border-bottom: 1px solid #0f172a; padding: 0 3px 1px; }
+  .frac .den { padding: 1px 3px 0; }
+  .score-point {
+    background: #fee2e2;
+    color: #b91c1c;
+    font-weight: 700;
+    padding: 0 4px;
+    border-radius: 4px;
+  }
+  .pitfall {
+    margin: 6px 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--warn-soft);
+    border: 1px solid #fde68a;
+    font-size: 14px;
+  }
+  .pitfall strong { color: #92400e; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="badge-row">
+      <span class="badge">轨道 A · 3D 交互示范</span>
+      <span class="badge green">高考高频母题</span>
+      <span class="badge amber">建系 + 动点二面角</span>
+    </div>
+    <h1>四棱锥 P-ABCD：直角梯形建系与动点二面角</h1>
+    <p class="sub">
+      题干：PA ⊥ 底面 ABCD，底面为直角梯形，AB ⊥ AD，BC ∥ AD，PA = AB = AD = 2，BC = 1。
+      (1) 证 BC ⊥ 平面 PAB；(2) 动点 M 在棱 PC 上，当二面角 M-AB-D 为 45° 时，求 PM / PC。
+    </p>
+  </div>
+
+  <div class="card">
+    <div class="canvas-box" id="stageBox">
+      <canvas id="scene"></canvas>
+      <div class="canvas-tip">单指拖拽 360° 旋转 · 点下方按钮切视图</div>
+      <div class="legend">
+        <span><i class="dot" style="background:#ef4444"></i>x轴 (AB)</span>
+        <span><i class="dot" style="background:#22c55e"></i>y轴 (AD)</span>
+        <span><i class="dot" style="background:#38bdf8"></i>z轴 (AP)</span>
+        <span><i class="dot" style="background:#f59e0b"></i>动点截面 MAB</span>
+        <span><i class="dot" style="background:#e879f9"></i>法向量 n₂</span>
+      </div>
+    </div>
+
+    <div class="ctrl-label">视角一键切换（秒看垂直与二面角平面角）</div>
+    <div class="btn-group" id="viewBtns">
+      <button class="chip active" data-view="iso">自由 3D</button>
+      <button class="chip" data-view="top">俯视 (xOy 底面)</button>
+      <button class="chip" data-view="side">侧视 (yOz 看45°)</button>
+      <button class="chip" data-view="front">正视 (xOz)</button>
+    </div>
+
+    <div class="ctrl-label">分步显隐开关（逐层拆解图形）</div>
+    <div class="btn-group" id="layerBtns">
+      <button class="chip toggle on" data-layer="axes">建系三轴与坐标</button>
+      <button class="chip toggle on" data-layer="planeM">动点截面 MAB</button>
+      <button class="chip toggle on" data-layer="normals">法向量与角弧</button>
+      <button class="chip toggle on" data-layer="labels">顶点坐标标签</button>
+    </div>
+
+    <div class="slider-panel">
+      <div class="slider-head">
+        <span>拖动动点 M（设 PM = λ·PC）</span>
+        <span class="val" id="lamText">λ = 0.67 (≈ 2/3)</span>
+      </div>
+      <input type="range" id="lamSlider" min="0" max="1" step="0.01" value="0.67">
+      <div class="btn-group" style="margin-top:8px;">
+        <button class="chip" data-lam="0">λ = 0 (M=P)</button>
+        <button class="chip" data-lam="0.5">λ = 1/2 (中点)</button>
+        <button class="chip" data-lam="0.6667">λ = 2/3 (45°解)</button>
+        <button class="chip" data-lam="1">λ = 1 (M=C)</button>
+      </div>
+      <div class="readout-grid">
+        <div class="readout">
+          <div class="k">动点 M 坐标 (2λ, λ, 2-2λ)</div>
+          <div class="v" id="coordM">(1.33, 0.67, 0.67)</div>
+        </div>
+        <div class="readout">
+          <div class="k">平面 MAB 法向量 n₂</div>
+          <div class="v" id="vecN2">(0, -0.67, 0.67)</div>
+        </div>
+        <div class="readout">
+          <div class="k">cosφ = |n₁·n₂| / (|n₁||n₂|)</div>
+          <div class="v" id="cosPhi">0.707 (√2/2)</div>
+        </div>
+        <div class="readout hit" id="angleBox">
+          <div class="k">二面角 M-AB-D 大小</div>
+          <div class="v" id="degPhi">45.0° · 命中目标!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">破题抓手</span> 为什么第一问用几何，第二问用向量？</h2>
+    <p style="margin:0;">
+      看到 <strong>PA ⊥ 底面 ABCD</strong> 且底面 <strong>AB ⊥ AD</strong>，立刻锁定以 A 为原点，AB、AD、AP 为 x、y、z 轴的三条两两垂直线。点一下上面的「侧视 (yOz 看45°)」，你能直接看到二面角 M-AB-D 的平面角，再用空间向量把动点 M 压成单个参数 λ，3 行方程就能解死。
+    </p>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag red">第一问</span> 几何法证明（标红处为高考高频踩分点）</h2>
+    <div class="step-block">
+      因为 PA ⊥ 底面 ABCD，<span class="score-point">BC ⊂ 底面 ABCD</span>，所以 PA ⊥ BC。<br>
+      因为底面 ABCD 为直角梯形，AB ⊥ AD 且 BC ∥ AD，所以 AB ⊥ BC。<br>
+      又因为 <span class="score-point">PA ∩ AB = A</span>，且 <span class="score-point">PA ⊂ 平面 PAB，AB ⊂ 平面 PAB</span>，<br>
+      所以 BC ⊥ 平面 PAB。
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag green">第二问</span> 空间向量流水线（不跳步）</h2>
+    <div class="step-block">
+      <strong>① 建系与写坐标：</strong><br>
+      以 A 为原点，AB、AD、AP 分别为 x、y、z 轴建系：<br>
+      <span class="math-line">A(0,0,0), B(2,0,0), C(2,1,0), D(0,2,0), P(0,0,2)</span>
+    </div>
+    <div class="step-block">
+      <strong>② 单参数表示动点 M：</strong><br>
+      设 PM = λ·PC (0 ≤ λ ≤ 1)，因 PC = (2, 1, -2)，故：<br>
+      <span class="math-line">M = P + λ·PC = (2λ, λ, 2 - 2λ)</span>
+    </div>
+    <div class="step-block">
+      <strong>③ 求双法向量：</strong><br>
+      底面 ABD 在 xOy 平面内，取法向量：<br>
+      <span class="math-line">n₁ = (0, 0, 1)</span>
+      平面 MAB 内有 AB = (2, 0, 0)，AM = (2λ, λ, 2 - 2λ)。<br>
+      设 n₂ = (x, y, z)，由 n₂·AB = 0 得 2x = 0，即 x = 0。<br>
+      由 n₂·AM = 0 得 λy + (2 - 2λ)z = 0。<br>
+      令 z = λ，得 y = 2λ - 2，故：<br>
+      <span class="math-line">n₂ = (0, 2λ - 2, λ)</span>
+    </div>
+    <div class="step-block">
+      <strong>④ 算夹角解 λ：</strong><br>
+      二面角 M-AB-D 为 45°，则 |cos&lt;n₁, n₂&gt;| = cos45°：<br>
+      <span class="math-line">
+        <span class="frac"><span class="num">λ</span><span class="den">√[(2λ - 2)² + λ²]</span></span>
+        = <span class="frac"><span class="num">√2</span><span class="den">2</span></span>
+      </span>
+      两边平方化简：2λ² = (2λ - 2)² + λ²<br>
+      整理得：3λ² - 8λ + 4 = 0，即 (3λ - 2)(λ - 2) = 0。<br>
+      因为 0 ≤ λ ≤ 1，舍去 λ = 2，得 <strong>λ = 2/3</strong>（此时 PM/PC = 2/3）。
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag amber">避坑红线</span> 速查卡</h2>
+    <div class="pitfall">
+      <strong>1. 证明题漏写“线在面内”和“相交”：</strong>只写 PA ⊥ BC 和 AB ⊥ BC 不写 PA ∩ AB = A 与 PA, AB ⊂ 平面 PAB，高考直接扣 1-2 分。
+    </div>
+    <div class="pitfall">
+      <strong>2. 动点设三个未知数 (x, y, z)：</strong>千万别硬设三元，用 M = P + λ·PC 压成单参数 λ，计算量直接砍半。
+    </div>
+    <div class="pitfall">
+      <strong>3. 二面角锐钝盲目取正：</strong>本题已知二面角为 45° 可以直接用绝对值，若是“求二面角余弦值”，必须看图或用“法向量一进一出同号、同进同出反号”定正负。
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const box = document.getElementById('stageBox');
+
+  const PTS = {
+    A: [0, 0, 0],
+    B: [2, 0, 0],
+    C: [2, 1, 0],
+    D: [0, 2, 0],
+    P: [0, 0, 2]
+  };
+  const CENTER = [0.85, 0.72, 0.68];
+
+  let yaw = 0.54, pitch = 0.36;
+  let targetYaw = yaw, targetPitch = pitch;
+  let zoom = 1.0;
+
+  let lambda = 2 / 3;
+  const layers = { axes: true, planeM: true, normals: true, labels: true };
+
+  const VIEWS = {
+    iso:   { yaw: 0.54, pitch: 0.36 },
+    top:   { yaw: 0.001, pitch: 1.54 },
+    side:  { yaw: 0.001, pitch: 0.02 },
+    front: { yaw: -Math.PI / 2, pitch: 0.02 }
+  };
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = box.getBoundingClientRect();
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function project(p) {
+    const rect = box.getBoundingClientRect();
+    const W = rect.width, H = rect.height;
+    const dx = p[0] - CENTER[0];
+    const dy = p[1] - CENTER[1];
+    const dz = p[2] - CENTER[2];
+
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+
+    const rx = -sy, ry = cy, rz = 0;
+    const ux = -sp * cy, uy = -sp * sy, uz = cp;
+    const fx = cp * cy, fy = cp * sy, fz = sp;
+
+    const sx = dx * rx + dy * ry + dz * rz;
+    const syScreen = dx * ux + dy * uy + dz * uz;
+    const depth = dx * fx + dy * fy + dz * fz;
+
+    const fov = 8.5;
+    const factor = fov / (fov - depth);
+    const scale = Math.min(W, H) * 0.29 * zoom;
+
+    return {
+      x: W * 0.5 + sx * scale * factor,
+      y: H * 0.54 - syScreen * scale * factor,
+      depth: depth
+    };
+  }
+
+  function drawLine(p1, p2, color, width, dash) {
+    const a = project(p1), b = project(p2);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawArrow(p1, p2, color, width, label) {
+    const a = project(p1), b = project(p2);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+
+    const ang = Math.atan2(b.y - a.y, b.x - a.x);
+    const len = 9;
+    ctx.beginPath();
+    ctx.moveTo(b.x, b.y);
+    ctx.lineTo(b.x - len * Math.cos(ang - 0.42), b.y - len * Math.sin(ang - 0.42));
+    ctx.lineTo(b.x - len * Math.cos(ang + 0.42), b.y - len * Math.sin(ang + 0.42));
+    ctx.closePath();
+    ctx.fill();
+
+    if (label) {
+      ctx.font = 'bold 12px -apple-system, sans-serif';
+      ctx.fillText(label, b.x + 5, b.y - 4);
+    }
+    ctx.restore();
+  }
+
+  function drawPoly(pts, fill, stroke) {
+    const proj = pts.map(project);
+    const avgDepth = proj.reduce((s, p) => s + p.depth, 0) / proj.length;
+    return { proj, fill, stroke, avgDepth };
+  }
+
+  function renderPoly(poly) {
+    ctx.save();
+    ctx.beginPath();
+    poly.proj.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.closePath();
+    if (poly.fill) {
+      ctx.fillStyle = poly.fill;
+      ctx.fill();
+    }
+    if (poly.stroke) {
+      ctx.strokeStyle = poly.stroke;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawPoint(p, color, r, text, offset) {
+    const q = project(p);
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    if (text) {
+      const ox = offset ? offset[0] : 7;
+      const oy = offset ? offset[1] : -6;
+      ctx.font = 'bold 12px -apple-system, sans-serif';
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      const w = ctx.measureText(text).width;
+      ctx.fillRect(q.x + ox - 3, q.y + oy - 11, w + 6, 15);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(text, q.x + ox, q.y + oy);
+    }
+    ctx.restore();
+  }
+
+  function updateReadouts() {
+    const mx = 2 * lambda;
+    const my = lambda;
+    const mz = 2 - 2 * lambda;
+
+    document.getElementById('lamText').textContent =
+      Math.abs(lambda - 2/3) < 0.012
+        ? 'λ = 0.67 (≈ 2/3)'
+        : 'λ = ' + lambda.toFixed(2);
+
+    document.getElementById('coordM').textContent =
+      `(${mx.toFixed(2)}, ${my.toFixed(2)}, ${mz.toFixed(2)})`;
+
+    const ny = 2 * lambda - 2;
+    const nz = lambda;
+    document.getElementById('vecN2').textContent =
+      `(0, ${ny.toFixed(2)}, ${nz.toFixed(2)})`;
+
+    const norm2 = Math.hypot(ny, nz);
+    const cosVal = norm2 > 1e-6 ? Math.abs(nz) / norm2 : 1;
+    const deg = Math.acos(Math.min(1, Math.max(0, cosVal))) * 180 / Math.PI;
+
+    const isHit = Math.abs(deg - 45) < 1.2;
+    document.getElementById('cosPhi').textContent =
+      isHit ? `${cosVal.toFixed(3)} (≈ √2/2)` : cosVal.toFixed(3);
+    document.getElementById('degPhi').textContent =
+      isHit ? `${deg.toFixed(1)}° · 命中目标!` : `${deg.toFixed(1)}°`;
+    document.getElementById('angleBox').classList.toggle('hit', isHit);
+  }
+
+  function draw() {
+    yaw += (targetYaw - yaw) * 0.14;
+    pitch += (targetPitch - pitch) * 0.14;
+
+    const rect = box.getBoundingClientRect();
+    ctx.clearRect(0, 0, rect.width, rect.height);
+
+    const M = [2 * lambda, lambda, 2 - 2 * lambda];
+
+    for (let i = 0; i <= 2; i += 0.5) {
+      drawLine([i, 0, 0], [i, 2, 0], 'rgba(148,163,184,0.12)', 1);
+      drawLine([0, i, 0], [2, i, 0], 'rgba(148,163,184,0.12)', 1);
+    }
+
+    const polys = [
+      drawPoly([PTS.A, PTS.B, PTS.C, PTS.D], 'rgba(56, 189, 248, 0.14)', 'rgba(148, 163, 184, 0.35)'),
+      drawPoly([PTS.P, PTS.A, PTS.B], 'rgba(148, 163, 184, 0.09)', null),
+      drawPoly([PTS.P, PTS.A, PTS.D], 'rgba(148, 163, 184, 0.09)', null),
+      drawPoly([PTS.P, PTS.B, PTS.C], 'rgba(148, 163, 184, 0.08)', null),
+      drawPoly([PTS.P, PTS.C, PTS.D], 'rgba(148, 163, 184, 0.08)', null)
+    ];
+
+    if (layers.planeM && lambda < 0.995) {
+      polys.push(drawPoly([PTS.A, PTS.B, M], 'rgba(245, 158, 11, 0.32)', 'rgba(251, 191, 36, 0.95)'));
+    }
+
+    polys.sort((a, b) => a.avgDepth - b.avgDepth);
+    polys.forEach(renderPoly);
+
+    const edges = [
+      [PTS.A, PTS.B], [PTS.B, PTS.C], [PTS.C, PTS.D], [PTS.D, PTS.A],
+      [PTS.P, PTS.A], [PTS.P, PTS.B], [PTS.P, PTS.C], [PTS.P, PTS.D]
+    ];
+    edges.forEach(([u, v]) => drawLine(u, v, '#cbd5e1', 1.6));
+
+    if (layers.planeM) {
+      drawLine(PTS.P, PTS.C, '#fbbf24', 2.2, [5, 4]);
+      drawLine(PTS.A, M, '#f59e0b', 2.2);
+      drawLine(PTS.B, M, '#f59e0b', 2.2);
+      const Mproj = [0, lambda, 2 - 2 * lambda];
+      drawLine(PTS.A, Mproj, 'rgba(251,191,36,0.75)', 1.5, [3, 3]);
+    }
+
+    if (layers.axes) {
+      drawArrow(PTS.A, [2.7, 0, 0], '#ef4444', 2.4, 'x');
+      drawArrow(PTS.A, [0, 2.7, 0], '#22c55e', 2.4, 'y');
+      drawArrow(PTS.A, [0, 0, 2.65], '#38bdf8', 2.4, 'z');
+    }
+
+    if (layers.normals) {
+      const midAB = [1, 0, 0];
+      drawArrow(midAB, [1, 0, 1.15], '#22d3ee', 2.2, 'n₁');
+
+      const ny = 2 * lambda - 2;
+      const nz = lambda;
+      const len = Math.hypot(ny, nz);
+      if (len > 1e-4) {
+        const scaleN = 1.15 / len;
+        drawArrow(midAB, [1, ny * scaleN, nz * scaleN], '#e879f9', 2.4, 'n₂');
+      }
+
+      const phi = Math.atan2(2 - 2 * lambda, lambda);
+      if (phi > 0.03) {
+        ctx.save();
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        const steps = 18;
+        for (let i = 0; i <= steps; i++) {
+          const a = (phi * i) / steps;
+          const pt = project([0, 0.55 * Math.cos(a), 0.55 * Math.sin(a)]);
+          if (i === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+        const midPt = project([0, 0.72 * Math.cos(phi / 2), 0.72 * Math.sin(phi / 2)]);
+        ctx.fillStyle = '#fde047';
+        ctx.font = 'bold 12px -apple-system, sans-serif';
+        ctx.fillText('φ', midPt.x, midPt.y);
+        ctx.restore();
+      }
+    }
+
+    const showCoord = layers.labels && layers.axes;
+    drawPoint(PTS.A, '#f8fafc', 4, showCoord ? 'A(0,0,0)' : 'A', [-54, 14]);
+    drawPoint(PTS.B, '#ef4444', 4.5, showCoord ? 'B(2,0,0)' : 'B', [-56, 12]);
+    drawPoint(PTS.C, '#cbd5e1', 4, showCoord ? 'C(2,1,0)' : 'C', [8, 12]);
+    drawPoint(PTS.D, '#22c55e', 4.5, showCoord ? 'D(0,2,0)' : 'D', [8, 6]);
+    drawPoint(PTS.P, '#38bdf8', 4.5, showCoord ? 'P(0,0,2)' : 'P', [8, -6]);
+
+    if (layers.planeM) {
+      drawPoint(M, '#f59e0b', 6, 'M', [9, -6]);
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  let dragging = false, lastX = 0, lastY = 0;
+  function startDrag(x, y) { dragging = true; lastX = x; lastY = y; }
+  function moveDrag(x, y) {
+    if (!dragging) return;
+    const dx = x - lastX, dy = y - lastY;
+    lastX = x; lastY = y;
+    targetYaw -= dx * 0.011;
+    targetPitch = Math.max(-1.45, Math.min(1.55, targetPitch + dy * 0.011));
+    document.querySelectorAll('#viewBtns .chip').forEach(b => b.classList.remove('active'));
+  }
+  function endDrag() { dragging = false; }
+
+  box.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+  window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+  window.addEventListener('mouseup', endDrag);
+
+  box.addEventListener('touchstart', e => {
+    if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  box.addEventListener('touchmove', e => {
+    if (e.touches.length === 1) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  box.addEventListener('touchend', endDrag);
+
+  document.querySelectorAll('#viewBtns .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const v = VIEWS[btn.dataset.view];
+      targetYaw = v.yaw;
+      targetPitch = v.pitch;
+      document.querySelectorAll('#viewBtns .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  document.querySelectorAll('#layerBtns .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.layer;
+      layers[k] = !layers[k];
+      btn.classList.toggle('on', layers[k]);
+    });
+  });
+
+  const slider = document.getElementById('lamSlider');
+  slider.addEventListener('input', () => {
+    lambda = parseFloat(slider.value);
+    updateReadouts();
+  });
+  document.querySelectorAll('[data-lam]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      lambda = parseFloat(btn.dataset.lam);
+      slider.value = lambda.toFixed(2);
+      updateReadouts();
+    });
+  });
+
+  updateReadouts();
+  draw();
+})();
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>卤代烃、醇、酚 · 高考一轮可视化交互精讲</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+    --radius: 14px;
+    --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 14px 12px 48px; }
+  .hero {
+    background: linear-gradient(135deg, #9d174d 0%, #db2777 50%, #7c3aed 100%);
+    color: #fff;
+    border-radius: 18px;
+    padding: 18px 16px;
+    box-shadow: 0 8px 22px rgba(157, 23, 77, 0.24);
+    margin-bottom: 14px;
+  }
+  .hero-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.2);
+    padding: 3px 9px;
+    border-radius: 99px;
+    margin-bottom: 8px;
+  }
+  .hero h1 { margin: 0 0 6px; font-size: 20px; line-height: 1.3; }
+  .hero p { margin: 0; font-size: 13px; opacity: 0.93; }
+
+  .nav-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(244, 246, 251, 0.95);
+    backdrop-filter: blur(8px);
+    padding: 8px 0;
+    margin-bottom: 10px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .nav-btn {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 9px 3px;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.24);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 15px 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(226, 232, 240, 0.85);
+  }
+  .card-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #0f172a;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    flex-shrink: 0;
+  }
+  .tag.red { background: var(--red-soft); color: var(--red); }
+  .tag.green { background: var(--green-soft); color: var(--green); }
+  .tag.amber { background: var(--amber-soft); color: var(--amber); }
+  .tag.purple { background: var(--purple-soft); color: var(--purple); }
+
+  .plain-box {
+    background: #f8fafc;
+    border-left: 3.5px solid var(--primary);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13.2px;
+    color: #334155;
+    margin-bottom: 11px;
+  }
+  .warn-box {
+    background: var(--red-soft);
+    border-left: 3.5px solid var(--red);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12.8px;
+    color: #7f1d1d;
+    margin-top: 8px;
+  }
+  .tip-box {
+    background: var(--green-soft);
+    border-left: 3.5px solid var(--green);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12.8px;
+    color: #065f46;
+    margin-top: 8px;
+  }
+
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .pill {
+    border: 1px solid var(--line);
+    background: #f8fafc;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .pill.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .pill.blue.active { background: var(--primary); border-color: var(--primary); }
+
+  .stepper { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 9px; }
+  .step-btn {
+    border: 1px solid var(--line);
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 4px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .step-btn.active { background: var(--green); color: #fff; border-color: var(--green); }
+
+  .stage {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 8px;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  .stage svg { width: 100%; height: auto; display: block; margin: 0 auto; user-select: none; }
+  .explain-box {
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: #1e293b;
+    text-align: left;
+  }
+
+  .btn-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+  .act-btn {
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: #1e293b;
+    font-size: 12.2px;
+    font-weight: 700;
+    padding: 8px 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.18s;
+  }
+  .act-btn.active { border-color: var(--red); background: var(--red-soft); color: #991b1b; }
+
+  .flip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .flip-card {
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 10px;
+    background: #fff;
+    cursor: pointer;
+  }
+  .flip-card:hover { border-color: var(--primary); }
+  .flip-q { font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 3px; }
+  .flip-hint { font-size: 11.5px; color: var(--primary); }
+  .flip-a { display: none; margin-top: 6px; font-size: 12px; padding-top: 6px; border-top: 1px dashed var(--line); }
+  .flip-card.open .flip-a { display: block; }
+  .flip-card.open .flip-hint { display: none; }
+
+  .trap-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 10px;
+    padding: 8px 11px;
+    margin-top: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #92400e;
+    cursor: pointer;
+  }
+  .trap-toggle span.badge {
+    background: var(--red);
+    color: #fff;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 99px;
+  }
+  .trap-alert {
+    display: none;
+    margin-top: 8px;
+    background: #fef2f2;
+    border: 1.5px solid #dc2626;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.8px;
+    color: #991b1b;
+    text-align: left;
+  }
+  .trap-alert.show { display: block; animation: fadeIn 0.2s ease; }
+
+  .exam-q {
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+  .exam-stem { font-size: 13.2px; color: #0f172a; margin-bottom: 8px; }
+  .fix-btn {
+    border: none;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .exam-ans {
+    display: none;
+    margin-top: 10px;
+    background: #f8fafc;
+    border-radius: 9px;
+    padding: 10px 11px;
+    font-size: 12.6px;
+    border-left: 3px solid var(--green);
+  }
+  .exam-ans.show { display: block; }
+
+  .red-list { display: flex; flex-direction: column; gap: 8px; }
+  .red-item {
+    background: #fff;
+    border: 1px solid #fecaca;
+    border-left: 4px solid var(--red);
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-size: 12.8px;
+  }
+  .red-item b { color: #991b1b; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-badge">高考一轮复习 · 有机化学第三章（上）</div>
+    <h1>卤代烃、醇、酚 核心机理与实验</h1>
+    <p>无醇成醇 vs 有醇成烯 · 乙醇4处断键透视 · 酸性阶梯与1 mol试剂定量高亮 · 实验防干扰报错演示</p>
+  </div>
+
+  <div class="nav-bar" role="tablist">
+    <button class="nav-btn active" onclick="switchTab(0, this)">① 卤代烃双轨</button>
+    <button class="nav-btn" onclick="switchTab(1, this)">② 醇的4处断键</button>
+    <button class="nav-btn" onclick="switchTab(2, this)">③ 酚与试剂定量</button>
+    <button class="nav-btn" onclick="switchTab(3, this)">④ 典例与避坑</button>
+  </div>
+
+  <!-- ==================== TAB 1: 卤代烃 ==================== -->
+  <section id="tab-0" class="tab-panel active">
+    <div class="card">
+      <div class="card-title"><span class="tag">必背口诀</span> 溴乙烷双轨断键：无醇成醇，有醇成烯</div>
+      <div class="plain-box">
+        卤代烃是有机合成的“黄金桥梁”。同样加 NaOH 加热，溶剂只差一个字，产物天差地别：<br>
+        <b>① NaOH 水溶液（无醇）→ 水解（取代）成醇</b>；<br>
+        <b>② NaOH 醇溶液（有醇）→ 消去成烯</b>！
+      </div>
+
+      <div class="pill-row">
+        <button class="pill blue active" onclick="selectHaloMode(0, this)">轨道1：NaOH 水溶液 Δ（水解）</button>
+        <button class="pill blue" onclick="selectHaloMode(1, this)">轨道2：NaOH 醇溶液 Δ（消去）</button>
+      </div>
+
+      <div class="stepper" id="haloStepper">
+        <button class="step-btn active" onclick="setHaloStep(0)">Step 1 反应前</button>
+        <button class="step-btn" onclick="setHaloStep(1)">Step 2 虚线断键</button>
+        <button class="step-btn" onclick="setHaloStep(2)">Step 3 产物与条件</button>
+      </div>
+
+      <div class="stage">
+        <svg id="haloSvg" viewBox="0 0 600 180" aria-label="溴乙烷水解与消去断键演示"></svg>
+      </div>
+      <div class="explain-box" id="haloExplain"></div>
+    </div>
+
+    <!-- 消去反应结构门槛 -->
+    <div class="card">
+      <div class="card-title"><span class="tag amber">结构门槛</span> 哪些卤代烃能消去？翻牌快判</div>
+      <div style="font-size:12.5px; color:var(--muted); margin-bottom:8px;">
+        铁律：与 -X 相连的碳的<b>邻位碳（β-C）上必须有 H</b>！点击卡片自测：
+      </div>
+      <div class="flip-grid">
+        <div class="flip-card" onclick="this.classList.toggle('open')">
+          <div class="flip-q">CH₃Cl（一氯甲烷）</div>
+          <div class="flip-hint">点击翻牌 →</div>
+          <div class="flip-a"><b style="color:var(--red)">❌ 不能消去</b><br>只有 1 个碳，根本没有邻位碳（β-C）！</div>
+        </div>
+        <div class="flip-card" onclick="this.classList.toggle('open')">
+          <div class="flip-q">(CH₃)₃C-CH₂Br</div>
+          <div class="flip-hint">点击翻牌 →</div>
+          <div class="flip-a"><b style="color:var(--red)">❌ 不能消去</b><br>虽然有邻位碳，但邻位碳连了3个甲基，没有 H！</div>
+        </div>
+        <div class="flip-card" onclick="this.classList.toggle('open')">
+          <div class="flip-q">CH₃-CH(Br)-CH₂-CH₃</div>
+          <div class="flip-hint">点击翻牌 →</div>
+          <div class="flip-a"><b style="color:var(--green)">✅ 能消去（得2种烯）</b><br>左右两个邻位碳都有 H，生成 1-丁烯 和 2-丁烯！</div>
+        </div>
+        <div class="flip-card" onclick="this.classList.toggle('open')">
+          <div class="flip-q">C₆H₅-Cl（氯苯）</div>
+          <div class="flip-hint">点击翻牌 →</div>
+          <div class="flip-a"><b style="color:var(--red)">❌ 常规不能消去</b><br>苯环极其稳定，无法在常规 NaOH 醇溶液中消去。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 实验防干扰报错演示 -->
+    <div class="card">
+      <div class="card-title"><span class="tag red">防干扰实验</span> 漏掉关键一步会怎样？（点击模拟报错）</div>
+
+      <div class="stage" style="padding:12px 10px;">
+        <div style="font-size:13px; font-weight:800; color:#0f172a; margin-bottom:6px; text-align:left;">
+          实验 A：检验卤代烃 R-X 中的卤素原子（Cl / Br / I）
+        </div>
+        <svg viewBox="0 0 600 76">
+          <rect x="6" y="10" width="166" height="54" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+          <text x="89" y="34" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="800">① NaOH 水溶液 Δ</text>
+          <text x="89" y="52" text-anchor="middle" fill="#475569" font-size="10.5">水解把 -X 变成游离 X⁻</text>
+          <path d="M174 37 L196 37" stroke="#334155" stroke-width="2.2"/>
+          <rect x="198" y="10" width="184" height="54" rx="9" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+          <text x="290" y="34" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="800">② 加过量稀 HNO₃ 酸化</text>
+          <text x="290" y="52" text-anchor="middle" fill="#b91c1c" font-size="10.5">中和过量 OH⁻（防干扰！）</text>
+          <path d="M384 37 L406 37" stroke="#334155" stroke-width="2.2"/>
+          <rect x="408" y="10" width="186" height="54" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+          <text x="501" y="34" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">③ 滴加 AgNO₃ 溶液</text>
+          <text x="501" y="52" text-anchor="middle" fill="#047857" font-size="10.5">白AgCl / 浅黄AgBr / 黄AgI</text>
+        </svg>
+        <div class="trap-toggle" onclick="toggleTrap('trapA')">
+          <span>⚠️ 点此模拟：如果直接加 AgNO₃，漏掉第②步【稀 HNO₃ 酸化】？</span>
+          <span class="badge">看报错</span>
+        </div>
+        <div class="trap-alert" id="trapA">
+          <b>💥 实验失败报错：</b>水解后溶液呈强碱性！过量 OH⁻ 会直接与 Ag⁺ 反应生成<b>暗褐色 Ag₂O 沉淀</b>（2Ag⁺ + 2OH⁻ = Ag₂O↓ + H₂O），把白色的 AgCl / 浅黄色的 AgBr 彻底盖住，根本看不清颜色！
+        </div>
+      </div>
+
+      <div class="stage" style="padding:12px 10px; margin-bottom:0;">
+        <div style="font-size:13px; font-weight:800; color:#0f172a; margin-bottom:6px; text-align:left;">
+          实验 B：检验溴乙烷消去反应生成的乙烯
+        </div>
+        <svg viewBox="0 0 600 76">
+          <rect x="6" y="10" width="166" height="54" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+          <text x="89" y="34" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="800">① NaOH 醇溶液 Δ</text>
+          <text x="89" y="52" text-anchor="middle" fill="#475569" font-size="10.5">逸出乙烯 + 乙醇蒸气</text>
+          <path d="M174 37 L196 37" stroke="#334155" stroke-width="2.2"/>
+          <rect x="198" y="10" width="184" height="54" rx="9" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+          <text x="290" y="34" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="800">② 先通入【水】洗气</text>
+          <text x="290" y="52" text-anchor="middle" fill="#b91c1c" font-size="10.5">吸收挥发的乙醇（防干扰！）</text>
+          <path d="M384 37 L406 37" stroke="#334155" stroke-width="2.2"/>
+          <rect x="408" y="10" width="186" height="54" rx="9" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+          <text x="501" y="34" text-anchor="middle" fill="#5b21b6" font-size="12" font-weight="800">③ 通入酸性 KMnO₄</text>
+          <text x="501" y="52" text-anchor="middle" fill="#6d28d9" font-size="10.5">紫红色褪去 → 证明乙烯</text>
+        </svg>
+        <div class="trap-toggle" onclick="toggleTrap('trapB')">
+          <span>⚠️ 点此模拟：如果漏掉第②步【先过水洗气】？</span>
+          <span class="badge">看报错</span>
+        </div>
+        <div class="trap-alert" id="trapB">
+          <b>💥 实验失败报错：</b>乙醇易挥发且具有还原性，也会使酸性 KMnO₄ 褪色，无法证明有乙烯生成！<br>
+          <b>💡 高考变式：</b>如果把第③步的酸性 KMnO₄ 换成<b>溴水或溴的 CCl₄ 溶液</b>，因为乙醇不与溴水反应，则<b>不需要</b>先过水洗气！
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: 醇的4处断键 ==================== -->
+  <section id="tab-1" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span class="tag purple">一图全破</span> 乙醇分子 4 处断键交互透视器</div>
+      <div class="plain-box">
+        乙醇的所有反应，本质都是在这 4 根键里挑 1~2 根剪断！点击下方 5 个反应按钮，看清红色剪刀剪在哪：
+      </div>
+
+      <div class="btn-grid" id="ethBtns">
+        <button class="act-btn active" onclick="selectEth('na', this)">① 与 Na 置换（放 H₂）</button>
+        <button class="act-btn" onclick="selectEth('ox', this)">② 催化氧化（Cu/O₂ Δ）</button>
+        <button class="act-btn" onclick="selectEth('elim', this)">③ 消去制乙烯（170℃）</button>
+        <button class="act-btn" onclick="selectEth('ether', this)">④ 脱水成乙醚（140℃）</button>
+        <button class="act-btn" onclick="selectEth('ester', this)" style="grid-column: span 2;">⑤ 与羧酸酯化 / 与 HBr 取代对比</button>
+      </div>
+
+      <div class="stage">
+        <svg id="ethSvg" viewBox="0 0 600 185" aria-label="乙醇分子四处断键交互图"></svg>
+      </div>
+      <div class="explain-box" id="ethExplain"></div>
+    </div>
+
+    <!-- 醇催化氧化结构门槛 -->
+    <div class="card">
+      <div class="card-title"><span class="tag green">核心规律</span> 醇能否催化氧化？只看 α-C 上有几个 H！</div>
+      <div class="stage">
+        <svg viewBox="0 0 600 148" aria-label="伯醇仲醇叔醇催化氧化规律">
+          <rect x="8" y="10" width="186" height="128" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+          <text x="101" y="33" text-anchor="middle" fill="#065f46" font-size="13" font-weight="800">α-C 有 2 个 H（伯醇）</text>
+          <text x="101" y="64" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">R—CH₂—OH</text>
+          <text x="101" y="92" text-anchor="middle" fill="#059669" font-size="12.5" font-weight="800">→ 氧化成【醛】R-CHO</text>
+          <text x="101" y="118" text-anchor="middle" fill="#475569" font-size="11">例：乙醇 → 乙醛（可再变酸）</text>
+
+          <rect x="207" y="10" width="186" height="128" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+          <text x="300" y="33" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="800">α-C 有 1 个 H（仲醇）</text>
+          <text x="300" y="64" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">R₂CH—OH</text>
+          <text x="300" y="92" text-anchor="middle" fill="#2563eb" font-size="12.5" font-weight="800">→ 氧化成【酮】R₂C=O</text>
+          <text x="300" y="118" text-anchor="middle" fill="#475569" font-size="11">例：2-丙醇 → 丙酮</text>
+
+          <rect x="406" y="10" width="186" height="128" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+          <text x="499" y="33" text-anchor="middle" fill="#991b1b" font-size="13" font-weight="800">α-C 有 0 个 H（叔醇）</text>
+          <text x="499" y="64" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">R₃C—OH</text>
+          <text x="499" y="92" text-anchor="middle" fill="#dc2626" font-size="12.5" font-weight="800">❌ 不能催化氧化！</text>
+          <text x="499" y="118" text-anchor="middle" fill="#7f1d1d" font-size="11">例：(CH₃)₃C-OH 无 α-H</text>
+        </svg>
+      </div>
+      <div class="warn-box">
+        <b>实验室制乙烯 4 大考坑：</b>① 浓硫酸与乙醇体积比 <b>3:1</b>（浓硫酸作催化剂+脱水剂）；② 温度计水银球<b>插在液面下</b>；③ <b>迅速</b>升温到 170℃（防 140℃ 生成乙醚）；④ 副反应浓硫酸氧化乙醇产生 <b>SO₂、CO₂</b>（变黑），检验乙烯前必须先通 <b>NaOH 溶液</b>除 SO₂！
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: 酚与试剂定量 ==================== -->
+  <section id="tab-2" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span class="tag red">核心对比</span> 酸性强弱“五级阶梯”与苯酚 4 大招牌反应</div>
+      <div class="stage">
+        <svg viewBox="0 0 600 132" aria-label="羧酸碳酸苯酚碳酸氢根水乙醇酸性阶梯">
+          <!-- Steps -->
+          <rect x="10" y="14" width="90" height="46" rx="8" fill="#dc2626"/>
+          <text x="55" y="34" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="800">羧酸 -COOH</text>
+          <text x="55" y="51" text-anchor="middle" fill="#fee2e2" font-size="10.5">最强（放CO₂）</text>
+          <text x="112" y="42" text-anchor="middle" fill="#334155" font-size="16" font-weight="800">&gt;</text>
+
+          <rect x="124" y="24" width="82" height="46" rx="8" fill="#ea580c"/>
+          <text x="165" y="44" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="800">H₂CO₃</text>
+          <text x="165" y="61" text-anchor="middle" fill="#ffedd5" font-size="10.5">碳酸</text>
+          <text x="218" y="52" text-anchor="middle" fill="#334155" font-size="16" font-weight="800">&gt;</text>
+
+          <rect x="230" y="36" width="96" height="48" rx="8" fill="#7c3aed"/>
+          <text x="278" y="57" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="800">苯酚 Ar-OH</text>
+          <text x="278" y="75" text-anchor="middle" fill="#ede9fe" font-size="10.5">夹在中间！</text>
+          <text x="338" y="64" text-anchor="middle" fill="#334155" font-size="16" font-weight="800">&gt;</text>
+
+          <rect x="350" y="48" width="84" height="46" rx="8" fill="#2563eb"/>
+          <text x="392" y="68" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="800">HCO₃⁻</text>
+          <text x="392" y="85" text-anchor="middle" fill="#dbeafe" font-size="10.5">碳酸氢根</text>
+          <text x="446" y="76" text-anchor="middle" fill="#334155" font-size="16" font-weight="800">&gt;</text>
+
+          <rect x="458" y="60" width="132" height="46" rx="8" fill="#64748b"/>
+          <text x="524" y="80" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">H₂O &gt; 醇 R-OH</text>
+          <text x="524" y="97" text-anchor="middle" fill="#f1f5f9" font-size="10.5">中性（不与NaOH反应）</text>
+
+          <text x="300" y="124" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="800">★ 必考推论：苯酚钠 + CO₂ + H₂O → 苯酚 + NaHCO₃（无论CO₂少量还是过量，永远只生成 NaHCO₃！）</text>
+        </svg>
+      </div>
+      <div class="plain-box" style="margin-bottom:0;">
+        <b>苯酚 3 个秒杀特征：</b><br>
+        ① 遇 <b>FeCl₃ 溶液显紫色</b>（检验酚羟基）；<br>
+        ② 与<b>浓溴水</b>瞬间生成白色沉淀 <b>2,4,6-三溴苯酚</b>（只取代酚羟基邻、对位上的 H！）；<br>
+        ③ 除去苯中混有的苯酚：加 <b>NaOH 溶液 → 分液</b>（绝不能加溴水，因为三溴苯酚易溶于苯！）。
+      </div>
+    </div>
+
+    <!-- 1 mol 试剂定量消耗交互器 -->
+    <div class="card">
+      <div class="card-title"><span class="tag green">压轴高频</span> 1 mol 综合有机物试剂定量高亮器</div>
+      <div class="plain-box">
+        下方分子同时含有<b>酚羟基（2个邻位有H）、醇羟基、羧基</b>。<br>
+        点击不同试剂，分子图立刻圈红“真正发生反应的位点”并算出消耗摩尔数：
+      </div>
+
+      <div class="pill-row" id="quantPills">
+        <button class="pill blue active" onclick="selectQuant('na', this)">足量 Na</button>
+        <button class="pill blue" onclick="selectQuant('naoh', this)">足量 NaOH</button>
+        <button class="pill blue" onclick="selectQuant('na2co3', this)">足量 Na₂CO₃(最多)</button>
+        <button class="pill blue" onclick="selectQuant('nahco3', this)">足量 NaHCO₃</button>
+        <button class="pill blue" onclick="selectQuant('br2', this)">足量浓溴水 Br₂</button>
+      </div>
+
+      <div class="stage">
+        <svg id="quantSvg" viewBox="0 0 600 185" aria-label="1摩尔多官能团有机物试剂消耗位点高亮"></svg>
+      </div>
+      <div class="explain-box" id="quantExplain"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: 典例与避坑 ==================== -->
+  <section id="tab-3" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span class="tag green">高考典例</span> 2道高频母题实战</div>
+
+      <div class="exam-q">
+        <div class="exam-stem">
+          <b>【母题 1 · 卤代烃、醇、酚性质辨析】</b>下列说法正确的是（　　）<br>
+          A. 向溴乙烷中加入 AgNO₃ 溶液，立即产生浅黄色沉淀<br>
+          B. 乙醇和苯酚都含羟基，都能与 NaOH 溶液反应<br>
+          C. 向苯酚钠溶液中通入少量 CO₂，反应的离子方程式为 2C₆H₅O⁻ + CO₂ + H₂O → 2C₆H₅OH + CO₃²⁻<br>
+          D. 2-丙醇既能发生消去反应生成丙烯，也能在 Cu 催化下氧化生成丙酮
+        </div>
+        <button class="fix-btn" onclick="toggleExam(this)">展开答案与逐行解析</button>
+        <div class="exam-ans">
+          <b>【答案】D</b><br>
+          <b>【逐行解析】</b><br>
+          A 错：溴乙烷是非电解质，不含游离 Br⁻，必须先加 NaOH 水溶液水解、再加<b>稀 HNO₃ 酸化</b>后才能加 AgNO₃。<br>
+          B 错：乙醇（醇羟基）呈中性，<b>不与 NaOH 反应</b>；只有苯酚（酚羟基）能与 NaOH 反应。<br>
+          C 错：苯酚酸性强于 HCO₃⁻，无论通入少量还是过量 CO₂，都只能生成 <b>HCO₃⁻</b>（C₆H₅O⁻ + CO₂ + H₂O → C₆H₅OH + HCO₃⁻）。<br>
+          D 对：2-丙醇 CH₃-CH(OH)-CH₃ 邻位碳有 H（能消去成丙烯），α-C 上有 1 个 H（能催化氧化成丙酮）。
+        </div>
+      </div>
+
+      <div class="exam-q">
+        <div class="exam-stem">
+          <b>【母题 2 · 氢键与物理性质反常】</b>邻羟基苯甲醛（水杨醛）的沸点（196.5℃）明显<b>低于</b>对羟基苯甲醛的沸点（279℃），其根本原因是（　　）<br>
+          A. 邻羟基苯甲醛相对分子质量更小<br>
+          B. 邻羟基苯甲醛易形成分子内氢键，对羟基苯甲醛易形成分子间氢键<br>
+          C. 邻羟基苯甲醛不能形成氢键<br>
+          D. 对羟基苯甲醛分子极性更弱
+        </div>
+        <button class="fix-btn" onclick="toggleExam(this)">展开答案与逐行解析</button>
+        <div class="exam-ans">
+          <b>【答案】B</b><br>
+          <b>【逐行解析】</b><br>
+          邻羟基苯甲醛中，`-OH` 与 `-CHO` 挨得很近，容易在<b>同一个分子内部</b>形成氢键（分子内氢键），削弱了分子之间的作用力，导致沸点<b>降低</b>；而对羟基苯甲醛两个基团相距远，只能形成<b>分子间氢键</b>，大大增强分子间作用力，沸点显著<b>升高</b>！
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="tag red">截图收藏</span> 卤代烃、醇、酚终极避坑红线卡</div>
+      <div class="red-list">
+        <div class="red-item"><b>红线 1 · 卤代烃条件口诀：</b><b>无醇成醇</b>（NaOH水溶液Δ，水解），<b>有醇成烯</b>（NaOH醇溶液Δ，消去）；消去要求邻位碳必须有 H。</div>
+        <div class="red-item"><b>红线 2 · 两大防干扰步绝不漏：</b>检验卤代烃卤素必先<b>稀 HNO₃ 酸化</b>；检验溴乙烷消去乙烯若用酸性 KMnO₄ 必先<b>过水除乙醇</b>。</div>
+        <div class="red-item"><b>红线 3 · 醇氧化看 α-H：</b>2个 α-H 变醛，1个 α-H 变酮，0个 α-H（叔醇）<b>不能催化氧化</b>；乙醇制乙烯温度计插液面下，先用 NaOH 除 SO₂。</div>
+        <div class="red-item"><b>红线 4 · 苯酚 3 个铁坑：</b>① 与 NaHCO₃ 不反应；② 苯酚钠通 CO₂ 永远只生成 <b>NaHCO₃</b>；③ 除苯中苯酚用 <b>NaOH 溶液分液</b>（绝不用溴水）。</div>
+        <div class="red-item"><b>红线 5 · 沸点反常秒记：</b><b>分子内氢键降低沸点，分子间氢键升高沸点</b>（邻羟基苯甲醛沸点 &lt; 对羟基苯甲醛）。</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+// ========== 0. Tab Switch ==========
+function switchTab(idx, btn) {
+  document.querySelectorAll('.tab-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleTrap(id) {
+  document.getElementById(id).classList.toggle('show');
+}
+
+// ========== 1. Tab 1: Haloalkane Stepper ==========
+let curHaloMode = 0, curHaloStep = 0;
+function selectHaloMode(m, btn) {
+  curHaloMode = m; curHaloStep = 0;
+  btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  setHaloStep(0);
+}
+function setHaloStep(s) {
+  curHaloStep = s;
+  document.querySelectorAll('#haloStepper .step-btn').forEach((b, i) => b.classList.toggle('active', i === s));
+  renderHalo();
+}
+function renderHalo() {
+  const svg = document.getElementById('haloSvg');
+  const exp = document.getElementById('haloExplain');
+  if (curHaloMode === 0) {
+    // 水解: CH3-CH2-Br + NaOH(aq) -> CH3-CH2-OH + NaBr
+    if (curHaloStep === 0) {
+      svg.innerHTML = `
+        <rect x="64" y="62" width="128" height="44" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="128" y="90" text-anchor="middle" fill="#1e3a8a" font-size="15.5" font-weight="800">CH₃—CH₂</text>
+        <line x1="192" y1="84" x2="244" y2="84" stroke="#334155" stroke-width="3.5"/>
+        <circle cx="268" cy="84" r="22" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
+        <text x="268" y="90" text-anchor="middle" fill="#b45309" font-size="16" font-weight="800">Br</text>
+        <text x="330" y="91" text-anchor="middle" fill="#64748b" font-size="22" font-weight="800">+</text>
+        <rect x="372" y="62" width="136" height="44" rx="9" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="440" y="90" text-anchor="middle" fill="#991b1b" font-size="15.5" font-weight="800">NaOH（水溶液）</text>
+        <text x="300" y="148" text-anchor="middle" fill="#2563eb" font-size="13" font-weight="800">条件：NaOH 水溶液，加热（无醇成醇）</text>`;
+      exp.innerHTML = '<b>Step 1 反应前：</b>溴乙烷与 <b>NaOH 水溶液</b>共热，发生水解反应（本质是取代反应）。';
+    } else if (curHaloStep === 1) {
+      svg.innerHTML = `
+        <rect x="64" y="62" width="128" height="44" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="128" y="90" text-anchor="middle" fill="#1e3a8a" font-size="15.5" font-weight="800">CH₃—CH₂</text>
+        <line x1="192" y1="84" x2="244" y2="84" stroke="#dc2626" stroke-width="3" stroke-dasharray="5 4"/>
+        <line x1="218" y1="54" x2="218" y2="114" stroke="#dc2626" stroke-width="2.5"/>
+        <text x="218" y="44" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="800">只断 C-Br 键</text>
+        <circle cx="268" cy="84" r="22" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
+        <text x="268" y="90" text-anchor="middle" fill="#b45309" font-size="16" font-weight="800">Br</text>
+        <rect x="372" y="62" width="54" height="44" rx="9" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+        <text x="399" y="90" text-anchor="middle" fill="#334155" font-size="15" font-weight="800">Na⁺</text>
+        <rect x="444" y="62" width="66" height="44" rx="9" fill="#fef2f2" stroke="#dc2626" stroke-width="2.4"/>
+        <text x="477" y="90" text-anchor="middle" fill="#dc2626" font-size="15.5" font-weight="800">OH⁻</text>
+        <path d="M477,110 Q330,165 182,110" fill="none" stroke="#059669" stroke-width="2.4" stroke-dasharray="4 3"/>
+        <text x="330" y="160" text-anchor="middle" fill="#059669" font-size="12" font-weight="800">OH⁻ 顶替 Br 接上碳链；Na⁺ 与 Br⁻ 结合</text>`;
+      exp.innerHTML = '<b>Step 2 虚线断键：</b>仅断开 C-Br 键，溶液中的 OH⁻ 取代 -Br 的位置。';
+    } else {
+      svg.innerHTML = `
+        <rect x="56" y="62" width="128" height="44" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+        <text x="120" y="90" text-anchor="middle" fill="#065f46" font-size="15.5" font-weight="800">CH₃—CH₂</text>
+        <line x1="184" y1="84" x2="226" y2="84" stroke="#059669" stroke-width="4"/>
+        <rect x="226" y="62" width="62" height="44" rx="9" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
+        <text x="257" y="90" text-anchor="middle" fill="#dc2626" font-size="16" font-weight="800">OH</text>
+        <text x="172" y="136" text-anchor="middle" fill="#059669" font-size="13" font-weight="800">乙醇（醇类）</text>
+        <text x="342" y="91" text-anchor="middle" fill="#64748b" font-size="22" font-weight="800">+</text>
+        <rect x="394" y="62" width="96" height="44" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+        <text x="442" y="90" text-anchor="middle" fill="#b45309" font-size="16" font-weight="800">NaBr</text>
+        <text x="442" y="136" text-anchor="middle" fill="#64748b" font-size="12">无机盐（提供游离 Br⁻）</text>`;
+      exp.innerHTML = '<b>Step 3 方程式：</b>CH₃CH₂Br + NaOH —(H₂O, Δ)→ CH₃CH₂OH + NaBr。这也是引入醇羟基最常用的合成法！';
+    }
+  } else {
+    // 消去: H-CH2-CH2-Br + NaOH(醇) -> CH2=CH2 + NaBr + H2O
+    if (curHaloStep === 0) {
+      svg.innerHTML = `
+        <rect x="115" y="72" width="76" height="42" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="153" y="99" text-anchor="middle" fill="#1e3a8a" font-size="15.5" font-weight="800">CH₂</text>
+        <line x1="153" y1="72" x2="153" y2="38" stroke="#334155" stroke-width="3"/>
+        <circle cx="153" cy="24" r="16" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="153" y="29" text-anchor="middle" fill="#991b1b" font-size="13.5" font-weight="800">H</text>
+        <text x="90" y="30" fill="#dc2626" font-size="11.5" font-weight="700">邻位 β-H</text>
+
+        <line x1="191" y1="93" x2="265" y2="93" stroke="#334155" stroke-width="3.5"/>
+        <rect x="265" y="72" width="76" height="42" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="303" y="99" text-anchor="middle" fill="#1e3a8a" font-size="15.5" font-weight="800">CH₂</text>
+        <line x1="303" y1="72" x2="303" y2="38" stroke="#334155" stroke-width="3"/>
+        <circle cx="303" cy="24" r="18" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+        <text x="303" y="29" text-anchor="middle" fill="#b45309" font-size="13.5" font-weight="800">Br</text>
+
+        <rect x="392" y="72" width="150" height="42" rx="9" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="467" y="99" text-anchor="middle" fill="#991b1b" font-size="14.5" font-weight="800">NaOH（醇溶液）</text>
+        <text x="300" y="152" text-anchor="middle" fill="#dc2626" font-size="13" font-weight="800">条件：NaOH 醇溶液，加热（有醇成烯）</text>`;
+      exp.innerHTML = '<b>Step 1 反应前：</b>溴乙烷与 <b>NaOH 的乙醇溶液</b>共热，发生消去反应。';
+    } else if (curHaloStep === 1) {
+      svg.innerHTML = `
+        <rect x="115" y="78" width="76" height="42" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="153" y="105" text-anchor="middle" fill="#1e3a8a" font-size="15.5" font-weight="800">CH₂</text>
+        <line x1="153" y1="78" x2="153" y2="42" stroke="#dc2626" stroke-width="3" stroke-dasharray="4 3"/>
+        <circle cx="153" cy="26" r="16" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="153" y="31" text-anchor="middle" fill="#991b1b" font-size="13.5" font-weight="800">H</text>
+
+        <line x1="191" y1="95" x2="265" y2="95" stroke="#334155" stroke-width="3.5"/>
+        <line x1="191" y1="104" x2="265" y2="104" stroke="#059669" stroke-width="3" stroke-dasharray="5 3"/>
+        <text x="228" y="138" text-anchor="middle" fill="#059669" font-size="12" font-weight="800">中间新成双键！</text>
+
+        <rect x="265" y="78" width="76" height="42" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="303" y="105" text-anchor="middle" fill="#1e3a8a" font-size="15.5" font-weight="800">CH₂</text>
+        <line x1="303" y1="78" x2="303" y2="42" stroke="#dc2626" stroke-width="3" stroke-dasharray="4 3"/>
+        <circle cx="303" cy="26" r="18" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+        <text x="303" y="31" text-anchor="middle" fill="#b45309" font-size="13.5" font-weight="800">Br</text>
+
+        <rect x="130" y="6" width="196" height="40" rx="18" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3"/>
+        <text x="455" y="42" text-anchor="middle" fill="#dc2626" font-size="12.5" font-weight="800">脱去 1 分子 HBr</text>
+        <text x="455" y="64" text-anchor="middle" fill="#475569" font-size="11.5">被 NaOH 中和成 NaBr + H₂O</text>`;
+      exp.innerHTML = '<b>Step 2 同步断两键：</b>断 C-Br 键 + 断邻位碳的 C-H 键，脱去 HBr（与 NaOH 生成 NaBr 和 H₂O），两碳之间形成碳碳双键！';
+    } else {
+      svg.innerHTML = `
+        <rect x="44" y="64" width="72" height="44" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+        <text x="80" y="92" text-anchor="middle" fill="#065f46" font-size="16" font-weight="800">CH₂</text>
+        <line x1="116" y1="81" x2="174" y2="81" stroke="#059669" stroke-width="3.6"/>
+        <line x1="116" y1="91" x2="174" y2="91" stroke="#059669" stroke-width="3.6"/>
+        <rect x="174" y="64" width="72" height="44" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+        <text x="210" y="92" text-anchor="middle" fill="#065f46" font-size="16" font-weight="800">CH₂</text>
+        <text x="145" y="138" text-anchor="middle" fill="#059669" font-size="13" font-weight="800">乙烯 ↑（烯烃）</text>
+        <text x="292" y="92" text-anchor="middle" fill="#64748b" font-size="22" font-weight="800">+</text>
+        <rect x="330" y="64" width="90" height="44" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+        <text x="375" y="92" text-anchor="middle" fill="#b45309" font-size="15.5" font-weight="800">NaBr</text>
+        <text x="450" y="92" text-anchor="middle" fill="#64748b" font-size="22" font-weight="800">+</text>
+        <rect x="480" y="64" width="84" height="44" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="522" y="92" text-anchor="middle" fill="#1e40af" font-size="15.5" font-weight="800">H₂O</text>`;
+      exp.innerHTML = '<b>Step 3 方程式：</b>CH₃CH₂Br + NaOH —(醇, Δ)→ CH₂=CH₂↑ + NaBr + H₂O。<b>写方程式绝不能漏写 NaBr 和 H₂O！</b>';
+    }
+  }
+}
+
+// ========== 2. Tab 2: Ethanol 4-Bond Breakage ==========
+let curEth = 'na';
+const ethMeta = {
+  na:    { cuts: [1], text: '<b>① 与 Na 置换（只断 ① O-H 键）：</b><br>2CH₃CH₂OH + 2Na → 2CH₃CH₂ONa + H₂↑（比水与 Na 反应平缓得多，说明羟基氢活性：水 &gt; 乙醇）。' },
+  ox:    { cuts: [1, 3], text: '<b>② 催化氧化（断 ① O-H 键 + ③ α-C-H 键）：</b><br>2CH₃CH₂OH + O₂ —(Cu/Ag, Δ)→ 2CH₃CHO + 2H₂O（铜丝先变黑 CuO，再变红 Cu，作催化剂！）。' },
+  elim:  { cuts: [2, 4], text: '<b>③ 消去制乙烯（断 ② C-O 键 + ④ β-C-H 键）：</b><br>CH₃CH₂OH —(浓H₂SO₄, 170℃)→ CH₂=CH₂↑ + H₂O（邻位碳必须有 H 才能消去！）。' },
+  ether: { cuts: [1, 2], text: '<b>④ 分子间脱水成醚（一分子断 ①，另一分子断 ②）：</b><br>2CH₃CH₂OH —(浓H₂SO₄, 140℃)→ CH₃CH₂-O-CH₂CH₃ + H₂O（属于取代反应！）。' },
+  ester: { cuts: [1, 2], text: '<b>⑤ 酯化 vs 与 HBr 取代：</b><br>• 与羧酸酯化：<b>酸脱羟基醇脱氢 → 醇断 ①（O-H 键）</b>；<br>• 与 HBr 加热取代：生成 CH₃CH₂Br + H₂O → <b>醇断 ②（C-O 键）</b>！' }
+};
+
+function selectEth(k, btn) {
+  curEth = k;
+  btn.parentElement.querySelectorAll('.act-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderEth();
+}
+
+function renderEth() {
+  const svg = document.getElementById('ethSvg');
+  const cuts = new Set(ethMeta[curEth].cuts);
+  const c1 = cuts.has(1), c2 = cuts.has(2), c3 = cuts.has(3), c4 = cuts.has(4);
+
+  svg.innerHTML = `
+    <!-- Carbon 2 (beta-C) at (155, 112), Carbon 1 (alpha-C) at (295, 112), O at (425, 112), H at (520, 112) -->
+    <!-- Bond 4: beta-C to top H -->
+    <line x1="155" y1="88" x2="155" y2="46" stroke="${c4?'#dc2626':'#334155'}" stroke-width="${c4?4:2.8}" ${c4?'stroke-dasharray="5 3"':''}/>
+    <circle cx="155" cy="30" r="16" fill="${c4?'#fef2f2':'#f8fafc'}" stroke="${c4?'#dc2626':'#64748b'}" stroke-width="2"/>
+    <text x="155" y="35" text-anchor="middle" fill="${c4?'#dc2626':'#334155'}" font-size="14" font-weight="800">H</text>
+    <circle cx="122" cy="64" r="11" fill="${c4?'#dc2626':'#64748b'}"/>
+    <text x="122" y="68" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="800">④</text>
+
+    <!-- Bond 3: alpha-C to top H -->
+    <line x1="295" y1="88" x2="295" y2="46" stroke="${c3?'#dc2626':'#334155'}" stroke-width="${c3?4:2.8}" ${c3?'stroke-dasharray="5 3"':''}/>
+    <circle cx="295" cy="30" r="16" fill="${c3?'#fef2f2':'#f8fafc'}" stroke="${c3?'#dc2626':'#64748b'}" stroke-width="2"/>
+    <text x="295" y="35" text-anchor="middle" fill="${c3?'#dc2626':'#334155'}" font-size="14" font-weight="800">H</text>
+    <circle cx="262" cy="64" r="11" fill="${c3?'#dc2626':'#64748b'}"/>
+    <text x="262" y="68" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="800">③</text>
+
+    <!-- C-C bond -->
+    <line x1="185" y1="112" x2="265" y2="112" stroke="#334155" stroke-width="3.5"/>
+
+    <!-- Bond 2: C-O bond -->
+    <line x1="325" y1="112" x2="402" y2="112" stroke="${c2?'#dc2626':'#334155'}" stroke-width="${c2?4.2:3.5}" ${c2?'stroke-dasharray="5 3"':''}/>
+    <circle cx="363" cy="84" r="11" fill="${c2?'#dc2626':'#64748b'}"/>
+    <text x="363" y="88" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="800">②</text>
+
+    <!-- Bond 1: O-H bond -->
+    <line x1="448" y1="112" x2="502" y2="112" stroke="${c1?'#dc2626':'#334155'}" stroke-width="${c1?4.2:3.5}" ${c1?'stroke-dasharray="5 3"':''}/>
+    <circle cx="475" cy="84" r="11" fill="${c1?'#dc2626':'#64748b'}"/>
+    <text x="475" y="88" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="800">①</text>
+
+    <!-- Atoms -->
+    <rect x="120" y="90" width="68" height="44" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+    <text x="154" y="118" text-anchor="middle" fill="#1e3a8a" font-size="15" font-weight="800">CH₂</text>
+    <text x="154" y="154" text-anchor="middle" fill="#64748b" font-size="11">β-C（邻位碳）</text>
+
+    <rect x="262" y="90" width="66" height="44" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+    <text x="295" y="118" text-anchor="middle" fill="#1e3a8a" font-size="15" font-weight="800">CH</text>
+    <text x="295" y="154" text-anchor="middle" fill="#64748b" font-size="11">α-C（连羟基碳）</text>
+
+    <circle cx="425" cy="112" r="22" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
+    <text x="425" y="118" text-anchor="middle" fill="#dc2626" font-size="16" font-weight="800">O</text>
+
+    <circle cx="520" cy="112" r="18" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+    <text x="520" y="118" text-anchor="middle" fill="#991b1b" font-size="15" font-weight="800">H</text>
+
+    <text x="300" y="176" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="800">红色虚线 = 当前反应断裂的化学键</text>`;
+  document.getElementById('ethExplain').innerHTML = ethMeta[curEth].text;
+}
+
+// ========== 3. Tab 3: Quantitative Reagent Highlighter ==========
+let curQuant = 'na';
+const quantMeta = {
+  na:     { hi: ['phenol','alc','cooh'], mol: '3 mol Na', text: '<b>消耗 3 mol Na（生成 1.5 mol H₂）：</b>所有含活泼氢的羟基——<b>酚羟基(1) + 醇羟基(1) + 羧基(1)</b> 全部与 Na 反应！' },
+  naoh:   { hi: ['phenol','cooh'], mol: '2 mol NaOH', text: '<b>消耗 2 mol NaOH：</b>只有显酸性的<b>酚羟基(1) + 羧基(1)</b>反应；<b>醇羟基呈中性，绝不与 NaOH 反应！</b>' },
+  na2co3: { hi: ['phenol','cooh'], mol: '最多 2 mol Na₂CO₃', text: '<b>最多消耗 2 mol Na₂CO₃：</b>酚羟基(1)与 Na₂CO₃ 按 1:1 生成 NaHCO₃；羧基(1)与足量 Na₂CO₃ 也可按 1:1 生成 NaHCO₃（若按放 CO₂ 算则羧基耗 0.5 mol）。' },
+  nahco3: { hi: ['cooh'], mol: '1 mol NaHCO₃', text: '<b>消耗 1 mol NaHCO₃：</b>只有酸性强于碳酸的<b>羧基(1)</b>能反应并放出 1 mol CO₂！酚羟基和醇羟基均不反应！' },
+  br2:    { hi: ['ortho'], mol: '2 mol Br₂', text: '<b>消耗 2 mol Br₂（取代反应）：</b>酚羟基活化苯环的<b>邻、对位</b>。本题对位已被碳链占住，只有 <b>2 个邻位</b>有 H，故消耗 2 mol Br₂！' }
+};
+
+function selectQuant(k, btn) {
+  curQuant = k;
+  btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderQuant();
+}
+
+function renderQuant() {
+  const svg = document.getElementById('quantSvg');
+  const q = quantMeta[curQuant];
+  const hi = new Set(q.hi);
+
+  const pOn = hi.has('phenol'), aOn = hi.has('alc'), cOn = hi.has('cooh'), oOn = hi.has('ortho');
+  svg.innerHTML = `
+    <!-- Benzene ring centered (175, 92) -->
+    <polygon points="175,46 215,69 215,115 175,138 135,115 135,69" fill="#f8fafc" stroke="#334155" stroke-width="2.6"/>
+    <circle cx="175" cy="92" r="22" fill="none" stroke="#334155" stroke-width="2"/>
+
+    <!-- Ortho H spots (left-top 135,69 and left-bot 135,115? Wait: phenol is at left-mid? Let's put phenol on left vertex (135,92) -> rotate benzene so vertices are left(129,92), tl(152,52), tr(198,52), right(221,92), br(198,132), bl(152,132) -->
+    <rect x="0" y="0" width="600" height="185" fill="#fff"/>
+    <polygon points="129,92 152,52 198,52 221,92 198,132 152,132" fill="#f8fafc" stroke="#334155" stroke-width="2.6"/>
+    <circle cx="175" cy="92" r="24" fill="none" stroke="#334155" stroke-width="2"/>
+
+    <!-- Ortho positions to phenol (152,52) and (152,132) -->
+    ${oOn ? `
+      <circle cx="152" cy="52" r="14" fill="rgba(220,38,38,0.22)" stroke="#dc2626" stroke-width="2.5"/>
+      <text x="152" y="31" text-anchor="middle" fill="#dc2626" font-size="11.5" font-weight="800">邻位H(1)</text>
+      <circle cx="152" cy="132" r="14" fill="rgba(220,38,38,0.22)" stroke="#dc2626" stroke-width="2.5"/>
+      <text x="152" y="162" text-anchor="middle" fill="#dc2626" font-size="11.5" font-weight="800">邻位H(2)</text>
+    ` : ''}
+
+    <!-- Phenolic -OH on left (129,92) -->
+    <line x1="129" y1="92" x2="94" y2="92" stroke="#334155" stroke-width="2.6"/>
+    <rect x="34" y="72" width="60" height="40" rx="10" fill="${pOn?'#fef2f2':'#fff'}" stroke="${pOn?'#dc2626':'#94a3b8'}" stroke-width="${pOn?3.2:1.8}"/>
+    <text x="64" y="98" text-anchor="middle" fill="#dc2626" font-size="16" font-weight="800">HO</text>
+    <text x="64" y="128" text-anchor="middle" fill="${pOn?'#dc2626':'#64748b'}" font-size="11" font-weight="700">酚羟基</text>
+
+    <!-- Right chain: -CH2-CH(OH)-COOH -->
+    <line x1="221" y1="92" x2="262" y2="92" stroke="#334155" stroke-width="2.6"/>
+    <text x="284" y="98" text-anchor="middle" fill="#1e293b" font-size="14" font-weight="800">CH₂</text>
+    <line x1="306" y1="92" x2="342" y2="92" stroke="#334155" stroke-width="2.6"/>
+    <text x="360" y="98" text-anchor="middle" fill="#1e293b" font-size="14" font-weight="800">CH</text>
+
+    <!-- Alcoholic -OH down -->
+    <line x1="360" y1="106" x2="360" y2="132" stroke="#334155" stroke-width="2.6"/>
+    <rect x="330" y="132" width="60" height="36" rx="10" fill="${aOn?'#fef2f2':'#fff'}" stroke="${aOn?'#dc2626':'#94a3b8'}" stroke-width="${aOn?3.2:1.8}"/>
+    <text x="360" y="156" text-anchor="middle" fill="#2563eb" font-size="15" font-weight="800">OH</text>
+    <text x="418" y="155" fill="${aOn?'#dc2626':'#64748b'}" font-size="11" font-weight="700">醇羟基</text>
+
+    <!-- Carboxyl -COOH right -->
+    <line x1="378" y1="92" x2="416" y2="92" stroke="#334155" stroke-width="2.6"/>
+    <rect x="416" y="70" width="90" height="44" rx="10" fill="${cOn?'#fef2f2':'#fff'}" stroke="${cOn?'#dc2626':'#94a3b8'}" stroke-width="${cOn?3.2:1.8}"/>
+    <text x="461" y="98" text-anchor="middle" fill="#dc2626" font-size="16" font-weight="800">COOH</text>
+    <text x="461" y="130" text-anchor="middle" fill="${cOn?'#dc2626':'#64748b'}" font-size="11" font-weight="700">羧基</text>
+
+    <!-- Result Pill -->
+    <rect x="430" y="12" width="158" height="36" rx="10" fill="#059669"/>
+    <text x="509" y="35" text-anchor="middle" fill="#fff" font-size="13.5" font-weight="800">消耗：${q.mol}</text>`;
+  document.getElementById('quantExplain').innerHTML = q.text;
+}
+
+function toggleExam(btn) {
+  const ans = btn.nextElementSibling;
+  ans.classList.toggle('show');
+  btn.textContent = ans.classList.contains('show') ? '收起解析' : '展开答案与逐行解析';
+}
+
+// Init
+renderHalo();
+renderEth();
+renderQuant();
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>烃与化石燃料 · 高考一轮可视化交互精讲</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+    --radius: 14px;
+    --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 14px 12px 48px;
+  }
+  .hero {
+    background: linear-gradient(135deg, #0f766e 0%, #0284c7 55%, #2563eb 100%);
+    color: #fff;
+    border-radius: 18px;
+    padding: 18px 16px;
+    box-shadow: 0 8px 22px rgba(2, 132, 199, 0.24);
+    margin-bottom: 14px;
+  }
+  .hero-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.2);
+    padding: 3px 9px;
+    border-radius: 99px;
+    margin-bottom: 8px;
+  }
+  .hero h1 { margin: 0 0 6px; font-size: 20px; line-height: 1.3; }
+  .hero p { margin: 0; font-size: 13px; opacity: 0.93; }
+
+  .nav-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(244, 246, 251, 0.95);
+    backdrop-filter: blur(8px);
+    padding: 8px 0;
+    margin-bottom: 10px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .nav-btn {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 9px 3px;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.24);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 15px 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(226, 232, 240, 0.85);
+  }
+  .card-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #0f172a;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    flex-shrink: 0;
+  }
+  .tag.red { background: var(--red-soft); color: var(--red); }
+  .tag.green { background: var(--green-soft); color: var(--green); }
+  .tag.amber { background: var(--amber-soft); color: var(--amber); }
+  .tag.purple { background: var(--purple-soft); color: var(--purple); }
+
+  .plain-box {
+    background: #f8fafc;
+    border-left: 3.5px solid var(--primary);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13.2px;
+    color: #334155;
+    margin-bottom: 11px;
+  }
+  .warn-box {
+    background: var(--red-soft);
+    border-left: 3.5px solid var(--red);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12.8px;
+    color: #7f1d1d;
+    margin-top: 8px;
+  }
+  .tip-box {
+    background: var(--green-soft);
+    border-left: 3.5px solid var(--green);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12.8px;
+    color: #065f46;
+    margin-top: 8px;
+  }
+
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .pill {
+    border: 1px solid var(--line);
+    background: #f8fafc;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .pill.active {
+    background: #0f172a;
+    color: #fff;
+    border-color: #0f172a;
+  }
+  .pill.blue.active {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+
+  .stepper {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 9px;
+  }
+  .step-btn {
+    border: 1px solid var(--line);
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 4px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .step-btn.active {
+    background: var(--green);
+    color: #fff;
+    border-color: var(--green);
+  }
+
+  .stage {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 8px;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  .stage svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    user-select: none;
+  }
+  .explain-box {
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: #1e293b;
+    text-align: left;
+  }
+
+  /* Reagent buttons */
+  .reagent-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+  .reagent-btn {
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: #1e293b;
+    font-size: 12.2px;
+    font-weight: 700;
+    padding: 8px 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.18s;
+  }
+  .reagent-btn.active {
+    border-color: var(--red);
+    background: var(--red-soft);
+    color: #991b1b;
+  }
+
+  /* Flip cards */
+  .flip-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .flip-card {
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 10px;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .flip-card:hover { border-color: var(--primary); }
+  .flip-q { font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 3px; }
+  .flip-hint { font-size: 11.5px; color: var(--primary); }
+  .flip-a { display: none; margin-top: 6px; font-size: 12px; padding-top: 6px; border-top: 1px dashed var(--line); }
+  .flip-card.open .flip-a { display: block; }
+  .flip-card.open .flip-hint { display: none; }
+
+  table.mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.2px;
+    margin-top: 6px;
+  }
+  table.mini-table th, table.mini-table td {
+    border: 1px solid var(--line);
+    padding: 7px 6px;
+    text-align: left;
+    vertical-align: top;
+  }
+  table.mini-table th { background: #f1f5f9; font-weight: 700; color: #0f172a; }
+
+  .exam-q {
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+  .exam-stem { font-size: 13.2px; color: #0f172a; margin-bottom: 8px; }
+  .fix-btn {
+    border: none;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .exam-ans {
+    display: none;
+    margin-top: 10px;
+    background: #f8fafc;
+    border-radius: 9px;
+    padding: 10px 11px;
+    font-size: 12.6px;
+    border-left: 3px solid var(--green);
+  }
+  .exam-ans.show { display: block; }
+
+  .red-list { display: flex; flex-direction: column; gap: 8px; }
+  .red-item {
+    background: #fff;
+    border: 1px solid #fecaca;
+    border-left: 4px solid var(--red);
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-size: 12.8px;
+  }
+  .red-item b { color: #991b1b; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-badge">高考一轮复习 · 有机化学第二章</div>
+    <h1>烃与化石燃料的综合利用</h1>
+    <p>脂肪烃断键成键机理 · 共轭二烯1,2/1,4加成 · 芳香烃试剂位点透视 · 煤与石油工艺流图</p>
+  </div>
+
+  <div class="nav-bar" role="tablist">
+    <button class="nav-btn active" onclick="switchTab(0, this)">① 脂肪烃与断键</button>
+    <button class="nav-btn" onclick="switchTab(1, this)">② 芳香烃与实验</button>
+    <button class="nav-btn" onclick="switchTab(2, this)">③ 煤与石油利用</button>
+    <button class="nav-btn" onclick="switchTab(3, this)">④ 典例与避坑</button>
+  </div>
+
+  <!-- ==================== TAB 1: 脂肪烃 ==================== -->
+  <section id="tab-0" class="tab-panel active">
+    <div class="card">
+      <div class="card-title"><span class="tag">断键机理</span> 脂肪烃三大核心反应动态拆解</div>
+      <div class="plain-box">
+        烃的性格全写在键上：<b>单键（烷）稳重只搞“取代”</b>；<b>双键/三键（烯/炔）活泼爱搞“加成、加聚、氧化”</b>。点击切换反应与步骤，看清哪根键断、哪根键连！
+      </div>
+
+      <div class="pill-row">
+        <button class="pill blue active" onclick="selectMech(0, this)">① 甲烷光照取代</button>
+        <button class="pill blue" onclick="selectMech(1, this)">② 丙烯加聚(防错)</button>
+        <button class="pill blue" onclick="selectMech(2, this)">③ 1,3-丁二烯(1,2 vs 1,4加成)</button>
+      </div>
+
+      <div class="stepper" id="mechStepper">
+        <button class="step-btn active" onclick="setMechStep(0)">Step 1 反应前</button>
+        <button class="step-btn" onclick="setMechStep(1)">Step 2 虚线断键</button>
+        <button class="step-btn" onclick="setMechStep(2)">Step 3 重组成产物</button>
+      </div>
+
+      <div class="stage">
+        <svg id="mechSvg" viewBox="0 0 600 185" aria-label="脂肪烃断键成键机理演示"></svg>
+      </div>
+      <div class="explain-box" id="mechExplain"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="tag amber">性质对照</span> 烷烃 / 烯烃 / 炔烃 速查对比</div>
+      <table class="mini-table">
+        <thead>
+          <tr><th>类别</th><th>通式(单官能团)</th><th>溴水 / 酸性KMnO₄</th><th>燃烧火焰</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>烷烃</b></td><td>CₙH₂ₙ₊₂</td><td>均<b>不褪色</b>（稳定）</td><td>淡蓝色，无黑烟</td></tr>
+          <tr><td><b>烯烃</b></td><td>CₙH₂ₙ</td><td>均<b>褪色</b>（加成/氧化）</td><td>较明亮，少量黑烟</td></tr>
+          <tr><td><b>炔烃</b></td><td>CₙH₂ₙ₋₂</td><td>均<b>褪色</b>（1 mol 耗 2 mol Br₂）</td><td>明亮，<b>浓烈黑烟</b>（含碳高）</td></tr>
+        </tbody>
+      </table>
+      <div class="tip-box">
+        <b>鉴别与除杂铁律：</b>除去乙烷中混有的乙烯，必须用<b>溴水</b>（吸收乙烯生成液态 1,2-二溴乙烷），<b>绝不能用酸性 KMnO₄</b>（会把乙烯氧化成新杂质 CO₂！）。
+      </div>
+    </div>
+
+    <!-- 乙炔实验室制取防坑图 -->
+    <div class="card">
+      <div class="card-title"><span class="tag red">必考实验</span> 乙炔的实验室制取与防干扰除杂</div>
+      <div class="stage">
+        <svg viewBox="0 0 600 175" aria-label="乙炔制取与硫酸铜除杂流程图">
+          <!-- Step 1: 发生装置 -->
+          <rect x="10" y="16" width="168" height="142" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+          <text x="94" y="37" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="800">① 发生装置（CaC₂）</text>
+          <text x="94" y="60" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">滴加【饱和食盐水】</text>
+          <text x="94" y="77" text-anchor="middle" fill="#475569" font-size="10.5">（降低水浓度，减缓速率）</text>
+          <text x="94" y="102" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="700">导管口塞一团棉花</text>
+          <text x="94" y="118" text-anchor="middle" fill="#64748b" font-size="10.5">（防糊状泡沫堵导管）</text>
+          <text x="94" y="144" text-anchor="middle" fill="#b91c1c" font-size="10.5" font-weight="700">❌ 禁用启普发生器！</text>
+
+          <path d="M180 86 L206 86" stroke="#334155" stroke-width="2.4"/>
+          <polygon points="204,81 214,86 204,91" fill="#334155"/>
+
+          <!-- Step 2: 除杂洗气瓶 -->
+          <rect x="216" y="16" width="172" height="142" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+          <text x="302" y="37" text-anchor="middle" fill="#991b1b" font-size="13" font-weight="800">② 必经防干扰除杂！</text>
+          <rect x="242" y="52" width="120" height="46" rx="8" fill="#dbeafe" stroke="#0284c7" stroke-width="1.6"/>
+          <text x="302" y="72" text-anchor="middle" fill="#0369a1" font-size="12.5" font-weight="800">CuSO₄ 溶液</text>
+          <text x="302" y="89" text-anchor="middle" fill="#0284c7" font-size="10.5">（长管进、短管出）</text>
+          <text x="302" y="121" text-anchor="middle" fill="#991b1b" font-size="11" font-weight="700">除去 H₂S、PH₃ 等杂质</text>
+          <text x="302" y="140" text-anchor="middle" fill="#7f1d1d" font-size="10.5">漏掉此步：H₂S 也会使</text>
+          <text x="302" y="153" text-anchor="middle" fill="#7f1d1d" font-size="10.5">溴水/KMnO₄ 褪色造成干扰！</text>
+
+          <path d="M390 86 L416 86" stroke="#334155" stroke-width="2.4"/>
+          <polygon points="414,81 424,86 414,91" fill="#334155"/>
+
+          <!-- Step 3: 性质检验 -->
+          <rect x="426" y="16" width="164" height="142" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+          <text x="508" y="37" text-anchor="middle" fill="#065f46" font-size="13" font-weight="800">③ 性质检验/点燃</text>
+          <text x="508" y="66" text-anchor="middle" fill="#047857" font-size="11.5" font-weight="700">• 溴水 → 加成褪色</text>
+          <text x="508" y="92" text-anchor="middle" fill="#047857" font-size="11.5" font-weight="700">• 酸性KMnO₄ → 氧化褪色</text>
+          <text x="508" y="118" text-anchor="middle" fill="#047857" font-size="11.5" font-weight="700">• 点燃 → 明亮+浓烟</text>
+          <text x="508" y="144" text-anchor="middle" fill="#dc2626" font-size="10.5" font-weight="700">（点燃前务必验纯！）</text>
+        </svg>
+        <div class="explain-box">
+          <b>反应方程式：</b>CaC₂ + 2H₂O → Ca(OH)₂ + C₂H₂↑（剧烈放热，生成的 Ca(OH)₂ 微溶呈糊状）。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: 芳香烃 ==================== -->
+  <section id="tab-1" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span class="tag purple">位点透视</span> 苯 / 甲苯 / 苯乙烯 试剂反应交互器</div>
+      <div class="plain-box">
+        苯环自带大 π 键很稳定，遵循<b>“易取代、难加成、难氧化”</b>；但一旦连上侧链（如甲苯、苯乙烯），<b>苯环与侧链会相互影响</b>！<br>
+        先选分子，再点下方试剂，观察分子图上<b>哪里发生反应</b>：
+      </div>
+
+      <div class="pill-row">
+        <button class="pill blue active" onclick="selectAromMol('benzene', this)">苯（C₆H₆）</button>
+        <button class="pill blue" onclick="selectAromMol('toluene', this)">甲苯（C₇H₈）</button>
+        <button class="pill blue" onclick="selectAromMol('styrene', this)">苯乙烯（C₈H₈）</button>
+      </div>
+
+      <div class="reagent-grid" id="reagentBtns">
+        <button class="reagent-btn active" onclick="selectReagent('br2', this)">🧪 液溴 / FeBr₃（催化）</button>
+        <button class="reagent-btn" onclick="selectReagent('hno3', this)">🔥 浓HNO₃ / 浓H₂SO₄ Δ</button>
+        <button class="reagent-btn" onclick="selectReagent('kmno4', this)">🟣 酸性 KMnO₄ 溶液</button>
+        <button class="reagent-btn" onclick="selectReagent('h2', this)">🎈 足量 H₂ / Ni、Δ</button>
+      </div>
+
+      <div class="stage">
+        <svg id="aromSvg" viewBox="0 0 600 185" aria-label="芳香烃反应位点高亮图"></svg>
+      </div>
+      <div class="explain-box" id="aromExplain"></div>
+
+      <div class="warn-box">
+        <b>侧链氧化特例坑：</b>甲苯、乙苯、异丙苯都能被酸性 KMnO₄ 氧化成<b>苯甲酸</b>（只要与苯环相连的 α-C 上有 H）；但<b>叔丁基苯 C₆H₅-C(CH₃)₃</b> 的 α-C 上没有 H，<b>不能使酸性 KMnO₄ 褪色</b>！
+      </div>
+    </div>
+
+    <!-- 溴苯制备与检验防坑图 -->
+    <div class="card">
+      <div class="card-title"><span class="tag red">高频实验</span> 苯与液溴制备溴苯（证明取代而非加成）</div>
+      <div class="stage">
+        <svg viewBox="0 0 600 165" aria-label="溴苯制备与除杂防倒吸图解">
+          <rect x="8" y="14" width="180" height="136" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+          <text x="98" y="36" text-anchor="middle" fill="#92400e" font-size="13" font-weight="800">① 反应（苯 + 液溴）</text>
+          <text x="98" y="58" text-anchor="middle" fill="#334155" font-size="11.5">催化剂：FeBr₃（或铁粉）</text>
+          <text x="98" y="80" text-anchor="middle" fill="#dc2626" font-size="11.5" font-weight="700">❌ 绝不能用溴水！</text>
+          <text x="98" y="104" text-anchor="middle" fill="#475569" font-size="11">长导管：导气 + 冷凝回流</text>
+          <text x="98" y="126" text-anchor="middle" fill="#475569" font-size="11">（减少苯和液溴挥发）</text>
+
+          <path d="M190 82 L212 82" stroke="#334155" stroke-width="2.2"/>
+
+          <rect x="214" y="14" width="182" height="136" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+          <text x="305" y="36" text-anchor="middle" fill="#991b1b" font-size="13" font-weight="800">② 尾气先过 CCl₄</text>
+          <text x="305" y="60" text-anchor="middle" fill="#b91c1c" font-size="11.5" font-weight="700">吸收挥发的 Br₂ 蒸气！</text>
+          <text x="305" y="84" text-anchor="middle" fill="#475569" font-size="11">再通入 AgNO₃ 溶液</text>
+          <text x="305" y="106" text-anchor="middle" fill="#059669" font-size="11.5" font-weight="700">淡黄色 AgBr 沉淀 → 证 HBr</text>
+          <text x="305" y="128" text-anchor="middle" fill="#dc2626" font-size="10.8" font-weight="700">导管口不伸入液面（防倒吸）</text>
+
+          <path d="M398 82 L420 82" stroke="#334155" stroke-width="2.2"/>
+
+          <rect x="422" y="14" width="170" height="136" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+          <text x="507" y="36" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="800">③ 提纯粗溴苯</text>
+          <text x="507" y="60" text-anchor="middle" fill="#334155" font-size="11">粗溴苯溶有 Br₂ 呈褐色</text>
+          <text x="507" y="84" text-anchor="middle" fill="#1d4ed8" font-size="11.5" font-weight="700">加 NaOH 溶液洗涤除 Br₂</text>
+          <text x="507" y="108" text-anchor="middle" fill="#059669" font-size="11.5" font-weight="700">分液：溴苯在【下层】</text>
+          <text x="507" y="128" text-anchor="middle" fill="#64748b" font-size="10.5">（ρ 溴苯 &gt; ρ 水，无色油状）</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: 化石燃料 ==================== -->
+  <section id="tab-2" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span class="tag green">全景流图</span> 石油与煤的综合利用（物/化变化一眼分清）</div>
+      <div class="plain-box">
+        高考选择题最爱在这里挖“物理变化 vs 化学变化”的坑：<br>
+        <b>记住唯一铁律：只有【石油分馏】是物理变化，其他带“裂、馏(干馏)、气、液、重”的全是化学变化！</b>
+      </div>
+
+      <div class="stage">
+        <svg viewBox="0 0 600 285" aria-label="石油与煤的综合利用全景流图">
+          <!-- Petroleum Row -->
+          <rect x="8" y="12" width="104" height="122" rx="10" fill="#0f172a"/>
+          <text x="60" y="68" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">石 油</text>
+          <text x="60" y="90" text-anchor="middle" fill="#94a3b8" font-size="10.5">多种烃的混合物</text>
+
+          <path d="M112 73 L134 73 M134 32 L134 114 M134 32 L152 32 M134 73 L152 73 M134 114 L152 114" stroke="#64748b" stroke-width="2" fill="none"/>
+
+          <!-- 分馏 -->
+          <rect x="154" y="12" width="438" height="36" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+          <text x="166" y="34" fill="#1e40af" font-size="12.5" font-weight="800">分馏（物理变化）</text>
+          <text x="292" y="34" fill="#334155" font-size="11.5">按沸点分离 → 石油气、直馏汽油(无烯烃)、煤油、柴油、重油</text>
+
+          <!-- 裂化 -->
+          <rect x="154" y="55" width="438" height="36" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+          <text x="166" y="77" fill="#991b1b" font-size="12.5" font-weight="800">裂化（化学变化）</text>
+          <text x="292" y="77" fill="#334155" font-size="11.5">重油变轻油 → 提高【汽油】产量（裂化汽油含烯烃，能褪溴水！）</text>
+
+          <!-- 裂解 -->
+          <rect x="154" y="98" width="438" height="36" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+          <text x="166" y="120" fill="#991b1b" font-size="12.5" font-weight="800">裂解（化学变化）</text>
+          <text x="292" y="120" fill="#334155" font-size="11.5">深度裂化 → 制取【乙烯、丙烯、1,3-丁二烯】等短链气态化工原料</text>
+
+          <!-- Coal Row -->
+          <rect x="8" y="152" width="104" height="122" rx="10" fill="#334155"/>
+          <text x="60" y="208" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">煤</text>
+          <text x="60" y="228" text-anchor="middle" fill="#cbd5e1" font-size="10.5">有机物+无机物</text>
+          <text x="60" y="244" text-anchor="middle" fill="#cbd5e1" font-size="10.5">复杂混合物</text>
+
+          <path d="M112 213 L134 213 M134 172 L134 254 M134 172 L152 172 M134 213 L152 213 M134 254 L152 254" stroke="#64748b" stroke-width="2" fill="none"/>
+
+          <!-- 干馏 -->
+          <rect x="154" y="152" width="438" height="36" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+          <text x="166" y="174" fill="#991b1b" font-size="12.5" font-weight="800">干馏（化学变化）</text>
+          <text x="292" y="174" fill="#334155" font-size="11.5">隔绝空气加强热 → 焦炭、煤焦油(含苯/酚)、粗氨水、焦炉气</text>
+
+          <!-- 气化 -->
+          <rect x="154" y="195" width="438" height="36" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+          <text x="166" y="217" fill="#991b1b" font-size="12.5" font-weight="800">气化（化学变化）</text>
+          <text x="292" y="217" fill="#334155" font-size="11.5">C + H₂O(g) 高温→ CO + H₂（水煤气，清洁气体燃料）</text>
+
+          <!-- 液化 -->
+          <rect x="154" y="238" width="438" height="36" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+          <text x="166" y="260" fill="#991b1b" font-size="12.5" font-weight="800">液化（化学变化）</text>
+          <text x="292" y="260" fill="#334155" font-size="11.5">直接加氢液化 / 间接变水煤气再合成甲醇等液体燃料</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 物理 vs 化学变化翻牌快测 -->
+    <div class="card">
+      <div class="card-title"><span class="tag amber">翻牌自测</span> 高考6大高频“物理 vs 化学变化”辨析</div>
+      <div style="font-size:12.5px; color:var(--muted); margin-bottom:8px;">先心里默答，再点击卡片翻牌核对：</div>
+      <div class="flip-grid">
+        <div class="flip-card" onclick="this.classList.toggle('open')">
+          <div class="flip-q">① 石油分馏得汽油</div>
+          <div class="flip-hint">点击翻牌 →</div>
+          <div class="flip-a"><b style="color:var(--primary)">物理变化</b><br>利用沸点不同分离，未断化学键，产物仍是混合物。</div>
+        </div>
+        <div class="flip-card" onclick="this.classList.toggle('open')">
+          <div class="flip-q">② 煤的干馏得煤焦油</div>
+          <div class="flip-hint">点击翻牌 →</div>
+          <div class="flip-a"><b style="color:var(--red)">化学变化</b><br>煤本身不含苯、甲苯，是隔绝空气强热分解新生成的！</div>
+        </div>
+        <div class="flip-card" onclick="this.classList.toggle('open')">
+          <div class="flip-q">③ 煤的气化与液化</div>
+          <div class="flip-hint">点击翻牌 →</div>
+          <div class="flip-a"><b style="color:var(--red)">全是化学变化</b><br>绝不是物理三态变化，而是生成了 CO、H₂ 或甲醇！</div>
+        </div>
+        <div class="flip-card" onclick="this.classList.toggle('open')">
+          <div class="flip-q">④ 苯加溴水振荡褪色</div>
+          <div class="flip-hint">点击翻牌 →</div>
+          <div class="flip-a"><b style="color:var(--primary)">物理变化（萃取）</b><br>苯不与溴水加成！上层有机层呈橙红色，下层水层无色。</div>
+        </div>
+        <div class="flip-card" onclick="this.classList.toggle('open')">
+          <div class="flip-q">⑤ 裂化汽油使溴水褪色</div>
+          <div class="flip-hint">点击翻牌 →</div>
+          <div class="flip-a"><b style="color:var(--red)">化学变化（加成）</b><br>裂化汽油含不饱和烯烃！故不能用裂化汽油萃取溴水！</div>
+        </div>
+        <div class="flip-card" onclick="this.classList.toggle('open')">
+          <div class="flip-q">⑥ 直馏汽油使溴水褪色</div>
+          <div class="flip-hint">点击翻牌 →</div>
+          <div class="flip-a"><b style="color:var(--primary)">物理变化（萃取）</b><br>直馏汽油主要是饱和烷烃/环烷烃，可作溴水的萃取剂！</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: 高考典例与避坑 ==================== -->
+  <section id="tab-3" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span class="tag green">高考典例</span> 2道母题实战验收</div>
+
+      <div class="exam-q">
+        <div class="exam-stem">
+          <b>【母题 1 · 烃的实验与性质综合】</b>下列说法正确的是（　　）<br>
+          A. 除去乙烷中混有的少量乙烯，可将混合气体通入酸性 KMnO₄ 溶液<br>
+          B. 苯与溴水在 FeBr₃ 催化下可发生取代反应制备溴苯<br>
+          C. 实验室用电石与饱和食盐水制乙炔，直接将气体通入溴水褪色即可证明乙炔能加成<br>
+          D. 可用酸性 KMnO₄ 溶液鉴别苯和甲苯，也可用溴水鉴别直馏汽油和裂化汽油
+        </div>
+        <button class="fix-btn" onclick="toggleExam(this)">展开答案与逐行解析</button>
+        <div class="exam-ans">
+          <b>【答案】D</b><br>
+          <b>【逐行解析】</b><br>
+          A 错：酸性 KMnO₄ 会把乙烯氧化成 CO₂，引入新气体杂质，应改用<b>溴水</b>洗气。<br>
+          B 错：制备溴苯必须用<b>液溴</b>，不能用溴水。<br>
+          C 错：电石中含硫化钙等杂质，生成的乙炔混有 H₂S、PH₃，必须<b>先过 CuSO₄ 溶液除杂</b>，否则杂质也会使溴水褪色。<br>
+          D 对：甲苯能使酸性 KMnO₄ 褪色而苯不能；裂化汽油含烯烃使溴水加成褪色（下层无色、上层也无色），直馏汽油仅萃取（上层橙红、下层无色），现象明显不同！
+        </div>
+      </div>
+
+      <div class="exam-q">
+        <div class="exam-stem">
+          <b>【母题 2 · 化石燃料与聚合结构】</b>关于化石燃料的综合利用与烃的转化，下列说法错误的是（　　）<br>
+          A. 石油分馏是物理变化，而石油裂化、裂解、煤的干馏均是化学变化<br>
+          B. 煤中含有大量苯和甲苯，可通过先干馏后分馏的方法提取出来<br>
+          C. 1 mol 苯乙烯与足量 H₂ 加成最多消耗 4 mol H₂<br>
+          D. 聚丙烯的结构简式可表示为 -[CH₂-CH(CH₃)]-ₙ
+        </div>
+        <button class="fix-btn" onclick="toggleExam(this)">展开答案与逐行解析</button>
+        <div class="exam-ans">
+          <b>【答案】B</b><br>
+          <b>【逐行解析】</b><br>
+          A 对：四大核心工艺变化类型完全准确。<br>
+          B 错：<b>煤本身不含苯和甲苯！</b>苯和甲苯是煤在干馏（化学变化）过程中新生成的，存在于煤焦油中。<br>
+          C 对：苯环耗 3 mol H₂ + 侧链碳碳双键耗 1 mol H₂ = 4 mol H₂。<br>
+          D 对：丙烯（CH₂=CH-CH₃）加聚时双键打开，主链只有 2 个碳，甲基挂在支链上。
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="tag red">截图收藏</span> 烃与化石燃料终极避坑红线卡</div>
+      <div class="red-list">
+        <div class="red-item"><b>红线 1 · 溴水 vs 液溴绝不混用：</b>烯烃/炔烃加成用<b>溴水或溴的 CCl₄ 溶液</b>即可；苯/甲苯的苯环取代必须用<b>液溴 + FeBr₃</b>！</div>
+        <div class="red-item"><b>红线 2 · 两大除杂防干扰铁律：</b>① 制乙炔检验前必过 <b>CuSO₄ 溶液</b>除 H₂S；② 制溴苯检验 HBr 前必过 <b>CCl₄</b> 除挥发的 Br₂ 蒸气。</div>
+        <div class="red-item"><b>红线 3 · 汽油“直馏”与“裂化”辨析：</b>直馏汽油（分馏，饱和，可萃取溴水）；裂化汽油（裂化，含烯烃，与溴水加成，不可作溴水萃取剂）。</div>
+        <div class="red-item"><b>红线 4 · 煤的三大文字陷阱：</b>煤本身<b>不含</b>苯和甲苯；煤的干馏≠蒸馏；煤的气化、液化<b>全是化学变化</b>。</div>
+        <div class="red-item"><b>红线 5 · 聚丙烯别写错链：</b>丙烯加聚主链只有 2 个碳，甲基必须挂支链 <b>-[CH₂-CH(CH₃)]-ₙ</b>，绝不能写成 -[CH₂-CH₂-CH₂]-ₙ！</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+// ========== 0. Tab Switch ==========
+function switchTab(idx, btn) {
+  document.querySelectorAll('.tab-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ========== 1. Tab 1: Mechanism Stepper ==========
+let curMech = 0, curMechStep = 0;
+function selectMech(m, btn) {
+  curMech = m; curMechStep = 0;
+  btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  setMechStep(0);
+}
+function setMechStep(s) {
+  curMechStep = s;
+  document.querySelectorAll('#mechStepper .step-btn').forEach((b, i) => b.classList.toggle('active', i === s));
+  renderMech();
+}
+function renderMech() {
+  const svg = document.getElementById('mechSvg');
+  const exp = document.getElementById('mechExplain');
+
+  if (curMech === 0) {
+    // CH4 + Cl2 -> CH3Cl + HCl
+    if (curMechStep === 0) {
+      svg.innerHTML = `
+        <rect x="65" y="65" width="90" height="44" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="110" y="93" text-anchor="middle" fill="#1e3a8a" font-size="16" font-weight="800">CH₃</text>
+        <line x1="155" y1="87" x2="205" y2="87" stroke="#334155" stroke-width="3.5"/>
+        <circle cx="225" cy="87" r="20" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+        <text x="225" y="93" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="800">H</text>
+        <text x="290" y="94" text-anchor="middle" fill="#64748b" font-size="22" font-weight="800">+</text>
+        <circle cx="360" cy="87" r="22" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+        <text x="360" y="93" text-anchor="middle" fill="#065f46" font-size="16" font-weight="800">Cl</text>
+        <line x1="382" y1="87" x2="438" y2="87" stroke="#059669" stroke-width="3.5"/>
+        <circle cx="460" cy="87" r="22" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+        <text x="460" y="93" text-anchor="middle" fill="#065f46" font-size="16" font-weight="800">Cl</text>
+        <text x="300" y="155" text-anchor="middle" fill="#d97706" font-size="13" font-weight="700">条件：光照（漫射光，强光直射会爆炸！）</text>`;
+      exp.innerHTML = '<b>Step 1 反应前：</b>甲烷（CH₃-H）与氯气（Cl-Cl）混合，室温暗处不反应，需要<b>光照</b>引发。';
+    } else if (curMechStep === 1) {
+      svg.innerHTML = `
+        <rect x="65" y="65" width="90" height="44" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="110" y="93" text-anchor="middle" fill="#1e3a8a" font-size="16" font-weight="800">CH₃</text>
+        <line x1="155" y1="87" x2="205" y2="87" stroke="#dc2626" stroke-width="3" stroke-dasharray="5 4"/>
+        <line x1="180" y1="58" x2="180" y2="116" stroke="#dc2626" stroke-width="2.5"/>
+        <text x="180" y="48" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="800">断 C-H 键</text>
+        <circle cx="225" cy="87" r="20" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="225" y="93" text-anchor="middle" fill="#991b1b" font-size="16" font-weight="800">H</text>
+        <circle cx="360" cy="87" r="22" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+        <text x="360" y="93" text-anchor="middle" fill="#065f46" font-size="16" font-weight="800">Cl</text>
+        <line x1="382" y1="87" x2="438" y2="87" stroke="#dc2626" stroke-width="3" stroke-dasharray="5 4"/>
+        <line x1="410" y1="58" x2="410" y2="116" stroke="#dc2626" stroke-width="2.5"/>
+        <text x="410" y="48" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="800">断 Cl-Cl 键</text>
+        <circle cx="460" cy="87" r="22" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+        <text x="460" y="93" text-anchor="middle" fill="#065f46" font-size="16" font-weight="800">Cl</text>
+        <path d="M225,112 Q295,158 360,112" fill="none" stroke="#d97706" stroke-width="2.2" stroke-dasharray="4 3"/>
+        <text x="292" y="156" text-anchor="middle" fill="#b45309" font-size="12" font-weight="700">H 和 1 个 Cl 结合成 HCl 离去</text>`;
+      exp.innerHTML = '<b>Step 2 虚线断键：</b>“有上有下”——断 1 根 C-H 键、断 1 根 Cl-Cl 键，一个 Cl 顶替 H 的位置，被顶下来的 H 与另一个 Cl 牵手。';
+    } else {
+      svg.innerHTML = `
+        <rect x="55" y="65" width="90" height="44" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="100" y="93" text-anchor="middle" fill="#1e3a8a" font-size="16" font-weight="800">CH₃</text>
+        <line x1="145" y1="87" x2="195" y2="87" stroke="#059669" stroke-width="4"/>
+        <circle cx="218" cy="87" r="22" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+        <text x="218" y="93" text-anchor="middle" fill="#065f46" font-size="16" font-weight="800">Cl</text>
+        <text x="145" y="138" text-anchor="middle" fill="#1e40af" font-size="12.5" font-weight="700">一氯甲烷（气体）</text>
+        <text x="305" y="94" text-anchor="middle" fill="#64748b" font-size="22" font-weight="800">+</text>
+        <circle cx="375" cy="87" r="20" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
+        <text x="375" y="93" text-anchor="middle" fill="#991b1b" font-size="16" font-weight="800">H</text>
+        <line x1="395" y1="87" x2="442" y2="87" stroke="#dc2626" stroke-width="4"/>
+        <circle cx="465" cy="87" r="22" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+        <text x="465" y="93" text-anchor="middle" fill="#065f46" font-size="16" font-weight="800">Cl</text>
+        <text x="420" y="138" text-anchor="middle" fill="#dc2626" font-size="12.5" font-weight="700">HCl（产物中量最多！）</text>`;
+      exp.innerHTML = '<b>Step 3 产物与定量铁律：</b>取代不会停在第一步，会同时得到 CH₃Cl、CH₂Cl₂、CHCl₃、CCl₄ 和 <b>HCl（物质的量永远最多！）</b>；<b>每取代 1 mol H，消耗 1 mol Cl₂，生成 1 mol HCl</b>！';
+    }
+  } else if (curMech === 1) {
+    // 丙烯加聚成聚丙烯
+    if (curMechStep === 0) {
+      svg.innerHTML = `
+        <text x="120" y="95" text-anchor="middle" fill="#64748b" font-size="22" font-weight="800">n</text>
+        <rect x="160" y="65" width="76" height="44" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="198" y="93" text-anchor="middle" fill="#1e3a8a" font-size="16" font-weight="800">CH₂</text>
+        <line x1="236" y1="82" x2="294" y2="82" stroke="#dc2626" stroke-width="3.6"/>
+        <line x1="236" y1="92" x2="294" y2="92" stroke="#dc2626" stroke-width="3.6"/>
+        <rect x="294" y="65" width="70" height="44" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="329" y="93" text-anchor="middle" fill="#1e3a8a" font-size="16" font-weight="800">CH</text>
+        <line x1="329" y1="109" x2="329" y2="140" stroke="#d97706" stroke-width="3"/>
+        <rect x="298" y="136" width="62" height="34" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+        <text x="329" y="158" text-anchor="middle" fill="#b45309" font-size="14" font-weight="800">CH₃</text>
+        <text x="468" y="92" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">诀窍：先把甲基</text>
+        <text x="468" y="112" text-anchor="middle" fill="#d97706" font-size="13" font-weight="800">折到双键碳正下方！</text>`;
+      exp.innerHTML = '<b>Step 1 写单体诀窍：</b>写烯烃加聚，先把碳碳双键横着放平，其余基团（如 -CH₃）统统<b>折到上下方当支链</b>！';
+    } else if (curMechStep === 1) {
+      svg.innerHTML = `
+        <line x1="118" y1="87" x2="160" y2="87" stroke="#059669" stroke-width="3.5" stroke-dasharray="5 3"/>
+        <rect x="160" y="65" width="76" height="44" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="198" y="93" text-anchor="middle" fill="#1e3a8a" font-size="16" font-weight="800">CH₂</text>
+        <line x1="236" y1="82" x2="294" y2="82" stroke="#dc2626" stroke-width="3" stroke-dasharray="5 4"/>
+        <line x1="236" y1="92" x2="294" y2="92" stroke="#334155" stroke-width="3.6"/>
+        <text x="265" y="56" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="800">断 1 根 π 键</text>
+        <rect x="294" y="65" width="70" height="44" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="329" y="93" text-anchor="middle" fill="#1e3a8a" font-size="16" font-weight="800">CH</text>
+        <line x1="364" y1="87" x2="406" y2="87" stroke="#059669" stroke-width="3.5" stroke-dasharray="5 3"/>
+        <line x1="329" y1="109" x2="329" y2="140" stroke="#d97706" stroke-width="3"/>
+        <rect x="298" y="136" width="62" height="34" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+        <text x="329" y="158" text-anchor="middle" fill="#b45309" font-size="14" font-weight="800">CH₃</text>
+        <text x="495" y="92" text-anchor="middle" fill="#059669" font-size="12.5" font-weight="800">两端伸出“半键”</text>
+        <text x="495" y="112" text-anchor="middle" fill="#475569" font-size="11.5">准备首尾相连</text>`;
+      exp.innerHTML = '<b>Step 2 双键变单键：</b>碳碳双键里较弱的那 1 根 π 键断开，双键两端的碳原子各向外伸出一只手。';
+    } else {
+      svg.innerHTML = `
+        <path d="M168,48 L150,48 L150,174 L168,174" fill="none" stroke="#0f172a" stroke-width="3"/>
+        <line x1="126" y1="87" x2="178" y2="87" stroke="#059669" stroke-width="4"/>
+        <rect x="178" y="65" width="76" height="44" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+        <text x="216" y="93" text-anchor="middle" fill="#065f46" font-size="16" font-weight="800">CH₂</text>
+        <line x1="254" y1="87" x2="310" y2="87" stroke="#059669" stroke-width="4"/>
+        <rect x="310" y="65" width="70" height="44" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+        <text x="345" y="93" text-anchor="middle" fill="#065f46" font-size="16" font-weight="800">CH</text>
+        <line x1="380" y1="87" x2="432" y2="87" stroke="#059669" stroke-width="4"/>
+        <path d="M392,48 L410,48 L410,174 L392,174" fill="none" stroke="#0f172a" stroke-width="3"/>
+        <text x="424" y="176" fill="#dc2626" font-size="18" font-weight="800">n</text>
+        <line x1="345" y1="109" x2="345" y2="136" stroke="#d97706" stroke-width="3"/>
+        <rect x="314" y="134" width="62" height="32" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+        <text x="345" y="155" text-anchor="middle" fill="#b45309" font-size="14" font-weight="800">CH₃</text>
+        <text x="512" y="88" text-anchor="middle" fill="#059669" font-size="13.5" font-weight="800">聚丙烯 (PP)</text>
+        <text x="512" y="110" text-anchor="middle" fill="#dc2626" font-size="11.5" font-weight="700">主链仅 2 个碳！</text>`;
+      exp.innerHTML = '<b>Step 3 加上括号与下标 n：</b>括号必须穿过两端伸出的横线！注意：聚丙烯的 <b>n 不固定</b>，所以高聚物都是<b>混合物</b>，没有固定熔沸点。';
+    }
+  } else {
+    // 1,3-丁二烯 + Br2 (1,2 vs 1,4加成)
+    if (curMechStep === 0) {
+      svg.innerHTML = `
+        <rect x="46" y="65" width="70" height="42" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="81" y="92" text-anchor="middle" fill="#1e3a8a" font-size="15" font-weight="800">CH₂</text>
+        <text x="81" y="54" text-anchor="middle" fill="#64748b" font-size="11.5" font-weight="700">1</text>
+        <line x1="116" y1="81" x2="174" y2="81" stroke="#dc2626" stroke-width="3.5"/>
+        <line x1="116" y1="91" x2="174" y2="91" stroke="#dc2626" stroke-width="3.5"/>
+        <rect x="174" y="65" width="60" height="42" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="204" y="92" text-anchor="middle" fill="#1e3a8a" font-size="15" font-weight="800">CH</text>
+        <text x="204" y="54" text-anchor="middle" fill="#64748b" font-size="11.5" font-weight="700">2</text>
+        <line x1="234" y1="86" x2="294" y2="86" stroke="#334155" stroke-width="3.5"/>
+        <rect x="294" y="65" width="60" height="42" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="324" y="92" text-anchor="middle" fill="#1e3a8a" font-size="15" font-weight="800">CH</text>
+        <text x="324" y="54" text-anchor="middle" fill="#64748b" font-size="11.5" font-weight="700">3</text>
+        <line x1="354" y1="81" x2="412" y2="81" stroke="#dc2626" stroke-width="3.5"/>
+        <line x1="354" y1="91" x2="412" y2="91" stroke="#dc2626" stroke-width="3.5"/>
+        <rect x="412" y="65" width="70" height="42" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="447" y="92" text-anchor="middle" fill="#1e3a8a" font-size="15" font-weight="800">CH₂</text>
+        <text x="447" y="54" text-anchor="middle" fill="#64748b" font-size="11.5" font-weight="700">4</text>
+        <text x="538" y="92" text-anchor="middle" fill="#d97706" font-size="16" font-weight="800">+ Br₂ (1:1)</text>
+        <text x="300" y="148" text-anchor="middle" fill="#475569" font-size="12.5" font-weight="700">1,3-丁二烯（两个双键间隔一个单键 = 共轭二烯烃）</text>`;
+      exp.innerHTML = '<b>Step 1 反应前：</b>1,3-丁二烯与 1 mol Br₂（1:1 比例）加成，有两种截然不同的断键路径！';
+    } else if (curMechStep === 1) {
+      svg.innerHTML = `
+        <!-- Top: 1,2加成路径 -->
+        <rect x="14" y="14" width="572" height="70" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+        <text x="82" y="54" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="800">低温 1,2-加成</text>
+        <text x="360" y="42" text-anchor="middle" fill="#0f172a" font-size="13.5" font-weight="700">只断 1、2 号碳之间的 1 根双键（3、4 号双键不动）</text>
+        <text x="360" y="66" text-anchor="middle" fill="#2563eb" font-size="12">两个 Br 分别加在 1 号碳 和 2 号碳上</text>
+        <!-- Bottom: 1,4加成路径 -->
+        <rect x="14" y="98" width="572" height="74" rx="10" fill="#fef2f2" stroke="#fca5a5"/>
+        <text x="82" y="138" text-anchor="middle" fill="#991b1b" font-size="13" font-weight="800">高温 1,4-加成</text>
+        <text x="360" y="126" text-anchor="middle" fill="#0f172a" font-size="13.5" font-weight="700">两个双键【同时各断 1 根】，2、3 号碳中间【新生成 1 根双键】！</text>
+        <text x="360" y="152" text-anchor="middle" fill="#dc2626" font-size="12">两个 Br 分别加在两头（1 号碳 和 4 号碳）上</text>`;
+      exp.innerHTML = '<b>Step 2 两种断键方式：</b>1,4-加成是高考高频考点——记住“<b>两头加，中间变双键</b>”（顺丁橡胶的加聚也是 1,4-加聚！）。';
+    } else {
+      svg.innerHTML = `
+        <!-- 1,2 product -->
+        <rect x="12" y="14" width="576" height="72" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+        <text x="76" y="44" text-anchor="middle" fill="#1e40af" font-size="12.5" font-weight="800">1,2-加成产物</text>
+        <text x="76" y="64" text-anchor="middle" fill="#64748b" font-size="11">（低温为主）</text>
+        <text x="360" y="54" text-anchor="middle" fill="#0f172a" font-size="15.5" font-weight="800">CH₂(Br)—CH(Br)—CH=CH₂</text>
+        <!-- 1,4 product -->
+        <rect x="12" y="98" width="576" height="74" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+        <text x="76" y="128" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="800">1,4-加成产物</text>
+        <text x="76" y="148" text-anchor="middle" fill="#64748b" font-size="11">（高温为主）</text>
+        <text x="360" y="139" text-anchor="middle" fill="#065f46" font-size="15.5" font-weight="800">CH₂(Br)—CH=CH—CH₂(Br)</text>`;
+      exp.innerHTML = '<b>Step 3 产物对比：</b>注意 1,4-加成产物分子对称性极高，它的 2、3 号碳上还存在<b>顺反异构</b>！若 Br₂ 足量（1:2），则两个双键全加成生成 1,2,3,4-四溴丁烷。';
+    }
+  }
+}
+
+// ========== 2. Tab 2: Aromatics Reagent Highlighter ==========
+let curArom = 'benzene', curReag = 'br2';
+function selectAromMol(m, btn) {
+  curArom = m;
+  btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderArom();
+}
+function selectReagent(r, btn) {
+  curReag = r;
+  btn.parentElement.querySelectorAll('.reagent-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderArom();
+}
+
+const aromData = {
+  benzene: {
+    br2:  { ringHi: true, sideHi: false, badge: '✅ 苯环取代 → 溴苯 + HBr', text: '<b>反应：</b>C₆H₆ + Br₂ —(FeBr₃)→ C₆H₅Br + HBr。<br><b>必考坑：</b>必须是<b>液溴</b>，苯与溴水混合只发生物理萃取！' },
+    hno3: { ringHi: true, sideHi: false, badge: '✅ 苯环硝化 → 硝基苯 + H₂O', text: '<b>反应：</b>浓硝酸 + 浓硫酸（催化剂、吸水剂），<b>50~60℃ 水浴加热</b>，生成无色油状、有苦杏仁味、密度比水大的硝基苯。' },
+    kmno4:{ ringHi: false, sideHi: false, badge: '❌ 不反应！溶液不褪色', text: '<b>结论：</b>苯环的独特大 π 键极其稳定，<b>不能</b>被酸性 KMnO₄ 氧化，这是区分苯与甲苯/烯烃的黄金试剂！' },
+    h2:   { ringHi: true, sideHi: false, badge: '✅ 苯环加成 → 环己烷（耗 3 mol H₂）', text: '<b>反应：</b>C₆H₆ + 3H₂ —(Ni, Δ)→ 环己烷。1 mol 苯环最多消耗 <b>3 mol H₂</b>。' }
+  },
+  toluene: {
+    br2:  { ringHi: true, sideHi: false, badge: '✅ 苯环邻/对位取代（FeBr₃催化）', text: '<b>关键对比：</b>有 FeBr₃ 催化时取代<b>苯环邻/对位</b>；若换成<b>光照条件</b>，则取代侧链<b>甲基</b>上的 H！（铁催化换环，光照换侧链）' },
+    hno3: { ringHi: true, sideHi: false, badge: '✅ 邻、对位三硝化 → TNT', text: '<b>甲基活化苯环：</b>相比苯，甲苯更易发生硝化，3 个硝基进入邻、对位生成 <b>2,4,6-三硝基甲苯（TNT）</b>！' },
+    kmno4:{ ringHi: false, sideHi: true, badge: '✅ 侧链氧化 → 苯甲酸（溶液褪色！）', text: '<b>苯环活化侧链：</b>虽然烷烃不能被 KMnO₄ 氧化，但苯环让甲基变活泼，直接被氧化成 <b>-COOH（苯甲酸）</b>，溶液褪色！' },
+    h2:   { ringHi: true, sideHi: false, badge: '✅ 苯环加成 → 甲基环己烷（耗 3 mol H₂）', text: '<b>结论：</b>1 mol 甲苯与足量 H₂ 加成，消耗 <b>3 mol H₂</b>（甲基不加成）。' }
+  },
+  styrene: {
+    br2:  { ringHi: false, sideHi: true, badge: '✅ 侧链双键极速加成（甚至溴水即可！）', text: '<b>结论：</b>侧链碳碳双键非常活泼，直接与溴水加成褪色（1 mol 耗 1 mol Br₂）；加 FeBr₃ 和液溴时苯环也能取代。' },
+    hno3: { ringHi: true, sideHi: false, badge: '⚠️ 苯环可硝化，但双键易被浓硝酸氧化', text: '<b>注意：</b>苯乙烯含碳碳双键，工业/合成中若要硝化苯环，通常需先保护双键，防止被强氧化性浓硝酸破坏。' },
+    kmno4:{ ringHi: false, sideHi: true, badge: '✅ 双键断裂氧化 → 苯甲酸 + CO₂', text: '<b>结论：</b>侧链 -CH=CH₂ 被酸性 KMnO₄ 彻底氧化断开，生成苯甲酸和 CO₂ 气体，溶液迅速褪色！' },
+    h2:   { ringHi: true, sideHi: true, badge: '✅ 苯环+双键全加成（共耗 4 mol H₂！）', text: '<b>定量必考：</b>1 mol 苯乙烯 = 苯环(3 mol) + 碳碳双键(1 mol) = 最多消耗 <b>4 mol H₂</b>，生成乙基环己烷！' }
+  }
+};
+
+function renderArom() {
+  const svg = document.getElementById('aromSvg');
+  const d = aromData[curArom][curReag];
+  const rCol = d.ringHi ? '#dc2626' : '#334155';
+  const rFill = d.ringHi ? 'rgba(220,38,38,0.12)' : '#f8fafc';
+  const sCol = d.sideHi ? '#dc2626' : '#2563eb';
+  const sFill = d.sideHi ? 'rgba(220,38,38,0.15)' : '#eff6ff';
+
+  let h = '';
+  // Benzene ring at (190, 95)
+  const pts = [[190,45],[233,70],[233,120],[190,145],[147,120],[147,70]];
+  h += `<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${rFill}" stroke="${rCol}" stroke-width="${d.ringHi?3.6:2.6}"/>`;
+  h += `<circle cx="190" cy="95" r="26" fill="none" stroke="${rCol}" stroke-width="${d.ringHi?2.8:2}"/>`;
+  if (d.ringHi) {
+    h += `<text x="190" y="168" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="800">★ 苯环发生反应</text>`;
+  }
+
+  if (curArom === 'toluene') {
+    h += `<line x1="233" y1="95" x2="282" y2="95" stroke="${sCol}" stroke-width="3"/>`;
+    h += `<rect x="282" y="75" width="66" height="40" rx="9" fill="${sFill}" stroke="${sCol}" stroke-width="${d.sideHi?3.2:2}"/>`;
+    h += `<text x="315" y="101" text-anchor="middle" fill="${sCol}" font-size="16" font-weight="800">CH₃</text>`;
+    if (d.sideHi) h += `<text x="315" y="140" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="800">★ 侧链被氧化</text>`;
+  } else if (curArom === 'styrene') {
+    h += `<line x1="233" y1="95" x2="275" y2="95" stroke="${sCol}" stroke-width="3"/>`;
+    h += `<rect x="275" y="73" width="132" height="44" rx="10" fill="${sFill}" stroke="${sCol}" stroke-width="${d.sideHi?3.2:2}"/>`;
+    h += `<text x="341" y="101" text-anchor="middle" fill="${sCol}" font-size="16" font-weight="800">CH=CH₂</text>`;
+    if (d.sideHi) h += `<text x="341" y="140" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="800">★ 双键发生反应</text>`;
+  }
+
+  // Result badge on right
+  h += `<rect x="424" y="62" width="166" height="66" rx="12" fill="${d.badge.startsWith('❌')?'#f1f5f9':'#ecfdf5'}" stroke="${d.badge.startsWith('❌')?'#94a3b8':'#059669'}" stroke-width="1.8"/>`;
+  const parts = d.badge.split('→');
+  if (parts.length === 2) {
+    h += `<text x="507" y="88" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">${parts[0]}</text>`;
+    h += `<text x="507" y="110" text-anchor="middle" fill="#047857" font-size="12" font-weight="700">→ ${parts[1]}</text>`;
+  } else {
+    h += `<text x="507" y="100" text-anchor="middle" fill="#475569" font-size="12.5" font-weight="800">${d.badge}</text>`;
+  }
+
+  svg.innerHTML = h;
+  document.getElementById('aromExplain').innerHTML = d.text;
+}
+
+// ========== 3. Exam Accordion ==========
+function toggleExam(btn) {
+  const ans = btn.nextElementSibling;
+  ans.classList.toggle('show');
+  btn.textContent = ans.classList.contains('show') ? '收起解析' : '展开答案与逐行解析';
+}
+
+// Init
+renderMech();
+renderArom();
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

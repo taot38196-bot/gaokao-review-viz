@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>2020全国I卷理10 · 3D 真题还原图解</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --accent: #ea580c;
+    --accent-soft: #fff7ed;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --purple: #7c3aed;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 12px 12px 32px; }
+  .hero {
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    margin-bottom: 12px;
+  }
+  .hero-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.2);
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 5px;
+  }
+  .hero h1 { font-size: 18px; font-weight: 700; margin-bottom: 3px; }
+  .hero p { font-size: 12.5px; opacity: 0.92; }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+
+  /* Stepper */
+  .stepper {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .step-btn {
+    border: 1.5px solid var(--line);
+    background: #f8fafc;
+    color: #334155;
+    border-radius: 9px;
+    padding: 7px 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .step-btn.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    min-height: 290px;
+    max-height: 390px;
+    background: radial-gradient(circle at 50% 45%, #ffffff 0%, #eef2ff 100%);
+    border-radius: 12px;
+    border: 1px solid #dbeafe;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .stage-tip {
+    position: absolute; left: 10px; top: 8px;
+    font-size: 11px; color: #475569;
+    background: rgba(255,255,255,0.88);
+    padding: 3px 8px; border-radius: 999px;
+    border: 1px solid rgba(148,163,184,0.3);
+    pointer-events: none;
+  }
+  .status-badge {
+    position: absolute; right: 10px; top: 8px;
+    font-size: 11px; font-weight: 700;
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    border: 1px solid #fed7aa;
+    pointer-events: none;
+  }
+  .zoom-box { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
+  .zoom-btn {
+    width: 30px; height: 30px; border-radius: 8px;
+    border: 1px solid #cbd5e1; background: rgba(255,255,255,0.92);
+    font-size: 16px; font-weight: 700; cursor: pointer;
+  }
+
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .pill-btn {
+    flex: 1 1 auto; min-width: 72px; padding: 6px 8px;
+    font-size: 12px; font-weight: 600; border-radius: 8px;
+    border: 1px solid var(--line); background: #f8fafc;
+    color: #334155; cursor: pointer; text-align: center;
+  }
+  .pill-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .metric {
+    background: var(--primary-soft); border: 1px solid #dbeafe;
+    border-radius: 10px; padding: 8px 6px; text-align: center;
+  }
+  .metric.hi { background: var(--accent-soft); border-color: #fed7aa; }
+  .metric-k { font-size: 11px; color: var(--muted); }
+  .metric-v { font-size: 14.5px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+  .metric.hi .metric-v { color: var(--accent); }
+
+  .caption-box {
+    background: #f8fafc;
+    border-left: 3px solid var(--primary);
+    border-radius: 0 8px 8px 0;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    margin-top: 10px;
+  }
+  .score-hit {
+    color: var(--red); font-weight: 700;
+    background: var(--red-soft); padding: 1px 5px; border-radius: 4px;
+  }
+  .step-item { padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; }
+  .step-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .step-badge {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    color: #fff; background: var(--primary);
+    border-radius: 5px; padding: 1px 6px; margin-right: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-tag">2020 全国 I 卷 · 理科第 10 题 / 文科第 12 题</div>
+    <h1>手把手“画出”无图外接球真题</h1>
+    <p>高考原题本来就没配图！点下面 4 步按钮，看怎么从 0 画出直角三角形</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot"></span>按步骤把图“搭”出来</div>
+    <div class="stepper" id="stepper">
+      <button class="step-btn" data-step="1">1.画截面圆</button>
+      <button class="step-btn" data-step="2">2.拉高OO₁</button>
+      <button class="step-btn" data-step="3">3.连直角△</button>
+      <button class="step-btn active" data-step="4">4.套外接球</button>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="scene"></canvas>
+      <div class="stage-tip">单指拖拽旋转</div>
+      <div class="status-badge" id="statusBadge">R² = 2² + (2√3)² = 16</div>
+      <div class="zoom-box">
+        <button class="zoom-btn" id="zoomOut">−</button>
+        <button class="zoom-btn" id="zoomIn">+</button>
+      </div>
+    </div>
+
+    <div class="ctrl-row" id="viewBtns">
+      <button class="pill-btn active" data-view="free">自由 3D</button>
+      <button class="pill-btn" data-view="top">俯视(看△ABC)</button>
+      <button class="pill-btn" data-view="front">正视(看直角△)</button>
+      <button class="pill-btn" data-view="side">侧视 yOz</button>
+    </div>
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-k">截面圆半径 r</div>
+        <div class="metric-v">O₁A = 2</div>
+      </div>
+      <div class="metric">
+        <div class="metric-k">等边边长 = OO₁</div>
+        <div class="metric-v">2√3 ≈ 3.46</div>
+      </div>
+      <div class="metric hi">
+        <div class="metric-k">球半径 R / 表面积</div>
+        <div class="metric-v">R=4 · 64π</div>
+      </div>
+    </div>
+
+    <div class="caption-box" id="stepCaption"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:#059669"></span>无图题草稿纸 3 步画法（考场通用）</div>
+    <div class="step-item"><span class="step-badge">第1步</span>根本不用画圆滚滚的球！先在草稿纸上画一个压扁的椭圆代表<span class="score-hit">底面外接圆 ⊙O₁</span>，在里面标出等边 △ABC 和圆心 O₁。</div>
+    <div class="step-item"><span class="step-badge">第2步</span>从圆心 O₁ 竖直向上画一条垂线，标出顶点<span class="score-hit">球心 O</span>（因为球心与截面圆心的连线必垂直于截面）。</div>
+    <div class="step-item"><span class="step-badge">第3步</span>连接 O₁A（半径 r）和 OA（球半径 R），眼里只盯这个<span class="score-hit">橙色直角 △OO₁A</span>，勾股定理直接出答案！</div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  let step = 4;
+  let yaw = 0.58, pitch = 0.36, zoom = 1.0;
+
+  const captions = {
+    1: '第 1 步：题目说 ⊙O₁ 面积为 4π，所以截面圆半径 r = 2；又 AB = BC = AC，说明 △ABC 是圆内接等边三角形。点“俯视”能看得一清二楚！',
+    2: '第 2 步：球心 O 与截面圆心 O₁ 的连线必垂直于截面 ABC。用正弦定理算出等边边长 AB = 2√3，所以球心就在 O₁ 正上方 2√3 处！',
+    3: '第 3 步：连接 O₁A = r = 2 和 OA = R，形成核心橙色直角 △OO₁A！点“正视”就能看到一个标准的平面直角三角形。',
+    4: '第 4 步：由勾股定理 R² = 2² + (2√3)² = 16，得 R = 4，套上外接球 O，表面积 S = 4πR² = 64π！'
+  };
+
+  const r = 2.0;
+  const d = 2 * Math.sqrt(3); // 3.464
+  const R = 4.0;
+  const O1 = [0, 0, 0];
+  const O = [0, 0, d];
+  const A = [r, 0, 0];
+  const B = [-r / 2, r * Math.sqrt(3) / 2, 0];
+  const C = [-r / 2, -r * Math.sqrt(3) / 2, 0];
+
+  const capEl = document.getElementById('stepCaption');
+  const badgeEl = document.getElementById('statusBadge');
+
+  function makeProjector(center, w, h) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const scale = Math.min(w, h) * 0.095 * zoom;
+    const cx = w * 0.5, cyScr = h * 0.54;
+    return function(p) {
+      const dx = p[0] - center[0], dy = p[1] - center[1], dz = p[2] - center[2];
+      const rx = -sy * dx + cy * dy;
+      const ry = -sp * cy * dx - sp * sy * dy + cp * dz;
+      const depth = cp * cy * dx + cp * sy * dy + sp * dz;
+      const persp = 1 / (1 - depth * 0.032);
+      return { x: cx + rx * scale * persp, y: cyScr - ry * scale * persp, z: depth, s: scale * persp };
+    };
+  }
+
+  function drawLine(proj, p1, p2, color, lw, dash) {
+    const a = proj(p1), b = proj(p2);
+    ctx.save();
+    ctx.beginPath();
+    if (dash) ctx.setLineDash(dash);
+    ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPoly(proj, pts, fill, stroke, lw) {
+    const sp = pts.map(proj);
+    ctx.save();
+    ctx.beginPath();
+    sp.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.6; ctx.stroke(); }
+    ctx.restore();
+  }
+
+  function drawPoint(proj, p, color, rad, label, off) {
+    const s = proj(p);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, rad, 0, Math.PI * 2);
+    ctx.fillStyle = color; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+    if (label) {
+      ctx.font = '700 12px -apple-system, sans-serif';
+      ctx.fillStyle = color;
+      ctx.fillText(label, s.x + (off ? off[0] : 8), s.y + (off ? off[1] : -6));
+    }
+    ctx.restore();
+  }
+
+  function drawCircle(proj, center, rad, axis, color, dash, lw) {
+    ctx.save();
+    ctx.beginPath();
+    if (dash) ctx.setLineDash(dash);
+    for (let i = 0; i <= 60; i++) {
+      const th = (i / 60) * Math.PI * 2;
+      const pt = axis === 'z'
+        ? [center[0] + rad * Math.cos(th), center[1] + rad * Math.sin(th), center[2]]
+        : [center[0], center[1] + rad * Math.cos(th), center[2] + rad * Math.sin(th)];
+      const sp = proj(pt);
+      if (i === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y);
+    }
+    ctx.strokeStyle = color; ctx.lineWidth = lw || 1.5; ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawLabelMid(proj, p1, p2, text, color, off) {
+    const m = proj([(p1[0]+p2[0])/2, (p1[1]+p2[1])/2, (p1[2]+p2[2])/2]);
+    ctx.save();
+    ctx.font = '700 11.5px -apple-system, sans-serif';
+    ctx.fillStyle = color;
+    ctx.fillText(text, m.x + (off ? off[0] : 4), m.y + (off ? off[1] : -4));
+    ctx.restore();
+  }
+
+  function render() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+
+    const center = step >= 4 ? [0, 0, d * 0.72] : [0, 0, d * 0.42];
+    const proj = makeProjector(center, rect.width, rect.height);
+
+    // Step 1: Base circle O1 + equilateral triangle ABC
+    drawCircle(proj, O1, r, 'z', '#059669', [5, 4], 1.8);
+    drawPoly(proj, [A, B, C], 'rgba(37, 99, 235, 0.16)', '#2563eb', 2.0);
+    drawPoint(proj, A, '#2563eb', 4, 'A', [-16, 12]);
+    drawPoint(proj, B, '#2563eb', 4, 'B', [8, 6]);
+    drawPoint(proj, C, '#2563eb', 4, 'C', [-18, 4]);
+    drawPoint(proj, O1, '#059669', 4.5, 'O₁', [-22, 6]);
+
+    // Step 2: Vertical OO1
+    if (step >= 2) {
+      drawLine(proj, O1, O, '#059669', 2.4, null);
+      drawLabelMid(proj, O1, O, 'OO₁=2√3', '#059669', [6, 2]);
+      // Right angle mark at O1
+      const q1 = [0.32, 0, 0], q2 = [0.32, 0, 0.32], q3 = [0, 0, 0.32];
+      drawLine(proj, q1, q2, '#ea580c', 1.5, null);
+      drawLine(proj, q2, q3, '#ea580c', 1.5, null);
+      drawPoint(proj, O, '#7c3aed', 5, 'O(球心)', [8, -4]);
+    }
+
+    // Step 3: Core right triangle O-O1-A
+    if (step >= 3) {
+      drawPoly(proj, [O, O1, A], 'rgba(234, 88, 12, 0.22)', '#ea580c', 2.4);
+      drawLabelMid(proj, O1, A, 'r=2', '#ea580c', [-12, 14]);
+      drawLabelMid(proj, O, A, 'R=4', '#ea580c', [-30, -4]);
+      drawLine(proj, O, B, 'rgba(124, 58, 237, 0.35)', 1.2, [4, 4]);
+      drawLine(proj, O, C, 'rgba(124, 58, 237, 0.35)', 1.2, [4, 4]);
+    }
+
+    // Step 4: Sphere O
+    if (step >= 4) {
+      const c = proj(O);
+      const rPx = R * c.s;
+      ctx.save();
+      const grad = ctx.createRadialGradient(c.x - rPx*0.28, c.y - rPx*0.28, rPx*0.08, c.x, c.y, rPx);
+      grad.addColorStop(0, 'rgba(196, 181, 253, 0.20)');
+      grad.addColorStop(0.8, 'rgba(124, 58, 237, 0.06)');
+      grad.addColorStop(1, 'rgba(124, 58, 237, 0.16)');
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, rPx, 0, Math.PI * 2);
+      ctx.fillStyle = grad; ctx.fill();
+      ctx.strokeStyle = 'rgba(124, 58, 237, 0.62)';
+      ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.restore();
+      drawCircle(proj, O, R, 'z', 'rgba(124, 58, 237, 0.28)', [4, 4], 1.1);
+    }
+
+    capEl.textContent = captions[step];
+    badgeEl.textContent = step === 1 ? '截面圆半径 r = 2' : (step === 2 ? 'OO₁ = AB = 2√3' : 'R² = 2² + (2√3)² = 16');
+  }
+
+  document.getElementById('stepper').addEventListener('click', e => {
+    const btn = e.target.closest('.step-btn');
+    if (!btn) return;
+    document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    step = parseInt(btn.dataset.step, 10);
+    render();
+  });
+
+  document.getElementById('viewBtns').addEventListener('click', e => {
+    const btn = e.target.closest('.pill-btn');
+    if (!btn) return;
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const v = btn.dataset.view;
+    if (v === 'free') { yaw = 0.58; pitch = 0.36; }
+    else if (v === 'top') { yaw = 0.0; pitch = Math.PI / 2 - 0.002; }
+    else if (v === 'front') { yaw = -Math.PI / 2; pitch = 0.0; }
+    else if (v === 'side') { yaw = 0.0; pitch = 0.0; }
+    render();
+  });
+
+  document.getElementById('zoomIn').addEventListener('click', () => { zoom = Math.min(1.8, zoom + 0.15); render(); });
+  document.getElementById('zoomOut').addEventListener('click', () => { zoom = Math.max(0.6, zoom - 0.15); render(); });
+
+  let dragging = false, lx = 0, ly = 0;
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    dragging = true; lx = e.clientX; ly = e.clientY;
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    yaw -= (e.clientX - lx) * 0.011;
+    pitch = Math.max(-Math.PI/2 + 0.02, Math.min(Math.PI/2 - 0.02, pitch + (e.clientY - ly) * 0.011));
+    lx = e.clientX; ly = e.clientY;
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    render();
+  });
+  canvas.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('pointercancel', () => { dragging = false; });
+  window.addEventListener('resize', render);
+
+  render();
+})();
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

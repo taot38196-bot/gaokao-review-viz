@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>实验：验证动量守恒定律 · 三大方案交互精讲</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #0284c7;
+    --primary-soft: #f0f9ff;
+    --teal: #0f766e;
+    --teal-soft: #f0fdfa;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.6; overflow-x: hidden;
+  }
+  .container { max-width: 680px; margin: 0 auto; padding: 14px 12px 40px; }
+  .header {
+    background: linear-gradient(135deg, #075985 0%, #0284c7 55%, #0ea5e9 100%);
+    color: #fff; border-radius: 16px; padding: 18px 16px; margin-bottom: 14px;
+    box-shadow: 0 6px 20px rgba(2, 132, 199, 0.24);
+  }
+  .header-tag {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    background: rgba(255,255,255,0.22); padding: 2px 8px;
+    border-radius: 99px; margin-bottom: 6px;
+  }
+  .header h1 { margin: 0 0 6px; font-size: 20px; line-height: 1.3; }
+  .header p { margin: 0; font-size: 13px; opacity: 0.94; }
+
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .tab-btn {
+    border: 1.5px solid var(--border); background: var(--card); color: var(--text);
+    border-radius: 12px; padding: 10px 6px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; text-align: center; line-height: 1.3;
+  }
+  .tab-btn small { display: block; font-size: 10.5px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+  .tab-btn.active {
+    background: var(--primary); color: #fff; border-color: var(--primary);
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+  }
+  .tab-btn.active small { color: rgba(255,255,255,0.88); }
+
+  .card {
+    background: var(--card); border-radius: 14px; padding: 14px;
+    margin-bottom: 12px; border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .section-title {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 15px; font-weight: 700; margin: 0 0 10px; color: #0f172a;
+  }
+  .section-title .badge {
+    display: inline-block; width: 4px; height: 16px; border-radius: 2px; background: var(--primary);
+  }
+  .canvas-wrap {
+    width: 100%; background: #f8fafc; border: 1px solid #e2e8f0;
+    border-radius: 12px; overflow: hidden;
+  }
+  canvas { display: block; width: 100%; height: auto; }
+  .status-bar {
+    margin-top: 10px; padding: 8px 10px; background: var(--primary-soft);
+    border-radius: 10px; font-size: 12.5px; color: #075985; font-weight: 600;
+  }
+  .status-bar.warn { background: var(--danger-soft); color: #b91c1c; }
+
+  .controls-row { display: flex; gap: 8px; margin-top: 10px; }
+  .ctrl-btn {
+    flex: 1; padding: 9px 10px; border-radius: 10px; border: none;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .btn-play { background: var(--primary); color: #fff; }
+  .mode-btn {
+    flex: 1; padding: 8px 8px; border-radius: 9px; border: 1.5px solid var(--border);
+    background: #fff; color: #334155; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .mode-btn.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+
+  .sliders { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .slider-item { display: flex; flex-direction: column; gap: 4px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 12.5px; color: #334155; font-weight: 600; }
+  .slider-val { color: var(--primary); font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--primary); height: 6px; cursor: pointer; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; font-size: 11.5px; color: var(--muted); }
+  .legend-item { display: flex; align-items: center; gap: 4px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+  .formula-box {
+    background: #f8fafc; border-left: 3.5px solid var(--primary);
+    border-radius: 8px; padding: 10px 12px; margin: 8px 0; font-size: 13.5px;
+  }
+  .formula-line {
+    margin: 5px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; line-height: 1.5;
+  }
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 0 2px; font-size: 0.88em; line-height: 1.15;
+  }
+  .frac .num { border-bottom: 1.2px solid currentColor; padding: 0 3px 1px; }
+  .frac .den { padding: 1px 3px 0; }
+  .tag-pill {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    padding: 2px 7px; border-radius: 6px; margin-right: 4px;
+  }
+  .pill-sky { background: var(--primary-soft); color: var(--primary); }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); }
+  .pill-red { background: var(--danger-soft); color: var(--danger); }
+  .pill-amber { background: var(--warn-soft); color: var(--warn); }
+
+  .logic-p { margin: 6px 0; font-size: 14px; color: #334155; }
+  .example-box {
+    background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px;
+    padding: 12px; font-size: 13.5px;
+  }
+  .toggle-ans-btn {
+    margin-top: 10px; width: 100%; padding: 9px; border-radius: 9px;
+    border: 1.5px solid var(--warn); background: #fff; color: #b45309;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .ans-content {
+    display: none; margin-top: 10px; padding-top: 10px;
+    border-top: 1px dashed #f59e0b; font-size: 13.5px; color: #1e293b;
+  }
+  .ans-content.show { display: block; }
+
+  .pitfall-item {
+    background: var(--danger-soft); border-left: 3.5px solid var(--danger);
+    border-radius: 8px; padding: 9px 11px; margin-bottom: 8px;
+    font-size: 13px; color: #7f1d1d;
+  }
+  .pitfall-item:last-child { margin-bottom: 0; }
+
+  .model-panel { display: none; }
+  .model-panel.active { display: block; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-tag">高考必考力学实验 · 交互可视化精讲</div>
+    <h1>验证动量守恒定律：三大高频方案深度解析</h1>
+    <p>亲手调节入射球与被碰球质量比，一眼看懂“为什么必须 m₁ > m₂”、“用射程代速度”和“撞竖直板变式”。</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('proj', this)">
+      1. 斜槽平抛法
+      <small>最高频·射程代速度</small>
+    </button>
+    <button class="tab-btn" onclick="switchTab('air', this)">
+      2. 气垫光电门
+      <small>粘合 vs 反弹负号</small>
+    </button>
+    <button class="tab-btn" onclick="switchTab('board', this)">
+      3. 撞竖直板变式
+      <small>高考创新·1/√h代速度</small>
+    </button>
+  </div>
+
+  <!-- ================= TAB 1: PROJECTILE COLLISION ================= -->
+  <div id="panel-proj" class="model-panel active">
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>动态交互演示：斜槽末端平抛碰撞（落点 M、P、N）</div>
+      <div class="canvas-wrap">
+        <canvas id="cv-proj" width="640" height="390"></canvas>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background:#64748b"></span>单独释放 m₁（落点 P）</div>
+        <div class="legend-item"><span class="dot" style="background:#0284c7"></span>碰后入射球 m₁（落点 M）</div>
+        <div class="legend-item"><span class="dot" style="background:#ef4444"></span>碰后被碰球 m₂（落点 N）</div>
+      </div>
+      <div id="status-proj" class="status-bar">状态：观察 M、P、N 三个落点的动量守恒验证</div>
+      <div class="controls-row">
+        <button class="ctrl-btn btn-play" onclick="resetSim('proj')">重新释放小球碰撞</button>
+      </div>
+      <div class="sliders">
+        <div class="slider-item">
+          <div class="slider-head"><span>入射球质量 m₁（试试调成 m₁ &lt; m₂ 看反弹翻车！）</span><span class="slider-val" id="val-pr-m1">60 g</span></div>
+          <input type="range" id="sl-pr-m1" min="20" max="80" step="10" value="60" oninput="updateParams('proj')">
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>被碰球质量 m₂</span><span class="slider-val" id="val-pr-m2">30 g</span></div>
+          <input type="range" id="sl-pr-m2" min="20" max="60" step="10" value="30" oninput="updateParams('proj')">
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>恢复系数 e（1.0 = 弹性碰撞，&lt;1 = 非弹性）</span><span class="slider-val" id="val-pr-e">1.00</span></div>
+          <input type="range" id="sl-pr-e" min="0.5" max="1.0" step="0.1" value="1.0" oninput="updateParams('proj')">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>大白话底层逻辑：为什么不用秒表测速度？</div>
+      <p class="logic-p">
+        平抛运动下落时间 t 只取决于桌面高度 H（t = √(2H/g)），只要两球从同一高度水平飞出，<strong>落地时间 t 完全一样</strong>！所以水平射程 x = v·t 就直接正比于初速度 v！
+      </p>
+      <p class="logic-p">
+        把 m₁ 调到比 m₂ 小（比如 m₁=20g, m₂=50g）看看动画：<strong>小撞大会反弹</strong>，入射球 m₁ 撞完直接倒退滚回斜槽里，根本飞不出去，实验彻底翻车！这就是为什么必须满足 <strong>m₁ &gt; m₂</strong> 且两球半径相同（保证正碰）。
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>必背核心验证式（含弹性碰撞秒杀式）</div>
+      <div class="formula-box">
+        <div class="formula-line"><span class="tag-pill pill-sky">动量守恒验证</span> m₁·OP = m₁·OM + m₂·ON（无需测高度 H 和时间 t！）</div>
+        <div class="formula-line"><span class="tag-pill pill-teal">弹性碰撞验证</span> m₁·OP² = m₁·OM² + m₂·ON²</div>
+        <div class="formula-line"><span class="tag-pill pill-amber">神级化简式</span> 两式联立约去质量 ⇒ <strong>OP + OM = ON</strong>（判断是否弹性碰撞！）</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>避坑红线速查</div>
+      <div class="pitfall-item"><strong>红线 1（四个铁律）：</strong>① 斜槽末端必须<strong>水平</strong>；② 斜槽<strong>不需要光滑</strong>，只要每次从<strong>同一位置静止释放</strong>即可；③ 必须 <strong>m₁ &gt; m₂</strong>；④ 两球半径必须相同（等大球心才对心正碰）。</div>
+      <div class="pitfall-item"><strong>红线 2（落点找法）：</strong>多次重复碰撞后，用<strong>最小的圆把所有落点圈起来</strong>，圆心就是平均落点！</div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 2: AIR TRACK PHOTOGATE ================= -->
+  <div id="panel-air" class="model-panel">
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>动态交互演示：气垫导轨 + 光电门（遮光条宽均为 d）</div>
+      <div class="canvas-wrap">
+        <canvas id="cv-air" width="640" height="360"></canvas>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background:#0284c7"></span>滑块 A (m₁)</div>
+        <div class="legend-item"><span class="dot" style="background:#ef4444"></span>滑块 B (m₂)</div>
+        <div class="legend-item"><span class="dot" style="background:#0f766e"></span>光电门 1 / 光电门 2</div>
+      </div>
+      <div id="status-air" class="status-bar">状态：观察光电门读数与正负号</div>
+      <div class="controls-row">
+        <button class="mode-btn active" id="btn-air-stick" onclick="setAirMode('stick')">粘合碰撞（尼龙搭扣）</button>
+        <button class="mode-btn" id="btn-air-bounce" onclick="setAirMode('bounce')">弹簧片弹性碰撞（m₁ &lt; m₂ 反弹）</button>
+      </div>
+      <div class="controls-row">
+        <button class="ctrl-btn btn-play" onclick="resetSim('air')">重新碰撞演示</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>气垫导轨核心验证式（d 相同可直接约掉！）</div>
+      <div class="formula-box">
+        <div class="formula-line"><span class="tag-pill pill-sky">粘合碰撞</span> <span class="frac"><span class="num">m₁</span><span class="den">Δt₁</span></span> = <span class="frac"><span class="num">m₁ + m₂</span><span class="den">Δt₂</span></span>（遮光条等宽，d 约掉无需测！）</div>
+        <div class="formula-line"><span class="tag-pill pill-red">A 反弹过门 1</span> <span class="frac"><span class="num">m₁</span><span class="den">Δt₁</span></span> = <strong>−</strong><span class="frac"><span class="num">m₁</span><span class="den">Δt₁'</span></span> + <span class="frac"><span class="num">m₂</span><span class="den">Δt₂</span></span>（<strong>反向必加负号！</strong>）</div>
+      </div>
+      <p class="logic-p">
+        <strong>注意：</strong>实验前必须先调平气垫导轨——接通气源后轻推单个滑块，若它通过两个光电门的挡光时间 Δt₁ = Δt₂，说明滑块匀速运动，导轨已经调水平！
+      </p>
+    </div>
+  </div>
+
+  <!-- ================= TAB 3: VERTICAL BOARD VARIANT ================= -->
+  <div id="panel-board" class="model-panel">
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>高考高频创新变式：平抛撞击竖直挡板（测下落高度 h）</div>
+      <div class="canvas-wrap">
+        <canvas id="cv-board" width="640" height="380"></canvas>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background:#ef4444"></span>最高点 N（碰后 m₂，速度最大！）</div>
+        <div class="legend-item"><span class="dot" style="background:#64748b"></span>中间点 P（单独 m₁）</div>
+        <div class="legend-item"><span class="dot" style="background:#0284c7"></span>最低点 M（碰后 m₁，速度最小！）</div>
+      </div>
+      <div id="status-board" class="status-bar">状态：水平距离 L 相同，谁飞得快谁掉得浅！</div>
+      <div class="controls-row">
+        <button class="ctrl-btn btn-play" onclick="resetSim('board')">重新撞击竖直板</button>
+      </div>
+      <div class="sliders">
+        <div class="slider-item">
+          <div class="slider-head"><span>入射球质量 m₁（m₂ 固定 30 g）</span><span class="slider-val" id="val-bd-m1">60 g</span></div>
+          <input type="range" id="sl-bd-m1" min="40" max="90" step="10" value="60" oninput="updateParams('board')">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>大白话底层逻辑：速度越快，撞在板上越高！</div>
+      <p class="logic-p">
+        如果在斜槽正前方固定距离 L 处竖一块木板，三个球飞过的<strong>水平距离 L 完全相同</strong>。谁水平速度 v 越大，飞到木板花的时间 t = L/v 就越短，竖直方向掉下去的距离 h = ½gt² 就越小（也就是<strong>撞在板上越靠上</strong>）！
+      </p>
+      <div class="formula-box">
+        <div class="formula-line"><span class="tag-pill pill-sky">速度换算</span> v = <span class="frac"><span class="num">L</span><span class="den">t</span></span> = L√(<span class="frac"><span class="num">g</span><span class="den">2h</span></span>) ⇒ v ∝ <span class="frac"><span class="num">1</span><span class="den">√h</span></span></div>
+        <div class="formula-line"><span class="tag-pill pill-red">动量守恒验证</span> <span class="frac"><span class="num">m₁</span><span class="den">√h_P</span></span> = <span class="frac"><span class="num">m₁</span><span class="den">√h_M</span></span> + <span class="frac"><span class="num">m₂</span><span class="den">√h_N</span></span></div>
+        <div class="formula-line"><span class="tag-pill pill-amber">弹性碰撞验证</span> <span class="frac"><span class="num">1</span><span class="den">√h_P</span></span> + <span class="frac"><span class="num">1</span><span class="den">√h_M</span></span> = <span class="frac"><span class="num">1</span><span class="den">√h_N</span></span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="badge"></span>高考母题实战（点击展开逐行解析）</div>
+      <div class="example-box">
+        <strong>【母题】</strong>在“斜槽 + 竖直挡板”验证动量守恒实验中，不放被碰球 m₂ 时入射球 m₁ 撞在挡板 B 点；放上 m₂ 碰撞后，两球分别撞在 A、C 两点（三点从上到下依次为 A、B、C，到槽口水平线 O' 的竖直距离分别为 h_A、h_B、h_C）。请判断：(1) 哪个点是碰后被碰球 m₂ 的落点？(2) 写出验证动量守恒的表达式。
+        <button class="toggle-ans-btn" onclick="toggleAns('ans-bd', this)">展开逐行保姆级解析 ▼</button>
+        <div id="ans-bd" class="ans-content">
+          <strong>【答案】</strong>(1) A 点；(2) m₁ / √h_B = m₁ / √h_C + m₂ / √h_A。<br><br>
+          <strong>【逐行解析】</strong><br>
+          ① 比较速度大小：碰后被碰球 m₂ 速度最大（v₂ &gt; v₀ &gt; v₁），所以 m₂ 飞过水平距离 L 用时最短，下落高度 h 最小，打在最上面的 <strong>A 点</strong>；碰后入射球 m₁ 速度最小，下落最深，打在最下面的 <strong>C 点</strong>。<br>
+          ② 由 h = ½gt² 和 L = vt 消去 t，得 v = L√(g / 2h)，即速度与 1/√h 成正比。<br>
+          ③ 代入 m₁v₀ = m₁v₁ + m₂v₂ 并消去公共常数 L√(g/2)，立刻得到：m₁ / √h_B = m₁ / √h_C + m₂ / √h_A！
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let activeTab = 'proj';
+let lastTime = performance.now();
+
+function toggleAns(id, btn) {
+  const el = document.getElementById(id);
+  const showing = el.classList.toggle('show');
+  btn.textContent = showing ? '收起解析 ▲' : '展开逐行保姆级解析 ▼';
+}
+
+function switchTab(name, btn) {
+  activeTab = name;
+  document.querySelectorAll('.model-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  drawCurrent();
+}
+
+function setupCanvas(id) {
+  const cv = document.getElementById(id);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = parseInt(cv.getAttribute('width'), 10);
+  const h = parseInt(cv.getAttribute('height'), 10);
+  cv.width = w * dpr;
+  cv.height = h * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { cv, ctx, w, h };
+}
+
+// ==========================================
+// TAB 1: PROJECTILE COLLISION
+// ==========================================
+const prCtx = setupCanvas('cv-proj');
+const prState = {
+  m1: 60, m2: 30, e: 1.0, v0: 3.2,
+  t: 0, maxT: 1.15
+};
+
+function resetProj() { prState.t = 0; }
+
+function stepProj(dt) {
+  prState.t += dt * 0.7;
+  if (prState.t > prState.maxT + 0.6) prState.t = 0;
+}
+
+function drawProj() {
+  const { ctx, w, h } = prCtx;
+  const s = prState;
+  ctx.clearRect(0, 0, w, h);
+
+  const edgeX = 165, edgeY = 128, floorY = 278;
+  const gPix = 2 * (floorY - edgeY); // so t_fall = 1.0s exactly!
+  const xScale = 95; // px per m/s (since t_fall = 1.0s)
+
+  // Chute ramp
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(28, 38);
+  ctx.quadraticCurveTo(60, edgeY, edgeX, edgeY);
+  ctx.stroke();
+
+  // Table & Floor
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillRect(16, edgeY + 2, edgeX - 16, floorY - edgeY - 2);
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(16, floorY); ctx.lineTo(w - 16, floorY); ctx.stroke();
+
+  // Plumb line O
+  ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(edgeX, edgeY); ctx.lineTo(edgeX, floorY); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('O', edgeX, floorY + 16);
+
+  // Velocities after collision
+  const v1 = ((s.m1 - s.e * s.m2) / (s.m1 + s.m2)) * s.v0;
+  const v2 = ((1 + s.e) * s.m1 / (s.m1 + s.m2)) * s.v0;
+
+  const OP = s.v0 * xScale;
+  const OM = v1 * xScale;
+  const ON = v2 * xScale;
+
+  // Draw reference parabola P (dashed gray)
+  ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let u = 0; u <= 1.001; u += 0.04) {
+    const px = edgeX + OP * u;
+    const py = edgeY + 0.5 * gPix * u * u;
+    if (u === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke(); ctx.restore();
+  ctx.fillStyle = '#475569';
+  ctx.beginPath(); ctx.arc(edgeX + OP, floorY, 4, 0, Math.PI*2); ctx.fill();
+  ctx.fillText('P (单独m₁)', edgeX + OP, floorY + 16);
+
+  // Draw trajectories for v2 (red) and v1 (blue)
+  const uCur = Math.min(1.0, s.t);
+  // N trajectory (m2)
+  ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (let u = 0; u <= uCur; u += 0.03) {
+    const px = edgeX + ON * u;
+    const py = edgeY + 0.5 * gPix * u * u;
+    if (u === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath(); ctx.arc(edgeX + ON * uCur, edgeY + 0.5 * gPix * uCur * uCur, 7, 0, Math.PI*2); ctx.fill();
+  if (uCur >= 0.98) {
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('N (m₂)', edgeX + ON, floorY + 16);
+  }
+
+  // M trajectory (m1)
+  if (v1 > 0.02) {
+    ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let u = 0; u <= uCur; u += 0.03) {
+      const px = edgeX + OM * u;
+      const py = edgeY + 0.5 * gPix * u * u;
+      if (u === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.fillStyle = '#0284c7';
+    ctx.beginPath(); ctx.arc(edgeX + OM * uCur, edgeY + 0.5 * gPix * uCur * uCur, 7, 0, Math.PI*2); ctx.fill();
+    if (uCur >= 0.98) {
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('M (m₁)', edgeX + OM, floorY + 16);
+    }
+  } else {
+    // Rebound back into chute!
+    const backX = Math.max(45, edgeX + OM * uCur * 0.7);
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath(); ctx.arc(backX, edgeY - 6, 7, 0, Math.PI*2); ctx.fill();
+    ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('⚠ m₁ 反弹滚回斜槽！实验失败！', 22, edgeY - 22);
+  }
+
+  // Bottom verification panel
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(16, 304, 608, 74, 8); ctx.fill(); ctx.stroke();
+
+  const opCm = s.v0 * 10, omCm = v1 * 10, onCm = v2 * 10;
+  const pBefore = s.m1 * opCm;
+  const pAfter = s.m1 * omCm + s.m2 * onCm;
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12.5px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(`射程读数：OP=${opCm.toFixed(1)}cm | OM=${omCm.toFixed(1)}cm | ON=${onCm.toFixed(1)}cm`, 28, 328);
+  ctx.fillStyle = '#0284c7';
+  ctx.fillText(`碰前 m₁·OP = ${pBefore.toFixed(0)}   |   碰后 m₁·OM + m₂·ON = ${pAfter.toFixed(0)}（严格相等！）`, 28, 352);
+  ctx.fillStyle = Math.abs(s.e - 1) < 0.05 ? '#0f766e' : '#64748b';
+  ctx.fillText(`弹性检验：OP + OM = ${(opCm + omCm).toFixed(1)} cm  vs  ON = ${onCm.toFixed(1)} cm`, 28, 370);
+
+  const stEl = document.getElementById('status-proj');
+  if (v1 <= 0.02) {
+    stEl.className = 'status-bar warn';
+    stEl.textContent = '⚠ 警告：m₁ ≤ m₂ 导致入射球碰后停住或反弹回斜槽，无法测出落点 M！必须保证 m₁ > m₂！';
+  } else {
+    stEl.className = 'status-bar';
+    stEl.textContent = `m₁=${s.m1}g > m₂=${s.m2}g 正常正碰 | ${Math.abs(s.e-1)<0.05 ? '完全弹性碰撞：满足 OP + OM = ON！' : '非弹性碰撞：OP + OM > ON'}`;
+  }
+}
+
+// ==========================================
+// TAB 2: AIR TRACK PHOTOGATE
+// ==========================================
+const airCtx = setupCanvas('cv-air');
+const airState = {
+  mode: 'stick', // stick, bounce
+  x1: 70, x2: 320, v1: 140, v2: 0, collided: false,
+  m1: 100, m2: 200
+};
+
+function setAirMode(m) {
+  airState.mode = m;
+  document.getElementById('btn-air-stick').classList.toggle('active', m === 'stick');
+  document.getElementById('btn-air-bounce').classList.toggle('active', m === 'bounce');
+  resetAir();
+}
+
+function resetAir() {
+  airState.x1 = 70; airState.x2 = 330;
+  airState.v1 = 150; airState.v2 = 0; airState.collided = false;
+}
+
+function stepAir(dt) {
+  const s = airState;
+  s.x1 += s.v1 * dt;
+  s.x2 += s.v2 * dt;
+  if (!s.collided && s.x1 + 26 >= s.x2 - 26) {
+    s.collided = true;
+    s.x1 = s.x2 - 52;
+    if (s.mode === 'stick') {
+      const vc = (s.m1 * 150) / (s.m1 + s.m2);
+      s.v1 = vc; s.v2 = vc;
+    } else {
+      s.v1 = ((s.m1 - s.m2) / (s.m1 + s.m2)) * 150; // -50 (rebound!)
+      s.v2 = ((2 * s.m1) / (s.m1 + s.m2)) * 150;    // +100
+    }
+  }
+  if (s.x2 > 600 || s.x1 < 30) resetAir();
+}
+
+function drawAir() {
+  const { ctx, w, h } = airCtx;
+  const s = airState;
+  ctx.clearRect(0, 0, w, h);
+
+  const ty = 155;
+  ctx.fillStyle = '#cbd5e1'; ctx.fillRect(24, ty, w - 48, 16);
+  ctx.fillStyle = '#475569'; ctx.font = '11px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('调平后的水平气垫导轨（m₁ = 100g，m₂ = 200g，遮光条宽 d = 1.0 cm）', 30, ty + 32);
+
+  // Two photogates
+  const g1x = 185, g2x = 465;
+  [ [g1x, '光电门 1'], [g2x, '光电门 2'] ].forEach(([gx, lbl]) => {
+    ctx.strokeStyle = '#0f766e'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(gx, ty - 62); ctx.lineTo(gx, ty); ctx.stroke();
+    ctx.fillStyle = '#0f766e'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(lbl, gx, ty - 68);
+  });
+
+  // Slider 1
+  ctx.fillStyle = '#0284c7';
+  ctx.beginPath(); ctx.roundRect(s.x1 - 26, ty - 28, 52, 28, 4); ctx.fill();
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(s.x1 - 3, ty - 48, 6, 20);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('A 100g', s.x1, ty - 10);
+
+  // Slider 2
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath(); ctx.roundRect(s.x2 - 26, ty - 28, 52, 28, 4); ctx.fill();
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(s.x2 - 3, ty - 48, 6, 20);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('B 200g', s.x2, ty - 10);
+
+  // Readout card
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(20, 205, 600, 138, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left';
+  if (s.mode === 'stick') {
+    ctx.fillText('粘合碰撞数字计时器读数（v₀ = 1.50 m/s ⇒ v共 = 0.50 m/s）', 34, 232);
+    ctx.font = '12.5px sans-serif'; ctx.fillStyle = '#334155';
+    ctx.fillText('光电门 1 挡光时间 Δt₁ = 6.67 ms   ⇒   m₁ / Δt₁ = 15.0', 34, 264);
+    ctx.fillText('光电门 2 挡光时间 Δt₂ = 20.0 ms   ⇒   (m₁+m₂) / Δt₂ = 300 / 20 = 15.0', 34, 290);
+    ctx.fillStyle = '#0f766e'; ctx.font = 'bold 12.5px sans-serif';
+    ctx.fillText('结论：m₁/Δt₁ = (m₁+m₂)/Δt₂ 成立，总动量守恒！', 34, 320);
+  } else {
+    ctx.fillText('弹性反弹数字计时器读数（A 反弹再次经过光电门 1！）', 34, 232);
+    ctx.font = '12.5px sans-serif'; ctx.fillStyle = '#334155';
+    ctx.fillText('碰前过门 1：Δt₁ = 6.67 ms  ⇒  m₁/Δt₁ = +15.0', 34, 262);
+    ctx.fillText('碰后 A 反弹再过门 1：Δt₁\' = 20.0 ms  ⇒  −m₁/Δt₁\' = −5.0（负号！）', 34, 288);
+    ctx.fillText('碰后 B 过门 2：Δt₂ = 10.0 ms  ⇒  +m₂/Δt₂ = +20.0   (−5 + 20 = +15！)', 34, 314);
+  }
+  document.getElementById('status-air').textContent =
+    s.mode === 'stick' ? '粘合碰撞：方向不变，两门读数直接代入验证' : '弹性反弹：A 反向经过光电门 1，动量项必须加负号！';
+}
+
+// ==========================================
+// TAB 3: VERTICAL BOARD VARIANT
+// ==========================================
+const bdCtx = setupCanvas('cv-board');
+const bdState = { m1: 60, m2: 30, v0: 2.8, t: 0 };
+
+function resetBoard() { bdState.t = 0; }
+
+function stepBoard(dt) {
+  bdState.t += dt * 0.7;
+  if (bdState.t > 1.7) bdState.t = 0;
+}
+
+function drawBoard() {
+  const { ctx, w, h } = bdCtx;
+  const s = bdState;
+  ctx.clearRect(0, 0, w, h);
+
+  const edgeX = 165, edgeY = 66, boardX = 485;
+  const L = boardX - edgeX; // fixed horizontal distance
+
+  // Chute & Board
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(30, 20);
+  ctx.quadraticCurveTo(65, edgeY, edgeX, edgeY);
+  ctx.stroke();
+
+  // Horizontal ref line O'
+  ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#94a3b8';
+  ctx.beginPath(); ctx.moveTo(edgeX, edgeY); ctx.lineTo(boardX, edgeY); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = '#475569'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText("O' (槽口水平线)", boardX + 14, edgeY + 4);
+
+  // Vertical wooden board
+  ctx.fillStyle = '#92400e';
+  ctx.fillRect(boardX, 38, 12, 240);
+
+  const v1 = ((s.m1 - s.m2) / (s.m1 + s.m2)) * s.v0;
+  const v2 = ((2 * s.m1) / (s.m1 + s.m2)) * s.v0;
+
+  // Drop height h ~ 1 / v^2
+  const kDrop = 480;
+  const hP = kDrop / (s.v0 * s.v0);
+  const hN = kDrop / (v2 * v2);
+  const hM = Math.min(200, kDrop / (v1 * v1));
+
+  const drawCurve = (hDrop, color, label, dashed) => {
+    const f = Math.min(1, s.t);
+    ctx.save();
+    if (dashed) ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = color; ctx.lineWidth = dashed ? 1.8 : 2.5;
+    ctx.beginPath();
+    for (let u = 0; u <= (dashed ? 1 : f); u += 0.04) {
+      const px = edgeX + L * u;
+      const py = edgeY + hDrop * u * u;
+      if (u === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke(); ctx.restore();
+    if (!dashed) {
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(edgeX + L * f, edgeY + hDrop * f * f, 6, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.fillStyle = color; ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(label, boardX + 18, edgeY + hDrop + 4);
+  };
+
+  drawCurve(hP, '#64748b', `P (单独m₁, h=${hP.toFixed(0)}mm)`, true);
+  drawCurve(hN, '#ef4444', `N (碰后m₂最快, h=${hN.toFixed(0)}mm)`, false);
+  drawCurve(hM, '#0284c7', `M (碰后m₁最慢, h=${hM.toFixed(0)}mm)`, false);
+
+  // Bottom readout
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(16, 294, 608, 72, 8); ctx.fill(); ctx.stroke();
+  const lhs = s.m1 / Math.sqrt(hP);
+  const rhs = s.m1 / Math.sqrt(hM) + s.m2 / Math.sqrt(hN);
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12.5px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('竖直板动量守恒实时验算（速度 v ∝ 1/√h）', 28, 318);
+  ctx.fillStyle = '#0284c7';
+  ctx.fillText(`碰前 m₁/√h_P = ${lhs.toFixed(2)}   |   碰后 m₁/√h_M + m₂/√h_N = ${rhs.toFixed(2)}（严格相等！）`, 28, 346);
+}
+
+function resetSim(name) {
+  if (name === 'proj') resetProj();
+  if (name === 'air') resetAir();
+  if (name === 'board') resetBoard();
+  drawCurrent();
+}
+
+function updateParams(name) {
+  if (name === 'proj') {
+    prState.m1 = parseInt(document.getElementById('sl-pr-m1').value, 10);
+    prState.m2 = parseInt(document.getElementById('sl-pr-m2').value, 10);
+    prState.e = parseFloat(document.getElementById('sl-pr-e').value);
+    document.getElementById('val-pr-m1').textContent = prState.m1 + ' g';
+    document.getElementById('val-pr-m2').textContent = prState.m2 + ' g';
+    document.getElementById('val-pr-e').textContent = prState.e.toFixed(2);
+    resetProj();
+  } else if (name === 'board') {
+    bdState.m1 = parseInt(document.getElementById('sl-bd-m1').value, 10);
+    document.getElementById('val-bd-m1').textContent = bdState.m1 + ' g';
+    resetBoard();
+  }
+  drawCurrent();
+}
+
+function drawCurrent() {
+  if (activeTab === 'proj') drawProj();
+  else if (activeTab === 'air') drawAir();
+  else if (activeTab === 'board') drawBoard();
+}
+
+function animate(now) {
+  const dt = Math.min(0.03, (now - lastTime) / 1000);
+  lastTime = now;
+  if (activeTab === 'proj') { stepProj(dt); drawProj(); }
+  else if (activeTab === 'air') { stepAir(dt); drawAir(); }
+  else if (activeTab === 'board') { stepBoard(dt); drawBoard(); }
+  requestAnimationFrame(animate);
+}
+
+drawProj();
+requestAnimationFrame(animate);
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

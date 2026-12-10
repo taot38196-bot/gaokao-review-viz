@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>斜面弹簧连接体分离问题 · 可视化保姆级精讲</title>
+<style>
+  :root {
+    --bg: #f3f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --orange: #d97706;
+    --orange-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --radius: 14px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 12px 12px 36px;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.2);
+  }
+
+  .header-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 2px 8px;
+    border-radius: 99px;
+    margin-bottom: 6px;
+  }
+
+  .header h1 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    line-height: 1.35;
+  }
+
+  .header p {
+    margin: 0;
+    font-size: 13px;
+    opacity: 0.92;
+    line-height: 1.5;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    border: 1px solid var(--border);
+  }
+
+  .card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 12px;
+    color: #0f172a;
+  }
+
+  .badge-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--blue);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* 交互演示区 */
+  .canvas-box {
+    position: relative;
+    width: 100%;
+    background: #fafcff;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .status-banner {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    gap: 6px;
+  }
+
+  .pill {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+
+  .pill.sep {
+    background: #fef2f2;
+    color: #b91c1c;
+    border-color: #fecaca;
+  }
+
+  .pill.run {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-color: #bfdbfe;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .btn {
+    flex: 1 1 auto;
+    min-width: 72px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn.primary {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+  }
+
+  .btn.active {
+    background: #1e293b;
+    color: #fff;
+    border-color: #1e293b;
+  }
+
+  .btn.stage-active {
+    background: var(--blue-bg);
+    color: var(--blue);
+    border-color: var(--blue);
+  }
+
+  .slider-wrap {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    accent-color: var(--blue);
+    cursor: pointer;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .metric {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 6px;
+    text-align: center;
+  }
+
+  .metric-label {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.3;
+  }
+
+  .metric-val {
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .c-blue { color: var(--blue); }
+  .c-green { color: var(--green); }
+  .c-red { color: var(--red); }
+  .c-orange { color: var(--orange); }
+  .c-purple { color: var(--purple); }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 6px 2px 2px;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  .stage-note {
+    background: #fffbeb;
+    border-left: 4px solid var(--orange);
+    border-radius: 6px;
+    padding: 9px 11px;
+    font-size: 13.5px;
+    margin-top: 8px;
+    color: #78350f;
+  }
+
+  /* 公式与分式排版 */
+  .formula-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 3px solid var(--blue);
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin: 8px 0;
+    font-size: 15px;
+    line-height: 1.9;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .formula-line {
+    display: block;
+    margin: 2px 0;
+  }
+
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 3px;
+    font-size: 0.9em;
+    line-height: 1.15;
+  }
+
+  .frac-num {
+    border-bottom: 1.4px solid currentColor;
+    padding: 0 3px 1px;
+  }
+
+  .frac-den {
+    padding: 1px 3px 0;
+  }
+
+  .var {
+    font-style: italic;
+    font-family: Georgia, "Times New Roman", serif;
+  }
+
+  /* 文本模块样式 */
+  .q-quote {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    color: #334155;
+    margin-bottom: 12px;
+  }
+
+  .kw-block {
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 9px 11px;
+    margin-bottom: 8px;
+    border-left: 3px solid #94a3b8;
+  }
+
+  .kw-block strong {
+    color: #0f172a;
+  }
+
+  .tool-item {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+
+  .tool-name {
+    font-weight: 700;
+    color: var(--blue);
+    font-size: 14px;
+    margin-bottom: 2px;
+  }
+
+  .step-tag {
+    display: inline-block;
+    background: #e0e7ff;
+    color: #1e40af;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin: 10px 0 4px;
+  }
+
+  .sub-q {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .sub-q:first-of-type {
+    margin-top: 4px;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .sub-q-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 8px;
+    padding: 6px 10px;
+    background: var(--blue-bg);
+    border-radius: 8px;
+  }
+
+  .ans-box {
+    background: var(--green-bg);
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin: 10px 0 4px;
+    font-size: 14.5px;
+  }
+
+  .method-tabs {
+    display: flex;
+    gap: 6px;
+    margin: 10px 0 8px;
+  }
+
+  .method-tab {
+    flex: 1;
+    padding: 8px 6px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .method-tab.active {
+    background: var(--purple-bg);
+    color: var(--purple);
+    border-color: #c4b5fd;
+  }
+
+  .method-panel {
+    display: none;
+  }
+
+  .method-panel.active {
+    display: block;
+  }
+
+  .pitfall {
+    background: var(--red-bg);
+    border: 1px solid #fecaca;
+    border-left: 4px solid var(--red);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+
+  .pitfall-title {
+    font-weight: 700;
+    color: #991b1b;
+    margin-bottom: 3px;
+  }
+
+  .cheat-card {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #f8fafc;
+    border-radius: 12px;
+    padding: 14px 15px;
+    margin-top: 12px;
+    font-size: 13.5px;
+  }
+
+  .cheat-card h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    color: #93c5fd;
+  }
+
+  .cheat-row {
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .cheat-row:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  p {
+    margin: 6px 0;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- 顶部标题 -->
+  <div class="header">
+    <div class="header-tag">高中物理 · 力学综合 · 保姆级可视化精讲</div>
+    <h1>斜面弹簧连接体 P、Q 分离与变力做功</h1>
+    <p>先拖动滑块或点按阶段按钮看清受力变化，再顺着下方零跳跃步骤彻底学透！</p>
+  </div>
+
+  <!-- 模块 1：交互式物理过程与受力演示 -->
+  <div class="card">
+    <div class="card-title"><span class="badge-num">1</span>动态过程与实时受力演示</div>
+
+    <div class="canvas-box">
+      <canvas id="simCanvas" width="640" height="320"></canvas>
+      <div class="status-banner">
+        <span id="stagePill" class="pill">① 初始静止平衡</span>
+        <span id="sepPill" class="pill run">P、Q 紧挨一体</span>
+      </div>
+    </div>
+
+    <!-- 关键节点一键跳转 -->
+    <div class="btn-row">
+      <button class="btn stage-active" id="btnStage0" onclick="jumpStage(0)">① 初始静止</button>
+      <button class="btn" id="btnStage1" onclick="jumpStage(1)">② 刚启动瞬间</button>
+      <button class="btn" id="btnStage2" onclick="jumpStage(2)">③ 即将分离</button>
+    </div>
+
+    <!-- 播放控制与视角切换 -->
+    <div class="btn-row">
+      <button class="btn primary" id="btnPlay" onclick="togglePlay()">▶ 播放慢动作</button>
+      <button class="btn" onclick="resetSim()">↺ 重置</button>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn active" id="viewAll" onclick="setView('all')">整体受力</button>
+      <button class="btn" id="viewQ" onclick="setView('Q')">隔离物块 Q</button>
+      <button class="btn" id="viewP" onclick="setView('P')">隔离物块 P</button>
+    </div>
+
+    <!-- 位移滑块 -->
+    <div class="slider-wrap">
+      <div class="slider-head">
+        <span>沿斜面向上位移 <span class="var">s</span></span>
+        <span class="c-blue" id="sliderText">0.00 m / 0.20 m</span>
+      </div>
+      <input type="range" id="sSlider" min="0" max="200" value="0" step="1" oninput="onSliderChange(this.value)">
+    </div>
+
+    <!-- 实时物理量仪表盘 -->
+    <div class="metrics-grid">
+      <div class="metric">
+        <div class="metric-label">弹簧压缩量 x'</div>
+        <div class="metric-val c-green" id="mX">0.30 m</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">弹簧弹力 F<sub>弹</sub></div>
+        <div class="metric-val c-green" id="mFsp">12.0 N</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">P、Q间压力 N</div>
+        <div class="metric-val c-orange" id="mN">10.0 N</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">向上拉力 F</div>
+        <div class="metric-val c-blue" id="mF">0.0 N</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">瞬时速度 v</div>
+        <div class="metric-val c-purple" id="mV">0.00 m/s</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">拉力做功 W<sub>F</sub></div>
+        <div class="metric-val c-blue" id="mW">0.00 J</div>
+      </div>
+    </div>
+
+    <!-- 联动 F-s 图像 -->
+    <div class="canvas-box" style="margin-bottom:6px;">
+      <canvas id="graphCanvas" width="640" height="175"></canvas>
+    </div>
+
+    <div class="legend">
+      <span class="legend-item"><span class="dot" style="background:#2563eb;"></span>拉力 F</span>
+      <span class="legend-item"><span class="dot" style="background:#059669;"></span>弹簧弹力 F<sub>弹</sub></span>
+      <span class="legend-item"><span class="dot" style="background:#dc2626;"></span>重力下滑分力 mgsinθ</span>
+      <span class="legend-item"><span class="dot" style="background:#d97706;"></span>P、Q 间弹力 N</span>
+    </div>
+
+    <div class="stage-note" id="stageNote">
+      <strong>当前状态说明：</strong>初始静止时还没有施加拉力 F（F=0）。弹簧被压短了 0.30 m，向上顶着 P、Q 整体，刚好抵消两者的重力下滑分力 12 N。
+    </div>
+  </div>
+
+  <!-- 模块 2：大白话翻译题意与隐含条件 -->
+  <div class="card">
+    <div class="card-title"><span class="badge-num">2</span>大白话翻译题意与隐含条件</div>
+
+    <div class="q-quote">
+      <strong>原题速览：</strong>光滑斜面倾角 θ = 30°，底端挡板连轻弹簧（k = 40 N/m），弹簧上端连 Q（m₂ = 0.4 kg），P（m₁ = 2 kg）紧挨 Q 静止。现用沿斜面向上的拉力 F 拉 P，使 P 从静止开始以 a = 5 m/s² 匀加速上滑，g = 10 m/s²。求：(1) 初始压缩量；(2) 刚启动时 F；(3) 开始运动到即将分离过程 F 做的功。
+    </div>
+
+    <div class="kw-block">
+      <strong>① “光滑斜面”</strong> → 完全没有摩擦力（f = 0），受力分析时只看重力、弹力和拉力 F，省心很多！
+    </div>
+    <div class="kw-block">
+      <strong>② “物块 P 紧挨物块 Q（不粘连）”</strong> → P 和 Q 之间只有相互挤压的弹力 N ≥ 0，没有拉力。只要弹簧推着 Q 还能跟上 P 的加速度，两者就贴在一起；一旦推不动了，N 降为 0，两者就分道扬镳。
+    </div>
+    <div class="kw-block">
+      <strong>③ “刚开始运动时”</strong> → 关键暗语！弹簧弹力<strong>不能瞬间突变</strong>（因为弹簧形变量还没来得及改变）。所以刚施加 F 的那一瞬间，弹簧弹力大小还跟静止时一模一样！
+    </div>
+    <div class="kw-block">
+      <strong>④ “加速度大小始终为 a = 5 m/s²”</strong> → 在分离前，P 和 Q 贴在一起，所以<strong>整体的加速度也是 5 m/s²</strong>。随着弹簧慢慢恢复、弹力变小，为了维持加速度不变，拉力 F 必须越来越大，因此 <strong>F 是一个变力</strong>！
+    </div>
+    <div class="kw-block">
+      <strong>⑤ “物块 P、Q 即将分离”</strong> → 高考最高频临界条件！同时满足两个条件：<br>
+      第一，P、Q 之间的挤压力恰好变为零（N = 0）；<br>
+      第二，此时还没完全分开，两者的速度和加速度依然相等（a<sub>Q</sub> = a<sub>P</sub> = 5 m/s²）。
+    </div>
+  </div>
+
+  <!-- 模块 3：前置知识与公式工具箱 -->
+  <div class="card">
+    <div class="card-title"><span class="badge-num">3</span>前置知识与公式工具箱</div>
+
+    <div class="tool-item">
+      <div class="tool-name">1. 胡克定律（算弹簧弹力）</div>
+      <div class="formula-box">F<sub>弹</sub> = k · x</div>
+      <div>k：劲度系数（N/m）；x：弹簧的形变量（压缩或伸长的长度，单位 m）。</div>
+    </div>
+
+    <div class="tool-item">
+      <div class="tool-name">2. 斜面重力下滑分力</div>
+      <div class="formula-box">G<sub>下滑</sub> = m · g · sinθ</div>
+      <div>m：物体质量（kg）；g = 10 m/s²；本题 θ = 30°，所以 sin30° = 0.5。</div>
+    </div>
+
+    <div class="tool-item">
+      <div class="tool-name">3. 牛顿第二定律（核心武器）</div>
+      <div class="formula-box">F<sub>合</sub> = m · a</div>
+      <div>沿斜面向上为正方向：向上的力减去向下的力，等于质量乘以加速度。</div>
+    </div>
+
+    <div class="tool-item">
+      <div class="tool-name">4. 线性变力做功（平均力法）</div>
+      <div class="formula-box">
+        W<sub>F</sub> = <span class="frac"><span class="frac-num">F<sub>初</sub> + F<sub>末</sub></span><span class="frac-den">2</span></span> · x
+      </div>
+      <div>仅当力 F 随位移 x <strong>均匀（线性）变化</strong>时可用，几何意义就是 F–s 图像下的梯形面积。</div>
+    </div>
+
+    <div class="tool-item">
+      <div class="tool-name">5. 动能定理 &amp; 弹簧弹性势能（解法二备用）</div>
+      <div class="formula-box">
+        <span class="formula-line">W<sub>总</sub> = ΔE<sub>k</sub> = <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> m v² − 0</span>
+        <span class="formula-line">E<sub>p</sub> = <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> k x² ， v² = 2 a x</span>
+      </div>
+      <div>v：分离瞬间的共同速度（m/s）；E<sub>p</sub>：弹簧弹性势能（J）。</div>
+    </div>
+  </div>
+
+  <!-- 模块 4：零跳跃保姆级推导过程 -->
+  <div class="card">
+    <div class="card-title"><span class="badge-num">4</span>零跳跃保姆级推导过程</div>
+
+    <!-- 第 (1) 问 -->
+    <div class="sub-q">
+      <div class="sub-q-title">第 (1) 问：求初始轻弹簧的压缩量 x₁</div>
+
+      <div class="step-tag">第一步：选研究对象（整体法）</div>
+      <p>初始时 P 和 Q 都静止不动，且两者之间没有外界拉力，直接把 <strong>P 和 Q 看成一个整体</strong>，省去求它们内部挤压力的麻烦。</p>
+      <p>整体总质量：m<sub>总</sub> = m₁ + m₂ = 2 kg + 0.4 kg = 2.4 kg。</p>
+
+      <div class="step-tag">第二步：沿斜面方向列平衡方程</div>
+      <p>沿斜面向上的力：弹簧弹力 F<sub>弹1</sub> = k · x₁。</p>
+      <p>沿斜面向下的力：整体的重力下滑分力 (m₁ + m₂) · g · sin30°。</p>
+      <p>因为静止，合力为 0，向上的力等于向下的力：</p>
+      <div class="formula-box">
+        <span class="formula-line">k · x₁ = (m₁ + m₂) · g · sin30°</span>
+        <span class="formula-line">40 · x₁ = (2 + 0.4) × 10 × 0.5</span>
+        <span class="formula-line">40 · x₁ = 2.4 × 5</span>
+        <span class="formula-line">40 · x₁ = 12</span>
+        <span class="formula-line">x₁ = <span class="frac"><span class="frac-num">12</span><span class="frac-den">40</span></span> = 0.3 m</span>
+      </div>
+
+      <div class="ans-box">第 (1) 问答案：初始轻弹簧的压缩量为 0.3 m。</div>
+    </div>
+
+    <!-- 第 (2) 问 -->
+    <div class="sub-q">
+      <div class="sub-q-title">第 (2) 问：求 P、Q 刚开始运动时，拉力 F 的大小</div>
+
+      <div class="step-tag">第一步：抓死“弹力不突变”</div>
+      <p>刚施加拉力 F 的那一瞬间，物体还没来得及挪动位置，所以弹簧的压缩量仍然是 x₁ = 0.3 m，弹簧弹力也保持不变：</p>
+      <div class="formula-box">F<sub>弹1</sub> = 40 × 0.3 = 12 N（沿斜面向上）</div>
+
+      <div class="step-tag">第二步：对 P、Q 整体列牛顿第二定律</div>
+      <p>沿斜面向上为正方向，此时整体受到三个沿斜面的力：向上的拉力 F、向上的弹簧弹力 F<sub>弹1</sub>、向下的整体重力分力 (m₁ + m₂)g sin30°。</p>
+      <div class="formula-box">
+        <span class="formula-line">F + F<sub>弹1</sub> − (m₁ + m₂) g sin30° = (m₁ + m₂) · a</span>
+      </div>
+      <p>代入已知数据（注意 F<sub>弹1</sub> = 12 N，整体重力分力也是 12 N，刚好抵消！）：</p>
+      <div class="formula-box">
+        <span class="formula-line">F + 12 − 12 = (2 + 0.4) × 5</span>
+        <span class="formula-line">F = 2.4 × 5</span>
+        <span class="formula-line">F = 12 N</span>
+      </div>
+
+      <div class="step-tag">保姆级验算：刚启动时 P、Q 会不会直接分离？</div>
+      <p>隔离物块 Q 检验一下：F<sub>弹1</sub> − m₂ g sin30° − N = m₂ · a</p>
+      <p>代入：12 − (0.4 × 10 × 0.5) − N = 0.4 × 5 → 12 − 2 − N = 2 → N = 8 N &gt; 0。</p>
+      <p>因为 N = 8 N 大于 0，说明刚启动时 P、Q 之间紧紧压着，确实没有分离，用整体法完全正确！</p>
+
+      <div class="ans-box">第 (2) 问答案：刚开始运动时，拉力 F 的大小为 12 N。</div>
+    </div>
+
+    <!-- 第 (3) 问 -->
+    <div class="sub-q">
+      <div class="sub-q-title">第 (3) 问：求开始运动到即将分离过程中，拉力 F 做的功</div>
+
+      <div class="step-tag">第一步：求“即将分离”时弹簧的压缩量 x₂</div>
+      <p>即将分离的瞬间，P、Q 间挤压力 <strong>N = 0</strong>，且 Q 的加速度仍为 <strong>a = 5 m/s²</strong>。</p>
+      <p>为什么此时要<strong>单独隔离物块 Q</strong>？因为 Q 不受未知的变力 F，也不受 N（已为 0），沿斜面方向只剩弹簧弹力 F<sub>弹2</sub> 和 Q 自己的重力分力，一个方程就能直接算出 x₂！</p>
+      <div class="formula-box">
+        <span class="formula-line">F<sub>弹2</sub> − m₂ · g · sin30° = m₂ · a</span>
+        <span class="formula-line">k · x₂ − 0.4 × 10 × 0.5 = 0.4 × 5</span>
+        <span class="formula-line">40 · x₂ − 2 = 2</span>
+        <span class="formula-line">40 · x₂ = 2 + 2 = 4</span>
+        <span class="formula-line">x₂ = <span class="frac"><span class="frac-num">4</span><span class="frac-den">40</span></span> = 0.1 m</span>
+      </div>
+      <p>看结果：x₂ = 0.1 m &gt; 0，说明分离时弹簧<strong>还处于压缩状态</strong>（并没有回到原长！）。</p>
+
+      <div class="step-tag">第二步：求此过程 P、Q 向上移动的位移 x</div>
+      <p>弹簧压缩量从 0.3 m 减小到 0.1 m，物体沿斜面向上移动的距离就是压缩量的减少量：</p>
+      <div class="formula-box">
+        <span class="formula-line">x = x₁ − x₂</span>
+        <span class="formula-line">x = 0.3 − 0.1 = 0.2 m</span>
+      </div>
+
+      <div class="step-tag">第三步：求变力 F 做的功 W<sub>F</sub>（切换查看两种解法）</div>
+
+      <div class="method-tabs">
+        <div class="method-tab active" id="tabM1" onclick="switchMethod(1)">解法一：平均力法（最快）</div>
+        <div class="method-tab" id="tabM2" onclick="switchMethod(2)">解法二：动能定理（最通用）</div>
+      </div>
+
+      <!-- 解法一 -->
+      <div class="method-panel active" id="panelM1">
+        <p><strong>先证明 F 随位移 s 均匀变化：</strong>当整体向上移动位移 s 时，弹簧剩余压缩量 x' = x₁ − s。对整体列牛顿第二定律：</p>
+        <div class="formula-box">
+          <span class="formula-line">F + k(x₁ − s) − (m₁ + m₂)g sin30° = (m₁ + m₂)a</span>
+          <span class="formula-line">因为 k·x₁ = (m₁ + m₂)g sin30° 抵消，得：</span>
+          <span class="formula-line">F = (m₁ + m₂)a + k·s = 12 + 40s</span>
+        </div>
+        <p>这是一条一次函数直线！说明 F 随位移 s <strong>均匀增大</strong>，直接用平均力公式算功：</p>
+        <p>起点拉力（第2问已求）：F<sub>初</sub> = 12 N。</p>
+        <p>终点拉力（分离时 s = 0.2 m，也可隔离 P 求：F<sub>末</sub> − m₁ g sin30° = m₁ a）：</p>
+        <div class="formula-box">
+          <span class="formula-line">F<sub>末</sub> = 12 + 40 × 0.2 = 12 + 8 = 20 N</span>
+        </div>
+        <p>代入平均力做功公式（即上方 F–s 图像中的梯形面积）：</p>
+        <div class="formula-box">
+          <span class="formula-line">W<sub>F</sub> = <span class="frac"><span class="frac-num">F<sub>初</sub> + F<sub>末</sub></span><span class="frac-den">2</span></span> · x</span>
+          <span class="formula-line">W<sub>F</sub> = <span class="frac"><span class="frac-num">12 + 20</span><span class="frac-den">2</span></span> × 0.2</span>
+          <span class="formula-line">W<sub>F</sub> = <span class="frac"><span class="frac-num">32</span><span class="frac-den">2</span></span> × 0.2</span>
+          <span class="formula-line">W<sub>F</sub> = 16 × 0.2 = 3.2 J</span>
+        </div>
+      </div>
+
+      <!-- 解法二 -->
+      <div class="method-panel" id="panelM2">
+        <p><strong>① 算分离时的共同速度 v：</strong>由静止开始匀加速，a = 5 m/s²，位移 x = 0.2 m：</p>
+        <div class="formula-box">
+          <span class="formula-line">v² = 2 · a · x = 2 × 5 × 0.2 = 2 (m²/s²)</span>
+        </div>
+        <p><strong>② 算系统末动能 E<sub>k</sub>：</strong></p>
+        <div class="formula-box">
+          <span class="formula-line">E<sub>k</sub> = <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> (m₁ + m₂) v²</span>
+          <span class="formula-line">E<sub>k</sub> = 0.5 × 2.4 × 2 = 2.4 J</span>
+        </div>
+        <p><strong>③ 算重力做的功 W<sub>G</sub>（向上运动，重力做负功）：</strong></p>
+        <div class="formula-box">
+          <span class="formula-line">W<sub>G</sub> = −(m₁ + m₂) · g · x · sin30°</span>
+          <span class="formula-line">W<sub>G</sub> = −2.4 × 10 × 0.2 × 0.5 = −2.4 J</span>
+        </div>
+        <p><strong>④ 算弹簧弹力做的功 W<sub>弹</sub>（弹性势能减少量）：</strong></p>
+        <div class="formula-box">
+          <span class="formula-line">W<sub>弹</sub> = <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> k x₁² − <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> k x₂²</span>
+          <span class="formula-line">W<sub>弹</sub> = 0.5 × 40 × (0.3² − 0.1²)</span>
+          <span class="formula-line">W<sub>弹</sub> = 20 × (0.09 − 0.01)</span>
+          <span class="formula-line">W<sub>弹</sub> = 20 × 0.08 = 1.6 J</span>
+        </div>
+        <p><strong>⑤ 对 P、Q 整体列动能定理：</strong></p>
+        <div class="formula-box">
+          <span class="formula-line">W<sub>F</sub> + W<sub>G</sub> + W<sub>弹</sub> = E<sub>k</sub> − 0</span>
+          <span class="formula-line">W<sub>F</sub> + (−2.4) + 1.6 = 2.4</span>
+          <span class="formula-line">W<sub>F</sub> − 0.8 = 2.4</span>
+          <span class="formula-line">W<sub>F</sub> = 2.4 + 0.8 = 3.2 J</span>
+        </div>
+      </div>
+
+      <div class="ans-box">第 (3) 问答案：此过程中拉力 F 做的功为 3.2 J。</div>
+    </div>
+  </div>
+
+  <!-- 模块 5：避坑红线与速查卡 -->
+  <div class="card">
+    <div class="card-title"><span class="badge-num">5</span>复盘与防踩坑速查卡</div>
+
+    <div class="pitfall">
+      <div class="pitfall-title">避坑 1：千万别以为“分离时弹簧恢复原长”！</div>
+      <div>弹簧只在做<strong>缓慢拉动（a = 0）且光滑水平面</strong>时才在原长分离。本题在斜面上还要向上加速（a = 5 m/s²），所以必须由弹簧提供向上的弹力来克服 Q 的重力分力并提供加速度，分离时弹簧仍被压缩 0.1 m！</div>
+    </div>
+
+    <div class="pitfall">
+      <div class="pitfall-title">避坑 2：千万别直接用 W = F · x 算变力做功！</div>
+      <div>第 (2) 问算出的 F = 12 N 只是<strong>刚启动瞬间</strong>的最小值！之后 F 会一路涨到 20 N。直接算 12 × 0.2 = 2.4 J 是最常见的扣分惨案。</div>
+    </div>
+
+    <div class="pitfall">
+      <div class="pitfall-title">避坑 3：分清什么时候用“整体法”，什么时候用“隔离法”</div>
+      <div>求外力（如初始压缩量、刚启动的 F、整个过程的功）优先用<strong>整体法</strong>；一旦涉及 P、Q 之间“即将分离（N = 0）”，立刻<strong>隔离没受拉力 F 的那个物块 Q</strong>，一步出压缩量！</div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>考场 3 步秒杀口诀（可截图保存）</h3>
+      <div class="cheat-row"><strong>① 初始平衡找 x₁：</strong>整体法，k·x₁ = (m₁+m₂)g sinθ → 0.3 m</div>
+      <div class="cheat-row"><strong>② 启动瞬间找 F<sub>初</sub>：</strong>弹力不突变，直接抵消重力分力 → F<sub>初</sub> = (m₁+m₂)a = 12 N</div>
+      <div class="cheat-row"><strong>③ 临界分离找 x₂ 与功：</strong>隔离 Q 令 N=0 得 x₂=0.1 m → 位移 x=0.2 m → 线性变力用梯形面积 W = ½(12+20)×0.2 = 3.2 J</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// 物理常量
+const M1 = 2.0;    // P 质量 (kg)
+const M2 = 0.4;    // Q 质量 (kg)
+const K  = 40.0;   // 劲度系数 (N/m)
+const G  = 10.0;   // 重力加速度 (m/s^2)
+const SIN_T = 0.5; // sin30°
+const COS_T = Math.sqrt(3) / 2;
+const A  = 5.0;    // 匀加速度 (m/s^2)
+const X1 = 0.3;    // 初始压缩量 (m)
+const X2 = 0.1;    // 分离时压缩量 (m)
+const S_MAX = 0.2; // 分离前总位移 (m)
+
+// 交互状态
+let state = {
+  s: 0.0,            // 当前位移 (0 ~ 0.20 m)
+  started: false,    // false 表示初始静止(F=0, a=0)，true 表示施加 F 运动中
+  view: 'all',       // 'all' | 'Q' | 'P'
+  playing: false,
+  animTime: 0
+};
+
+const T_TOTAL = Math.sqrt(2 * S_MAX / A); // 真实分离时间 ≈ 0.2828s
+const SLOW_MO = 10.0;                     // 10倍慢动作方便观察
+let lastTimestamp = null;
+
+function setupHiDPI(canvas, logicalW, logicalH) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(logicalW * dpr);
+  canvas.height = Math.round(logicalH * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+
+// 计算当前物理量
+function computePhysics() {
+  const s = state.s;
+  const xPrime = X1 - s;          // 当前压缩量
+  const Fsp = K * xPrime;         // 弹簧弹力 (向上)
+  const G1 = M1 * G * SIN_T;      // P 重力下滑分力 = 10 N
+  const G2 = M2 * G * SIN_T;      // Q 重力下滑分力 = 2 N
+  const Gtot = G1 + G2;           // 总重力下滑分力 = 12 N
+
+  let F = 0, N = 0, v = 0, W = 0, aCur = 0;
+
+  if (!state.started && s <= 1e-6) {
+    // 初始静止状态
+    F = 0;
+    aCur = 0;
+    N = G1; // 10 N (静止时P仅靠Q支持抵消自身下滑分力10N)
+    v = 0;
+    W = 0;
+  } else {
+    // 施加拉力 F 做 a=5 m/s^2 匀加速
+    aCur = A;
+    F = (M1 + M2) * A + K * s;       // 12 + 40s
+    N = Math.max(0, Fsp - G2 - M2 * A); // 8 - 40s
+    v = Math.sqrt(2 * A * s);
+    W = 0.5 * (12 + F) * s;
+  }
+
+  return { s, xPrime, Fsp, G1, G2, Gtot, F, N, v, W, aCur };
+}
+
+// 画箭头辅助函数
+function drawArrow(ctx, x1, y1, x2, y2, color, label, labelOffset) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len < 3) return;
+
+  const angle = Math.atan2(dy, dx);
+  const head = Math.min(10, Math.max(6, len * 0.25));
+
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 2.6;
+  ctx.lineCap = 'round';
+
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+  ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+  ctx.closePath();
+  ctx.fill();
+
+  if (label) {
+    ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    const mx = (x1 + x2) / 2 + (labelOffset ? labelOffset.x : 0);
+    const my = (y1 + y2) / 2 + (labelOffset ? labelOffset.y : -10);
+    const tw = ctx.measureText(label).width;
+    ctx.fillStyle = 'rgba(255,255,255,0.88)';
+    ctx.fillRect(mx - tw / 2 - 3, my - 10, tw + 6, 15);
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, mx, my - 2);
+  }
+  ctx.restore();
+}
+
+// 绘制主物理情境图
+function drawSim() {
+  const canvas = document.getElementById('simCanvas');
+  const W = 640, H = 320;
+  const ctx = setupHiDPI(canvas, W, H);
+  const p = computePhysics();
+
+  ctx.clearRect(0, 0, W, H);
+
+  // 斜面几何基准点（左下底端）
+  const baseX = 76;
+  const baseY = 278;
+  const slopeLen = 510;
+  const topX = baseX + slopeLen * COS_T;
+  const topY = baseY - slopeLen * SIN_T;
+
+  // 水平地面
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(30, baseY);
+  ctx.lineTo(610, baseY);
+  ctx.stroke();
+
+  // 地面斜纹
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 1.2;
+  for (let gx = 40; gx <= 600; gx += 16) {
+    ctx.beginPath();
+    ctx.moveTo(gx, baseY);
+    ctx.lineTo(gx - 8, baseY + 10);
+    ctx.stroke();
+  }
+
+  // 斜面三角形填充
+  ctx.fillStyle = '#f1f5f9';
+  ctx.beginPath();
+  ctx.moveTo(baseX, baseY);
+  ctx.lineTo(topX, topY);
+  ctx.lineTo(topX, baseY);
+  ctx.closePath();
+  ctx.fill();
+
+  // 斜面轮廓
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(baseX, baseY);
+  ctx.lineTo(topX, topY);
+  ctx.lineTo(topX, baseY);
+  ctx.stroke();
+
+  // 标注倾角 θ = 30°
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(baseX, baseY, 44, -Math.PI / 6, 0);
+  ctx.stroke();
+  ctx.fillStyle = '#334155';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('θ = 30°', baseX + 50, baseY - 8);
+
+  // 旋转坐标系：原点在斜面底端 (baseX, baseY)，x轴沿斜面向上，y轴垂直斜面向上
+  ctx.save();
+  ctx.translate(baseX, baseY);
+  ctx.rotate(-Math.PI / 6); // 逆时针30°
+
+  // 垂直挡板（x = 0 处）
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(-10, -56, 10, 56);
+
+  // 标尺比例：1 m 对应 560 px，这样 0.2 m 位移对应 112 px，非常清晰
+  // 弹簧原长在斜面上的位置设在 x_natural = 240 px
+  const scale = 420; // 1 m = 420 px -> 0.3m = 126px, 0.1m = 42px, 位移0.2m = 84px
+  const xNatural = 220;
+  const springEnd = xNatural - p.xPrime * scale; // Q 的左下角位置
+
+  // 绘制“弹簧原长位置”虚线标记
+  ctx.save();
+  ctx.strokeStyle = '#94a3b8';
+  ctx.setLineDash([4, 4]);
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(xNatural, 0);
+  ctx.lineTo(xNatural, -72);
+  ctx.stroke();
+  ctx.fillStyle = '#64748b';
+  ctx.font = '11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('原长位置', xNatural, -78);
+  ctx.restore();
+
+  // 绘制弹簧（从 x=0 到 x=springEnd，居中高度 y=-20）
+  const coils = 10;
+  const spY = -20;
+  const amp = 10;
+  ctx.strokeStyle = '#059669';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(0, spY);
+  ctx.lineTo(12, spY);
+  const segLen = (springEnd - 24) / coils;
+  for (let i = 0; i < coils; i++) {
+    const sx = 12 + i * segLen;
+    ctx.lineTo(sx + segLen * 0.25, spY - amp);
+    ctx.lineTo(sx + segLen * 0.75, spY + amp);
+    ctx.lineTo(sx + segLen, spY);
+  }
+  ctx.lineTo(springEnd, spY);
+  ctx.stroke();
+
+  // 标注压缩量 x' 括号线（在斜面下方一点点，不遮挡箭头）
+  if (p.xPrime > 0.005) {
+    ctx.strokeStyle = '#059669';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(springEnd, 8);
+    ctx.lineTo(springEnd, 18);
+    ctx.lineTo(xNatural, 18);
+    ctx.lineTo(xNatural, 8);
+    ctx.stroke();
+    ctx.fillStyle = '#047857';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText("压缩量 x' = " + p.xPrime.toFixed(2) + "m", (springEnd + xNatural) / 2, 32);
+  }
+
+  // 物块 Q 和 P 的尺寸
+  const wQ = 48, hQ = 40;
+  const wP = 68, hP = 40;
+  const qX = springEnd;
+  const pX = qX + wQ;
+
+  // 绘制物块 Q
+  const qDim = (state.view === 'P');
+  ctx.save();
+  ctx.globalAlpha = qDim ? 0.28 : 1;
+  ctx.fillStyle = '#fef3c7';
+  ctx.strokeStyle = '#d97706';
+  ctx.lineWidth = 2.2;
+  ctx.fillRect(qX, -hQ, wQ, hQ);
+  ctx.strokeRect(qX, -hQ, wQ, hQ);
+  ctx.fillStyle = '#92400e';
+  ctx.font = 'bold 14px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Q', qX + wQ / 2, -hQ / 2 + 1);
+  ctx.font = '10px sans-serif';
+  ctx.fillText('0.4kg', qX + wQ / 2, -hQ / 2 + 14);
+  ctx.restore();
+
+  // 绘制物块 P
+  const pDim = (state.view === 'Q');
+  ctx.save();
+  ctx.globalAlpha = pDim ? 0.28 : 1;
+  ctx.fillStyle = '#dbeafe';
+  ctx.strokeStyle = '#2563eb';
+  ctx.lineWidth = 2.2;
+  ctx.fillRect(pX, -hP, wP, hP);
+  ctx.strokeRect(pX, -hP, wP, hP);
+  ctx.fillStyle = '#1e40af';
+  ctx.font = 'bold 14px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('P', pX + wP / 2, -hP / 2 + 1);
+  ctx.font = '10px sans-serif';
+  ctx.fillText('2kg', pX + wP / 2, -hP / 2 + 14);
+  ctx.restore();
+
+  // 力矢量的长度比例：1 N = 4.2 px
+  const fScale = 4.2;
+  const midY = -20;
+
+  if (state.view === 'all') {
+    // 整体视角：F (蓝), F弹 (绿), 总重力下滑分力 (红)
+    if (p.F > 0.1) {
+      drawArrow(ctx, pX + wP, midY, pX + wP + p.F * fScale, midY, '#2563eb', `F=${p.F.toFixed(1)}N`, {x: 0, y: -14});
+    }
+    drawArrow(ctx, qX, midY - 12, qX + p.Fsp * fScale, midY - 12, '#059669', `F弹=${p.Fsp.toFixed(1)}N`, {x: 0, y: -14});
+    const cx = qX + (wQ + wP) / 2;
+    drawArrow(ctx, cx, -hP - 12, cx - p.Gtot * fScale, -hP - 12, '#dc2626', `G下滑=${p.Gtot.toFixed(0)}N`, {x: 0, y: -14});
+  } else if (state.view === 'Q') {
+    // 隔离 Q：F弹 (绿，向上), G2 (红，向下), N (橙，P对Q向下压)
+    drawArrow(ctx, qX, midY - 10, qX + p.Fsp * fScale, midY - 10, '#059669', `F弹=${p.Fsp.toFixed(1)}N`, {x: 10, y: -16});
+    drawArrow(ctx, qX + wQ / 2, -hQ - 10, qX + wQ / 2 - p.G2 * fScale - 16, -hQ - 10, '#dc2626', `m₂gsinθ=2N`, {x: -6, y: -14});
+    if (p.N > 0.05) {
+      drawArrow(ctx, qX + wQ, midY + 8, qX + wQ - p.N * fScale, midY + 8, '#d97706', `N=${p.N.toFixed(1)}N`, {x: 0, y: 16});
+    } else {
+      ctx.fillStyle = '#b91c1c';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('N = 0 (临界分离!)', qX + wQ + 6, midY + 12);
+    }
+  } else if (state.view === 'P') {
+    // 隔离 P：F (蓝，向上), N' (橙，Q对P向上推), G1 (红，向下)
+    if (p.F > 0.1) {
+      drawArrow(ctx, pX + wP, midY, pX + wP + p.F * fScale, midY, '#2563eb', `F=${p.F.toFixed(1)}N`, {x: 0, y: -14});
+    }
+    if (p.N > 0.05) {
+      drawArrow(ctx, pX, midY + 8, pX + p.N * fScale, midY + 8, '#d97706', `N'=${p.N.toFixed(1)}N`, {x: 0, y: 16});
+    } else {
+      ctx.fillStyle = '#b91c1c';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText("N' = 0", pX - 6, midY + 12);
+    }
+    drawArrow(ctx, pX + wP / 2, -hP - 12, pX + wP / 2 - p.G1 * fScale, -hP - 12, '#dc2626', `m₁gsinθ=10N`, {x: 0, y: -14});
+  }
+
+  // 加速度矢量标注（运动时显示）
+  if (p.aCur > 0) {
+    drawArrow(ctx, pX + wP / 2 - 20, -hP - 44, pX + wP / 2 + 34, -hP - 44, '#7c3aed', 'a = 5 m/s²', {x: 0, y: -12});
+  }
+
+  ctx.restore();
+}
+
+// 绘制联动 F-s 图像（梯形面积求变力做功）
+function drawGraph() {
+  const canvas = document.getElementById('graphCanvas');
+  const W = 640, H = 175;
+  const ctx = setupHiDPI(canvas, W, H);
+  const p = computePhysics();
+
+  ctx.clearRect(0, 0, W, H);
+
+  const ox = 66, oy = 142;
+  const gw = 510, gh = 112;
+  const maxS = 0.24;
+  const maxF = 24;
+
+  const toX = s => ox + (s / maxS) * gw;
+  const toY = f => oy - (f / maxF) * gh;
+
+  // 网格线
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  [12, 20].forEach(fVal => {
+    const y = toY(fVal);
+    ctx.beginPath();
+    ctx.moveTo(ox, y);
+    ctx.lineTo(ox + gw, y);
+    ctx.stroke();
+  });
+
+  // 坐标轴
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(ox, oy - gh - 12);
+  ctx.lineTo(ox, oy);
+  ctx.lineTo(ox + gw + 14, oy);
+  ctx.stroke();
+
+  // 轴标题
+  ctx.fillStyle = '#334155';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('拉力 F / N', ox + 6, oy - gh - 6);
+  ctx.textAlign = 'right';
+  ctx.fillText('位移 s / m', ox + gw + 14, oy + 20);
+
+  // 刻度
+  ctx.fillStyle = '#64748b';
+  ctx.font = '11px sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('0', ox - 8, oy + 4);
+  ctx.fillText('12', ox - 8, toY(12) + 4);
+  ctx.fillText('20', ox - 8, toY(20) + 4);
+
+  ctx.textAlign = 'center';
+  ctx.fillText('0.10', toX(0.10), oy + 16);
+  ctx.fillText('0.20 (分离)', toX(0.20), oy + 16);
+
+  // 完整虚线轮廓（0 到 0.20m）
+  ctx.save();
+  ctx.strokeStyle = '#93c5fd';
+  ctx.setLineDash([5, 4]);
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(toX(0), toY(12));
+  ctx.lineTo(toX(0.20), toY(20));
+  ctx.stroke();
+  ctx.restore();
+
+  // 已滑过区域的梯形面积涂色
+  if (state.started || p.s > 0) {
+    const curS = p.s;
+    const curF = 12 + 40 * curS;
+
+    if (curS > 0.001) {
+      ctx.fillStyle = 'rgba(37, 99, 235, 0.18)';
+      ctx.beginPath();
+      ctx.moveTo(toX(0), oy);
+      ctx.lineTo(toX(0), toY(12));
+      ctx.lineTo(toX(curS), toY(curF));
+      ctx.lineTo(toX(curS), oy);
+      ctx.closePath();
+      ctx.fill();
+
+      // 面积文字标注
+      ctx.fillStyle = '#1d4ed8';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'center';
+      const labelX = Math.max(ox + 70, toX(curS / 2));
+      ctx.fillText(`面积 W = ${p.W.toFixed(2)} J`, labelX, oy - 26);
+    }
+
+    // 实线轨迹
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(toX(0), toY(12));
+    ctx.lineTo(toX(curS), toY(curF));
+    ctx.stroke();
+
+    // 当前红点
+    ctx.fillStyle = '#2563eb';
+    ctx.beginPath();
+    ctx.arc(toX(curS), toY(curF), 5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 右上角图注
+  ctx.fillStyle = '#475569';
+  ctx.font = '12px sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('F–s 图像（梯形面积 = 拉力做功）', ox + gw, oy - gh - 4);
+}
+
+// 刷新 UI 数据与文字说明
+function updateUI() {
+  const p = computePhysics();
+
+  document.getElementById('sliderText').textContent = `${p.s.toFixed(2)} m / 0.20 m`;
+  document.getElementById('mX').textContent = `${p.xPrime.toFixed(2)} m`;
+  document.getElementById('mFsp').textContent = `${p.Fsp.toFixed(1)} N`;
+  document.getElementById('mN').textContent = `${p.N.toFixed(1)} N`;
+  document.getElementById('mF').textContent = `${p.F.toFixed(1)} N`;
+  document.getElementById('mV').textContent = `${p.v.toFixed(2)} m/s`;
+  document.getElementById('mW').textContent = `${p.W.toFixed(2)} J`;
+
+  const stagePill = document.getElementById('stagePill');
+  const sepPill = document.getElementById('sepPill');
+  const note = document.getElementById('stageNote');
+
+  // 清除阶段高亮
+  ['btnStage0', 'btnStage1', 'btnStage2'].forEach(id => {
+    document.getElementById(id).classList.remove('stage-active');
+  });
+
+  if (!state.started && p.s <= 1e-6) {
+    document.getElementById('btnStage0').classList.add('stage-active');
+    stagePill.textContent = '① 初始静止平衡';
+    sepPill.textContent = 'P、Q 静止紧挨';
+    sepPill.className = 'pill';
+    note.innerHTML = '<strong>当前状态（初始静止）：</strong>未施加拉力 F（F = 0）。弹簧压缩量 x₁ = 0.30 m，弹力 F<sub>弹</sub> = 12 N 刚好抵消整体重力下滑分力 12 N。';
+  } else if (p.s < 0.005) {
+    document.getElementById('btnStage1').classList.add('stage-active');
+    stagePill.textContent = '② 刚启动瞬间';
+    sepPill.textContent = 'P、Q 一起加速 (N=8N)';
+    sepPill.className = 'pill run';
+    note.innerHTML = '<strong>当前状态（刚启动瞬间）：</strong>弹簧弹力不能突变，仍是 12 N（刚好抵消总重力分力）。此时拉力只需提供合外力 F = (m₁+m₂)a = 12 N！点“隔离物块 Q”可见 N = 8 N。';
+  } else if (p.s >= S_MAX - 1e-4) {
+    document.getElementById('btnStage2').classList.add('stage-active');
+    stagePill.textContent = '③ 即将分离瞬间';
+    sepPill.textContent = '临界分离！N = 0';
+    sepPill.className = 'pill sep';
+    note.innerHTML = '<strong>当前状态（即将分离）：</strong>位移达 0.20 m，P、Q 间挤压力 N 刚好减为 0！注意此时弹簧<strong>仍压缩 0.10 m</strong>（F<sub>弹</sub> = 4 N），F 增至 20 N，F–s 梯形面积 W<sub>F</sub> = 3.20 J。';
+  } else {
+    stagePill.textContent = '匀加速上滑中';
+    sepPill.textContent = `P、Q 紧挨 (N=${p.N.toFixed(1)}N)`;
+    sepPill.className = 'pill run';
+    note.innerHTML = `<strong>匀加速过程（s = ${p.s.toFixed(2)} m）：</strong>弹簧逐渐伸长、弹力减小，P、Q 间压力 N 同步减小；为保持 a = 5 m/s² 不变，拉力 F 线性增大到 ${p.F.toFixed(1)} N。`;
+  }
+
+  drawSim();
+  drawGraph();
+}
+
+function jumpStage(idx) {
+  stopAnim();
+  if (idx === 0) {
+    state.started = false;
+    state.s = 0;
+    document.getElementById('sSlider').value = 0;
+  } else if (idx === 1) {
+    state.started = true;
+    state.s = 0;
+    document.getElementById('sSlider').value = 0;
+  } else if (idx === 2) {
+    state.started = true;
+    state.s = S_MAX;
+    document.getElementById('sSlider').value = 200;
+  }
+  updateUI();
+}
+
+function setView(v) {
+  state.view = v;
+  ['viewAll', 'viewQ', 'viewP'].forEach(id => document.getElementById(id).classList.remove('active'));
+  if (v === 'all') document.getElementById('viewAll').classList.add('active');
+  if (v === 'Q') document.getElementById('viewQ').classList.add('active');
+  if (v === 'P') document.getElementById('viewP').classList.add('active');
+  updateUI();
+}
+
+function onSliderChange(val) {
+  stopAnim();
+  const sVal = Number(val) / 1000;
+  state.s = sVal;
+  state.started = (sVal > 0);
+  updateUI();
+}
+
+function stopAnim() {
+  state.playing = false;
+  lastTimestamp = null;
+  document.getElementById('btnPlay').textContent = '▶ 播放慢动作';
+}
+
+function togglePlay() {
+  if (state.playing) {
+    stopAnim();
+    return;
+  }
+  if (state.s >= S_MAX - 1e-4) {
+    state.s = 0;
+    state.animTime = 0;
+  } else {
+    state.animTime = Math.sqrt(2 * state.s / A);
+  }
+  state.started = true;
+  state.playing = true;
+  lastTimestamp = null;
+  document.getElementById('btnPlay').textContent = '⏸ 暂停演示';
+  requestAnimationFrame(loop);
+}
+
+function resetSim() {
+  stopAnim();
+  state.s = 0;
+  state.started = false;
+  state.animTime = 0;
+  document.getElementById('sSlider').value = 0;
+  updateUI();
+}
+
+function loop(ts) {
+  if (!state.playing) return;
+  if (lastTimestamp === null) lastTimestamp = ts;
+  const dt = Math.min((ts - lastTimestamp) / 1000, 0.05) / SLOW_MO;
+  lastTimestamp = ts;
+
+  state.animTime += dt;
+  if (state.animTime >= T_TOTAL) {
+    state.animTime = T_TOTAL;
+    state.s = S_MAX;
+    document.getElementById('sSlider').value = 200;
+    stopAnim();
+    updateUI();
+    return;
+  }
+
+  state.s = 0.5 * A * state.animTime * state.animTime;
+  document.getElementById('sSlider').value = Math.round(state.s * 1000);
+  updateUI();
+  requestAnimationFrame(loop);
+}
+
+function switchMethod(m) {
+  document.getElementById('tabM1').classList.toggle('active', m === 1);
+  document.getElementById('tabM2').classList.toggle('active', m === 2);
+  document.getElementById('panelM1').classList.toggle('active', m === 1);
+  document.getElementById('panelM2').classList.toggle('active', m === 2);
+}
+
+// 初始化渲染
+updateUI();
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

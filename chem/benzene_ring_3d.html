@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>苯环 C₆H₆ · 高精 3D 轨道与大π键交互实验室</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #0f1626;
+      --card-border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --purple: #a78bfa;
+      --green: #10b981;
+      --orange: #f97316;
+      --red: #ef4444;
+      --gold: #facc15;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 12px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      white-space: nowrap;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+
+    /* 3D Canvas Stage */
+    .stage-box {
+      position: relative;
+      width: 100%;
+      height: 340px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #131f38 0%, #070b14 78%);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      touch-action: none;
+    }
+    #mol-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #mol-canvas:active { cursor: grabbing; }
+    .stage-hud-top {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    .hud-chip {
+      background: rgba(7, 11, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 3px 9px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+    }
+    .stage-hud-bottom {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Controls */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(255, 255, 255, 0.04);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.10); }
+    .btn.active {
+      background: var(--accent);
+      color: #06101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .btn.quiz-active {
+      background: var(--orange);
+      color: #0b0f19;
+      border-color: var(--orange);
+      font-weight: 700;
+    }
+    .btn.success {
+      background: var(--green);
+      color: #04150e;
+      border-color: var(--green);
+      font-weight: 700;
+    }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--card-border);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    /* Interactive Quiz Box */
+    .quiz-panel {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: rgba(249, 115, 22, 0.08);
+      border: 1px solid rgba(249, 115, 22, 0.35);
+      display: none;
+    }
+    .quiz-panel.show { display: block; }
+    .quiz-q { font-size: 13px; font-weight: 600; color: #ffedd5; margin: 0 0 8px; }
+    .quiz-feedback {
+      font-size: 12px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: none;
+    }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: rgba(16, 185, 129, 0.16); color: #a7f3d0; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .quiz-feedback.err { background: rgba(239, 68, 68, 0.16); color: #fecaca; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    /* Section Headings */
+    .sec-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sec-title::before {
+      content: "";
+      width: 4px;
+      height: 14px;
+      border-radius: 2px;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    /* Representation SVG Switcher */
+    .svg-box {
+      background: #0a101d;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .rep-note {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    /* Bond length bars */
+    .bar-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .bar-item { font-size: 12px; }
+    .bar-head { display: flex; justify-content: space-between; margin-bottom: 3px; color: #cbd5e1; }
+    .bar-track { height: 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.15); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    /* Table */
+    .cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+    .cmp-table th, .cmp-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--card-border);
+      text-align: left;
+      vertical-align: top;
+    }
+    .cmp-table th { color: var(--accent); font-weight: 600; background: rgba(56, 189, 248, 0.06); }
+
+    /* Exam Question */
+    .exam-q {
+      font-size: 13px;
+      color: #e2e8f0;
+      margin: 0 0 10px;
+    }
+    .ans-box {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.09);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      font-size: 12.5px;
+      color: #d1fae5;
+    }
+    .ans-box.show { display: block; }
+
+    /* Pitfall Card */
+    .pitfall-list { display: flex; flex-direction: column; gap: 8px; }
+    .pitfall-item {
+      background: rgba(239, 68, 68, 0.08);
+      border-left: 3px solid var(--red);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      color: #e2e8f0;
+    }
+    .pitfall-item strong { color: #fca5a5; }
+    .rule-p { font-size: 13px; color: #cbd5e1; margin: 0 0 6px; }
+    .rule-p strong { color: #f8fafc; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- 1. Interactive 3D Stage Card -->
+    <section class="card">
+      <div class="header-row">
+        <h1 class="title">苯环 C<sub>6</sub>H<sub>6</sub> <span class="badge">3D 轨道 + 大π键</span></h1>
+        <span class="badge" style="background:rgba(167,139,250,0.16);color:#c4b5fd;border-color:rgba(167,139,250,0.35);">Ω = 4</span>
+      </div>
+      <p class="subtitle">纯数学精确坐标构建（C—C = 140 pm，键角 120°，12 原子严格共面）。单指拖拽旋转，点击原子可做高考实操自测。</p>
+
+      <div class="stage-box">
+        <canvas id="mol-canvas"></canvas>
+        <div class="stage-hud-top">
+          <span id="mode-label" class="hud-chip">当前：大π键电子云 (Π<sub>6</sub><sup>6</sup>)</span>
+          <span id="angle-label" class="hud-chip">sp² 杂化 · 12 原子共面</span>
+        </div>
+        <div class="stage-hud-bottom">
+          <span>单指拖拽旋转 · 点击原子查看/选中</span>
+          <span id="atom-info">C—C = 140 pm · C—H = 109 pm</span>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="btn-row" id="mode-btns">
+        <button class="btn active" data-mode="pi">大π键云 Π₆⁶</button>
+        <button class="btn" data-mode="porbital">2p 轨道肩并肩</button>
+        <button class="btn" data-mode="plane">共面与键参数</button>
+        <button class="btn" data-mode="spacefill">空间填充模型</button>
+      </div>
+
+      <!-- Camera & Quiz Toggles -->
+      <div class="btn-row">
+        <button class="btn" id="cam-iso">3D 斜视</button>
+        <button class="btn" id="cam-top">正俯视(正六边形)</button>
+        <button class="btn" id="cam-side">正侧视(验12共面)</button>
+        <button class="btn active" id="btn-spin">自动旋转</button>
+        <button class="btn" id="btn-quiz">图上点选找茬</button>
+      </div>
+
+      <!-- Interactive Point-and-Click Quiz Panel -->
+      <div id="quiz-panel" class="quiz-panel">
+        <div class="btn-row" style="margin-top:0;margin-bottom:8px;">
+          <button class="btn active" data-q="collinear">题1：共线原子</button>
+          <button class="btn" data-q="sp2">题2：sp² 杂化碳</button>
+          <button class="btn" data-q="meta">题3：C1 的间位碳</button>
+        </div>
+        <p id="quiz-question" class="quiz-q"></p>
+        <div class="btn-row" style="margin-top:4px;">
+          <button class="btn success" id="btn-submit-quiz">提交判定</button>
+          <button class="btn" id="btn-clear-quiz">清空重选</button>
+          <span id="sel-count" style="font-size:12px;color:#fed7aa;align-self:center;margin-left:4px;">已选 0 个原子</span>
+        </div>
+        <div id="quiz-feedback" class="quiz-feedback"></div>
+      </div>
+
+      <!-- Color Legend -->
+      <div class="legend">
+        <span class="legend-item"><span class="dot" style="background:#475569;border:1px solid #94a3b8;"></span>碳原子 C (sp²)</span>
+        <span class="legend-item"><span class="dot" style="background:#f8fafc;"></span>氢原子 H</span>
+        <span class="legend-item"><span class="dot" style="background:#38bdf8;"></span>离域大π电子云 / p轨道(+)</span>
+        <span class="legend-item"><span class="dot" style="background:#fb7185;"></span>p轨道(−)</span>
+        <span class="legend-item"><span class="dot" style="background:#10b981;"></span>选对</span>
+        <span class="legend-item"><span class="dot" style="background:#f97316;"></span>错选</span>
+      </div>
+    </section>
+
+    <!-- 2. Representation Switcher & Bond Length Proof -->
+    <section class="card">
+      <h2 class="sec-title">结构表示法对照与“键长铁证”</h2>
+      <div class="btn-row" style="margin-top:0;" id="rep-btns">
+        <button class="btn active" data-rep="modern">大π键式（推荐）</button>
+        <button class="btn" data-rep="kekule">凯库勒式</button>
+        <button class="btn" data-rep="bondline">键线式（补氢）</button>
+      </div>
+      <div class="svg-box">
+        <svg id="rep-svg" viewBox="0 0 320 175" width="100%" style="max-width:320px;height:auto;"></svg>
+        <div id="rep-note" class="rep-note">中间圆圈代表 6 个碳共享 6 个离域 π 电子，6 条 C—C 键完全等同。</div>
+      </div>
+
+      <div class="bar-list">
+        <div class="bar-item">
+          <div class="bar-head"><span>乙烷 C—C 单键</span><strong>154 pm</strong></div>
+          <div class="bar-track"><div class="bar-fill" style="width:92%;background:#64748b;"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-head"><span style="color:#38bdf8;font-weight:700;">苯环碳碳键（介于单双键之间）</span><strong style="color:#38bdf8;">140 pm</strong></div>
+          <div class="bar-track"><div class="bar-fill" style="width:82%;background:linear-gradient(90deg,#38bdf8,#a78bfa);"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-head"><span>乙烯 C=C 双键</span><strong>134 pm</strong></div>
+          <div class="bar-track"><div class="bar-fill" style="width:76%;background:#f59e0b;"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Plain-Language Core Rules -->
+    <section class="card">
+      <h2 class="sec-title">大白话底层规律（一轮复习核心抓手）</h2>
+      <p class="rule-p"><strong>1. 为什么 12 个原子全部共面？</strong> 6 个碳全是 sp<sup>2</sup> 杂化（平面三角形、120°），所有 σ 键锁死在同一个平面里，连在碳上的 6 个氢也在同一平面内，旋转不动。</p>
+      <p class="rule-p"><strong>2. 为什么叫“大 π 键”？</strong> 每个碳杂化后都剩 1 个垂直于环平面的 2p<sub>z</sub> 轨道（里面有 1 个电子），6 个垂直轨道肩并肩头尾连成一体，在环的上下方形成两圈“甜甜圈”一样的电子云（记作 Π<sub>6</sub><sup>6</sup>），能量极低、极其稳定。</p>
+      <p class="rule-p"><strong>3. 为什么“易取代、难加成、不褪高锰酸钾”？</strong> 苯环里根本没有孤立的碳碳双键，加成会拆散稳定的大 π 键体系（门槛高，需催化剂+加热）；而取代只是换掉环外的 H，大 π 键完好无损。</p>
+    </section>
+
+    <!-- 4. High-Frequency Comparison Table -->
+    <section class="card">
+      <h2 class="sec-title">高考核心对比速查：烷烃 vs 烯烃 vs 苯</h2>
+      <table class="cmp-table">
+        <thead>
+          <tr>
+            <th>对比项</th>
+            <th>乙烷</th>
+            <th>乙烯</th>
+            <th>苯 (C<sub>6</sub>H<sub>6</sub>)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>碳杂化/构型</strong></td>
+            <td>sp<sup>3</sup> 四面体</td>
+            <td>sp<sup>2</sup> 平面(6共面)</td>
+            <td>sp<sup>2</sup> 正六边形(12共面)</td>
+          </tr>
+          <tr>
+            <td><strong>溴水现象</strong></td>
+            <td>不反应</td>
+            <td>加成褪色</td>
+            <td><strong>萃取</strong>褪色(上层橙红)</td>
+          </tr>
+          <tr>
+            <td><strong>液溴+FeBr<sub>3</sub></strong></td>
+            <td>不反应</td>
+            <td>加成</td>
+            <td><strong>取代</strong>生成溴苯 + HBr</td>
+          </tr>
+          <tr>
+            <td><strong>酸性 KMnO<sub>4</sub></strong></td>
+            <td>不褪色</td>
+            <td>氧化褪色</td>
+            <td><strong>不褪色</strong>(甲苯才褪色)</td>
+          </tr>
+          <tr>
+            <td><strong>1 mol 加 H<sub>2</sub></strong></td>
+            <td>0 mol</td>
+            <td>1 mol</td>
+            <td><strong>3 mol</strong>(Ni / Δ)</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 5. Gaokao Classic Practice Question -->
+    <section class="card">
+      <h2 class="sec-title">高考母题实战</h2>
+      <p class="exam-q">
+        <strong>【经典母题】</strong>下列事实中，<strong>不能</strong>用来证明苯分子中不存在碳碳单键与碳碳双键交替排布结构的是（　）<br/>
+        A. 苯不能使酸性 KMnO<sub>4</sub> 溶液褪色<br/>
+        B. 苯的邻二氯苯（C<sub>6</sub>H<sub>4</sub>Cl<sub>2</sub>）只有 1 种结构<br/>
+        C. 苯的对二氯苯（C<sub>6</sub>H<sub>4</sub>Cl<sub>2</sub>）只有 1 种结构<br/>
+        D. 经测定，苯分子中 6 个碳碳键的键长完全相等（均为 140 pm）
+      </p>
+      <button class="btn active" id="btn-toggle-ans">点击展开答案与逐行解析</button>
+      <div id="exam-ans" class="ans-box">
+        <strong>答案：C</strong><br/>
+        • <strong>A 可证明</strong>：若存在 C=C 双键，会被酸性 KMnO<sub>4</sub> 氧化褪色；苯不褪色，说明无普通双键。<br/>
+        • <strong>B 可证明</strong>：若单双键交替，邻二氯苯会有“Cl—C—C—Cl（夹单键）”和“Cl—C=C—Cl（夹双键）”2 种异构体；实际只有 1 种，直接证伪交替结构。<br/>
+        • <strong>C 不能证明</strong>：无论是不是单双键交替，对位两个碳（C1 和 C4）永远对称，对二氯苯都只有 1 种结构，无法区分。<br/>
+        • <strong>D 可证明</strong>：单键 154 pm、双键 134 pm，键长全相等说明 6 条键完全等同。
+      </div>
+    </section>
+
+    <!-- 6. Pitfall Redline Card -->
+    <section class="card">
+      <h2 class="sec-title">避坑红线速查卡（考场直接背）</h2>
+      <div class="pitfall-list">
+        <div class="pitfall-item"><strong>1. 溴水 vs 液溴：</strong>苯与<strong>溴水</strong>只发生物理萃取（苯密度比水小，橙红色在<strong>上层</strong>），不反应；与<strong>液溴</strong>在 FeBr<sub>3</sub> 催化下才发生取代反应。</div>
+        <div class="pitfall-item"><strong>2. 共线 4 原子 vs 共面 12 原子：</strong>苯环上最多有 <strong>4 个原子共线</strong>（对位一组 H—C···C—H），所有 <strong>12 个原子全部共面</strong>；切到上方“正侧视”即可肉眼验证。</div>
+        <div class="pitfall-item"><strong>3. 苯环不是“碳碳双键”：</strong>填空题问官能团时，凯库勒式画的 3 条双线<strong>绝不能</strong>答“含有碳碳双键”，苯环本身不是官能团。</div>
+        <div class="pitfall-item"><strong>4. 邻二甲苯 vs 间/对二甲苯：</strong>只有“<strong>邻</strong>二取代物只有 1 种”能证明无单双键交替，间位和对位二取代物本身就只有 1 种，不能当证据。</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. EXACT BENZENE 3D MOLECULAR GEOMETRY (100% MATHEMATICAL SYMMETRY)
+      // =========================================================================
+      const R_C = 1.40; // 140 pm scaled
+      const R_H = 1.40 + 1.09; // 140 + 109 pm = 249 pm
+
+      const atoms = [];
+      const bonds = [];
+
+      // 6 Carbons in XZ plane (y = 0)
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3 - Math.PI / 2;
+        atoms.push({
+          id: 'C' + (i + 1),
+          el: 'C',
+          idx: i + 1,
+          x: Math.cos(a) * R_C,
+          y: 0,
+          z: Math.sin(a) * R_C,
+          r: 0.34,
+          vdw: 0.96
+        });
+      }
+      // 6 Hydrogens in XZ plane (y = 0)
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3 - Math.PI / 2;
+        atoms.push({
+          id: 'H' + (i + 1),
+          el: 'H',
+          idx: i + 1,
+          x: Math.cos(a) * R_H,
+          y: 0,
+          z: Math.sin(a) * R_H,
+          r: 0.21,
+          vdw: 0.64
+        });
+      }
+      // 6 C-C bonds + 6 C-H bonds
+      for (let i = 0; i < 6; i++) {
+        bonds.push({ a: i, b: (i + 1) % 6, type: 'CC' });
+        bonds.push({ a: i, b: i + 6, type: 'CH' });
+      }
+
+      // Delocalized electron particles orbiting smoothly in upper & lower π rings
+      const piParticles = [];
+      for (let i = 0; i < 36; i++) {
+        piParticles.push({
+          angle: (i / 36) * Math.PI * 2,
+          layer: i % 2 === 0 ? 1 : -1,
+          rOffset: (Math.random() - 0.5) * 0.24,
+          yOffset: (Math.random() - 0.5) * 0.14,
+          speed: 0.85 + (i % 3) * 0.12
+        });
+      }
+
+      // =========================================================================
+      // 2. QUIZ DEFINITIONS (POINT-AND-CLICK ON 3D MOLECULE)
+      // =========================================================================
+      const QUIZZES = {
+        collinear: {
+          q: '请在 3D 图上直接点选：与 C1 处于同一条直线上的全部 4 个原子（提示：对位一条线）',
+          answer: ['H1', 'C1', 'C4', 'H4'],
+          explain: '苯环是正六边形，对角线 H1—C1···C4—H4 共 4 个原子严格共线！'
+        },
+        sp2: {
+          q: '请在 3D 图上直接点选：全部采用 sp² 杂化的原子（提示：氢原子不杂化）',
+          answer: ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'],
+          explain: '6 个碳原子均为 sp² 杂化（形成 3 个 σ 键 + 1 个未杂化 2p 轨道），6 个 H 是 1s 轨道不杂化。'
+        },
+        meta: {
+          q: '请在 3D 图上直接点选：位于 C1 间位（meta）的 2 个碳原子',
+          answer: ['C3', 'C5'],
+          explain: '以 C1 为基准：C2、C6 为邻位（ortho），C3、C5 为间位（meta），C4 为对位（para）。'
+        }
+      };
+
+      // =========================================================================
+      // 3. INTERACTIVE STATE & CANVAS SETUP
+      // =========================================================================
+      const state = {
+        mode: 'pi', // 'pi' | 'porbital' | 'plane' | 'spacefill'
+        rotX: 0.58,
+        rotY: 0.42,
+        targetRotX: 0.58,
+        targetRotY: 0.42,
+        autoSpin: true,
+        quizOpen: false,
+        quizKey: 'collinear',
+        selected: new Set(),
+        judged: false,
+        dragging: false,
+        dragMoved: false,
+        lastX: 0,
+        lastY: 0,
+        projectedAtoms: []
+      };
+
+      const canvas = document.getElementById('mol-canvas');
+      const ctx = canvas.getContext('2d');
+      let W = 0, H = 0, DPR = 1;
+
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+        W = rect.width;
+        H = rect.height;
+        canvas.width = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // 3D rotation & perspective projection
+      function project(x, y, z) {
+        const cy = Math.cos(state.rotY), sy = Math.sin(state.rotY);
+        const cx = Math.cos(state.rotX), sx = Math.sin(state.rotX);
+
+        // Rotate around Y then X
+        const x1 = x * cy - z * sy;
+        const z1 = x * sy + z * cy;
+        const y2 = y * cx - z1 * sx;
+        const z2 = y * sx + z1 * cx;
+
+        const fov = 7.4;
+        const scale = (Math.min(W, H) * 0.255) * (fov / (fov + z2 + 3.2));
+        return {
+          sx: W * 0.5 + x1 * scale,
+          sy: H * 0.5 - y2 * scale,
+          z: z2,
+          scale: scale
+        };
+      }
+
+      // Draw glossy 3D shaded sphere
+      function drawSphere(sx, sy, r, baseColor, highlightColor, rimColor, strokeColor, strokeWidth) {
+        if (r <= 0.5) return;
+        const g = ctx.createRadialGradient(sx - r * 0.34, sy - r * 0.34, r * 0.08, sx, sy, r);
+        g.addColorStop(0, highlightColor);
+        g.addColorStop(0.52, baseColor);
+        g.addColorStop(1, rimColor);
+
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.fillStyle = g;
+        ctx.fill();
+
+        if (strokeColor) {
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = strokeWidth || 2;
+          ctx.stroke();
+        }
+      }
+
+      // Draw shaded cylindrical bond
+      function drawBond(p1, p2, type) {
+        const dx = p2.sx - p1.sx;
+        const dy = p2.sy - p1.sy;
+        const len = Math.hypot(dx, dy);
+        if (len < 1) return;
+        const nx = -dy / len, ny = dx / len;
+        const w = (type === 'CC' ? 0.092 : 0.064) * ((p1.scale + p2.scale) * 0.5);
+
+        const grad = ctx.createLinearGradient(
+          (p1.sx + p2.sx) * 0.5 - nx * w,
+          (p1.sy + p2.sy) * 0.5 - ny * w,
+          (p1.sx + p2.sx) * 0.5 + nx * w,
+          (p1.sy + p2.sy) * 0.5 + ny * w
+        );
+        if (type === 'CC') {
+          grad.addColorStop(0, '#1e293b');
+          grad.addColorStop(0.35, '#94a3b8');
+          grad.addColorStop(0.65, '#475569');
+          grad.addColorStop(1, '#0f172a');
+        } else {
+          grad.addColorStop(0, '#475569');
+          grad.addColorStop(0.35, '#f8fafc');
+          grad.addColorStop(0.7, '#94a3b8');
+          grad.addColorStop(1, '#334155');
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(p1.sx, p1.sy);
+        ctx.lineTo(p2.sx, p2.sy);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = w * 2;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+
+      // Draw smooth translucent Π₆⁶ delocalized π-electron cloud ring at height yLayer
+      function drawPiCloudLayer(yLayer, time) {
+        const segs = 48;
+        const pts = [];
+        for (let i = 0; i <= segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          pts.push(project(Math.cos(a) * R_C, yLayer, Math.sin(a) * R_C));
+        }
+
+        // Outer soft aura
+        ctx.save();
+        ctx.beginPath();
+        pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy)));
+        ctx.closePath();
+        const avgScale = pts[0].scale;
+        ctx.strokeStyle = yLayer > 0 ? 'rgba(56, 189, 248, 0.22)' : 'rgba(167, 139, 250, 0.22)';
+        ctx.lineWidth = avgScale * 0.56;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        // Inner bright luminous core ring
+        ctx.strokeStyle = yLayer > 0 ? 'rgba(125, 211, 252, 0.44)' : 'rgba(196, 181, 253, 0.40)';
+        ctx.lineWidth = avgScale * 0.22;
+        ctx.stroke();
+
+        // Flowing electron density sparkles inside this layer
+        piParticles.forEach(pt => {
+          if ((yLayer > 0 && pt.layer > 0) || (yLayer < 0 && pt.layer < 0)) {
+            const ang = pt.angle + time * pt.speed;
+            const r = R_C + pt.rOffset;
+            const p = project(Math.cos(ang) * r, yLayer + pt.yOffset, Math.sin(ang) * r);
+            ctx.beginPath();
+            ctx.arc(p.sx, p.sy, Math.max(1.4, p.scale * 0.042), 0, Math.PI * 2);
+            ctx.fillStyle = yLayer > 0 ? 'rgba(224, 242, 254, 0.85)' : 'rgba(237, 233, 254, 0.82)';
+            ctx.fill();
+          }
+        });
+        ctx.restore();
+      }
+
+      // Draw translucent reference plane (for Coplanar inspection mode)
+      function drawReferencePlane() {
+        const size = 2.95;
+        const corners = [
+          project(-size, 0, -size),
+          project( size, 0, -size),
+          project( size, 0,  size),
+          project(-size, 0,  size)
+        ];
+        ctx.save();
+        ctx.beginPath();
+        corners.forEach((c, i) => (i === 0 ? ctx.moveTo(c.sx, c.sy) : ctx.lineTo(c.sx, c.sy)));
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.09)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([5, 4]);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 4. MAIN 60FPS RENDER LOOP WITH Z-SORTED PAINTER'S ALGORITHM
+      // =========================================================================
+      let startTime = performance.now();
+
+      function render(now) {
+        requestAnimationFrame(render);
+        const t = (now - startTime) * 0.001;
+
+        if (state.autoSpin && !state.dragging) {
+          state.targetRotY += 0.007;
+        }
+        state.rotX += (state.targetRotX - state.rotX) * 0.14;
+        state.rotY += (state.targetRotY - state.rotY) * 0.14;
+
+        ctx.clearRect(0, 0, W, H);
+
+        // Build draw queue sorted back-to-front by Z depth
+        const queue = [];
+
+        // Reference coplanar sheet in 'plane' mode
+        if (state.mode === 'plane') {
+          queue.push({ z: 0.01, draw: () => drawReferencePlane() });
+        }
+
+        // Π₆⁶ upper & lower cloud rings in 'pi' mode
+        if (state.mode === 'pi') {
+          const pUp = project(0, 0.62, 0);
+          const pDn = project(0, -0.62, 0);
+          queue.push({ z: pUp.z - 0.15, draw: () => drawPiCloudLayer(0.62, t) });
+          queue.push({ z: pDn.z - 0.15, draw: () => drawPiCloudLayer(-0.62, t) });
+        }
+
+        // 2p_z atomic orbital dumbbell lobes in 'porbital' mode
+        if (state.mode === 'porbital') {
+          for (let i = 0; i < 6; i++) {
+            const c = atoms[i];
+            const lobeUp = project(c.x, 0.62, c.z);
+            const lobeDn = project(c.x, -0.62, c.z);
+            queue.push({
+              z: lobeUp.z,
+              draw: () => {
+                const rad = lobeUp.scale * 0.34;
+                ctx.save();
+                ctx.globalAlpha = 0.72;
+                drawSphere(lobeUp.sx, lobeUp.sy, rad, '#0284c7', '#bae6fd', '#0c4a6e');
+                ctx.restore();
+              }
+            });
+            queue.push({
+              z: lobeDn.z,
+              draw: () => {
+                const rad = lobeDn.scale * 0.34;
+                ctx.save();
+                ctx.globalAlpha = 0.72;
+                drawSphere(lobeDn.sx, lobeDn.sy, rad, '#e11d48', '#fecdd3', '#881337');
+                ctx.restore();
+              }
+            });
+          }
+        }
+
+        // Project all 12 atoms
+        const proj = atoms.map(a => ({ atom: a, p: project(a.x, a.y, a.z) }));
+        state.projectedAtoms = proj;
+
+        // Bonds (hidden in space-filling mode)
+        if (state.mode !== 'spacefill') {
+          bonds.forEach(b => {
+            const p1 = proj[b.a].p;
+            const p2 = proj[b.b].p;
+            queue.push({
+              z: (p1.z + p2.z) * 0.5 + 0.02,
+              draw: () => drawBond(p1, p2, b.type)
+            });
+          });
+        }
+
+        // Atoms
+        const ansSet = new Set(QUIZZES[state.quizKey].answer);
+        proj.forEach(({ atom, p }) => {
+          const rad = (state.mode === 'spacefill' ? atom.vdw : atom.r) * p.scale;
+          queue.push({
+            z: p.z,
+            draw: () => {
+              let base, hi, rim, stroke = null, sw = 2;
+              if (atom.el === 'C') {
+                base = '#334155'; hi = '#94a3b8'; rim = '#0f172a';
+              } else {
+                base = '#e2e8f0'; hi = '#ffffff'; rim = '#64748b';
+              }
+
+              // Quiz highlight styling
+              const isSel = state.selected.has(atom.id);
+              const isAns = ansSet.has(atom.id);
+              if (state.quizOpen) {
+                if (state.judged) {
+                  if (isSel && isAns) {
+                    base = '#10b981'; hi = '#a7f3d0'; rim = '#065f46'; stroke = '#34d399'; sw = 3;
+                  } else if (isSel && !isAns) {
+                    base = '#f97316'; hi = '#fed7aa'; rim = '#9a3412'; stroke = '#fb923c'; sw = 3;
+                  } else if (!isSel && isAns) {
+                    stroke = '#facc15'; sw = 3;
+                  }
+                } else if (isSel) {
+                  stroke = '#38bdf8'; sw = 3.2;
+                }
+              }
+
+              drawSphere(p.sx, p.sy, rad, base, hi, rim, stroke, sw);
+
+              // Crisp atom label (C1..C6, H1..H6)
+              if (state.mode !== 'spacefill') {
+                ctx.fillStyle = atom.el === 'C' ? '#f8fafc' : '#0f172a';
+                ctx.font = `700 ${Math.max(9, Math.round(rad * 0.72))}px -apple-system, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(atom.id, p.sx, p.sy + 0.5);
+              }
+            }
+          });
+        });
+
+        // Sort far-to-near (larger z is farther away)
+        queue.sort((a, b) => b.z - a.z);
+        queue.forEach(item => item.draw());
+
+        // Bond angle & length callout in 'plane' mode
+        if (state.mode === 'plane') {
+          const pC1 = proj[0].p;
+          const pC2 = proj[1].p;
+          const mx = (pC1.sx + pC2.sx) * 0.5;
+          const my = (pC1.sy + pC2.sy) * 0.5;
+          ctx.save();
+          ctx.fillStyle = 'rgba(7, 11, 20, 0.85)';
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect ? ctx.roundRect(mx - 28, my - 11, 56, 20, 6) : ctx.rect(mx - 28, my - 11, 56, 20);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = '700 10px -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('140 pm', mx, my - 1);
+
+          // 120° label near C1
+          ctx.fillStyle = '#facc15';
+          ctx.font = '700 11px -apple-system, sans-serif';
+          ctx.fillText('120°', pC1.sx, pC1.sy + 22);
+          ctx.restore();
+        }
+      }
+      requestAnimationFrame(render);
+
+      // =========================================================================
+      // 5. POINTER DRAG + ATOM HIT-TEST INTERACTION
+      // =========================================================================
+      canvas.addEventListener('pointerdown', e => {
+        state.dragging = true;
+        state.dragMoved = false;
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', e => {
+        if (!state.dragging) return;
+        const dx = e.clientX - state.lastX;
+        const dy = e.clientY - state.lastY;
+        if (Math.hypot(dx, dy) > 3) {
+          state.dragMoved = true;
+          state.autoSpin = false;
+          document.getElementById('btn-spin').classList.remove('active');
+        }
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+        state.targetRotY += dx * 0.011;
+        state.targetRotX = Math.max(-1.55, Math.min(1.55, state.targetRotX + dy * 0.011));
+      });
+
+      canvas.addEventListener('pointerup', e => {
+        if (!state.dragging) return;
+        state.dragging = false;
+        if (!state.dragMoved) {
+          handleCanvasTap(e.clientX, e.clientY);
+        }
+      });
+
+      function handleCanvasTap(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+
+        // Find nearest front-most atom within hit radius
+        let hit = null;
+        let minZ = Infinity;
+        state.projectedAtoms.forEach(({ atom, p }) => {
+          const rad = Math.max(18, (state.mode === 'spacefill' ? atom.vdw : atom.r) * p.scale * 1.25);
+          if (Math.hypot(x - p.sx, y - p.sy) <= rad && p.z < minZ) {
+            minZ = p.z;
+            hit = atom;
+          }
+        });
+
+        if (!hit) return;
+
+        if (state.quizOpen) {
+          if (state.judged) {
+            state.judged = false;
+            document.getElementById('quiz-feedback').classList.remove('show');
+          }
+          if (state.selected.has(hit.id)) state.selected.delete(hit.id);
+          else state.selected.add(hit.id);
+          document.getElementById('sel-count').textContent = `已选 ${state.selected.size} 个原子`;
+        } else {
+          const info = hit.el === 'C'
+            ? `${hit.id}（sp² 杂化碳，连 2 个 C + 1 个 H，贡献 1 个 2p 电子入大π键）`
+            : `${hit.id}（等效氢之一，与苯环 12 原子严格共面，¹H-NMR 仅 1 组峰）`;
+          document.getElementById('atom-info').textContent = info;
+        }
+      }
+
+      // =========================================================================
+      // 6. UI BUTTONS & QUIZ LOGIC
+      // =========================================================================
+      const modeNames = {
+        pi: '当前：大π键电子云 (Π₆⁶)',
+        porbital: '当前：6 个未杂化 2p 轨道肩并肩重叠',
+        plane: '当前：12 原子共面基准面 + 键长键角',
+        spacefill: '当前：范德华比例填充模型'
+      };
+
+      document.querySelectorAll('#mode-btns .btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          document.getElementById('mode-label').textContent = modeNames[state.mode];
+          document.querySelectorAll('#mode-btns .btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+
+      document.getElementById('cam-iso').addEventListener('click', () => {
+        state.targetRotX = 0.58; state.targetRotY = 0.42;
+      });
+      document.getElementById('cam-top').addEventListener('click', () => {
+        state.targetRotX = 1.54; state.targetRotY = 0.0;
+        state.autoSpin = false;
+        document.getElementById('btn-spin').classList.remove('active');
+      });
+      document.getElementById('cam-side').addEventListener('click', () => {
+        state.targetRotX = 0.0; state.targetRotY = 0.0;
+        state.autoSpin = false;
+        document.getElementById('btn-spin').classList.remove('active');
+      });
+
+      document.getElementById('btn-spin').addEventListener('click', function () {
+        state.autoSpin = !state.autoSpin;
+        this.classList.toggle('active', state.autoSpin);
+      });
+
+      const quizPanel = document.getElementById('quiz-panel');
+      const quizBtn = document.getElementById('btn-quiz');
+      const quizQEl = document.getElementById('quiz-question');
+      const quizFb = document.getElementById('quiz-feedback');
+
+      function loadQuiz(key) {
+        state.quizKey = key;
+        state.selected.clear();
+        state.judged = false;
+        quizQEl.textContent = QUIZZES[key].q;
+        document.getElementById('sel-count').textContent = '已选 0 个原子';
+        quizFb.className = 'quiz-feedback';
+        quizPanel.querySelectorAll('[data-q]').forEach(b => b.classList.toggle('active', b.dataset.q === key));
+      }
+
+      quizBtn.addEventListener('click', () => {
+        state.quizOpen = !state.quizOpen;
+        quizPanel.classList.toggle('show', state.quizOpen);
+        quizBtn.classList.toggle('quiz-active', state.quizOpen);
+        if (state.quizOpen) {
+          state.autoSpin = false;
+          document.getElementById('btn-spin').classList.remove('active');
+          if (state.mode === 'spacefill') {
+            state.mode = 'pi';
+            document.querySelectorAll('#mode-btns .btn').forEach(b => b.classList.toggle('active', b.dataset.mode === 'pi'));
+          }
+          loadQuiz(state.quizKey);
+        }
+      });
+
+      quizPanel.querySelectorAll('[data-q]').forEach(btn => {
+        btn.addEventListener('click', () => loadQuiz(btn.dataset.q));
+      });
+
+      document.getElementById('btn-clear-quiz').addEventListener('click', () => {
+        state.selected.clear();
+        state.judged = false;
+        document.getElementById('sel-count').textContent = '已选 0 个原子';
+        quizFb.className = 'quiz-feedback';
+      });
+
+      document.getElementById('btn-submit-quiz').addEventListener('click', () => {
+        state.judged = true;
+        const ans = QUIZZES[state.quizKey].answer;
+        const ansSet = new Set(ans);
+        let right = 0, wrong = 0, missed = 0;
+        state.selected.forEach(id => { if (ansSet.has(id)) right++; else wrong++; });
+        ans.forEach(id => { if (!state.selected.has(id)) missed++; });
+
+        if (wrong === 0 && missed === 0) {
+          quizFb.className = 'quiz-feedback show ok';
+          quizFb.textContent = '全对！' + QUIZZES[state.quizKey].explain;
+        } else {
+          quizFb.className = 'quiz-feedback show err';
+          quizFb.textContent = `选对 ${right} 个，错选 ${wrong} 个（橙红），漏选 ${missed} 个（金圈）。解析：${QUIZZES[state.quizKey].explain}`;
+        }
+      });
+
+      // =========================================================================
+      // 7. HIGH-PRECISION SVG REPRESENTATION SWITCHER
+      // =========================================================================
+      const repSvg = document.getElementById('rep-svg');
+      const repNote = document.getElementById('rep-note');
+
+      function renderRepSVG(type) {
+        const cx = 160, cy = 88, R = 52;
+        const pts = [];
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3 - Math.PI / 2;
+          pts.push([cx + Math.cos(a) * R, cy + Math.sin(a) * R, a]);
+        }
+        const poly = pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+
+        let inner = `<polygon points="${poly}" fill="rgba(56,189,248,0.06)" stroke="#e2e8f0" stroke-width="3" stroke-linejoin="round"/>`;
+
+        if (type === 'modern') {
+          inner += `<circle cx="${cx}" cy="${cy}" r="30" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="5 3"/>`;
+          inner += `<circle cx="${cx}" cy="${cy}" r="24" fill="rgba(56,189,248,0.12)" stroke="#a78bfa" stroke-width="1.5"/>`;
+          inner += `<text x="${cx}" y="${cy + 5}" fill="#e0f2fe" font-size="14" font-weight="700" text-anchor="middle">Π₆⁶</text>`;
+          repNote.textContent = '现代大π键式：圆圈代表 6 中心 6 电子离域大π键，6 条碳碳键完全等同（140 pm）。';
+        } else if (type === 'kekule') {
+          // 3 alternating double bonds strictly inside hexagon
+          [0, 2, 4].forEach(i => {
+            const p1 = pts[i], p2 = pts[(i + 1) % 6];
+            const mx1 = p1[0] + (cx - p1[0]) * 0.22;
+            const my1 = p1[1] + (cy - p1[1]) * 0.22;
+            const mx2 = p2[0] + (cx - p2[0]) * 0.22;
+            const my2 = p2[1] + (cy - p2[1]) * 0.22;
+            inner += `<line x1="${mx1.toFixed(1)}" y1="${my1.toFixed(1)}" x2="${mx2.toFixed(1)}" y2="${my2.toFixed(1)}" stroke="#f59e0b" stroke-width="2.8" stroke-linecap="round"/>`;
+          });
+          repNote.textContent = '凯库勒式：习惯写法，但绝不代表真的存在 3 个碳碳双键（不能使溴水加成褪色）。';
+        } else if (type === 'bondline') {
+          inner += `<circle cx="${cx}" cy="${cy}" r="29" fill="none" stroke="#38bdf8" stroke-width="2.4"/>`;
+          pts.forEach((p, i) => {
+            const hx = cx + Math.cos(p[2]) * (R + 24);
+            const hy = cy + Math.sin(p[2]) * (R + 24);
+            inner += `<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="3 2"/>`;
+            inner += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.5" fill="#38bdf8"/>`;
+            inner += `<text x="${(cx + Math.cos(p[2]) * (R + 34)).toFixed(1)}" y="${(cy + Math.sin(p[2]) * (R + 34) + 4).toFixed(1)}" fill="#cbd5e1" font-size="11" font-weight="600" text-anchor="middle">H${i + 1}</text>`;
+          });
+          repNote.textContent = '键线式补氢法：每个拐点是 1 个 C，在环内占了 3 价（1.5+1.5），所以各补 1 个 H 凑满碳四价。';
+        }
+
+        repSvg.innerHTML = inner;
+      }
+
+      renderRepSVG('modern');
+      document.querySelectorAll('#rep-btns .btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#rep-btns .btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderRepSVG(btn.dataset.rep);
+        });
+      });
+
+      // Exam answer toggle
+      document.getElementById('btn-toggle-ans').addEventListener('click', function () {
+        const box = document.getElementById('exam-ans');
+        const show = !box.classList.contains('show');
+        box.classList.toggle('show', show);
+        this.textContent = show ? '收起解析' : '点击展开答案与逐行解析';
+      });
+    })();
+  </script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>空间点、直线、平面之间的位置关系 · 3D 交互图解</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --accent: #ea580c;
+    --accent-soft: #fff7ed;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --purple: #7c3aed;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 12px 12px 36px; }
+  .hero {
+    background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.18);
+  }
+  .hero-tag {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    background: rgba(255,255,255,0.2); padding: 2px 8px;
+    border-radius: 999px; margin-bottom: 5px;
+  }
+  .hero h1 { font-size: 18px; font-weight: 700; margin-bottom: 3px; }
+  .hero p { font-size: 12.5px; opacity: 0.92; }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .card-title {
+    font-size: 15px; font-weight: 700; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); flex-shrink: 0; }
+
+  .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+  .tab-btn {
+    border: 1.5px solid var(--line); background: #f8fafc; color: var(--ink);
+    border-radius: 10px; padding: 8px 10px; font-size: 12.5px; font-weight: 700;
+    text-align: left; cursor: pointer; transition: all 0.14s ease;
+  }
+  .tab-btn span { display: block; font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+  .tab-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+  .tab-btn.active span { color: #1d4ed8; }
+
+  .stage-wrap {
+    position: relative; width: 100%; aspect-ratio: 4 / 3;
+    min-height: 280px; max-height: 380px;
+    background: radial-gradient(circle at 50% 45%, #ffffff 0%, #eef2ff 100%);
+    border-radius: 12px; border: 1px solid #dbeafe;
+    overflow: hidden; margin-bottom: 10px;
+  }
+  canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .stage-tip {
+    position: absolute; left: 10px; top: 8px; font-size: 11px; color: #475569;
+    background: rgba(255,255,255,0.88); padding: 3px 8px;
+    border-radius: 999px; border: 1px solid rgba(148,163,184,0.3);
+    pointer-events: none;
+  }
+  .status-badge {
+    position: absolute; right: 10px; top: 8px; font-size: 11px; font-weight: 700;
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    border: 1px solid #fed7aa; pointer-events: none;
+  }
+  .zoom-box { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
+  .zoom-btn {
+    width: 30px; height: 30px; border-radius: 8px;
+    border: 1px solid #cbd5e1; background: rgba(255,255,255,0.92);
+    font-size: 16px; font-weight: 700; cursor: pointer;
+  }
+
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .pill-btn {
+    flex: 1 1 auto; min-width: 70px; padding: 6px 8px;
+    font-size: 12px; font-weight: 600; border-radius: 8px;
+    border: 1px solid var(--line); background: #f8fafc;
+    color: #334155; cursor: pointer; text-align: center;
+  }
+  .pill-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .slider-box {
+    display: none;
+    background: #fff7ed; border: 1px solid #fed7aa;
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
+  }
+  .slider-box.show { display: block; }
+  .slider-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; font-weight: 700; color: #c2410c; margin-bottom: 6px;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--accent); height: 6px; cursor: pointer; }
+
+  .legend-box {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    background: #f8fafc; border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 10px; font-size: 12px;
+  }
+  .leg { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+  .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+  .explain-box {
+    background: #f8fafc; border-left: 3px solid var(--primary);
+    border-radius: 0 8px 8px 0; padding: 10px 12px; font-size: 13.5px;
+  }
+  .pitfall {
+    background: var(--red-soft); border: 1px solid #fecaca;
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 13px;
+  }
+  .pitfall:last-child { margin-bottom: 0; }
+  .pitfall strong { color: var(--red); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-tag">高考数学一轮 · 立体几何 3D 直观图解</div>
+    <h1>空间点、直线、平面之间的位置关系</h1>
+    <p>把正方体当成“立体教室”，转一转一眼分清异面、穿面、交线和平移求夹角</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot"></span>切换 4 大核心位置关系</div>
+    <div class="tabs" id="modeTabs">
+      <button class="tab-btn active" data-mode="ll">1. 线与线（3种）<span>相交 / 平行 / 异面错开</span></button>
+      <button class="tab-btn" data-mode="lp">2. 线与面（3种）<span>面内 / 穿面相交 / 平行</span></button>
+      <button class="tab-btn" data-mode="pp">3. 面与面（2种）<span>平行无交点 / 相交得交线</span></button>
+      <button class="tab-btn" data-mode="angle">4. 异面直线夹角<span>拖动滑块：平移成 60°</span></button>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="scene"></canvas>
+      <div class="stage-tip">单指拖拽 360° 旋转</div>
+      <div class="status-badge" id="statusBadge">异面直线：既不平行也不相交</div>
+      <div class="zoom-box">
+        <button class="zoom-btn" id="zoomOut">−</button>
+        <button class="zoom-btn" id="zoomIn">+</button>
+      </div>
+    </div>
+
+    <div class="ctrl-row" id="viewBtns">
+      <button class="pill-btn active" data-view="free">自由 3D</button>
+      <button class="pill-btn" data-view="top">俯视 xOy</button>
+      <button class="pill-btn" data-view="front">正视 xOz</button>
+      <button class="pill-btn" data-view="side">侧视 yOz</button>
+    </div>
+
+    <div class="slider-box" id="sliderBox">
+      <div class="slider-head">
+        <span>拖动滑块：把 BC₁ 平行移动到 AD₁</span>
+        <span id="tVal">t = 0%</span>
+      </div>
+      <input type="range" id="tSlider" min="0" max="1" step="0.01" value="0">
+    </div>
+
+    <div class="legend-box" id="legendBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:#059669"></span>大白话看图要点</div>
+    <div class="explain-box" id="explainBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:#dc2626"></span>高考选填命题判断 3 大避坑红线</div>
+    <div class="pitfall">
+      <strong>红线 1：空间里“不相交”不等于“平行”！</strong><br>
+      二维平面里两条直线不相交就一定平行，但三维空间里还有<strong>异面直线</strong>（就像图 1 里的橙色线和蓝色线，转到“俯视”看似相交，其实上下错开着）。
+    </div>
+    <div class="pitfall">
+      <strong>红线 2：“线在面外”包含两种情况！</strong><br>
+      直线在平面外（$a \not\subset \alpha$）不是指“平行”，而是包含<strong>线面相交</strong>和<strong>线面平行</strong>两种情况。
+    </div>
+    <div class="pitfall">
+      <strong>红线 3：异面直线夹角绝不能是钝角！</strong><br>
+      平移相交后，两条直线会形成互补的一锐一钝两个角，规定取<strong>不大于 90° 的那个角</strong>，范围严格是 (0°, 90°]。
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+
+  let mode = 'll';
+  let yaw = 0.62, pitch = 0.36, zoom = 1.0;
+  let slideT = 0;
+
+  // Cube [0,2]^3: A=(2,0,0), B=(2,2,0), C=(0,2,0), D=(0,0,0)
+  const A=[2,0,0], B=[2,2,0], C=[0,2,0], D=[0,0,0];
+  const A1=[2,0,2], B1=[2,2,2], C1=[0,2,2], D1=[0,0,2];
+
+  const meta = {
+    ll: {
+      badge: '线与线：相交 / 平行 / 异面',
+      legend: [
+        ['#2563eb', '基准线 AB'],
+        ['#059669', 'AD（与AB相交于A）'],
+        ['#7c3aed', 'C₁D₁（与AB平行）'],
+        ['#ea580c', 'CC₁（与AB异面错开）']
+      ],
+      explain: '以蓝色基准线 AB 为参照：绿色 AD 和它交于点 A（相交）；紫色 C₁D₁ 和它同方向永不相交（平行）；橙色 CC₁ 竖在后右墙角，跟 AB 既不平行也没交点（异面）。你可以点“正视”看看：在平面投影里橙色和蓝色像挨着，转回 3D 才发现隔着一整个底面！'
+    },
+    lp: {
+      badge: '线与面：面内 / 穿面 / 平行',
+      legend: [
+        ['#2563eb', '基准平面 ABCD'],
+        ['#059669', 'AC ⊂ 面ABCD（线在面内）'],
+        ['#ea580c', 'A₁C ∩ 面ABCD = C（相交）'],
+        ['#7c3aed', 'A₁B₁ ∥ 面ABCD（平行）']
+      ],
+      explain: '以蓝色底面 ABCD 为参照：绿色对角线 AC 整条贴在地板上（线在面内）；橙色体对角线 A₁C 像一根针斜着戳在顶点 C 上（线面相交，有且仅有 1 个交点）；紫色 A₁B₁ 悬在天花板边上（线面平行，无交点）。'
+    },
+    pp: {
+      badge: '面与面：平行 vs 相交得交线',
+      legend: [
+        ['#2563eb', '下底面 ABCD'],
+        ['#7c3aed', '上底面 A₁B₁C₁D₁（与底面平行）'],
+        ['#ea580c', '斜截面 A₁BCD₁（与底面相交）'],
+        ['#dc2626', '唯一交线 BC（基本事实3）']
+      ],
+      explain: '天花板（紫色）和地板（蓝色）完全平行，没有任何公共点；而橙色斜截面 A₁BCD₁ 和蓝色地板只要碰在一起，就必然交出一条笔直的红色交线 BC（绝不可能只交于一个孤立的点！）。'
+    },
+    angle: {
+      badge: '异面直线 AB₁ 与 BC₁ 夹角 = 60°',
+      legend: [
+        ['#2563eb', '固定线 AB₁'],
+        ['#ea580c', '动线 BC₁ → 平移至 AD₁'],
+        ['#059669', '辅助连线 B₁D₁（围成等边△）']
+      ],
+      explain: '求异面直线 AB₁ 与 BC₁ 的夹角，最关键的动作是“平移让它们碰头”！把下面滑块拖到 100%，BC₁ 会丝滑平移到 AD₁，在顶点 A 处与 AB₁ 相交。此时连起绿色 B₁D₁，三条边全是正方形面对角线，△AB₁D₁ 是等边三角形，夹角稳稳 60°！'
+    }
+  };
+
+  function makeProjector(w, h) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const scale = Math.min(w, h) * 0.21 * zoom;
+    const cx = w * 0.5, cyScr = h * 0.52;
+    return function(p) {
+      const dx = p[0] - 1, dy = p[1] - 1, dz = p[2] - 1;
+      const rx = -sy * dx + cy * dy;
+      const ry = -sp * cy * dx - sp * sy * dy + cp * dz;
+      const depth = cp * cy * dx + cp * sy * dy + sp * dz;
+      const persp = 1 / (1 - depth * 0.08);
+      return { x: cx + rx * scale * persp, y: cyScr - ry * scale * persp, z: depth };
+    };
+  }
+
+  function drawLine(proj, p1, p2, color, lw, dash) {
+    const a = proj(p1), b = proj(p2);
+    ctx.save(); ctx.beginPath();
+    if (dash) ctx.setLineDash(dash);
+    ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round';
+    ctx.stroke(); ctx.restore();
+  }
+
+  function drawPoly(proj, pts, fill, stroke, lw) {
+    const sp = pts.map(proj);
+    ctx.save(); ctx.beginPath();
+    sp.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.4; ctx.stroke(); }
+    ctx.restore();
+  }
+
+  function drawPoint(proj, p, color, rad, label, off) {
+    const s = proj(p);
+    ctx.save(); ctx.beginPath();
+    ctx.arc(s.x, s.y, rad, 0, Math.PI * 2);
+    ctx.fillStyle = color; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.stroke();
+    if (label) {
+      ctx.font = '700 11.5px -apple-system, sans-serif';
+      ctx.fillStyle = color;
+      ctx.fillText(label, s.x + (off ? off[0] : 6), s.y + (off ? off[1] : -5));
+    }
+    ctx.restore();
+  }
+
+  function drawCubeWire(proj) {
+    const edges = [
+      [A,B],[B,C],[C,D],[D,A],
+      [A1,B1],[B1,C1],[C1,D1],[D1,A1],
+      [A,A1],[B,B1],[C,C1],[D,D1]
+    ];
+    edges.forEach(e => drawLine(proj, e[0], e[1], '#cbd5e1', 1.3, [4, 3]));
+    drawPoint(proj, A, '#64748b', 3, 'A', [-14, 12]);
+    drawPoint(proj, B, '#64748b', 3, 'B', [7, 10]);
+    drawPoint(proj, C, '#64748b', 3, 'C', [7, 4]);
+    drawPoint(proj, D, '#64748b', 3, 'D', [-16, 4]);
+    drawPoint(proj, A1, '#64748b', 3, 'A₁', [-18, -4]);
+    drawPoint(proj, B1, '#64748b', 3, 'B₁', [7, -4]);
+    drawPoint(proj, C1, '#64748b', 3, 'C₁', [7, -6]);
+    drawPoint(proj, D1, '#64748b', 3, 'D₁', [-18, -6]);
+  }
+
+  function updateUI() {
+    const m = meta[mode];
+    document.getElementById('statusBadge').textContent = m.badge;
+    document.getElementById('explainBox').textContent = m.explain;
+    document.getElementById('legendBox').innerHTML = m.legend
+      .map(it => '<span class="leg"><span class="sw" style="background:' + it[0] + '"></span>' + it[1] + '</span>')
+      .join('');
+    document.getElementById('sliderBox').classList.toggle('show', mode === 'angle');
+  }
+
+  function render() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+
+    const proj = makeProjector(rect.width, rect.height);
+    drawCubeWire(proj);
+
+    if (mode === 'll') {
+      drawLine(proj, A, B, '#2563eb', 3.4, null);
+      drawLine(proj, A, D, '#059669', 3.0, null);
+      drawLine(proj, C1, D1, '#7c3aed', 3.0, null);
+      drawLine(proj, C, C1, '#ea580c', 3.4, null);
+      drawPoint(proj, A, '#059669', 5, '交点A', [-36, 16]);
+    }
+    else if (mode === 'lp') {
+      drawPoly(proj, [A,B,C,D], 'rgba(37,99,235,0.22)', '#2563eb', 1.8);
+      drawLine(proj, A, C, '#059669', 3.2, null);
+      drawLine(proj, A1, C, '#ea580c', 3.2, null);
+      drawLine(proj, A1, B1, '#7c3aed', 3.2, null);
+      drawPoint(proj, C, '#ea580c', 5, '穿面交点C', [8, 12]);
+    }
+    else if (mode === 'pp') {
+      drawPoly(proj, [A,B,C,D], 'rgba(37,99,235,0.22)', '#2563eb', 1.6);
+      drawPoly(proj, [A1,B1,C1,D1], 'rgba(124,58,237,0.18)', '#7c3aed', 1.6);
+      drawPoly(proj, [A1,B,C,D1], 'rgba(234,88,12,0.22)', '#ea580c', 1.8);
+      drawLine(proj, B, C, '#dc2626', 4.0, null);
+    }
+    else if (mode === 'angle') {
+      // Fixed line AB1
+      drawLine(proj, A, B1, '#2563eb', 3.4, null);
+      // Ghost original BC1
+      drawLine(proj, B, C1, 'rgba(234,88,12,0.30)', 2.0, [5, 4]);
+      // Moving line from BC1 to AD1
+      const M1 = [2, 2 - 2 * slideT, 0];
+      const M2 = [0, 2 - 2 * slideT, 2];
+      drawLine(proj, M1, M2, '#ea580c', 3.4, null);
+      if (slideT > 0.85) {
+        drawPoly(proj, [A, B1, D1], 'rgba(5,150,105,0.18)', '#059669', 2.0);
+        drawPoint(proj, A, '#ea580c', 5, '∠=60°', [-40, 14]);
+      }
+      document.getElementById('statusBadge').textContent = slideT >= 0.98
+        ? '已碰头！等边△AB₁D₁ ⇒ 夹角 60°'
+        : '平移中：把 BC₁ 移到 A 处碰头';
+    }
+  }
+
+  document.getElementById('modeTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    mode = btn.dataset.mode;
+    updateUI();
+    render();
+  });
+
+  document.getElementById('tSlider').addEventListener('input', e => {
+    slideT = parseFloat(e.target.value);
+    document.getElementById('tVal').textContent = 't = ' + Math.round(slideT * 100) + '%';
+    render();
+  });
+
+  document.getElementById('viewBtns').addEventListener('click', e => {
+    const btn = e.target.closest('.pill-btn');
+    if (!btn) return;
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const v = btn.dataset.view;
+    if (v === 'free') { yaw = 0.62; pitch = 0.36; }
+    else if (v === 'top') { yaw = 0.0; pitch = Math.PI / 2 - 0.002; }
+    else if (v === 'front') { yaw = -Math.PI / 2; pitch = 0.0; }
+    else if (v === 'side') { yaw = 0.0; pitch = 0.0; }
+    render();
+  });
+
+  document.getElementById('zoomIn').addEventListener('click', () => { zoom = Math.min(1.8, zoom + 0.15); render(); });
+  document.getElementById('zoomOut').addEventListener('click', () => { zoom = Math.max(0.6, zoom - 0.15); render(); });
+
+  let dragging = false, lx = 0, ly = 0;
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    dragging = true; lx = e.clientX; ly = e.clientY;
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    yaw -= (e.clientX - lx) * 0.011;
+    pitch = Math.max(-Math.PI/2 + 0.02, Math.min(Math.PI/2 - 0.02, pitch + (e.clientY - ly) * 0.011));
+    lx = e.clientX; ly = e.clientY;
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    render();
+  });
+  canvas.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('pointercancel', () => { dragging = false; });
+  window.addEventListener('resize', render);
+
+  updateUI();
+  render();
+})();
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>

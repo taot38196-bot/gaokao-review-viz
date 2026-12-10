@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>有机化合物的分类、命名及研究方法 · 一轮可视化交互精讲</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+    --radius: 14px;
+    --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 14px 12px 44px;
+  }
+  /* Header */
+  .hero {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #0ea5e9 100%);
+    color: #fff;
+    border-radius: 18px;
+    padding: 18px 16px;
+    box-shadow: 0 8px 22px rgba(37, 99, 235, 0.22);
+    margin-bottom: 14px;
+  }
+  .hero-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.2);
+    padding: 3px 9px;
+    border-radius: 99px;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+  .hero h1 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    line-height: 1.3;
+  }
+  .hero p {
+    margin: 0;
+    font-size: 13px;
+    opacity: 0.92;
+  }
+
+  /* Sticky Nav Tabs */
+  .nav-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(244, 246, 251, 0.94);
+    backdrop-filter: blur(8px);
+    padding: 8px 0;
+    margin-bottom: 10px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .nav-btn {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 9px 4px;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .nav-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+  }
+
+  /* Sections */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 15px 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+  }
+  .card-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #0f172a;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .tag.red { background: var(--red-soft); color: var(--red); }
+  .tag.green { background: var(--green-soft); color: var(--green); }
+  .tag.amber { background: var(--amber-soft); color: var(--amber); }
+  .tag.purple { background: var(--purple-soft); color: var(--purple); }
+
+  .plain-box {
+    background: #f8fafc;
+    border-left: 3.5px solid var(--primary);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    color: #334155;
+    margin-bottom: 12px;
+  }
+  .warn-box {
+    background: var(--red-soft);
+    border-left: 3.5px solid var(--red);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: #7f1d1d;
+    margin-top: 10px;
+  }
+  .tip-box {
+    background: var(--green-soft);
+    border-left: 3.5px solid var(--green);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: #065f46;
+    margin-top: 10px;
+  }
+
+  /* Sub-pills */
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 11px;
+  }
+  .pill {
+    border: 1px solid var(--line);
+    background: #f8fafc;
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .pill.active {
+    background: #0f172a;
+    color: #fff;
+    border-color: #0f172a;
+  }
+  .pill.blue.active {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+
+  /* SVG Stage */
+  .stage {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 8px;
+    margin-bottom: 10px;
+    text-align: center;
+    position: relative;
+  }
+  .stage svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    user-select: none;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .dot {
+    display: inline-block;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  /* Functional Group Grid */
+  .fg-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .fg-item {
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 9px 10px;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.18s;
+    text-align: left;
+  }
+  .fg-item:hover, .fg-item.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .fg-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .fg-formula {
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 12.5px;
+    color: var(--red);
+    font-weight: 700;
+    margin: 3px 0;
+  }
+  .fg-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .fg-detail {
+    margin-top: 10px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-size: 13px;
+  }
+
+  /* Quiz hotspot */
+  .hotspot {
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .hotspot:hover rect, .hotspot:hover circle {
+    stroke-width: 2.8;
+  }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .btn {
+    flex: 1;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .btn:active { opacity: 0.8; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-ghost { background: #e2e8f0; color: #334155; }
+
+  /* Stepper */
+  .stepper {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  .step-btn {
+    border: 1px solid var(--line);
+    background: #f8fafc;
+    color: #475569;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 7px 3px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .step-btn.active {
+    background: var(--green);
+    color: #fff;
+    border-color: var(--green);
+  }
+  .explain-box {
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: #1e293b;
+  }
+
+  /* Clinic items */
+  .clinic-item {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: #fff;
+  }
+  .clinic-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .wrong-name {
+    font-weight: 700;
+    color: var(--red);
+    text-decoration: line-through;
+    font-size: 14px;
+  }
+  .fix-btn {
+    border: none;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .clinic-ans {
+    display: none;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+    font-size: 12.5px;
+    color: #334155;
+  }
+  .clinic-ans.show { display: block; }
+
+  /* Compact Table */
+  table.mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 6px;
+  }
+  table.mini-table th, table.mini-table td {
+    border: 1px solid var(--line);
+    padding: 7px 6px;
+    text-align: left;
+    vertical-align: top;
+  }
+  table.mini-table th {
+    background: #f1f5f9;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  /* Spectra peak interactive */
+  .peak-bar { cursor: pointer; transition: opacity 0.18s; }
+  .peak-bar:hover { opacity: 0.8; }
+
+  /* Accordion / Exam Q */
+  .exam-q {
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+  .exam-stem { font-size: 13.5px; color: #0f172a; margin-bottom: 8px; }
+  .exam-ans {
+    display: none;
+    margin-top: 10px;
+    background: #f8fafc;
+    border-radius: 9px;
+    padding: 10px 11px;
+    font-size: 12.8px;
+    border-left: 3px solid var(--green);
+  }
+  .exam-ans.show { display: block; }
+
+  /* Cheat sheet */
+  .red-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .red-item {
+    background: #fff;
+    border: 1px solid #fecaca;
+    border-left: 4px solid var(--red);
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-size: 13px;
+  }
+  .red-item b { color: #991b1b; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-badge">高考一轮复习 · 有机化学第一章全息图谱</div>
+    <h1>有机化合物的分类、命名及研究方法</h1>
+    <p>4大交互可视化模块：分类与官能团找茬 · 系统命名四步拆解 · 提纯装置与四谱联动 · 高考母题与避坑红线</p>
+  </div>
+
+  <!-- Top Navigation -->
+  <div class="nav-bar" role="tablist">
+    <button class="nav-btn active" onclick="switchTab(0, this)">① 分类与官能团</button>
+    <button class="nav-btn" onclick="switchTab(1, this)">② 系统命名法</button>
+    <button class="nav-btn" onclick="switchTab(2, this)">③ 分离与四谱</button>
+    <button class="nav-btn" onclick="switchTab(3, this)">④ 典例与避坑</button>
+  </div>
+
+  <!-- ==================== TAB 1: 分类与官能团 ==================== -->
+  <section id="tab-0" class="tab-panel active">
+    <div class="card">
+      <div class="card-title"><span class="tag">底层逻辑</span> 一句话看懂有机物怎么分类</div>
+      <div class="plain-box">
+        有机物成千上万，高考只按两条线分类：<br>
+        <b>① 看“骨架长什么样”</b>（按碳骨架：链状 / 脂环 / 芳香）；<br>
+        <b>② 看“手上拿什么武器”</b>（按官能团：决定化学性质的核心原子或原子团）。
+      </div>
+
+      <div class="pill-row">
+        <button class="pill blue active" onclick="setClassView('skeleton', this)">按碳骨架分类图</button>
+        <button class="pill blue" onclick="setClassView('alcphenol', this)">易混辨析：醇 vs 酚</button>
+      </div>
+
+      <!-- 碳骨架 SVG -->
+      <div id="view-skeleton" class="stage">
+        <svg viewBox="0 0 600 285" aria-label="按碳骨架分类结构图">
+          <!-- Root -->
+          <rect x="215" y="8" width="170" height="34" rx="8" fill="#1e3a8a"/>
+          <text x="300" y="30" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">有机化合物（按碳骨架）</text>
+          <!-- Lines -->
+          <path d="M300 42 L300 58 M110 58 L460 58 M110 58 L110 74 M460 58 L460 74" stroke="#94a3b8" stroke-width="2" fill="none"/>
+          <!-- Branch 1: 链状 -->
+          <rect x="28" y="74" width="164" height="32" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+          <text x="110" y="95" text-anchor="middle" fill="#1d4ed8" font-size="13" font-weight="700">链状化合物（无环）</text>
+          <!-- Chain example: 正丁烷 -->
+          <rect x="20" y="116" width="180" height="156" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+          <text x="110" y="138" text-anchor="middle" fill="#334155" font-size="12" font-weight="700">例：正丁烷 / 1-丁烯</text>
+          <!-- Zigzag C-C-C-C -->
+          <polyline points="46,182 82,158 118,182 154,158" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="46" cy="182" r="5" fill="#2563eb"/>
+          <circle cx="82" cy="158" r="5" fill="#2563eb"/>
+          <circle cx="118" cy="182" r="5" fill="#2563eb"/>
+          <circle cx="154" cy="158" r="5" fill="#2563eb"/>
+          <text x="110" y="212" text-anchor="middle" fill="#475569" font-size="11.5">CH₃-CH₂-CH₂-CH₃</text>
+          <text x="110" y="234" text-anchor="middle" fill="#64748b" font-size="11">碳原子首尾不相连</text>
+          <text x="110" y="254" text-anchor="middle" fill="#64748b" font-size="11">（可带支链，仍是链状）</text>
+
+          <!-- Branch 2: 环状 -->
+          <rect x="378" y="74" width="164" height="32" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+          <text x="460" y="95" text-anchor="middle" fill="#6d28d9" font-size="13" font-weight="700">环状化合物（成环）</text>
+          <path d="M460 106 L460 118 M315 118 L515 118 M315 118 L315 128 M515 118 L515 128" stroke="#94a3b8" stroke-width="1.8" fill="none"/>
+
+          <!-- 脂环 -->
+          <rect x="225" y="128" width="174" height="144" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+          <text x="312" y="148" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="700">脂环化合物（无苯环）</text>
+          <!-- Cyclohexane -->
+          <polygon points="312,162 340,178 340,210 312,226 284,210 284,178" fill="none" stroke="#059669" stroke-width="2.6"/>
+          <text x="312" y="246" text-anchor="middle" fill="#047857" font-size="11.5">例：环己烷、环己烯</text>
+          <text x="312" y="263" text-anchor="middle" fill="#065f46" font-size="10.5">有碳环，但不含苯环</text>
+
+          <!-- 芳香 -->
+          <rect x="415" y="128" width="174" height="144" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+          <text x="502" y="148" text-anchor="middle" fill="#991b1b" font-size="12.5" font-weight="700">芳香化合物（含苯环）</text>
+          <!-- Benzene -->
+          <polygon points="502,162 530,178 530,210 502,226 474,210 474,178" fill="none" stroke="#dc2626" stroke-width="2.6"/>
+          <circle cx="502" cy="194" r="16" fill="none" stroke="#dc2626" stroke-width="2"/>
+          <text x="502" y="246" text-anchor="middle" fill="#b91c1c" font-size="11.5">例：苯、甲苯、苯酚</text>
+          <text x="502" y="263" text-anchor="middle" fill="#991b1b" font-size="10.5">只含C、H才叫“芳香烃”</text>
+        </svg>
+        <div class="warn-box" style="text-align:left; margin-top:4px;">
+          <b>高考高频坑：</b>含苯环就叫“芳香化合物”；但<b>苯酚、硝基苯</b>含 O 或 N，不是烃，所以<b>不属于芳香烃</b>！
+        </div>
+      </div>
+
+      <!-- 醇 vs 酚 对比 SVG -->
+      <div id="view-alcphenol" class="stage" style="display:none;">
+        <svg viewBox="0 0 600 220" aria-label="苯甲醇与邻甲基苯酚对比">
+          <!-- Left: 苯甲醇 -->
+          <rect x="14" y="12" width="276" height="196" rx="12" fill="#eff6ff" stroke="#93c5fd"/>
+          <text x="152" y="36" text-anchor="middle" fill="#1e40af" font-size="14" font-weight="700">苯甲醇（属于【醇】）</text>
+          <!-- Benzene ring -->
+          <polygon points="90,74 120,91 120,125 90,142 60,125 60,91" fill="none" stroke="#334155" stroke-width="2.5"/>
+          <circle cx="90" cy="108" r="17" fill="none" stroke="#334155" stroke-width="1.8"/>
+          <!-- Side chain -CH2-OH -->
+          <line x1="120" y1="91" x2="156" y2="91" stroke="#334155" stroke-width="2.5"/>
+          <rect x="156" y="76" width="44" height="28" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+          <text x="178" y="95" text-anchor="middle" fill="#1d4ed8" font-size="13" font-weight="700">CH₂</text>
+          <line x1="200" y1="91" x2="224" y2="91" stroke="#dc2626" stroke-width="2.6"/>
+          <text x="246" y="96" text-anchor="middle" fill="#dc2626" font-size="15" font-weight="800">OH</text>
+          <text x="152" y="172" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="700">-OH 连在苯环侧链的饱和碳上</text>
+          <text x="152" y="192" text-anchor="middle" fill="#475569" font-size="11.5">分子式 C₇H₈O · 不与 NaOH 反应</text>
+
+          <!-- Right: 邻甲基苯酚 -->
+          <rect x="310" y="12" width="276" height="196" rx="12" fill="#fef2f2" stroke="#fca5a5"/>
+          <text x="448" y="36" text-anchor="middle" fill="#991b1b" font-size="14" font-weight="700">邻甲基苯酚（属于【酚】）</text>
+          <!-- Benzene ring -->
+          <polygon points="416,74 446,91 446,125 416,142 386,125 386,91" fill="none" stroke="#334155" stroke-width="2.5"/>
+          <circle cx="416" cy="108" r="17" fill="none" stroke="#334155" stroke-width="1.8"/>
+          <!-- Direct -OH -->
+          <line x1="446" y1="91" x2="480" y2="91" stroke="#dc2626" stroke-width="2.8"/>
+          <circle cx="446" cy="91" r="6" fill="#dc2626"/>
+          <text x="504" y="96" text-anchor="middle" fill="#dc2626" font-size="15" font-weight="800">OH</text>
+          <!-- Ortho -CH3 -->
+          <line x1="446" y1="125" x2="476" y2="140" stroke="#334155" stroke-width="2.4"/>
+          <text x="498" y="146" text-anchor="middle" fill="#334155" font-size="13" font-weight="700">CH₃</text>
+          <text x="448" y="172" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="700">-OH 直接连在苯环碳原子上</text>
+          <text x="448" y="192" text-anchor="middle" fill="#475569" font-size="11.5">分子式 C₇H₈O · 显弱酸性，遇 FeCl₃ 显紫色</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 官能团交互速查 -->
+    <div class="card">
+      <div class="card-title"><span class="tag red">必背核心</span> 高考12大官能团点击速查</div>
+      <div style="font-size:12.5px; color:var(--muted); margin-bottom:9px;">点击任意卡片，查看易错字提醒、典型代表物与核心反应：</div>
+      <div class="fg-grid" id="fgGrid"></div>
+      <div class="fg-detail" id="fgDetail">点击上方任意官能团卡片，此处展开高考得分细节。</div>
+    </div>
+
+    <!-- 图上点选找茬自测 -->
+    <div class="card">
+      <div class="card-title"><span class="tag green">互动找茬</span> 图上直接点选官能团</div>
+      <div class="pill-row">
+        <button class="pill active" onclick="loadSpotQuiz(0, this)">挑战1：找出所有【酚羟基】</button>
+        <button class="pill" onclick="loadSpotQuiz(1, this)">挑战2：找出所有【含氧官能团】</button>
+      </div>
+      <div id="spotPrompt" style="font-size:13.5px; font-weight:700; color:#0f172a; margin-bottom:8px;">
+        请在下方分子图中，点击选中所有的【酚羟基】（选完点“提交判分”）：
+      </div>
+      <div class="stage">
+        <!-- 分子：4-(4-羟苯基)-2-羟基-3-丁烯酸 HO-C6H4-CH=CH-CH(OH)-COOH -->
+        <svg viewBox="0 0 600 220" id="spotSvg" aria-label="多官能团综合分子点选找茬">
+          <!-- Carbon skeleton -->
+          <!-- Benzene ring centered at (165, 112) -->
+          <polygon points="165,68 203,90 203,134 165,156 127,134 127,90" fill="none" stroke="#334155" stroke-width="2.8"/>
+          <circle cx="165" cy="112" r="22" fill="none" stroke="#334155" stroke-width="2"/>
+          <!-- Left bond to phenolic -OH -->
+          <line x1="127" y1="112" x2="92" y2="112" stroke="#334155" stroke-width="2.6"/>
+          <!-- Right bond from ring C1 to -CH=CH- -->
+          <line x1="203" y1="112" x2="246" y2="112" stroke="#334155" stroke-width="2.6"/>
+          <text x="260" y="117" text-anchor="middle" fill="#1e293b" font-size="14" font-weight="700">CH</text>
+          <!-- C=C double bond -->
+          <line x1="276" y1="108" x2="322" y2="108" stroke="#334155" stroke-width="2.8"/>
+          <line x1="276" y1="116" x2="322" y2="116" stroke="#334155" stroke-width="2.8"/>
+          <text x="336" y="117" text-anchor="middle" fill="#1e293b" font-size="14" font-weight="700">CH</text>
+          <!-- Single bond to CH(OH) -->
+          <line x1="352" y1="112" x2="388" y2="112" stroke="#334155" stroke-width="2.6"/>
+          <text x="404" y="117" text-anchor="middle" fill="#1e293b" font-size="14" font-weight="700">CH</text>
+          <!-- Down bond to alcoholic -OH -->
+          <line x1="404" y1="125" x2="404" y2="156" stroke="#334155" stroke-width="2.6"/>
+          <!-- Right bond to -COOH -->
+          <line x1="420" y1="112" x2="466" y2="112" stroke="#334155" stroke-width="2.6"/>
+
+          <!-- Hotspot 1: Phenolic -OH (id: phenol) -->
+          <g class="hotspot" data-id="phenol" onclick="toggleSpot('phenol')">
+            <rect x="34" y="92" width="58" height="40" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3"/>
+            <text x="63" y="117" text-anchor="middle" fill="#dc2626" font-size="16" font-weight="800">HO</text>
+          </g>
+
+          <!-- Hotspot 2: Benzene ring (id: benzene) -->
+          <g class="hotspot" data-id="benzene" onclick="toggleSpot('benzene')">
+            <circle cx="165" cy="112" r="34" fill="transparent" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/>
+            <text x="165" y="182" text-anchor="middle" fill="#64748b" font-size="11.5">苯环</text>
+          </g>
+
+          <!-- Hotspot 3: C=C (id: alkene) -->
+          <g class="hotspot" data-id="alkene" onclick="toggleSpot('alkene')">
+            <rect x="272" y="90" width="54" height="44" rx="10" fill="transparent" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/>
+            <text x="299" y="152" text-anchor="middle" fill="#64748b" font-size="11.5">双键</text>
+          </g>
+
+          <!-- Hotspot 4: Alcoholic -OH (id: alcohol) -->
+          <g class="hotspot" data-id="alcohol" onclick="toggleSpot('alcohol')">
+            <rect x="376" y="156" width="56" height="36" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3"/>
+            <text x="404" y="179" text-anchor="middle" fill="#dc2626" font-size="16" font-weight="800">OH</text>
+          </g>
+
+          <!-- Hotspot 5: -COOH (id: carboxyl) -->
+          <g class="hotspot" data-id="carboxyl" onclick="toggleSpot('carboxyl')">
+            <rect x="466" y="88" width="96" height="48" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3"/>
+            <text x="514" y="117" text-anchor="middle" fill="#dc2626" font-size="16" font-weight="800">COOH</text>
+          </g>
+        </svg>
+        <div class="legend">
+          <span><i class="dot" style="background:#2563eb"></i>已选中</span>
+          <span><i class="dot" style="background:#059669"></i>选对/正确答案</span>
+          <span><i class="dot" style="background:#dc2626"></i>选错/漏选</span>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="gradeSpotQuiz()">提交判分</button>
+        <button class="btn btn-ghost" onclick="resetSpotQuiz()">清空重选</button>
+      </div>
+      <div id="spotFeedback" style="margin-top:9px; font-size:13px;"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: 系统命名法 ==================== -->
+  <section id="tab-1" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span class="tag">底层口诀</span> 系统命名法“五字真经”</div>
+      <div class="plain-box">
+        烷烃命名记住 5 个字：<b>长、多、近、简、小</b>。<br>
+        带官能团（烯/炔/醇/醛等）记住 1 个铁律：<b>官能团是老大</b>——选主链必须包含它，编号必须离它最近！
+      </div>
+
+      <div class="pill-row">
+        <button class="pill blue active" onclick="selectNameCase(0, this)">例1：烷烃（2,2,4-三甲基戊烷）</button>
+        <button class="pill blue" onclick="selectNameCase(1, this)">例2：烯烃（3-甲基-1-丁烯）</button>
+        <button class="pill blue" onclick="selectNameCase(2, this)">例3：苯系物（1,2,4-三甲苯）</button>
+      </div>
+
+      <div class="stepper" id="nameStepper">
+        <button class="step-btn active" onclick="setNameStep(0)">① 选主链</button>
+        <button class="step-btn" onclick="setNameStep(1)">② 编碳号</button>
+        <button class="step-btn" onclick="setNameStep(2)">③ 定取代基</button>
+        <button class="step-btn" onclick="setNameStep(3)">④ 拼全名</button>
+      </div>
+
+      <div class="stage">
+        <svg id="nameSvg" viewBox="0 0 600 230" aria-label="系统命名法分步演示"></svg>
+      </div>
+      <div class="explain-box" id="nameExplain"></div>
+    </div>
+
+    <!-- 习惯命名法：戊烷三种异构体 -->
+    <div class="card">
+      <div class="card-title"><span class="tag amber">常考基础</span> 习惯命名法（正 / 异 / 新）图解</div>
+      <div class="stage">
+        <svg viewBox="0 0 600 165" aria-label="正戊烷、异戊烷、新戊烷结构对比">
+          <!-- 正戊烷 -->
+          <rect x="8" y="8" width="186" height="148" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+          <text x="101" y="29" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">正戊烷（无支链）</text>
+          <polyline points="24,88 62,68 100,88 138,68 176,88" fill="none" stroke="#2563eb" stroke-width="3"/>
+          <circle cx="24" cy="88" r="4.5" fill="#1e3a8a"/><circle cx="62" cy="68" r="4.5" fill="#1e3a8a"/>
+          <circle cx="100" cy="88" r="4.5" fill="#1e3a8a"/><circle cx="138" cy="68" r="4.5" fill="#1e3a8a"/>
+          <circle cx="176" cy="88" r="4.5" fill="#1e3a8a"/>
+          <text x="101" y="122" text-anchor="middle" fill="#475569" font-size="11.5">系统名：戊烷</text>
+          <text x="101" y="142" text-anchor="middle" fill="#64748b" font-size="11">等效氢：3种</text>
+
+          <!-- 异戊烷 -->
+          <rect x="207" y="8" width="186" height="148" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+          <text x="300" y="29" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">异戊烷（端头1个支链）</text>
+          <polyline points="234,92 278,92 322,92 366,92" fill="none" stroke="#2563eb" stroke-width="3"/>
+          <line x1="278" y1="92" x2="278" y2="56" stroke="#dc2626" stroke-width="3"/>
+          <circle cx="234" cy="92" r="4.5" fill="#1e3a8a"/><circle cx="278" cy="92" r="4.5" fill="#1e3a8a"/>
+          <circle cx="322" cy="92" r="4.5" fill="#1e3a8a"/><circle cx="366" cy="92" r="4.5" fill="#1e3a8a"/>
+          <circle cx="278" cy="56" r="4.5" fill="#dc2626"/>
+          <text x="300" y="122" text-anchor="middle" fill="#475569" font-size="11.5">系统名：2-甲基丁烷</text>
+          <text x="300" y="142" text-anchor="middle" fill="#64748b" font-size="11">等效氢：4种</text>
+
+          <!-- 新戊烷 -->
+          <rect x="406" y="8" width="186" height="148" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+          <text x="499" y="29" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">新戊烷（十字高度对称）</text>
+          <line x1="464" y1="78" x2="534" y2="78" stroke="#2563eb" stroke-width="3"/>
+          <line x1="499" y1="45" x2="499" y2="108" stroke="#dc2626" stroke-width="3"/>
+          <circle cx="499" cy="78" r="5" fill="#1e3a8a"/>
+          <circle cx="464" cy="78" r="4.5" fill="#1e3a8a"/><circle cx="534" cy="78" r="4.5" fill="#1e3a8a"/>
+          <circle cx="499" cy="45" r="4.5" fill="#dc2626"/><circle cx="499" cy="108" r="4.5" fill="#dc2626"/>
+          <text x="499" y="127" text-anchor="middle" fill="#475569" font-size="11">2,2-二甲基丙烷</text>
+          <text x="499" y="145" text-anchor="middle" fill="#059669" font-size="11" font-weight="700">等效氢：仅1种！</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 命名找茬诊所 -->
+    <div class="card">
+      <div class="card-title"><span class="tag red">命名诊所</span> 高考最爱考的3大“伪名称”</div>
+      <div class="clinic-item">
+        <div class="clinic-top">
+          <span class="wrong-name">❌ 2-乙基丁烷</span>
+          <button class="fix-btn" onclick="toggleClinic(this)">一键诊断</button>
+        </div>
+        <div class="clinic-ans">
+          <b>病因：主链选短了！</b>2号碳上不可能连乙基（连了乙基，从乙基拐过去主链就变成 5 个碳了）。<br>
+          <b>正确命名：</b><span style="color:var(--green);font-weight:700;">3-甲基戊烷</span>。<br>
+          <b>秒杀口诀：</b>1号位不能有甲基，2号位不能有乙基，3号位不能有丙基！
+        </div>
+      </div>
+      <div class="clinic-item">
+        <div class="clinic-top">
+          <span class="wrong-name">❌ 3-甲基丁烷</span>
+          <button class="fix-btn" onclick="toggleClinic(this)">一键诊断</button>
+        </div>
+        <div class="clinic-ans">
+          <b>病因：编号方向反了！</b>主链 4 个碳，从右端编起支链在 2 号位（2 &lt; 3，违背“近”原则）。<br>
+          <b>正确命名：</b><span style="color:var(--green);font-weight:700;">2-甲基丁烷</span>。
+        </div>
+      </div>
+      <div class="clinic-item">
+        <div class="clinic-top">
+          <span class="wrong-name">❌ 2-甲基-3-丁烯</span>
+          <button class="fix-btn" onclick="toggleClinic(this)">一键诊断</button>
+        </div>
+        <div class="clinic-ans">
+          <b>病因：没把双键当老大！</b>烯烃编号必须从离碳碳双键最近的一端开始，而不是离甲基最近。<br>
+          <b>正确命名：</b><span style="color:var(--green);font-weight:700;">3-甲基-1-丁烯</span>。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: 分离提纯与四谱联动 ==================== -->
+  <section id="tab-2" class="tab-panel">
+    <!-- 研究四步流程 -->
+    <div class="card">
+      <div class="card-title"><span class="tag">研究总流程</span> 拿到陌生有机物，科学家分4步破案</div>
+      <div class="stage">
+        <svg viewBox="0 0 600 96" aria-label="研究有机物一般步骤">
+          <rect x="6" y="14" width="128" height="68" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+          <text x="70" y="38" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="700">① 分离提纯</text>
+          <text x="70" y="57" text-anchor="middle" fill="#475569" font-size="10.5">蒸馏/重结晶/萃取</text>
+          <text x="70" y="72" text-anchor="middle" fill="#2563eb" font-size="10.5" font-weight="700">得纯净物</text>
+          <path d="M136 48 L154 48" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+
+          <rect x="158" y="14" width="128" height="68" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+          <text x="222" y="38" text-anchor="middle" fill="#065f46" font-size="13" font-weight="700">② 元素分析</text>
+          <text x="222" y="57" text-anchor="middle" fill="#475569" font-size="10.5">李比希燃烧法</text>
+          <text x="222" y="72" text-anchor="middle" fill="#059669" font-size="10.5" font-weight="700">得实验式(最简比)</text>
+          <path d="M288 48 L306 48" stroke="#64748b" stroke-width="2"/>
+
+          <rect x="310" y="14" width="128" height="68" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+          <text x="374" y="38" text-anchor="middle" fill="#92400e" font-size="13" font-weight="700">③ 质谱法(MS)</text>
+          <text x="374" y="57" text-anchor="middle" fill="#475569" font-size="10.5">最右侧分子离子峰</text>
+          <text x="374" y="72" text-anchor="middle" fill="#d97706" font-size="10.5" font-weight="700">定相对分子质量</text>
+          <path d="M440 48 L458 48" stroke="#64748b" stroke-width="2"/>
+
+          <rect x="462" y="14" width="132" height="68" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+          <text x="528" y="38" text-anchor="middle" fill="#5b21b6" font-size="13" font-weight="700">④ 波谱定结构</text>
+          <text x="528" y="57" text-anchor="middle" fill="#475569" font-size="10.5">IR + ¹H-NMR + X射线</text>
+          <text x="528" y="72" text-anchor="middle" fill="#7c3aed" font-size="10.5" font-weight="700">定结构式/构型</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 分离提纯装置可视化 -->
+    <div class="card">
+      <div class="card-title"><span class="tag amber">实验装置</span> 分离提纯核心装置防坑图解</div>
+      <div class="pill-row">
+        <button class="pill blue active" onclick="setPurifyTab(0, this)">蒸馏装置</button>
+        <button class="pill blue" onclick="setPurifyTab(1, this)">萃取与分液</button>
+        <button class="pill blue" onclick="setPurifyTab(2, this)">重结晶流程</button>
+      </div>
+
+      <!-- 蒸馏 SVG -->
+      <div id="purify-0" class="stage">
+        <svg viewBox="0 0 600 235" aria-label="蒸馏装置防坑图解">
+          <!-- Flask -->
+          <circle cx="130" cy="150" r="38" fill="#eff6ff" stroke="#334155" stroke-width="2.4"/>
+          <path d="M116,115 L116,58 L144,58 L144,115" fill="#fff" stroke="#334155" stroke-width="2.4"/>
+          <!-- Liquid + boiling chips -->
+          <path d="M96,162 Q130,156 164,162 A38,38 0 0 1 96,162 Z" fill="#93c5fd" opacity="0.7"/>
+          <circle cx="122" cy="176" r="3" fill="#475569"/><circle cx="134" cy="178" r="3" fill="#475569"/><circle cx="142" cy="174" r="2.5" fill="#475569"/>
+          <!-- Side arm -->
+          <line x1="144" y1="86" x2="220" y2="112" stroke="#334155" stroke-width="4"/>
+          <!-- Thermometer -->
+          <line x1="130" y1="22" x2="130" y2="86" stroke="#dc2626" stroke-width="3"/>
+          <circle cx="130" cy="88" r="5" fill="#dc2626"/>
+          <!-- Callout: Thermometer -->
+          <line x1="136" y1="86" x2="188" y2="42" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <rect x="188" y="18" width="166" height="38" rx="7" fill="#fef2f2" stroke="#dc2626"/>
+          <text x="271" y="34" text-anchor="middle" fill="#991b1b" font-size="11.5" font-weight="700">① 水银球平齐支管口</text>
+          <text x="271" y="49" text-anchor="middle" fill="#b91c1c" font-size="10.5">测馏分蒸气温度，绝不插液面！</text>
+
+          <!-- Straight Condenser -->
+          <g transform="rotate(19 220 112)">
+            <rect x="220" y="100" width="175" height="24" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+            <line x1="215" y1="112" x2="405" y2="112" stroke="#334155" stroke-width="3"/>
+            <!-- Water in (lower right) -->
+            <line x1="372" y1="124" x2="372" y2="146" stroke="#0284c7" stroke-width="3"/>
+            <!-- Water out (upper left) -->
+            <line x1="242" y1="100" x2="242" y2="76" stroke="#0284c7" stroke-width="3"/>
+          </g>
+          <!-- Water arrows labels -->
+          <text x="258" y="88" fill="#0369a1" font-size="11.5" font-weight="700">↑ 出水（上口）</text>
+          <text x="342" y="216" fill="#0369a1" font-size="11.5" font-weight="700">↑ 进水（下口）</text>
+          <text x="305" y="114" fill="#0284c7" font-size="11" font-weight="700">直形冷凝管</text>
+
+          <!-- Conical flask -->
+          <polygon points="462,158 480,158 498,212 444,212" fill="#eff6ff" stroke="#334155" stroke-width="2.2"/>
+          <line x1="400" y1="175" x2="466" y2="175" stroke="#334155" stroke-width="2.5"/>
+          <line x1="466" y1="175" x2="471" y2="195" stroke="#334155" stroke-width="2.5"/>
+          <text x="536" y="190" text-anchor="middle" fill="#334155" font-size="11.5" font-weight="700">锥形瓶</text>
+          <text x="536" y="206" text-anchor="middle" fill="#64748b" font-size="10.5">收集馏分</text>
+
+          <!-- Boiling chips callout -->
+          <text x="72" y="214" text-anchor="middle" fill="#475569" font-size="11.5" font-weight="700">② 沸石/碎瓷片：防暴沸</text>
+        </svg>
+        <div class="explain-box" style="text-align:left;">
+          <b>适用对象：</b>互溶、沸点相差较大（一般 &gt; 30℃）的液态混合物。<br>
+          <b>三大必考细节：</b>① 温度计水银球在蒸馏烧瓶支管口处；② 冷凝水“下进上出”（逆流冷却效果好）；③ 加碎瓷片防暴沸（若忘加，需<b>冷却后</b>再补加）。
+        </div>
+      </div>
+
+      <!-- 萃取分液 SVG -->
+      <div id="purify-1" class="stage" style="display:none;">
+        <svg viewBox="0 0 600 225" aria-label="分液漏斗与密度上下层">
+          <!-- Separatory funnel -->
+          <path d="M130,34 L170,34 L194,104 L158,158 L158,200 L142,200 L142,158 L106,104 Z" fill="#fff" stroke="#334155" stroke-width="2.4"/>
+          <!-- Stopper -->
+          <rect x="136" y="18" width="28" height="16" rx="3" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+          <!-- Upper layer -->
+          <path d="M116,86 L184,86 L192,106 L108,106 Z" fill="#fef08a" opacity="0.85"/>
+          <!-- Lower layer -->
+          <path d="M108,106 L192,106 L158,156 L142,156 Z" fill="#93c5fd" opacity="0.85"/>
+          <!-- Stopcock -->
+          <rect x="132" y="168" width="36" height="8" rx="3" fill="#dc2626"/>
+          <!-- Labels -->
+          <line x1="172" y1="26" x2="232" y2="26" stroke="#475569" stroke-width="1.4" stroke-dasharray="3 2"/>
+          <text x="238" y="30" fill="#0f172a" font-size="11.5" font-weight="700">分液前：打开玻璃塞（或凹槽对小孔）平衡气压</text>
+
+          <line x1="186" y1="96" x2="232" y2="96" stroke="#ca8a04" stroke-width="1.5"/>
+          <rect x="236" y="66" width="348" height="58" rx="9" fill="#fefce8" stroke="#eab308"/>
+          <text x="248" y="86" fill="#854d0e" font-size="12.5" font-weight="700">上层液体 → 从【上口倒出】（密度 &lt; 水）</text>
+          <text x="248" y="106" fill="#713f12" font-size="11.5">常见：烃类（苯/己烷）、酯类（乙酸乙酯）、一氯代烷</text>
+
+          <line x1="176" y1="134" x2="232" y2="148" stroke="#2563eb" stroke-width="1.5"/>
+          <rect x="236" y="134" width="348" height="58" rx="9" fill="#eff6ff" stroke="#3b82f6"/>
+          <text x="248" y="154" fill="#1e40af" font-size="12.5" font-weight="700">下层液体 → 从【下口放出】（密度 &gt; 水）</text>
+          <text x="248" y="174" fill="#1e3a8a" font-size="11.5">常见：CCl₄、CHCl₃、溴苯、硝基苯、多卤代烷</text>
+        </svg>
+        <div class="warn-box" style="text-align:left;">
+          <b>常见陷阱：</b>乙醇与水互溶，<b>绝对不能</b>用乙醇作萃取剂萃取溴水或碘水！
+        </div>
+      </div>
+
+      <!-- 重结晶 SVG -->
+      <div id="purify-2" class="stage" style="display:none;">
+        <svg viewBox="0 0 600 150" aria-label="重结晶提纯苯甲酸流程">
+          <rect x="10" y="28" width="124" height="72" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+          <text x="72" y="55" text-anchor="middle" fill="#991b1b" font-size="13" font-weight="700">① 加热溶解</text>
+          <text x="72" y="76" text-anchor="middle" fill="#7f1d1d" font-size="11">制成高温饱和液</text>
+          <text x="72" y="92" text-anchor="middle" fill="#64748b" font-size="10">（防溶剂过多产率低）</text>
+
+          <path d="M136 64 L156 64" stroke="#64748b" stroke-width="2.2"/>
+
+          <rect x="160" y="28" width="130" height="72" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+          <text x="225" y="55" text-anchor="middle" fill="#92400e" font-size="13" font-weight="700">② 趁热过滤</text>
+          <text x="225" y="76" text-anchor="middle" fill="#78350f" font-size="11">除泥沙等不溶杂质</text>
+          <text x="225" y="92" text-anchor="middle" fill="#dc2626" font-size="10" font-weight="700">防苯甲酸提前析出！</text>
+
+          <path d="M292 64 L312 64" stroke="#64748b" stroke-width="2.2"/>
+
+          <rect x="316" y="28" width="126" height="72" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+          <text x="379" y="55" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="700">③ 冷却结晶</text>
+          <text x="379" y="76" text-anchor="middle" fill="#1e3a8a" font-size="11">降温析出纯净晶体</text>
+          <text x="379" y="92" text-anchor="middle" fill="#64748b" font-size="10">（可溶性杂质留母液）</text>
+
+          <path d="M444 64 L464 64" stroke="#64748b" stroke-width="2.2"/>
+
+          <rect x="468" y="28" width="122" height="72" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+          <text x="529" y="55" text-anchor="middle" fill="#065f46" font-size="13" font-weight="700">④ 过滤洗涤</text>
+          <text x="529" y="76" text-anchor="middle" fill="#047857" font-size="11">冷水洗涤并干燥</text>
+          <text x="529" y="92" text-anchor="middle" fill="#64748b" font-size="10">（减少晶体溶解损失）</text>
+        </svg>
+        <div class="explain-box" style="text-align:left;">
+          <b>课本核心实验（提纯粗苯甲酸）：</b>利用苯甲酸在热水中溶解度很大、在冷水中溶解度很小的特点。
+        </div>
+      </div>
+    </div>
+
+    <!-- 现代波谱三谱合一交互联动 -->
+    <div class="card">
+      <div class="card-title"><span class="tag purple">高分杀手锏</span> 三谱合一（MS + IR + ¹H-NMR）实时联动</div>
+      <div class="plain-box">
+        切换下方两组经典同分异构体，观察<b>质谱（定分子量）</b>、<b>红外（定官能团）</b>与<b>核磁氢谱（定等效氢）</b>如何锁定唯一结构。<br>
+        <b>互动玩法：</b>点击下方氢谱中的任意一根峰，上方分子图对应的等效氢会立刻发光高亮！
+      </div>
+
+      <div class="pill-row">
+        <button class="pill active" onclick="selectSpecPair(0, this)">组合A：C₂H₆O（M=46）</button>
+        <button class="pill" onclick="selectSpecPair(1, this)">组合B：C₃H₆O₂（M=74）</button>
+      </div>
+      <div class="pill-row" id="isoButtons"></div>
+
+      <!-- 分子等效氢 SVG -->
+      <div class="stage">
+        <div id="isoHeader" style="font-size:13.5px; font-weight:700; color:#0f172a; margin-bottom:4px;"></div>
+        <svg id="molHnmrSvg" viewBox="0 0 600 135" aria-label="分子等效氢标注图"></svg>
+      </div>
+
+      <!-- 模拟 ¹H-NMR 柱状图 -->
+      <div class="stage">
+        <div style="font-size:12.5px; font-weight:700; color:#5b21b6; margin-bottom:4px;">
+          模拟核磁共振氢谱（¹H-NMR）——点击柱子反高亮分子中的等效氢
+        </div>
+        <svg id="hnmrChartSvg" viewBox="0 0 600 155" aria-label="模拟核磁共振氢谱"></svg>
+        <div id="hnmrReadout" style="font-size:12.5px; color:#334155; margin-top:4px; min-height:20px;"></div>
+      </div>
+
+      <!-- 质谱 MS & 红外 IR 卡片 -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="stage" style="margin-bottom:0; text-align:left; padding:10px;">
+          <div style="font-size:12.5px; font-weight:700; color:#b45309; margin-bottom:5px;">📊 质谱图 (MS)</div>
+          <svg id="msSvg" viewBox="0 0 260 110"></svg>
+          <div id="msNote" style="font-size:11.5px; color:#475569; margin-top:4px;"></div>
+        </div>
+        <div class="stage" style="margin-bottom:0; text-align:left; padding:10px;">
+          <div style="font-size:12.5px; font-weight:700; color:#be123c; margin-bottom:5px;">📈 红外光谱 (IR)</div>
+          <svg id="irSvg" viewBox="0 0 260 110"></svg>
+          <div id="irNote" style="font-size:11.5px; color:#475569; margin-top:4px;"></div>
+        </div>
+      </div>
+
+      <table class="mini-table" style="margin-top:10px;">
+        <thead>
+          <tr><th>现代仪器</th><th>直接测出什么</th><th>高考关键词</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>质谱仪 (MS)</b></td><td>相对分子质量 M</td><td>最右侧质荷比最大峰（分子离子峰）</td></tr>
+          <tr><td><b>红外光谱 (IR)</b></td><td>化学键与官能团</td><td>区分醇/醚、羧酸/酯的特征吸收峰</td></tr>
+          <tr><td><b>核磁氢谱 (¹H-NMR)</b></td><td>等效氢种类与个数比</td><td>峰的组数=H种类；峰面积比=H个数比</td></tr>
+          <tr><td><b>X射线衍射</b></td><td>键长、键角、空间构型</td><td>最精准测定分子三维结构与晶胞参数</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: 高考典例与避坑速查卡 ==================== -->
+  <section id="tab-3" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span class="tag green">高考典例</span> 2道母题检验一轮掌握度</div>
+
+      <div class="exam-q">
+        <div class="exam-stem">
+          <b>【母题 1 · 分类与命名综合】</b>下列说法正确的是（　　）<br>
+          A. 苯酚和苯甲醇都含有羟基，互为同系物<br>
+          B. 按系统命名法，(CH₃)₂CHCH(CH₃)CH₂CH₃ 命名为 2,3-二甲基戊烷<br>
+          C. CH₂=CH-CH(CH₃)₂ 的系统命名为 2-甲基-3-丁烯<br>
+          D. 质谱法可以测定有机物的官能团和相对分子质量
+        </div>
+        <button class="fix-btn" onclick="toggleExam(this)">展开答案与逐行解析</button>
+        <div class="exam-ans">
+          <b>【答案】B</b><br>
+          <b>【逐行解析】</b><br>
+          A 错：苯酚的 -OH 连苯环（酚类），苯甲醇的 -OH 连侧链碳（醇类），官能团类别不同，<b>绝不互为同系物</b>（注意：苯甲醇与邻甲基苯酚才是同分异构体）。<br>
+          B 对：最长主链含 5 个碳（戊烷），从左端编起，两个甲基分别在 2、3 号碳，故为 2,3-二甲基戊烷。<br>
+          C 错：烯烃编号应离双键最近，应为 <b>3-甲基-1-丁烯</b>。<br>
+          D 错：质谱法测的是相对分子质量，测官能团用的是<b>红外光谱法 (IR)</b>。
+        </div>
+      </div>
+
+      <div class="exam-q">
+        <div class="exam-stem">
+          <b>【母题 2 · 四步研究法推导结构】</b>取 3.0 g 某有机物 A 完全燃烧，生成 1.8 g H₂O 和 2.24 L CO₂（标准状况）。已知 A 的质谱图最大质荷比为 60，红外光谱显示含有 O-H、C=O 和 C-O 键，核磁共振氢谱有 2 组峰且面积比为 3:1。求 A 的结构简式。
+        </div>
+        <button class="fix-btn" onclick="toggleExam(this)">展开答案与逐行解析</button>
+        <div class="exam-ans">
+          <b>【答案】CH₃COOH（乙酸）</b><br>
+          <b>【逐行解析】</b><br>
+          ① 算物质的量：<br>
+          n(A) = 3.0 g ÷ 60 g/mol = 0.05 mol<br>
+          n(CO₂) = 2.24 L ÷ 22.4 L/mol = 0.10 mol → n(C) = 0.10 mol<br>
+          n(H₂O) = 1.8 g ÷ 18 g/mol = 0.10 mol → n(H) = 0.20 mol<br>
+          ② 算是否含氧：<br>
+          m(C) + m(H) = 0.10×12 + 0.20×1 = 1.4 g &lt; 3.0 g<br>
+          故 m(O) = 3.0 - 1.4 = 1.6 g → n(O) = 1.6 ÷ 16 = 0.10 mol<br>
+          ③ 定分子式：<br>
+          n(A) : n(C) : n(H) : n(O) = 0.05 : 0.10 : 0.20 : 0.10 = 1 : 2 : 4 : 2 → 分子式为 <b>C₂H₄O₂</b>。<br>
+          ④ 定结构式：<br>
+          红外光谱含 O-H、C=O 和 C-O 键 → 含羧基（-COOH）；核磁氢谱 2 组峰且面积比 3:1 → 锁定 <b>CH₃COOH</b>（若无 O-H 峰且 2 组峰 3:1，则是甲酸甲酯 HCOOCH₃）。
+        </div>
+      </div>
+    </div>
+
+    <!-- 终极一轮避坑速查卡 -->
+    <div class="card">
+      <div class="card-title"><span class="tag red">截图收藏</span> 终极一轮避坑红线速查卡</div>
+      <div class="red-list">
+        <div class="red-item"><b>红线 1 · 官能团名称与错别字：</b>必须写“<b>碳碳</b>双键”“<b>碳碳</b>三键”“<b>碳氯</b>键”；盯死四个易错字：<b>羟</b>（qiǎng）基、<b>醛</b>（quán）基、<b>羧</b>（suō）基、<b>酯</b>（zhǐ）基；醛基简写为 <b>-CHO</b>，严禁写成 -COH！</div>
+        <div class="red-item"><b>红线 2 · 同系物判定双条件：</b>结构相似（官能团种类和数目必须完全相同）+ 分子组成相差 n 个 CH₂。苯酚与苯甲醇、乙烯与环丙烷、乙醇与乙二醇均<b>不是</b>同系物。</div>
+        <div class="red-item"><b>红线 3 · 命名格式规范：</b>阿拉伯数字之间用<b>逗号 `,`</b> 隔开（如 2,2,4）；数字与汉字之间用<b>短横线 `-`</b> 隔开（如 2,2,4-三甲基戊烷）；官能团编号永远优先于烷基！</div>
+        <div class="red-item"><b>红线 4 · 实验操作铁律：</b>蒸馏水银球在支管口、冷凝水下进上出；分液上层上口倒、下层下口放；重结晶趁热过滤防析出。</div>
+        <div class="red-item"><b>红线 5 · 四谱分工不张冠李戴：</b>质谱(MS)定分子量，红外(IR)定化学键/官能团，核磁氢谱(¹H-NMR)定等效氢种类与个数比，X射线衍射定三维空间结构。</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+// ========== 0. Top Tab Switch ==========
+function switchTab(idx, btn) {
+  document.querySelectorAll('.tab-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ========== 1. Tab 1: Classification & Functional Groups ==========
+function setClassView(mode, btn) {
+  btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('view-skeleton').style.display = mode === 'skeleton' ? 'block' : 'none';
+  document.getElementById('view-alcphenol').style.display = mode === 'alcphenol' ? 'block' : 'none';
+}
+
+const functionalGroups = [
+  { name: '碳碳双键', formula: '>C=C<', cat: '烯烃', tip: '必写“碳碳”二字！易加成、加聚，使溴水和酸性 KMnO₄ 褪色。' },
+  { name: '碳碳三键', formula: '-C≡C-', cat: '炔烃', tip: '两端原子共直线！1 mol 三键最多加成 2 mol H₂ 或 Br₂。' },
+  { name: '碳卤键', formula: '-X (Cl/Br)', cat: '卤代烃', tip: '新教材规范名“碳氯键/碳溴键”。NaOH 水溶液水解成醇，NaOH 醇溶液消去成烯。' },
+  { name: '醇羟基', formula: 'R-OH', cat: '醇类', tip: '“-OH”连在链烃基或苯环侧链碳上。能与 Na 反应，不与 NaOH 反应。' },
+  { name: '酚羟基', formula: 'Ar-OH', cat: '酚类', tip: '“-OH”直接连苯环！显弱酸性（与 NaOH、Na₂CO₃ 反应，不与 NaHCO₃ 反应），遇 FeCl₃ 显紫色。' },
+  { name: '醚键', formula: '-O-', cat: '醚类', tip: '两端均连烃基（如 CH₃-O-CH₃）。性质较稳定，常与饱和一元醇互为同分异构体。' },
+  { name: '醛基', formula: '-CHO', cat: '醛类', tip: '严禁写成 -COH！可发生银镜反应、与新制 Cu(OH)₂ 共热生成砖红色沉淀。' },
+  { name: '酮羰基', formula: '>C=O', cat: '酮类', tip: '两端均连烃基。能与 H₂ 加成变醇，不能发生银镜反应。' },
+  { name: '羧基', formula: '-COOH', cat: '羧酸', tip: '显酸性（比碳酸强），唯一能与 NaHCO₃ 反应放出 CO₂ 气体的常见官能团！' },
+  { name: '酯基', formula: '-COO-', cat: '酯类', tip: '酸脱羟基醇脱氢。注意：酚酯（Ar-OOC-R）水解 1 mol 消耗 2 mol NaOH！' },
+  { name: '氨基', formula: '-NH₂', cat: '胺/氨基酸', tip: '显碱性，能与酸（HCl）反应生成铵盐。' },
+  { name: '酰胺基', formula: '-CONH-', cat: '酰胺/多肽', tip: '新教材重点！酸碱条件下均可水解断 C-N 键，注意与“肽键”的关联。' }
+];
+
+const fgGrid = document.getElementById('fgGrid');
+functionalGroups.forEach((fg, idx) => {
+  const div = document.createElement('div');
+  div.className = 'fg-item' + (idx === 0 ? ' active' : '');
+  div.innerHTML = `<div class="fg-name"><span>${fg.name}</span><span class="tag">${fg.cat}</span></div>
+                   <div class="fg-formula">${fg.formula}</div>`;
+  div.onclick = () => {
+    document.querySelectorAll('.fg-item').forEach(el => el.classList.remove('active'));
+    div.classList.add('active');
+    document.getElementById('fgDetail').innerHTML =
+      `<b>【${fg.name}】</b> 简式：<code>${fg.formula}</code> · 类别：${fg.cat}<br><span style="color:#334155;">${fg.tip}</span>`;
+  };
+  fgGrid.appendChild(div);
+});
+document.getElementById('fgDetail').innerHTML =
+  `<b>【${functionalGroups[0].name}】</b> 简式：<code>${functionalGroups[0].formula}</code> · 类别：${functionalGroups[0].cat}<br><span style="color:#334155;">${functionalGroups[0].tip}</span>`;
+
+// Spot-the-error quiz
+const spotQuizzes = [
+  {
+    prompt: '请在下方分子图中，点击选中所有的【酚羟基】（注意避开醇羟基和羧基！）：',
+    answers: ['phenol'],
+    explain: '只有最左侧直接连在苯环上的 -OH 才是【酚羟基】！下方连在饱和碳上的 -OH 是【醇羟基】，右侧 -COOH 整体是【羧基】。'
+  },
+  {
+    prompt: '请在下方分子图中，点击选中所有的【含氧官能团】（共 3 处）：',
+    answers: ['phenol', 'alcohol', 'carboxyl'],
+    explain: '该分子的含氧官能团有 3 处：酚羟基、醇羟基、羧基（苯环不是官能团，碳碳双键不含氧）。'
+  }
+];
+let curSpotQuiz = 0;
+let spotSelected = new Set();
+
+function loadSpotQuiz(idx, btn) {
+  curSpotQuiz = idx;
+  btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('spotPrompt').textContent = spotQuizzes[idx].prompt;
+  resetSpotQuiz();
+}
+function toggleSpot(id) {
+  if (spotSelected.has(id)) spotSelected.delete(id);
+  else spotSelected.add(id);
+  renderSpotStyles(false);
+}
+function resetSpotQuiz() {
+  spotSelected.clear();
+  renderSpotStyles(false);
+  document.getElementById('spotFeedback').innerHTML = '';
+}
+function renderSpotStyles(graded) {
+  const ans = new Set(spotQuizzes[curSpotQuiz].answers);
+  document.querySelectorAll('#spotSvg .hotspot').forEach(g => {
+    const id = g.getAttribute('data-id');
+    const shape = g.querySelector('rect, circle');
+    const isSel = spotSelected.has(id);
+    if (!graded) {
+      shape.setAttribute('stroke', isSel ? '#2563eb' : '#94a3b8');
+      shape.setAttribute('stroke-width', isSel ? '3' : '1.8');
+      shape.setAttribute('fill', isSel ? 'rgba(37,99,235,0.14)' : (id === 'benzene' || id === 'alkene' ? 'transparent' : '#fff'));
+    } else {
+      if (ans.has(id) && isSel) {
+        shape.setAttribute('stroke', '#059669'); shape.setAttribute('stroke-width', '3.2');
+        shape.setAttribute('fill', 'rgba(5,150,105,0.18)');
+      } else if (ans.has(id) && !isSel) {
+        shape.setAttribute('stroke', '#d97706'); shape.setAttribute('stroke-width', '3.2');
+        shape.setAttribute('fill', 'rgba(217,119,6,0.18)');
+      } else if (!ans.has(id) && isSel) {
+        shape.setAttribute('stroke', '#dc2626'); shape.setAttribute('stroke-width', '3.2');
+        shape.setAttribute('fill', 'rgba(220,38,38,0.18)');
+      } else {
+        shape.setAttribute('stroke', '#cbd5e1'); shape.setAttribute('stroke-width', '1.4');
+      }
+    }
+  });
+}
+function gradeSpotQuiz() {
+  renderSpotStyles(true);
+  const ans = spotQuizzes[curSpotQuiz].answers;
+  const exact = ans.length === spotSelected.size && ans.every(a => spotSelected.has(a));
+  const fb = document.getElementById('spotFeedback');
+  if (exact) {
+    fb.innerHTML = `<div class="tip-box"><b>✅ 全对！火眼金睛！</b><br>${spotQuizzes[curSpotQuiz].explain}</div>`;
+  } else {
+    fb.innerHTML = `<div class="warn-box"><b>❌ 有漏选或误选（绿框=选对，橙框=漏选，红框=误选）</b><br>${spotQuizzes[curSpotQuiz].explain}</div>`;
+  }
+}
+
+// ========== 2. Tab 2: Nomenclature Stepper ==========
+let curNameCase = 0;
+let curNameStep = 0;
+
+function selectNameCase(idx, btn) {
+  curNameCase = idx;
+  curNameStep = 0;
+  btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  setNameStep(0);
+}
+function setNameStep(step) {
+  curNameStep = step;
+  document.querySelectorAll('#nameStepper .step-btn').forEach((b, i) => b.classList.toggle('active', i === step));
+  renderNameSvg();
+}
+
+function renderNameSvg() {
+  const svg = document.getElementById('nameSvg');
+  const exp = document.getElementById('nameExplain');
+
+  if (curNameCase === 0) {
+    // 2,2,4-三甲基戊烷
+    const mainCol = curNameStep >= 0 ? '#2563eb' : '#334155';
+    const showNum = curNameStep >= 1;
+    const showSub = curNameStep >= 2;
+    const showFinal = curNameStep === 3;
+    const xs = [95, 195, 295, 395, 495];
+    const y = 115;
+    let html = '';
+    // Main chain bonds
+    html += `<line x1="95" y1="${y}" x2="495" y2="${y}" stroke="${mainCol}" stroke-width="5" stroke-linecap="round"/>`;
+    // Substituent bonds: C2 up, C2 down, C4 up
+    const subCol = showSub ? '#dc2626' : '#64748b';
+    html += `<line x1="195" y1="${y}" x2="195" y2="52" stroke="${subCol}" stroke-width="3.5"/>`;
+    html += `<line x1="195" y1="${y}" x2="195" y2="178" stroke="${subCol}" stroke-width="3.5"/>`;
+    html += `<line x1="395" y1="${y}" x2="395" y2="52" stroke="${subCol}" stroke-width="3.5"/>`;
+    // Main chain labels
+    const labels = ['CH₃', 'C', 'CH₂', 'CH', 'CH₃'];
+    xs.forEach((cx, i) => {
+      html += `<rect x="${cx-24}" y="${y-16}" width="48" height="32" rx="8" fill="${curNameStep>=0?'#eff6ff':'#fff'}" stroke="${mainCol}" stroke-width="2"/>`;
+      html += `<text x="${cx}" y="${y+5}" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">${labels[i]}</text>`;
+      if (showNum) {
+        html += `<circle cx="${cx}" cy="${y+34}" r="11" fill="#059669"/>`;
+        html += `<text x="${cx}" y="${y+38}" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">${i+1}</text>`;
+      }
+    });
+    // Substituent labels
+    [[195,46],[195,184],[395,46]].forEach(([sx,sy]) => {
+      html += `<rect x="${sx-22}" y="${sy-14}" width="44" height="28" rx="7" fill="${showSub?'#fef2f2':'#f8fafc'}" stroke="${subCol}" stroke-width="2"/>`;
+      html += `<text x="${sx}" y="${sy+5}" text-anchor="middle" fill="${showSub?'#b91c1c':'#334155'}" font-size="13" font-weight="700">CH₃</text>`;
+    });
+    if (showFinal) {
+      html += `<rect x="165" y="196" width="270" height="28" rx="8" fill="#059669"/>`;
+      html += `<text x="300" y="215" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">2,2,4-三甲基戊烷</text>`;
+    }
+    svg.innerHTML = html;
+    const notes = [
+      '<b>① 选主链（长、多）：</b>找最长碳链，共 5 个碳原子，定名为“某戊烷”（蓝色主链）。',
+      '<b>② 编碳号（近、小）：</b>从左编位次为 2,2,4（和=8）；从右编位次为 2,4,4（和=10）。按“位次和最小”，必须从左往右编 1→5！',
+      '<b>③ 定取代基：</b>2号碳上有 2 个甲基，4号碳上有 1 个甲基，合并写成“2,2,4-三甲基”。',
+      '<b>④ 拼全名：</b>数字间用逗号，数字与汉字间用短横线 → <b>2,2,4-三甲基戊烷</b>（俗称异辛烷）。'
+    ];
+    exp.innerHTML = notes[curNameStep];
+  } else if (curNameCase === 1) {
+    // 3-甲基-1-丁烯: CH2=CH-CH(CH3)-CH3
+    const mainCol = '#2563eb';
+    const showNum = curNameStep >= 1;
+    const showSub = curNameStep >= 2;
+    const showFinal = curNameStep === 3;
+    const xs = [125, 240, 355, 470];
+    const y = 115;
+    let html = '';
+    // Double bond C1=C2
+    html += `<line x1="125" y1="${y-5}" x2="240" y2="${y-5}" stroke="#dc2626" stroke-width="4"/>`;
+    html += `<line x1="125" y1="${y+5}" x2="240" y2="${y+5}" stroke="#dc2626" stroke-width="4"/>`;
+    // Single bonds
+    html += `<line x1="240" y1="${y}" x2="470" y2="${y}" stroke="${mainCol}" stroke-width="4"/>`;
+    // Methyl on C3
+    const subCol = showSub ? '#d97706' : '#64748b';
+    html += `<line x1="355" y1="${y}" x2="355" y2="52" stroke="${subCol}" stroke-width="3.5"/>`;
+    const labels = ['CH₂', 'CH', 'CH', 'CH₃'];
+    xs.forEach((cx, i) => {
+      html += `<rect x="${cx-24}" y="${y-16}" width="48" height="32" rx="8" fill="#eff6ff" stroke="${i<2?'#dc2626':mainCol}" stroke-width="2"/>`;
+      html += `<text x="${cx}" y="${y+5}" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">${labels[i]}</text>`;
+      if (showNum) {
+        html += `<circle cx="${cx}" cy="${y+34}" r="11" fill="#059669"/>`;
+        html += `<text x="${cx}" y="${y+38}" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">${i+1}</text>`;
+      }
+    });
+    html += `<rect x="333" y="32" width="44" height="28" rx="7" fill="${showSub?'#fffbeb':'#f8fafc'}" stroke="${subCol}" stroke-width="2"/>`;
+    html += `<text x="355" y="51" text-anchor="middle" fill="${showSub?'#b45309':'#334155'}" font-size="13" font-weight="700">CH₃</text>`;
+    if (showFinal) {
+      html += `<rect x="175" y="182" width="250" height="28" rx="8" fill="#059669"/>`;
+      html += `<text x="300" y="201" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">3-甲基-1-丁烯</text>`;
+    }
+    svg.innerHTML = html;
+    const notes = [
+      '<b>① 选主链（含官能团）：</b>必须把碳碳双键（红色）包进主链，最长含双键碳链为 4 碳 → “某丁烯”。',
+      '<b>② 编碳号（官能团优先）：</b>虽然右端离甲基近，但双键是老大！必须从左端编起，双键在 1、2 号碳之间（记作 1-丁烯）。',
+      '<b>③ 定取代基：</b>甲基位于 3 号碳上 → “3-甲基”。',
+      '<b>④ 拼全名：</b>把双键位次标在母体前 → <b>3-甲基-1-丁烯</b>（绝不能叫 2-甲基-3-丁烯！）。'
+    ];
+    exp.innerHTML = notes[curNameStep];
+  } else {
+    // 1,2,4-三甲苯
+    const showNum = curNameStep >= 1;
+    const showSub = curNameStep >= 2;
+    const showFinal = curNameStep === 3;
+    // Benzene vertices: top(300,55), tr(348,83), br(348,139), bot(300,167), bl(252,139), tl(252,83)
+    const pts = [[300,55],[348,83],[348,139],[300,167],[252,139],[252,83]];
+    let html = `<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/>`;
+    html += `<circle cx="300" cy="111" r="28" fill="none" stroke="#2563eb" stroke-width="2.2"/>`;
+    const subCol = showSub ? '#dc2626' : '#475569';
+    // 1(top), 2(tr), 4(bot) methyls
+    const subs = [[300,55,300,22],[348,83,388,62],[300,167,300,198]];
+    subs.forEach(([x1,y1,x2,y2]) => {
+      html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${subCol}" stroke-width="3"/>`;
+      html += `<rect x="${x2-22}" y="${y2-13}" width="44" height="26" rx="6" fill="${showSub?'#fef2f2':'#fff'}" stroke="${subCol}" stroke-width="1.8"/>`;
+      html += `<text x="${x2}" y="${y2+5}" text-anchor="middle" fill="${showSub?'#b91c1c':'#334155'}" font-size="12.5" font-weight="700">CH₃</text>`;
+    });
+    if (showNum) {
+      const npos = [[284,65],[332,90],[332,136],[284,158],[266,136],[266,90]];
+      npos.forEach(([nx,ny], i) => {
+        html += `<circle cx="${nx}" cy="${ny}" r="9.5" fill="#059669"/>`;
+        html += `<text x="${nx}" y="${ny+4}" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">${i+1}</text>`;
+      });
+    }
+    if (showFinal) {
+      html += `<rect x="425" y="102" width="150" height="30" rx="8" fill="#059669"/>`;
+      html += `<text x="500" y="122" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">1,2,4-三甲苯</text>`;
+    }
+    svg.innerHTML = html;
+    const notes = [
+      '<b>① 定母体：</b>以苯环为母体 → “某甲苯”。',
+      '<b>② 编环碳号（位次最小）：</b>从最密集的两个相邻甲基处起编，顺时针得到 1,2,4（若逆时针编成 1,3,4 则违背最小原则）。',
+      '<b>③ 定取代基：</b>三个相同的甲基分别在 1、2、4 位 → “1,2,4-三甲”。',
+      '<b>④ 拼全名：</b><b>1,2,4-三甲苯</b>（仅有两个取代基时也可用邻/间/对，如邻二甲苯 = 1,2-二甲苯）。'
+    ];
+    exp.innerHTML = notes[curNameStep];
+  }
+}
+
+function toggleClinic(btn) {
+  const ans = btn.parentElement.nextElementSibling;
+  ans.classList.toggle('show');
+  btn.textContent = ans.classList.contains('show') ? '收起解析' : '一键诊断';
+}
+
+// ========== 3. Tab 3: Purification & Four Spectra ==========
+function setPurifyTab(idx, btn) {
+  btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  for (let i = 0; i < 3; i++) {
+    document.getElementById('purify-' + i).style.display = i === idx ? 'block' : 'none';
+  }
+}
+
+const specPairs = [
+  {
+    formula: 'C₂H₆O', M: 46,
+    isomers: [
+      {
+        name: '乙醇（CH₃-CH₂-OH）',
+        groups: [
+          { id: 'a', label: 'CH₃', x: 155, color: '#2563eb', count: 3, shift: 1.2, desc: 'a 组（-CH₃）：3个等效氢，位于右侧高场' },
+          { id: 'b', label: 'CH₂', x: 295, color: '#059669', count: 2, shift: 3.7, desc: 'b 组（-CH₂-）：2个等效氢，受氧吸电子影响向低场移' },
+          { id: 'c', label: 'OH',  x: 435, color: '#dc2626', count: 1, shift: 4.8, desc: 'c 组（-OH）：1个羟基氢，活泼氢' }
+        ],
+        ratioText: '3 组峰，峰面积比 = 3 : 2 : 1',
+        msPeaks: [[15,18],[29,35],[31,95],[45,42],[46,55]],
+        msNote: '最右侧分子离子峰 m/z = 46 → M = 46',
+        irDips: [[55,82,'O-H'],[135,55,'C-H'],[205,70,'C-O']],
+        irNote: '3350 cm⁻¹ 有明显 O-H 宽吸收峰 → 含羟基！'
+      },
+      {
+        name: '二甲醚（CH₃-O-CH₃）',
+        groups: [
+          { id: 'a', label: 'CH₃', x: 160, color: '#7c3aed', count: 6, shift: 3.3, desc: 'a 组（左右两个对称 -CH₃）：6个氢完全等效！' },
+          { id: 'O', label: 'O',   x: 300, color: '#64748b', count: 0, shift: null, desc: '' },
+          { id: 'a2', label: 'CH₃', x: 440, color: '#7c3aed', count: 6, sameAs: 'a', shift: 3.3, desc: '' }
+        ],
+        ratioText: '仅 1 组峰（6个氢完全对称等效！）',
+        msPeaks: [[15,32],[29,48],[45,95],[46,68]],
+        msNote: '最右侧分子离子峰 m/z = 46 → M = 46（与乙醇相同）',
+        irDips: [[130,58,'C-H'],[205,78,'C-O-C']],
+        irNote: '无 O-H 吸收峰，仅有 C-O-C 醚键特征峰！'
+      }
+    ]
+  },
+  {
+    formula: 'C₃H₆O₂', M: 74,
+    isomers: [
+      {
+        name: '丙酸（CH₃-CH₂-COOH）',
+        groups: [
+          { id: 'a', label: 'CH₃',  x: 150, color: '#2563eb', count: 3, shift: 1.1, desc: 'a 组（-CH₃）：3个等效氢' },
+          { id: 'b', label: 'CH₂',  x: 290, color: '#059669', count: 2, shift: 2.4, desc: 'b 组（-CH₂-）：2个等效氢' },
+          { id: 'c', label: 'COOH', x: 440, color: '#dc2626', count: 1, shift: 11.5, desc: 'c 组（-COOH）：1个羧基氢，化学位移很大（极低场）' }
+        ],
+        ratioText: '3 组峰，峰面积比 = 3 : 2 : 1',
+        msPeaks: [[28,45],[29,78],[45,55],[57,38],[74,64]],
+        msNote: '最右侧分子离子峰 m/z = 74 → M = 74',
+        irDips: [[60,82,'O-H'],[165,86,'C=O'],[210,60,'C-O']],
+        irNote: '同时出现 O-H 宽峰与 C=O 强峰 → 含羧基！'
+      },
+      {
+        name: '乙酸甲酯（CH₃-COO-CH₃）',
+        groups: [
+          { id: 'a', label: 'CH₃', x: 145, color: '#2563eb', count: 3, shift: 2.0, desc: 'a 组（连在羰基上的 -CH₃）：3个等效氢' },
+          { id: 'E', label: 'COO', x: 300, color: '#64748b', count: 0, shift: null, desc: '' },
+          { id: 'b', label: 'CH₃', x: 455, color: '#d97706', count: 3, shift: 3.7, desc: 'b 组（连在酯基氧上的 -CH₃）：3个等效氢（化学环境与a不同！）' }
+        ],
+        ratioText: '2 组峰，峰面积比 = 3 : 3（即 1 : 1）',
+        msPeaks: [[15,35],[43,96],[59,25],[74,52]],
+        msNote: '最右侧分子离子峰 m/z = 74 → M = 74',
+        irDips: [[165,88,'C=O'],[208,76,'C-O-C']],
+        irNote: '无 O-H 吸收峰，有 C=O 和 C-O-C 峰 → 属于酯类！'
+      }
+    ]
+  }
+];
+
+let curPairIdx = 0;
+let curIsoIdx = 0;
+let activePeakId = null;
+
+function selectSpecPair(idx, btn) {
+  curPairIdx = idx;
+  curIsoIdx = 0;
+  activePeakId = null;
+  btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderIsoButtons();
+  renderSpectra();
+}
+
+function renderIsoButtons() {
+  const row = document.getElementById('isoButtons');
+  row.innerHTML = '';
+  specPairs[curPairIdx].isomers.forEach((iso, i) => {
+    const b = document.createElement('button');
+    b.className = 'pill blue' + (i === curIsoIdx ? ' active' : '');
+    b.textContent = iso.name;
+    b.onclick = () => {
+      curIsoIdx = i;
+      activePeakId = null;
+      renderIsoButtons();
+      renderSpectra();
+    };
+    row.appendChild(b);
+  });
+}
+
+function highlightPeak(peakId) {
+  activePeakId = (activePeakId === peakId) ? null : peakId;
+  renderSpectra();
+}
+
+function renderSpectra() {
+  const pair = specPairs[curPairIdx];
+  const iso = pair.isomers[curIsoIdx];
+  document.getElementById('isoHeader').innerHTML = `${iso.name}　<span class="tag purple">${iso.ratioText}</span>`;
+
+  // 1. Molecule SVG
+  const molSvg = document.getElementById('molHnmrSvg');
+  let mHtml = `<line x1="${iso.groups[0].x}" y1="68" x2="${iso.groups[iso.groups.length-1].x}" y2="68" stroke="#334155" stroke-width="4"/>`;
+  iso.groups.forEach(g => {
+    const key = g.sameAs || g.id;
+    const isH = g.count > 0;
+    const isLit = activePeakId && activePeakId === key;
+    const bg = isLit ? g.color : (isH ? '#fff' : '#f1f5f9');
+    const fg = isLit ? '#fff' : (isH ? g.color : '#334155');
+    const sw = isLit ? 4 : 2.2;
+    mHtml += `<g style="cursor:${isH?'pointer':'default'}" ${isH?`onclick="highlightPeak('${key}')"`:''}>`;
+    if (isLit) {
+      mHtml += `<rect x="${g.x-44}" y="38" width="88" height="60" rx="14" fill="${g.color}" opacity="0.22"/>`;
+    }
+    mHtml += `<rect x="${g.x-36}" y="46" width="72" height="44" rx="10" fill="${bg}" stroke="${g.color}" stroke-width="${sw}"/>`;
+    mHtml += `<text x="${g.x}" y="74" text-anchor="middle" fill="${fg}" font-size="16" font-weight="800">${g.label}</text>`;
+    if (isH) {
+      mHtml += `<circle cx="${g.x+32}" cy="46" r="11" fill="${g.color}"/>`;
+      mHtml += `<text x="${g.x+32}" y="50" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="800">${key}</text>`;
+      mHtml += `<text x="${g.x}" y="114" text-anchor="middle" fill="${g.color}" font-size="12" font-weight="700">${g.sameAs ? '等效于a' : (g.count + '个H')}</text>`;
+    }
+    mHtml += `</g>`;
+  });
+  molSvg.innerHTML = mHtml;
+
+  // 2. 1H-NMR Chart SVG
+  const hSvg = document.getElementById('hnmrChartSvg');
+  const uniquePeaks = iso.groups.filter(g => g.count > 0 && !g.sameAs);
+  let hHtml = `<line x1="36" y1="126" x2="572" y2="126" stroke="#334155" stroke-width="2"/>`;
+  hHtml += `<text x="568" y="146" text-anchor="end" fill="#64748b" font-size="11">化学位移 δ / ppm（左低场 → 右高场 0）</text>`;
+  const maxC = Math.max(...uniquePeaks.map(p => p.count));
+  const stepX = 440 / (uniquePeaks.length + 1);
+  uniquePeaks.forEach((p, idx) => {
+    const px = 80 + stepX * (idx + 1);
+    const barH = Math.round((p.count / maxC) * 78) + 14;
+    const isLit = activePeakId === p.id;
+    hHtml += `<g class="peak-bar" onclick="highlightPeak('${p.id}')">`;
+    hHtml += `<rect x="${px-22}" y="${126-barH}" width="44" height="${barH}" rx="6" fill="${p.color}" opacity="${activePeakId && !isLit ? 0.32 : 0.92}" stroke="${isLit?'#0f172a':'none'}" stroke-width="2.5"/>`;
+    hHtml += `<text x="${px}" y="${126-barH-7}" text-anchor="middle" fill="${p.color}" font-size="12.5" font-weight="800">${p.id} 组 (${p.count}H)</text>`;
+    hHtml += `<text x="${px}" y="143" text-anchor="middle" fill="#475569" font-size="11">δ≈${p.shift}</text>`;
+    hHtml += `</g>`;
+  });
+  hSvg.innerHTML = hHtml;
+
+  const readout = document.getElementById('hnmrReadout');
+  if (activePeakId) {
+    const p = uniquePeaks.find(x => x.id === activePeakId);
+    readout.innerHTML = `<span style="color:${p.color};font-weight:700;">● 已选中 ${p.desc}</span>`;
+  } else {
+    readout.innerHTML = `提示：点击任意柱子或分子基团，可双向定位等效氢。`;
+  }
+
+  // 3. MS SVG
+  const msSvg = document.getElementById('msSvg');
+  let msH = `<line x1="20" y1="92" x2="245" y2="92" stroke="#334155" stroke-width="1.6"/>`;
+  iso.msPeaks.forEach(([mz, h], i) => {
+    const x = 35 + (mz / pair.M) * 185;
+    const bh = h * 0.72;
+    const isM = mz === pair.M;
+    msH += `<line x1="${x}" y1="92" x2="${x}" y2="${92-bh}" stroke="${isM?'#dc2626':'#64748b'}" stroke-width="${isM?4:2.5}"/>`;
+    if (isM) {
+      msH += `<text x="${x}" y="${92-bh-5}" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="800">M=${mz}</text>`;
+    } else if (i === 1) {
+      msH += `<text x="${x}" y="105" text-anchor="middle" fill="#64748b" font-size="9.5">${mz}</text>`;
+    }
+  });
+  msH += `<text x="244" y="105" text-anchor="end" fill="#64748b" font-size="9.5">m/z</text>`;
+  msSvg.innerHTML = msH;
+  document.getElementById('msNote').textContent = iso.msNote;
+
+  // 4. IR SVG
+  const irSvg = document.getElementById('irSvg');
+  let pts = `16,18 `;
+  iso.irDips.forEach(([x, depth]) => {
+    pts += `${x-12},18 ${x},${depth} ${x+12},18 `;
+  });
+  pts += `244,18`;
+  let irH = `<polyline points="${pts}" fill="none" stroke="#be123c" stroke-width="2.2" stroke-linejoin="round"/>`;
+  irH += `<line x1="16" y1="94" x2="244" y2="94" stroke="#334155" stroke-width="1.4"/>`;
+  iso.irDips.forEach(([x, depth, lbl]) => {
+    irH += `<text x="${x}" y="${Math.min(depth+13, 90)}" text-anchor="middle" fill="#be123c" font-size="10.5" font-weight="700">${lbl}</text>`;
+  });
+  irH += `<text x="244" y="106" text-anchor="end" fill="#64748b" font-size="9.5">波数 cm⁻¹</text>`;
+  irSvg.innerHTML = irH;
+  document.getElementById('irNote').textContent = iso.irNote;
+}
+
+// ========== 4. Exam Accordion ==========
+function toggleExam(btn) {
+  const ans = btn.nextElementSibling;
+  ans.classList.toggle('show');
+  btn.textContent = ans.classList.contains('show') ? '收起解析' : '展开答案与逐行解析';
+}
+
+// Init
+renderNameSvg();
+renderIsoButtons();
+renderSpectra();
+</script>
+
+<a href="../index.html" aria-label="返回合集主页" style="position:fixed;right:12px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:rgba(15,23,42,0.86);color:#f8fafc;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.16);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">← 合集</a>
+
+</body>
+</html>
