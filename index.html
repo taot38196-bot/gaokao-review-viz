@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>高考复习可视化合集</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #2563eb;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 16px 14px 48px; }
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff; border-radius: 16px; padding: 18px 16px; margin-bottom: 14px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+  }
+  .hero h1 { margin: 0 0 6px; font-size: 20px; letter-spacing: -0.2px; }
+  .hero p { margin: 0; font-size: 13px; color: #cbd5e1; }
+  .tabs {
+    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px;
+  }
+  .tab {
+    border: 1px solid var(--border); background: #fff; color: var(--muted);
+    border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; transition: all .15s;
+  }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .item {
+    display: block; text-decoration: none; color: inherit;
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; transition: transform .12s, box-shadow .12s;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  .item:active { transform: scale(0.985); }
+  .item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .sub {
+    font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+  }
+  .sub-math { background: #eff6ff; color: #1d4ed8; }
+  .sub-physics { background: #ecfdf5; color: #047857; }
+  .sub-chem { background: #faf5ff; color: #7e22ce; }
+  .date { font-size: 12px; color: var(--muted); }
+  .title { font-size: 16px; font-weight: 700; margin: 0 0 4px; color: var(--ink); }
+  .desc { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 11px; background: #f1f5f9; color: #475569; padding: 2px 7px; border-radius: 5px; }
+  .empty { text-align: center; padding: 36px 12px; color: var(--muted); font-size: 14px; }
+  footer { text-align: center; margin-top: 24px; font-size: 12px; color: #94a3b8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>高考复习可视化合集</h1>
+    <p>数学 · 物理 · 化学 交互式 3D / 动图复习站，手机打开即刷</p>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-sub="all">全部</button>
+    <button class="tab" data-sub="math">数学</button>
+    <button class="tab" data-sub="physics">物理</button>
+    <button class="tab" data-sub="chem">化学</button>
+  </div>
+
+  <div class="list" id="list"></div>
+  <footer>收藏本页到手机浏览器书签，后续新做的可视化会自动更新在这里</footer>
+</div>
+<script>
+const ITEMS = [
+  {
+    subject: "math",
+    subjectName: "数学 · 立体几何",
+    title: "外接球球心定位 · 真 3D 交互图解",
+    desc: "墙角模型 / 直三棱柱 / 正四面体一键切换，支持 360° 旋转、三视图、分步显隐与参数滑块。",
+    tags: ["Three.js 真3D", "外接球", "补形法"],
+    date: "2026-12-10",
+    href: "math/solid-geometry-circumsphere-3d.html"
+  }
+];
+
+const listEl = document.getElementById("list");
+function render(filter) {
+  const rows = filter === "all" ? ITEMS : ITEMS.filter(x => x.subject === filter);
+  if (!rows.length) {
+    listEl.innerHTML = '<div class="empty">这个科目还没有收录可视化，下次复习做完自动加进来～</div>';
+    return;
+  }
+  listEl.innerHTML = rows.map(item => `
+    <a class="item" href="${item.href}">
+      <div class="item-top">
+        <span class="sub sub-${item.subject}">${item.subjectName}</span>
+        <span class="date">${item.date}</span>
+      </div>
+      <div class="title">${item.title}</div>
+      <div class="desc">${item.desc}</div>
+      <div class="tags">${item.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+    </a>
+  `).join("");
+}
+
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    render(btn.dataset.sub);
+  });
+});
+render("all");
+</script>
+</body>
+</html>
