@@ -1,5 +1,5 @@
-const CACHE_NAME = 'gaokao-viz-v2';
-const CORE_URLS = ['./', './index.html', './manifest.json', './icon.svg'];
+const CACHE_NAME = 'gaokao-viz-v3';
+const CORE_URLS = ['./', './index.html', './manifest.json', './icon.svg', './assets/gemini-idle.png', './assets/gemini-cheer.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

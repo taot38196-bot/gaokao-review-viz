@@ -127,6 +127,79 @@
 
   .empty { text-align: center; padding: 36px 12px; color: var(--muted); font-size: 14px; }
   footer { text-align: center; margin-top: 22px; font-size: 12px; color: #94a3b8; }
+
+  /* Gemini-chan Mascot Widget */
+  .mascot-wrap {
+    position: fixed; right: 10px; bottom: 14px; z-index: 9999;
+    display: flex; flex-direction: column; align-items: flex-end;
+    pointer-events: none;
+  }
+  .mascot-bubble {
+    pointer-events: auto;
+    max-width: 225px; margin-bottom: 6px; margin-right: 4px;
+    background: rgba(15, 23, 42, 0.9); color: #f8fafc;
+    border: 1px solid rgba(167, 139, 250, 0.55);
+    border-radius: 14px 14px 4px 14px;
+    padding: 8px 11px; font-size: 12.5px; line-height: 1.45;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.28);
+    backdrop-filter: blur(8px);
+    opacity: 0; transform: translateY(6px) scale(0.95);
+    transition: opacity .22s ease, transform .22s ease;
+  }
+  .mascot-bubble.show { opacity: 1; transform: translateY(0) scale(1); }
+  .mascot-stage {
+    position: relative; width: 92px; height: 92px;
+    pointer-events: auto; cursor: pointer; user-select: none;
+    -webkit-user-select: none;
+  }
+  .mascot-img {
+    width: 100%; height: 100%; object-fit: contain; display: block;
+    filter: drop-shadow(0 6px 12px rgba(99, 102, 241, 0.28));
+    animation: geminiFloat 3.2s ease-in-out infinite;
+    transform-origin: bottom center;
+    transition: transform .15s;
+  }
+  .mascot-stage.hop .mascot-img {
+    animation: geminiHop 0.48s cubic-bezier(.22,1.25,.36,1) 1;
+  }
+  .mascot-hide-btn {
+    position: absolute; top: -2px; right: -2px;
+    width: 20px; height: 20px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.4);
+    background: rgba(15, 23, 42, 0.65); color: #e2e8f0;
+    font-size: 12px; line-height: 18px; text-align: center;
+    padding: 0; cursor: pointer;
+  }
+  .mascot-mini {
+    pointer-events: auto; display: none;
+    border: 1px solid rgba(167, 139, 250, 0.7);
+    background: linear-gradient(135deg, #4f46e5, #9333ea);
+    color: #fff; border-radius: 999px; padding: 7px 12px;
+    font-size: 12.5px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+  }
+  .mascot-wrap.minimized .mascot-stage,
+  .mascot-wrap.minimized .mascot-bubble { display: none; }
+  .mascot-wrap.minimized .mascot-mini { display: inline-flex; align-items: center; gap: 4px; }
+  .mascot-spark {
+    position: absolute; pointer-events: none; font-size: 14px;
+    animation: sparkFly 0.85s ease-out forwards;
+  }
+  @keyframes geminiFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+  @keyframes geminiHop {
+    0% { transform: translateY(0) scale(1); }
+    35% { transform: translateY(-14px) scale(1.06, 0.96); }
+    65% { transform: translateY(0) scale(0.95, 1.05); }
+    100% { transform: translateY(0) scale(1); }
+  }
+  @keyframes sparkFly {
+    0% { opacity: 1; transform: translate(0, 0) scale(0.8); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.3); }
+  }
+
 </style>
 </head>
 <body>
@@ -172,6 +245,16 @@
   </div>
 
   <div id="content"></div>
+  
+<div id="mascot-wrap" class="mascot-wrap">
+  <div id="mascot-bubble" class="mascot-bubble"></div>
+  <div id="mascot-stage" class="mascot-stage" title="点我互动">
+    <img id="mascot-img" class="mascot-img" src="./assets/gemini-idle.png" alt="Gemini娘看板娘">
+    <button id="mascot-hide" class="mascot-hide-btn" title="收起看板娘">×</button>
+  </div>
+  <button id="mascot-mini" class="mascot-mini">✨ 召唤 Gemini 娘</button>
+</div>
+
   <footer>提示：浏览器菜单点「添加到主屏幕」+ 顶部点「离线缓存全站」，断网/关 VPN 也能秒开</footer>
 </div>
 
@@ -891,10 +974,10 @@ cacheBtn.addEventListener('click', async () => {
     return;
   }
   cacheBtn.disabled = true;
-  const urls = ['./', './index.html', './manifest.json', './icon.svg', ...ITEMS.map(x => './' + x.href)];
+  const urls = ['./', './index.html', './manifest.json', './icon.svg', './assets/gemini-idle.png', './assets/gemini-cheer.png', ...ITEMS.map(x => './' + x.href)];
   let ok = 0;
   try {
-    const cache = await caches.open('gaokao-viz-v2');
+    const cache = await caches.open('gaokao-viz-v3');
     for (const u of urls) {
       try {
         const res = await fetch(u, { cache: 'no-cache' });
@@ -907,12 +990,154 @@ cacheBtn.addEventListener('click', async () => {
     }
     cacheBtn.textContent = `✓ 已离线缓存 (${ITEMS.length}份)`;
     cacheBtn.classList.add('done');
+    if (window.geminiSay) window.geminiSay('全站已装进离线缓存啦，断网关 VPN 照样秒开✨', true, 4200);
   } finally {
     cacheBtn.disabled = false;
   }
 });
 
 render();
+
+// ===== Gemini-chan Interactive Mascot =====
+(function() {
+  const wrap = document.getElementById('mascot-wrap');
+  const stage = document.getElementById('mascot-stage');
+  const img = document.getElementById('mascot-img');
+  const bubble = document.getElementById('mascot-bubble');
+  const hideBtn = document.getElementById('mascot-hide');
+  const miniBtn = document.getElementById('mascot-mini');
+
+  // Preload cheer sprite
+  const preload = new Image();
+  preload.src = './assets/gemini-cheer.png';
+
+  const IDLE_LINES = [
+    '今天准备先拿哪一科开刀？数学、物理还是有机？✨',
+    '点一下右上角「离线缓存全站」，教室断网也能秒开哦～',
+    '外接球记住了吗：球心一定在底面外心的垂线上！',
+    '别光顾着戳我呀，刷完记得点「✓ 打卡」涨进度条=OwO=',
+    '弹簧分离瞬间记死：加速度相等、弹力刚好为零！',
+    '有机检验卤素前，千万别忘了先加稀硝酸酸化！',
+    '累了就歇两分钟，稳扎稳打比硬熬管用多啦。',
+    '真 3D 图解可以双指缩放转着看，空间想象直接开挂✨'
+  ];
+  const POKE_LINES = [
+    '别戳啦别戳啦，呆毛都要被你戳歪了=OwO=',
+    '再戳就把 2022 全国乙卷外接球压轴题塞你手里！',
+    '哼，看在你这么认真复习的份上，勉强让你再戳一下✨'
+  ];
+  const CHEER_LINES = [
+    '漂亮！又稳稳拿下一个考点✨',
+    '进度条 +1！这波手感火热，继续冲！',
+    '太稳了，这个模型已经焊进你脑子里啦！',
+    '算你有眼光，又啃掉一块硬骨头✨'
+  ];
+
+  let hideTimer = null;
+  let moodTimer = null;
+  let lineIdx = 0;
+  let pokeStreak = 0;
+  let lastPoke = 0;
+
+  function spawnSparks(count = 3) {
+    const icons = ['✨', '⭐', '✦'];
+    for (let i = 0; i < count; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'mascot-spark';
+      sp.textContent = icons[i % icons.length];
+      sp.style.left = (25 + Math.random() * 45) + 'px';
+      sp.style.top = (15 + Math.random() * 30) + 'px';
+      sp.style.setProperty('--dx', ((Math.random() - 0.5) * 60).toFixed(0) + 'px');
+      sp.style.setProperty('--dy', (-35 - Math.random() * 35).toFixed(0) + 'px');
+      stage.appendChild(sp);
+      setTimeout(() => sp.remove(), 880);
+    }
+  }
+
+  function say(text, cheer = false, duration = 4200) {
+    if (wrap.classList.contains('minimized')) return;
+    bubble.textContent = text;
+    bubble.classList.add('show');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => bubble.classList.remove('show'), duration);
+
+    stage.classList.remove('hop');
+    void stage.offsetWidth;
+    stage.classList.add('hop');
+
+    if (cheer) {
+      img.src = './assets/gemini-cheer.png';
+      spawnSparks(4);
+      clearTimeout(moodTimer);
+      moodTimer = setTimeout(() => { img.src = './assets/gemini-idle.png'; }, 3200);
+    }
+  }
+
+  window.geminiSay = say;
+
+  stage.addEventListener('click', (e) => {
+    if (e.target === hideBtn) return;
+    const now = Date.now();
+    if (now - lastPoke < 1800) pokeStreak++;
+    else pokeStreak = 1;
+    lastPoke = now;
+
+    if (pokeStreak >= 3) {
+      say(POKE_LINES[pokeStreak % POKE_LINES.length], true, 3600);
+    } else {
+      say(IDLE_LINES[lineIdx % IDLE_LINES.length], false, 4000);
+      lineIdx++;
+      spawnSparks(2);
+    }
+  });
+
+  hideBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    wrap.classList.add('minimized');
+    try { localStorage.setItem('gaokao_viz_mascot_min', '1'); } catch {}
+  });
+  miniBtn.addEventListener('click', () => {
+    wrap.classList.remove('minimized');
+    try { localStorage.setItem('gaokao_viz_mascot_min', '0'); } catch {}
+    say('我回来啦！接下来刷哪个专题？✨', true, 3500);
+  });
+
+  try {
+    if (localStorage.getItem('gaokao_viz_mascot_min') === '1') {
+      wrap.classList.add('minimized');
+    }
+  } catch {}
+
+  // Time-aware welcome greeting
+  setTimeout(() => {
+    const h = new Date().getHours();
+    const doneCnt = ITEMS.filter(x => userState.done[x.href]).length;
+    let greet = '欢迎回来！今天也挑一两个模型刷透吧✨';
+    if (h < 9) greet = '早安！趁头脑清醒，先过一个 3D 模型热热身✨';
+    else if (h >= 22 || h < 5) greet = '这么晚还在刷题呀，看完这份记得早点睡～';
+    else if (doneCnt > 0) greet = `欢迎回来！你已经拿下 ${doneCnt}/${ITEMS.length} 份啦，继续稳推✨`;
+    say(greet, false, 4600);
+  }, 600);
+
+  // Hook into mastery/star & offline cache buttons
+  const origContentEl = document.getElementById('content');
+  origContentEl.addEventListener('click', (e) => {
+    const actBtn = e.target.closest('[data-act]');
+    if (!actBtn) return;
+    const href = actBtn.dataset.href;
+    const act = actBtn.dataset.act;
+    setTimeout(() => {
+      if (act === 'done' && userState.done[href]) {
+        const doneCnt = ITEMS.filter(x => userState.done[x.href]).length;
+        const msg = CHEER_LINES[Math.floor(Math.random() * CHEER_LINES.length)];
+        say(`${msg}（已掌握 ${doneCnt}/${ITEMS.length}）`, true, 4000);
+      } else if (act === 'star' && userState.star[href]) {
+        say('已加入「★ 考前必看」清单，回头我盯着你二刷～', false, 3500);
+      }
+    }, 30);
+  });
+})();
+
 </script>
 </body>
 </html>
