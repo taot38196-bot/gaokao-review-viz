@@ -1693,6 +1693,7 @@ render();
      drag:'请、请放我下来…',idle:['语文默写复习了吗？','静下心来读题。']}
   ];
   var box=document.getElementById('ai-pets');
+  PETS.forEach(function(c){for(var f=2;f<=6;f++){var im=new Image();im.src='./assets/pet-'+c.id+'-'+f+'.png';}});
   function petW(){return Math.max(56,Math.min(84,window.innerWidth/5.2));}
   var pets=PETS.map(function(cfg,i){
     var el=document.createElement('div');el.className='ai-pet';
@@ -1702,11 +1703,16 @@ render();
     var p={cfg:cfg,el:el,bubble:el.querySelector('.ai-bubble'),img:el.querySelector('img'),
       x:(i+0.5)*(window.innerWidth/PETS.length)-w/2,y:0,vx:0,vy:0,w:w,
       state:'idle',phase:Math.random()*6.28,blink:2+Math.random()*4,
-      wanderT:3+Math.random()*8,walkDir:0,bubbleT:0,dragging:false};
+      wanderT:3+Math.random()*8,walkDir:0,bubbleT:0,dragging:false,frame:1,frameT:0,talkUntil:0,actUntil:0,sleepUntil:0};
     el.style.width=w+'px';
     return p;
   });
+  function setFrame(p,f){
+    if(p.frame===f)return;p.frame=f;
+    p.img.src=f===1?p.cfg.src:'./assets/pet-'+p.cfg.id+'-'+f+'.png';
+  }
   function say(p,text,ms){
+    p.talkUntil=performance.now()+(ms||2600);
     p.bubble.textContent=text;p.bubble.classList.add('show');
     clearTimeout(p.bubbleT);
     p.bubbleT=setTimeout(function(){p.bubble.classList.remove('show');},ms||2600);
@@ -1734,7 +1740,11 @@ render();
     });
     function up(e){
       if(!p.dragging)return;p.dragging=false;
-      if(moved<6){p.state='idle';p.vy=-7;say(p,pick(p.cfg.click));}
+      if(moved<6){p.state='idle';
+        if(Math.random()<0.5){p.vy=-7;p.actFrame=6;}
+        else{p.actFrame=4;}
+        p.actUntil=performance.now()+1100;
+        say(p,pick(p.cfg.click));}
       else{p.state='fall';}
     }
     p.el.addEventListener('pointerup',up);
@@ -1767,10 +1777,21 @@ render();
       p.phase+=0.045*dt;
       var bob=p.state==='idle'?Math.sin(p.phase)*2.2:0;
       var sway=p.state==='drag'?Math.sin(now/90)*7:(p.walkDir!==0&&p.state==='idle'?Math.sin(p.phase*2.4)*3:Math.sin(p.phase)*1.2);
-      p.blink-=dt/60;
       var squash=1;
-      if(p.blink<=0){p.blink=2.2+Math.random()*3.5;p.blinkAnim=0.14;}
-      if(p.blinkAnim>0){p.blinkAnim-=dt/60;squash=0.94;}
+      var nowMs=performance.now();
+      if(p.state==='drag'){setFrame(p,5);}
+      else if(nowMs<p.actUntil){setFrame(p,p.actFrame||4);}
+      else if(p.cfg.id==='deepseek'&&nowMs<p.sleepUntil){setFrame(p,6);}
+      else if(nowMs<p.talkUntil){setFrame(p,Math.floor(nowMs/240)%2?3:1);}
+      else{
+        p.blink-=dt/60;
+        if(p.blink<=0){p.blink=2.2+Math.random()*3.5;p.blinkAnim=0.16;
+          if(p.cfg.id==='deepseek'&&Math.random()<0.14&&p.state==='idle'){p.sleepUntil=nowMs+4200;}
+          else if(Math.random()<0.22&&p.state==='idle'){p.actFrame=5;p.actUntil=nowMs+1300;}
+        }
+        if(p.blinkAnim>0){p.blinkAnim-=dt/60;setFrame(p,2);}
+        else setFrame(p,1);
+      }
       var flip=(p.walkDir<0&&p.state==='idle')?-1:1;
       p.el.style.transform='translate('+p.x+'px,'+(-p.y-bob)+'px) rotate('+sway+'deg)';
       p.img.style.transform='scale('+(flip*(2-squash)*0.5+flip*0.5)+','+squash+')';
