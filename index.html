@@ -320,13 +320,13 @@
     <div class="hero-top">
       <div>
         <h1>2027 高三冲刺作战台</h1>
-        <p>每日作战 · 六科一轮进度 · 39 份交互可视化</p>
+        <p>每日作战 · 六科一轮进度 · 42 份交互可视化</p>
       </div>
       <button id="cache-btn" class="cache-btn">离线缓存全站</button>
     </div>
     <div class="progress-wrap">
       <div class="progress-meta">
-        <span id="prog-text">可视化已掌握 0 / 39</span>
+        <span id="prog-text">可视化已掌握 0 / 42</span>
         <span id="star-text">★ 考前必看 0</span>
       </div>
       <div class="progress-bar"><div id="prog-fill" class="progress-fill"></div></div>
@@ -335,7 +335,7 @@
 
   <div style="margin:14px 0;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#312e81,#1e40af);border:2px solid rgba(129,140,248,0.85);box-shadow:0 0 24px rgba(99,102,241,0.35);color:#f8fafc;">   <div style="font-size:18px;font-weight:800;margin-bottom:8px;">🎯 今日目标 · 12月12日 · 数学主攻</div>   <div style="font-size:14px;line-height:1.7;color:#e2e8f0;">     <div>· 圆锥曲线收尾；概率分布列。</div>     <div>· 几何法向量自检补答；</div>     <div>· 空间向量大题实战。</div>     <div></div>   </div> </div> <div class="main-tabs" id="main-tabs">
     <button class="main-tab active" data-view="dash">📋 今日作战 &amp; 进度</button>
-    <button class="main-tab" data-view="viz">🧊 可视化合集 (39)</button>
+    <button class="main-tab" data-view="viz">🧊 可视化合集 (42)</button>
   </div>
 
   <!-- VIEW 1: 2027 高三冲刺作战台 -->
@@ -394,7 +394,7 @@
     </div>
   </div>
 
-  <!-- VIEW 2: 可视化合集 (39) -->
+  <!-- VIEW 2: 可视化合集 (42) -->
   <div id="view-viz" class="view-panel">
     <div id="recent-sec" class="recent-sec">
       <div class="sec-label">最近刚看</div>
@@ -406,10 +406,10 @@
     </div>
 
     <div class="tabs" id="tabs">
-      <button class="tab active" data-sub="all">全部 (39)</button>
-      <button class="tab" data-sub="math">数学 (16)</button>
-      <button class="tab" data-sub="physics">物理 (16)</button>
-      <button class="tab" data-sub="chem">化学 (7)</button>
+      <button class="tab active" data-sub="all">全部 (42)</button>
+      <button class="tab" data-sub="math">数学 (17)</button>
+      <button class="tab" data-sub="physics">物理 (17)</button>
+      <button class="tab" data-sub="chem">化学 (8)</button>
     </div>
 
     <div class="status-tabs" id="status-tabs">
@@ -426,7 +426,7 @@
 </div>
 
 <script>
-const ITEMS = [
+const ITEMS = [ { "subject": "physics", "subjectName": "物理 · 机械波", "title": "机械波可视化实验室", "desc": "机械波传播、振动图像与波的图像可视化实验室，波长、周期与波速关系一图看清。", "tags": ["机械波", "波的图像", "振动图像"], "date": "2026-12-12", "href": "physics/mechanical_wave_lab.html", "topic": "机械振动与机械波" }, { "subject": "chem", "subjectName": "化学 · 有机一轮", "title": "醛酮羧酸酯酰胺精讲", "desc": "醛酮、羧酸、酯与酰胺官能团性质与转化关系精讲，有机合成推断断键与成键一图打通。", "tags": ["醛酮", "羧酸酯", "酰胺"], "date": "2026-12-12", "href": "chem/organic_ch3_aldehyde_ketone_acid_ester_amide.html", "topic": "醛酮羧酸酯与有机合成推断" }, { "subject": "math", "subjectName": "数学 · 空间向量", "title": "空间向量建系选轴3D图解", "desc": "空间直角坐标系建系选轴与平面法向量方向 3D 图解，立体几何大题建系第一步不踩坑。", "tags": ["空间向量", "建系选轴", "法向量"], "date": "2026-12-12", "href": "math/space_vector_axis_normal_3d.html", "topic": "几何体图鉴 · 空间向量与大题" },
   {
     "subject": "math",
     "subjectName": "数学 · 立体几何",
@@ -1216,7 +1216,7 @@ const SYLLABUS = [
       { id: 'p5', name: '力学必考实验与名校模拟精讲', viz: { sub: 'physics', q: '必考实验与名校模拟' } },
       { id: 'p6', name: '静电场与恒定电流电路' },
       { id: 'p7', name: '磁场、洛伦兹力与电磁感应' },
-      { id: 'p8', name: '热学、机械波、光学与原子物理' }
+      { id: 'p8', name: '热学、机械波、光学与原子物理', viz: { sub: 'physics', q: '机械波' } }
     ]
   },
   {
@@ -1228,7 +1228,7 @@ const SYLLABUS = [
       { id: 'c4', name: '物质结构、元素周期律与晶体' },
       { id: 'c5', name: '有机结构、命名与同分异构体', viz: { sub: 'chem', q: '有机结构' } },
       { id: 'c6', name: '烃、卤代烃、醇与酚反应机理', viz: { sub: 'chem', q: '卤代烃' } },
-      { id: 'c7', name: '醛酮羧酸酯与有机合成推断' },
+      { id: 'c7', name: '醛酮羧酸酯与有机合成推断', viz: { sub: 'chem', q: '醛酮' } },
       { id: 'c8', name: '化学实验综合与工业流程大题' }
     ]
   },
