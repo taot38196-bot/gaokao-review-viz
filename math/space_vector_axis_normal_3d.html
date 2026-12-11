@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>空间向量建系选轴 & 空间角法向量 · 3D 交互图解</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --accent: #ea580c;
+    --accent-soft: #fff7ed;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --purple: #7c3aed;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.65; overflow-x: hidden;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 12px 12px 36px; }
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #2563eb 100%);
+    color: #fff; border-radius: var(--radius); padding: 15px 16px; margin-bottom: 12px;
+  }
+  .hero-tag {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 999px; margin-bottom: 5px;
+  }
+  .hero h1 { font-size: 18px; font-weight: 700; margin-bottom: 3px; }
+  .hero p { font-size: 12.5px; opacity: 0.92; }
+
+  .card {
+    background: var(--card); border-radius: var(--radius); padding: 14px;
+    margin-bottom: 12px; border: 1px solid var(--line);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); flex-shrink: 0; }
+
+  .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 10px; }
+  .tab-btn {
+    border: 1.5px solid var(--line); background: #f8fafc; color: var(--ink);
+    border-radius: 10px; padding: 8px 9px; font-size: 12px; font-weight: 700;
+    text-align: left; cursor: pointer;
+  }
+  .tab-btn span { display: block; font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+  .tab-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+  .tab-btn.active span { color: #1d4ed8; }
+
+  .stage-wrap {
+    position: relative; width: 100%; aspect-ratio: 4 / 3;
+    min-height: 280px; max-height: 380px;
+    background: radial-gradient(circle at 50% 45%, #ffffff 0%, #eff6ff 100%);
+    border-radius: 12px; border: 1px solid #dbeafe;
+    overflow: hidden; margin-bottom: 10px;
+  }
+  canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .stage-tip {
+    position: absolute; left: 10px; top: 8px; font-size: 11px; color: #475569;
+    background: rgba(255,255,255,0.9); padding: 3px 8px; border-radius: 999px;
+    border: 1px solid rgba(148,163,184,0.3); pointer-events: none;
+  }
+  .status-badge {
+    position: absolute; right: 10px; top: 8px; font-size: 11px; font-weight: 700;
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    border: 1px solid #fed7aa; pointer-events: none;
+  }
+  .zoom-box { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
+  .zoom-btn {
+    width: 30px; height: 30px; border-radius: 8px;
+    border: 1px solid #cbd5e1; background: rgba(255,255,255,0.92);
+    font-size: 16px; font-weight: 700; cursor: pointer;
+  }
+
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .pill-btn {
+    flex: 1 1 auto; min-width: 70px; padding: 6px 8px;
+    font-size: 12px; font-weight: 600; border-radius: 8px;
+    border: 1px solid var(--line); background: #f8fafc;
+    color: #334155; cursor: pointer; text-align: center;
+  }
+  .pill-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .slider-box {
+    display: none;
+    background: #fff7ed; border: 1px solid #fed7aa;
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
+  }
+  .slider-box.show { display: block; }
+  .slider-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; font-weight: 700; color: #c2410c; margin-bottom: 6px;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--accent); height: 6px; cursor: pointer; }
+
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+  .metric {
+    background: var(--primary-soft); border: 1px solid #dbeafe;
+    border-radius: 10px; padding: 8px 6px; text-align: center;
+  }
+  .metric.hi { background: var(--accent-soft); border-color: #fed7aa; }
+  .metric-k { font-size: 11px; color: var(--muted); }
+  .metric-v { font-size: 13.5px; font-weight: 800; color: var(--ink); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .metric.hi .metric-v { color: var(--accent); }
+
+  .explain-box {
+    background: #f8fafc; border-left: 3px solid var(--primary);
+    border-radius: 0 8px 8px 0; padding: 10px 12px; font-size: 13.5px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-tag">大题第二问 · 空间向量建系与空间角 3D 交互</div>
+    <h1>非直角底面补轴 + 线面角/二面角可视化</h1>
+    <p>遵循国内高中教材右手系（x 斜向左前，y 向右，z 竖直向上），看透建系与法向量夹角</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot"></span>切换 4 大建系与空间角模型</div>
+    <div class="tabs" id="modeTabs">
+      <button class="tab-btn active" data-id="tri">1. 等边底面补轴<span>中点 O 为原点，中线当 x 轴</span></button>
+      <button class="tab-btn" data-id="rhom">2. 60°菱形底面建系<span>对角线交点 O 天然垂直</span></button>
+      <button class="tab-btn" data-id="lp">3. 线面角为什么用 sin<span>拖动倾角：θ + φ = 90°</span></button>
+      <button class="tab-btn" data-id="di">4. 二面角与法向量<span>拖动张角看锐钝变化</span></button>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="scene"></canvas>
+      <div class="stage-tip">单指拖拽 360° 旋转</div>
+      <div class="status-badge" id="statusBadge"></div>
+      <div class="zoom-box">
+        <button class="zoom-btn" id="zoomOut">−</button>
+        <button class="zoom-btn" id="zoomIn">+</button>
+      </div>
+    </div>
+
+    <div class="ctrl-row" id="viewBtns">
+      <button class="pill-btn active" data-view="free">自由 3D</button>
+      <button class="pill-btn" data-view="top">俯视 xOy</button>
+      <button class="pill-btn" data-view="front">正视 xOz</button>
+      <button class="pill-btn" data-view="side">侧视 yOz</button>
+    </div>
+
+    <div class="slider-box" id="sliderBox">
+      <div class="slider-head">
+        <span id="sliderLabel">调节角度</span>
+        <span id="sliderVal">35°</span>
+      </div>
+      <input type="range" id="angSlider" min="15" max="75" step="1" value="35">
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><div class="metric-k" id="m1k">--</div><div class="metric-v" id="m1v">--</div></div>
+      <div class="metric"><div class="metric-k" id="m2k">--</div><div class="metric-v" id="m2v">--</div></div>
+      <div class="metric hi"><div class="metric-k" id="m3k">--</div><div class="metric-v" id="m3v">--</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:#059669"></span>考场动作拆解</div>
+    <div class="explain-box" id="explainBox"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+
+  let cur = 'tri';
+  let yaw = 0.62, pitch = 0.36, zoom = 1.0;
+  let angDeg = 35;
+
+  const sliderBox = document.getElementById('sliderBox');
+  const angSlider = document.getElementById('angSlider');
+  const sliderLabel = document.getElementById('sliderLabel');
+  const sliderVal = document.getElementById('sliderVal');
+  const badge = document.getElementById('statusBadge');
+  const explainBox = document.getElementById('explainBox');
+  const m1k = document.getElementById('m1k'), m1v = document.getElementById('m1v');
+  const m2k = document.getElementById('m2k'), m2v = document.getElementById('m2v');
+  const m3k = document.getElementById('m3k'), m3v = document.getElementById('m3v');
+
+  function makeProjector(center, scaleFac, w, h) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const scale = Math.min(w, h) * scaleFac * zoom;
+    const cx = w * 0.5, cyScr = h * 0.54;
+    return function(p) {
+      const dx = p[0]-center[0], dy = p[1]-center[1], dz = p[2]-center[2];
+      const rx = -sy*dx + cy*dy;
+      const ry = -sp*cy*dx - sp*sy*dy + cp*dz;
+      const depth = cp*cy*dx + cp*sy*dy + sp*dz;
+      const persp = 1 / (1 - depth * 0.055);
+      return { x: cx + rx*scale*persp, y: cyScr - ry*scale*persp, z: depth };
+    };
+  }
+
+  function drawLine(proj, p1, p2, color, lw, dash) {
+    const a = proj(p1), b = proj(p2);
+    ctx.save(); ctx.beginPath();
+    if (dash) ctx.setLineDash(dash);
+    ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round';
+    ctx.stroke(); ctx.restore();
+  }
+  function drawPoly(proj, pts, fill, stroke, lw) {
+    const sp = pts.map(proj);
+    ctx.save(); ctx.beginPath();
+    sp.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); }
+    ctx.restore();
+  }
+  function drawPoint(proj, p, color, rad, label, off) {
+    const s = proj(p);
+    ctx.save(); ctx.beginPath(); ctx.arc(s.x, s.y, rad, 0, Math.PI*2);
+    ctx.fillStyle = color; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.stroke();
+    if (label) {
+      ctx.font = '700 11.5px -apple-system, sans-serif'; ctx.fillStyle = color;
+      ctx.fillText(label, s.x + (off ? off[0] : 6), s.y + (off ? off[1] : -5));
+    }
+    ctx.restore();
+  }
+  function drawAxes(proj, len) {
+    drawLine(proj, [0,0,0], [len,0,0], '#dc2626', 2.2, null);
+    drawLine(proj, [0,0,0], [0,len,0], '#059669', 2.2, null);
+    drawLine(proj, [0,0,0], [0,0,len], '#2563eb', 2.2, null);
+    const px = proj([len+0.25,0,0]), py = proj([0,len+0.25,0]), pz = proj([0,0,len+0.25]);
+    ctx.save(); ctx.font = '800 13px -apple-system, sans-serif';
+    ctx.fillStyle = '#dc2626'; ctx.fillText('x', px.x-4, px.y+5);
+    ctx.fillStyle = '#059669'; ctx.fillText('y', py.x-3, py.y+4);
+    ctx.fillStyle = '#2563eb'; ctx.fillText('z', pz.x-3, pz.y+2);
+    ctx.restore();
+  }
+
+  function updateUI() {
+    if (cur === 'tri') {
+      sliderBox.classList.remove('show');
+      badge.textContent = '中点 O 建系：坐标全带 0，极好算';
+      m1k.textContent = '原点 O'; m1v.textContent = '(0, 0, 0)';
+      m2k.textContent = '顶点 C'; m2v.textContent = '(√3, 0, 0)';
+      m3k.textContent = '顶点 A / B'; m3v.textContent = '(0, ±1, 0)';
+      explainBox.innerHTML = '<strong>等边/等腰底面建系法则：</strong>底面没有现成直角时，直接取底边 AB 中点 O 为原点！由三线合一 OC ⊥ AB，顺手把 OC 设为 x 轴、OB 设为 y 轴，再过 O 竖直向上拉出 z 轴。点“俯视 xOy”看看，所有坐标对称又干净！';
+    } else if (cur === 'rhom') {
+      sliderBox.classList.remove('show');
+      badge.textContent = '菱形对角线天然垂直：中心 O 建系';
+      m1k.textContent = 'A / C 坐标'; m1v.textContent = '(±√3, 0, 0)';
+      m2k.textContent = 'B / D 坐标'; m2v.textContent = '(0, ±1, 0)';
+      m3k.textContent = '顶高 P'; m3v.textContent = '(0, 0, 2)';
+      explainBox.innerHTML = '<strong>60° 菱形底面建系法则：</strong>千万别硬把 AB 当 x 轴！菱形两条对角线 AC ⊥ BD 天然垂直，直接以对角线交点 O 为原点，OA 为 x 轴（长 √3）、OB 为 y 轴（长 1），4 个底面顶点全在坐标轴上，算向量快一倍！';
+    } else if (cur === 'lp') {
+      sliderBox.classList.add('show');
+      sliderLabel.textContent = '拖动调节线面角 θ';
+      angSlider.min = 15; angSlider.max = 75; angSlider.value = angDeg;
+      explainBox.innerHTML = '<strong>看透为什么线面角用 sin：</strong>直线方向向量 u（橙色）与平面法向量 n（紫色）的夹角是 φ，它和线面角 θ 刚好拼成一个 90° 直角（θ + φ = 90°）。所以 <strong>sinθ = cosφ = |cos⟨u, n⟩|</strong>！';
+    } else if (cur === 'di') {
+      sliderBox.classList.add('show');
+      sliderLabel.textContent = '拖动调节二面角大小 θ';
+      angSlider.min = 30; angSlider.max = 150; angSlider.value = angDeg;
+      explainBox.innerHTML = '<strong>看透二面角锐钝：</strong>两根法向量 n₁（蓝）与 n₂（紫）的夹角和二面角 θ 要么相等、要么互补。高考最稳套路：先算 <strong>|cos⟨n₁, n₂⟩|</strong>；若题目问“平面与平面的夹角”直接填正数；若问“二面角”再看图判断是锐角（取正）还是钝角（取负）！';
+    }
+  }
+
+  function render() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    if (canvas.width !== Math.round(rect.width*dpr) || canvas.height !== Math.round(rect.height*dpr)) {
+      canvas.width = Math.round(rect.width*dpr); canvas.height = Math.round(rect.height*dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    const w = rect.width, h = rect.height;
+
+    if (cur === 'tri') {
+      const s3 = Math.sqrt(3);
+      const O=[0,0,0], A=[0,-1.3,0], B=[0,1.3,0], C=[1.3*s3,0,0], P=[0,0,2.3];
+      const proj = makeProjector([0.5, 0, 0.8], 0.16, w, h);
+      drawPoly(proj, [A,B,C], 'rgba(37,99,235,0.16)', '#2563eb', 1.8);
+      [[P,A],[P,B],[P,C]].forEach(e => drawLine(proj, e[0], e[1], '#94a3b8', 1.5, [4,3]));
+      drawAxes(proj, 2.7);
+      drawPoint(proj, O, '#1e293b', 4.5, 'O(0,0,0)', [-48,12]);
+      drawPoint(proj, A, '#059669', 4, 'A(0,-1,0)', [-50,-2]);
+      drawPoint(proj, B, '#059669', 4, 'B(0,1,0)', [7,10]);
+      drawPoint(proj, C, '#dc2626', 4, 'C(√3,0,0)', [-40,16]);
+      drawPoint(proj, P, '#2563eb', 4, 'P(0,0,2)', [7,-4]);
+    }
+    else if (cur === 'rhom') {
+      const s3 = Math.sqrt(3);
+      const O=[0,0,0], A=[1.2*s3,0,0], C=[-1.2*s3,0,0], B=[0,1.2,0], D=[0,-1.2,0], P=[0,0,2.3];
+      const proj = makeProjector([0, 0, 0.8], 0.155, w, h);
+      drawPoly(proj, [A,B,C,D], 'rgba(37,99,235,0.16)', '#2563eb', 1.8);
+      [[P,A],[P,B],[P,C],[P,D]].forEach(e => drawLine(proj, e[0], e[1], '#94a3b8', 1.4, [4,3]));
+      drawLine(proj, A, C, '#dc2626', 1.5, [4,3]);
+      drawLine(proj, B, D, '#059669', 1.5, [4,3]);
+      drawAxes(proj, 2.6);
+      drawPoint(proj, O, '#1e293b', 4.5, 'O', [-14,12]);
+      drawPoint(proj, A, '#dc2626', 4, 'A(√3,0,0)', [-36,16]);
+      drawPoint(proj, B, '#059669', 4, 'B(0,1,0)', [7,8]);
+      drawPoint(proj, C, '#dc2626', 3.5, 'C(-√3,0,0)', [7,-4]);
+      drawPoint(proj, D, '#059669', 3.5, 'D(0,-1,0)', [-56,4]);
+      drawPoint(proj, P, '#2563eb', 4, 'P', [7,-4]);
+    }
+    else if (cur === 'lp') {
+      const th = angDeg * Math.PI / 180;
+      const phiDeg = 90 - angDeg;
+      sliderVal.textContent = 'θ = ' + angDeg + '°';
+      badge.textContent = 'θ(' + angDeg + '°) + φ(' + phiDeg + '°) = 90°';
+      m1k.textContent = '线面角 θ'; m1v.textContent = angDeg + '°';
+      m2k.textContent = '与法向量夹角 φ'; m2v.textContent = phiDeg + '°';
+      m3k.textContent = 'sinθ = cosφ'; m3v.textContent = Math.sin(th).toFixed(3);
+
+      const proj = makeProjector([0, 0, 0.7], 0.17, w, h);
+      // Base plane
+      drawPoly(proj, [[-2,-2,0],[2,-2,0],[2,2,0],[-2,2,0]], 'rgba(37,99,235,0.16)', '#2563eb', 1.6);
+      const O = [0,0,0];
+      const N = [0,0,2.3];
+      const U = [0, 2.3*Math.cos(th), 2.3*Math.sin(th)];
+      const Uproj = [0, 2.3*Math.cos(th), 0];
+      drawLine(proj, O, N, '#7c3aed', 3.4, null);
+      drawLine(proj, O, U, '#ea580c', 3.4, null);
+      drawLine(proj, O, Uproj, '#059669', 2.4, [4,3]);
+      drawLine(proj, U, Uproj, '#94a3b8', 1.5, [4,3]);
+      drawPoint(proj, O, '#1e293b', 4, 'O', [-14,12]);
+      drawPoint(proj, N, '#7c3aed', 4.5, '法向量 n', [8,-4]);
+      drawPoint(proj, U, '#ea580c', 4.5, '方向向量 u', [8,-4]);
+      drawPoint(proj, Uproj, '#059669', 3.5, '射影', [8,8]);
+    }
+    else if (cur === 'di') {
+      const th = angDeg * Math.PI / 180;
+      sliderVal.textContent = '二面角 θ = ' + angDeg + '°';
+      const cosVal = Math.cos(th);
+      badge.textContent = angDeg < 90 ? '锐二面角 (cos > 0)' : (angDeg > 90 ? '钝二面角 (cos < 0)' : '直二面角 (90°)');
+      m1k.textContent = '二面角 θ'; m1v.textContent = angDeg + '°';
+      m2k.textContent = '两平面夹角(取锐)'; m2v.textContent = (angDeg > 90 ? 180 - angDeg : angDeg) + '°';
+      m3k.textContent = '二面角 cosθ'; m3v.textContent = cosVal.toFixed(3);
+
+      const proj = makeProjector([0, 0.3, 0.7], 0.16, w, h);
+      // Fixed plane 1: y >= 0, z = 0
+      drawPoly(proj, [[-1.6,0,0],[1.6,0,0],[1.6,2.2,0],[-1.6,2.2,0]], 'rgba(37,99,235,0.18)', '#2563eb', 1.6);
+      // Hinged plane 2 along x-axis, tilted by th from +y
+      const cy = 2.2 * Math.cos(th), cz = 2.2 * Math.sin(th);
+      drawPoly(proj, [[-1.6,0,0],[1.6,0,0],[1.6,cy,cz],[-1.6,cy,cz]], 'rgba(234,88,12,0.20)', '#ea580c', 1.8);
+      // Hinge line
+      drawLine(proj, [-1.8,0,0], [1.8,0,0], '#dc2626', 3.0, null);
+      // Normal 1: (0, 0, 1.8)
+      const O = [0,0,0];
+      const N1 = [0, 0, 1.8];
+      // Normal 2 pointing outward from plane 2: (0, -sin(th), cos(th)) * 1.8
+      const N2 = [0, -1.8*Math.sin(th), 1.8*Math.cos(th)];
+      drawLine(proj, O, N1, '#2563eb', 3.2, null);
+      drawLine(proj, O, N2, '#7c3aed', 3.2, null);
+      drawPoint(proj, N1, '#2563eb', 4.5, 'n₁', [7,-4]);
+      drawPoint(proj, N2, '#7c3aed', 4.5, 'n₂', [-20,-4]);
+    }
+  }
+
+  document.getElementById('modeTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    cur = btn.dataset.id;
+    angDeg = cur === 'di' ? 60 : 35;
+    updateUI();
+    render();
+  });
+
+  angSlider.addEventListener('input', e => {
+    angDeg = parseInt(e.target.value, 10);
+    render();
+  });
+
+  document.getElementById('viewBtns').addEventListener('click', e => {
+    const btn = e.target.closest('.pill-btn');
+    if (!btn) return;
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const v = btn.dataset.view;
+    if (v === 'free') { yaw = 0.62; pitch = 0.36; }
+    else if (v === 'top') { yaw = 0.0; pitch = Math.PI/2 - 0.002; }
+    else if (v === 'front') { yaw = -Math.PI/2; pitch = 0.0; }
+    else if (v === 'side') { yaw = 0.0; pitch = 0.0; }
+    render();
+  });
+
+  document.getElementById('zoomIn').addEventListener('click', () => { zoom = Math.min(1.8, zoom + 0.15); render(); });
+  document.getElementById('zoomOut').addEventListener('click', () => { zoom = Math.max(0.6, zoom - 0.15); render(); });
+
+  let dragging = false, lx = 0, ly = 0;
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId); dragging = true; lx = e.clientX; ly = e.clientY;
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    yaw -= (e.clientX - lx) * 0.011;
+    pitch = Math.max(-Math.PI/2 + 0.02, Math.min(Math.PI/2 - 0.02, pitch + (e.clientY - ly) * 0.011));
+    lx = e.clientX; ly = e.clientY;
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    render();
+  });
+  canvas.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('pointercancel', () => { dragging = false; });
+  window.addEventListener('resize', render);
+
+  updateUI();
+  render();
+})();
+</script>
+</body>
+</html>
