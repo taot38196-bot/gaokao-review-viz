@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>机械波可视化实验室 · 一眼看懂双图联动与干涉</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --sub: #64748b;
+    --border: #e2e8f0;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --red: #ef4444;
+    --red-soft: #fef2f2;
+    --green: #10b981;
+    --green-soft: #ecfdf5;
+    --amber: #f59e0b;
+    --amber-soft: #fffbeb;
+    --purple: #7c3aed;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 14px 12px 40px;
+  }
+  .hero {
+    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #0ea5e9 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 18px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.18);
+  }
+  .hero h1 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    line-height: 1.3;
+    letter-spacing: 0.2px;
+  }
+  .hero p {
+    margin: 0;
+    font-size: 13.5px;
+    opacity: 0.92;
+  }
+  .nav-tabs {
+    display: flex;
+    gap: 6px;
+    background: #e2e8f0;
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    position: sticky;
+    top: 8px;
+    z-index: 20;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.06);
+  }
+  .nav-tab {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 4px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-tab.active {
+    background: #fff;
+    color: var(--blue);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 15px 14px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+  }
+  .sec-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    color: #0f172a;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+  .badge.red { background: var(--red-soft); color: var(--red); }
+  .badge.green { background: var(--green-soft); color: var(--green); }
+  .badge.amber { background: var(--amber-soft); color: #b45309; }
+  .canvas-box {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 8px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    border-radius: 8px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12px;
+    color: #475569;
+    margin: 6px 0 10px;
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #1e293b;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    flex: 1;
+    min-width: 84px;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+  .btn.active-btn {
+    background: #eff6ff;
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+  .btn.danger {
+    background: var(--red-soft);
+    border-color: #fca5a5;
+    color: #b91c1c;
+  }
+  .slider-row {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    accent-color: var(--blue);
+    cursor: pointer;
+  }
+  .readout-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .readout {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .readout .k { font-size: 11.5px; color: var(--sub); }
+  .readout .v { font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+  .tip-box {
+    background: var(--blue-soft);
+    border-left: 4px solid var(--blue);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    margin-top: 8px;
+  }
+  .tip-box.warn {
+    background: var(--amber-soft);
+    border-left-color: var(--amber);
+  }
+  .tip-box.red {
+    background: var(--red-soft);
+    border-left-color: var(--red);
+  }
+  .tip-box.green {
+    background: var(--green-soft);
+    border-left-color: var(--green);
+  }
+  .formula-block {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 8px 0;
+    font-size: 14px;
+    text-align: center;
+    font-weight: 600;
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 3px;
+    font-size: 0.9em;
+    line-height: 1.15;
+  }
+  .frac .num { border-bottom: 1.5px solid #1e293b; padding: 0 3px 1px; }
+  .frac .den { padding: 1px 3px 0; }
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    margin: 6px 0 8px;
+    color: #334155;
+    cursor: pointer;
+    user-select: none;
+  }
+  .check-row input { width: 17px; height: 17px; accent-color: var(--blue); }
+  .quiz-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 8px;
+  }
+  .quiz-ans {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #cbd5e1;
+    font-size: 13.5px;
+  }
+  .quiz-ans.show { display: block; }
+  .preset-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .preset-btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    border-radius: 8px;
+    padding: 6px 2px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+  }
+  .preset-btn.active {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+  }
+  .p-line { margin: 0 0 8px; font-size: 14px; }
+  .p-line:last-child { margin-bottom: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>机械波可视化实验室</h1>
+    <p>别靠脑补了！亲手点一点、拖一拖，3 分钟彻底看透双图联动、同侧法、波的干涉与多解。</p>
+  </div>
+
+  <div class="nav-tabs" role="tablist">
+    <button class="nav-tab active" data-tab="tab1">1. 双图联动</button>
+    <button class="nav-tab" data-tab="tab2">2. 波的干涉</button>
+    <button class="nav-tab" data-tab="tab3">3. 波的多解</button>
+    <button class="nav-tab" data-tab="tab4">4. 速查与实战</button>
+  </div>
+
+  <!-- ================= TAB 1: 双图联动与同侧法 ================= -->
+  <div class="panel active" id="tab1">
+    <div class="card">
+      <div class="sec-title">
+        <span>动态实验室：集体照 vs 心电图</span>
+        <span class="badge">最核心</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="waveCanvas" height="330"></canvas>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot" style="background:#ef4444"></i>盯紧的红球 P</span>
+        <span><i class="dot" style="background:#10b981"></i>绿箭头：波传播方向</span>
+        <span><i class="dot" style="background:#f59e0b"></i>橙箭头：红球 P 振动方向</span>
+      </div>
+
+      <div class="controls">
+        <button class="btn primary" id="btnPlay1">暂停</button>
+        <button class="btn" id="btnDir1">波向：向右传 →</button>
+        <button class="btn" id="btnReset1">重置 t=0</button>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head">
+          <span>拖动切换你盯紧的红球 P 位置</span>
+          <span id="lblXp" style="color:var(--red)">x = 1.0 m (0.25λ)</span>
+        </div>
+        <input type="range" id="sliderXp" min="0" max="8" step="0.25" value="1">
+        <label class="check-row">
+          <input type="checkbox" id="chkPhase">
+          <span>高亮标出与 P <b>同相（紫）</b> 和 <b>反相（青）</b> 的质点</span>
+        </label>
+      </div>
+
+      <div class="readout-grid">
+        <div class="readout">
+          <div class="k">当前时刻 t</div>
+          <div class="v" id="rdT">0.00 s</div>
+        </div>
+        <div class="readout">
+          <div class="k">红球 P 此刻振动方向</div>
+          <div class="v" id="rdDir">向下 ↓</div>
+        </div>
+        <div class="readout">
+          <div class="k">红球 P 位移 y</div>
+          <div class="v" id="rdY">0.00 A</div>
+        </div>
+        <div class="readout">
+          <div class="k">同侧法校验</div>
+          <div class="v" id="rdSameSide" style="color:var(--green)">同在波形一侧 ✓</div>
+        </div>
+      </div>
+
+      <div class="tip-box">
+        <p class="p-line"><b>睁大眼看三件事：</b></p>
+        <p class="p-line">① <b>质点绝不横着跑：</b>上方波形拼命向右滚，但每个小球（包括红球 P）只在自己那条竖直虚线上原地上下蹦！</p>
+        <p class="p-line">② <b>同侧法秒懂：</b>点一下“波向”切换向左/向右传，看红球 P 上的<b>绿箭头</b>和<b>橙箭头</b>——不管怎么切，两个箭头永远夹在蓝色波形线的<b>同一侧</b>！</p>
+        <p class="p-line">③ <b>上下两张图怎么联动：</b>下图是红球 P 自己的“心电图”。每当红球在下图处于<b>上坡段</b>，它此刻一定在向上蹦；处于<b>下坡段</b>，一定在向下蹦。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 2: 波的干涉 ================= -->
+  <div class="panel" id="tab2">
+    <div class="card">
+      <div class="sec-title">
+        <span>动态实验室：为什么加强点也会位移为 0？</span>
+        <span class="badge red">高频坑点</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="interfCanvas" height="270"></canvas>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot" style="background:#38bdf8"></i>波1单独作用</span>
+        <span><i class="dot" style="background:#34d399"></i>波2单独作用</span>
+        <span><i class="dot" style="background:#f43f5e"></i>实际合振动 (波1+波2)</span>
+      </div>
+
+      <div class="controls">
+        <button class="btn primary" id="btnPlay2">暂停</button>
+        <button class="btn active-btn" id="btnSourcePhase">两波源：同相</button>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head">
+          <span>质点 P 到两波源的波程差 Δr</span>
+          <span id="lblDr" style="color:var(--blue)">Δr = 1.00 λ</span>
+        </div>
+        <input type="range" id="sliderDr" min="0" max="2" step="0.05" value="1">
+        <div class="preset-row">
+          <button class="preset-btn" data-dr="0">0</button>
+          <button class="preset-btn" data-dr="0.5">0.5λ</button>
+          <button class="preset-btn active" data-dr="1">1.0λ</button>
+          <button class="preset-btn" data-dr="1.5">1.5λ</button>
+        </div>
+      </div>
+
+      <div class="readout-grid">
+        <div class="readout">
+          <div class="k">质点 P 状态</div>
+          <div class="v" id="rdInterfState" style="color:var(--red)">振动加强点</div>
+        </div>
+        <div class="readout">
+          <div class="k">合成振幅 A<sub>合</sub></div>
+          <div class="v" id="rdInterfAmp">2.00 A</div>
+        </div>
+      </div>
+
+      <div class="tip-box red" id="interfTip">
+        <b>盯紧左边那颗大红球！</b>蓝球和绿球步调完全一致（同上同下），叠加后红球上下狂飙到 +2A 和 -2A。但你看清楚：它每隔半个周期就会刷地穿过中间的 <b>y = 0</b>！所以<b>“加强点”指的是振幅最大，绝不是永远停在波峰！</b>
+      </div>
+
+      <div class="tip-box warn">
+        现在点一下上面的<b>“两波源：同相”</b>按钮，把它切换成<b>“反相”</b>看看！刚才还是疯狂加强的 Δr = 1.0λ，瞬间蓝绿完全倒扣抵消，大红球直接躺平在 0 线一动不动——这就是<b>反相波源条件完全对调</b>！
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 3: 波的多解 ================= -->
+  <div class="panel" id="tab3">
+    <div class="card">
+      <div class="sec-title">
+        <span>动态实验室：为什么一道题能算出无数个波速？</span>
+        <span class="badge amber">压轴难点</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="multiCanvas" height="220"></canvas>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot" style="background:#38bdf8"></i>实线：t₁ 时刻原波形</span>
+        <span><i class="dot" style="background:#f59e0b"></i>虚线：t₂ 时刻目标波形 (λ=4m)</span>
+      </div>
+
+      <div class="controls" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="btn active-btn" data-case="0">右传 1m (¼λ, n=0)</button>
+        <button class="btn" data-case="1">右传 5m (1¼λ, n=1)</button>
+        <button class="btn" data-case="2">左传 3m (¾λ, n=0)</button>
+        <button class="btn" data-case="3">左传 7m (1¾λ, n=1)</button>
+      </div>
+
+      <div class="tip-box green" id="multiDesc">
+        点击上面 4 个按钮亲眼看波形平移！不管向右走 1m、5m，还是向左走 3m、7m，最后蓝线都能<b>分毫不差地和黄色虚线重合</b>！
+      </div>
+
+      <div class="formula-block">
+        向右传：Δx = nλ + <span class="frac"><span class="num">1</span><span class="den">4</span></span>λ &nbsp;(n = 0, 1, 2…)<br>
+        向左传：Δx = nλ + <span class="frac"><span class="num">3</span><span class="den">4</span></span>λ &nbsp;(n = 0, 1, 2…)
+      </div>
+
+      <div class="tip-box">
+        <b>一秒记住多解口诀：</b>没说方向就分“左/右”两路；不管哪一路，都可以多转 n 圈整波长，所以通通加上 <b>nλ</b>（或时间加 <b>nT</b>），最后用题目给的范围把唯一符合的整数 n 筛出来。
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 4: 速查卡与典例 ================= -->
+  <div class="panel" id="tab4">
+    <div class="card">
+      <div class="sec-title">
+        <span>一轮必背速查卡</span>
+        <span class="badge green">截图收藏</span>
+      </div>
+
+      <div class="tip-box">
+        <b>1. 双图联动三步法</b><br>
+        ① 看横轴：y-t 图找指定时刻 t₀ 的位置与上下坡方向。<br>
+        ② 回 y-x 图找同一质点，用<b>同侧法</b>反推波的传播方向。<br>
+        ③ 分别读出 λ 和 T，算 v = λ / T。
+      </div>
+
+      <div class="tip-box red">
+        <b>2. 三条考场避坑红线</b><br>
+        ① 质点只在平衡位置上下振动，绝不随波水平移动。<br>
+        ② 干涉加强点也在做简谐运动，位移时刻在变，某时刻可以为 0，不变的是振幅 A₁ + A₂。<br>
+        ③ 明显衍射条件是 d ≤ λ 或差不多；多普勒效应只改变“接收频率”，波源频率与波速都不变。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>高考母题即时检验</span>
+        <span class="badge">自测</span>
+      </div>
+      <p class="p-line">一列简谐横波沿 x 轴传播，波长 λ = 4 m，周期 T = 0.4 s。t = 0 时刻波形图上，x = 1 m 处的质点 P 恰好位于平衡位置且正在向 +y 方向运动，x = 0 处质点位于波谷。</p>
+      <p class="p-line">问：① 这列波的波速是多少？② 波沿 x 轴正方向还是负方向传播？</p>
+
+      <button class="btn primary" id="btnToggleQuiz" style="width:100%; margin-top:8px;">点击展开答案与逐行解析</button>
+
+      <div class="quiz-ans" id="quizAns">
+        <p class="p-line"><b>【答案】</b>① v = 10 m/s；② 沿 x 轴负方向（向左）传播。</p>
+        <p class="p-line"><b>【逐行解析】</b></p>
+        <p class="p-line">① 直接代公式：v = λ ÷ T = 4 ÷ 0.4 = 10 m/s。</p>
+        <p class="p-line">② 先画草图定坡向：x = 0 在波谷（最低点），x = 1 m 在平衡位置（0点），说明从 x = 0 到 x = 1 m 这段波形是<b>向右上方爬坡</b>的。</p>
+        <p class="p-line">③ 用同侧法：在 x = 1 m 处，质点 P 向 +y（向上）动，箭头指向上方，位于上坡线的<b>左上方</b>；波的传播方向箭头必须也在左上方，所以波一定<b>向左（x 轴负方向）传播</b>。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // ===== Tab Switching =====
+  var tabs = document.querySelectorAll('.nav-tab');
+  var panels = document.querySelectorAll('.panel');
+  var activeTab = 'tab1';
+
+  tabs.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      activeTab = btn.getAttribute('data-tab');
+      tabs.forEach(function(b) { b.classList.remove('active'); });
+      panels.forEach(function(p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById(activeTab).classList.add('active');
+      resizeAll();
+    });
+  });
+
+  function setupCanvas(canvas, cssHeight) {
+    var dpr = window.devicePixelRatio || 1;
+    var rect = canvas.parentElement.getBoundingClientRect();
+    var w = Math.max(280, Math.floor(rect.width - 16));
+    canvas.style.width = w + 'px';
+    canvas.style.height = cssHeight + 'px';
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(cssHeight * dpr);
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: cssHeight };
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, color, lw) {
+    var dx = x2 - x1, dy = y2 - y1;
+    var len = Math.hypot(dx, dy);
+    if (len < 2) return;
+    var angle = Math.atan2(dy, dx);
+    var head = Math.min(9, len * 0.45);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = lw || 2.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // ===== TAB 1: 双图联动 =====
+  var c1 = document.getElementById('waveCanvas');
+  var s1 = { ctx: null, w: 320, h: 330 };
+  var t1 = 0;
+  var playing1 = true;
+  var dir1 = 1; // 1 = right, -1 = left
+  var xp = 1.0; // in meters, lambda = 4m, T = 4s
+  var lambda1 = 4.0, T1 = 4.0;
+  var showPhase = false;
+
+  var btnPlay1 = document.getElementById('btnPlay1');
+  var btnDir1 = document.getElementById('btnDir1');
+  var btnReset1 = document.getElementById('btnReset1');
+  var sliderXp = document.getElementById('sliderXp');
+  var lblXp = document.getElementById('lblXp');
+  var chkPhase = document.getElementById('chkPhase');
+
+  btnPlay1.addEventListener('click', function() {
+    playing1 = !playing1;
+    btnPlay1.textContent = playing1 ? '暂停' : '播放';
+    btnPlay1.classList.toggle('primary', playing1);
+  });
+  btnDir1.addEventListener('click', function() {
+    dir1 = -dir1;
+    btnDir1.textContent = dir1 === 1 ? '波向：向右传 →' : '波向：向左传 ←';
+  });
+  btnReset1.addEventListener('click', function() { t1 = 0; });
+  sliderXp.addEventListener('input', function() {
+    xp = parseFloat(sliderXp.value);
+    lblXp.textContent = 'x = ' + xp.toFixed(2) + ' m (' + (xp / lambda1).toFixed(2) + 'λ)';
+  });
+  chkPhase.addEventListener('change', function() {
+    showPhase = chkPhase.checked;
+  });
+
+  function waveY(x, t) {
+    // y(x, t) = sin(2π(x/λ - dir*t/T))
+    return Math.sin(2 * Math.PI * (x / lambda1 - dir1 * t / T1));
+  }
+  function waveVy(x, t) {
+    // dy/dt = -dir * (2π/T) * cos(...)
+    return -dir1 * Math.cos(2 * Math.PI * (x / lambda1 - dir1 * t / T1));
+  }
+
+  function renderTab1() {
+    var ctx = s1.ctx, w = s1.w, h = s1.h;
+    ctx.clearRect(0, 0, w, h);
+
+    var padL = 34, padR = 16;
+    var plotW = w - padL - padR;
+
+    // --- Upper plot: y-x (Collective Photo) ---
+    var mid1 = 82, amp1 = 46;
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('① 波动图像 y-x（所有质点的瞬间集体照，λ=4m）', 10, 18);
+
+    // Axis
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, mid1); ctx.lineTo(w - padR, mid1);
+    ctx.moveTo(padL, mid1 - amp1 - 12); ctx.lineTo(padL, mid1 + amp1 + 12);
+    ctx.stroke();
+
+    // x ticks (0 to 8m)
+    ctx.fillStyle = '#64748b';
+    ctx.font = '10px sans-serif';
+    for (var gx = 0; gx <= 8; gx += 2) {
+      var px = padL + (gx / 8) * plotW;
+      ctx.fillText(gx + 'm', px - 6, mid1 + amp1 + 22);
+    }
+
+    // Wave curve
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (var i = 0; i <= 160; i++) {
+      var xm = (i / 160) * 8;
+      var cx = padL + (xm / 8) * plotW;
+      var cy = mid1 - waveY(xm, t1) * amp1;
+      if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+    }
+    ctx.stroke();
+
+    // Vertical guide for P
+    var pScreenX = padL + (xp / 8) * plotW;
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = 'rgba(239, 68, 68, 0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(pScreenX, mid1 - amp1 - 8);
+    ctx.lineTo(pScreenX, mid1 + amp1 + 8);
+    ctx.stroke();
+    ctx.restore();
+
+    // Beads (particles)
+    for (var bx = 0; bx <= 8.001; bx += 0.5) {
+      var bScreenX = padL + (bx / 8) * plotW;
+      var bScreenY = mid1 - waveY(bx, t1) * amp1;
+      var col = '#e2e8f0', rad = 3.2;
+      if (showPhase) {
+        var diff = Math.abs(bx - xp);
+        var mod = diff % lambda1;
+        if (Math.min(mod, lambda1 - mod) < 0.05 && diff > 0.1) {
+          col = '#a855f7'; rad = 5.5;
+        } else if (Math.abs(mod - lambda1 / 2) < 0.05) {
+          col = '#06b6d4'; rad = 5.5;
+        }
+      }
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(bScreenX, bScreenY, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Highlight particle P
+    var pyVal = waveY(xp, t1);
+    var pvyVal = waveVy(xp, t1);
+    var pScreenY = mid1 - pyVal * amp1;
+
+    // Green wave direction arrow at P
+    drawArrow(ctx, pScreenX, pScreenY, pScreenX + dir1 * 32, pScreenY, '#10b981', 2.8);
+    // Amber particle velocity arrow at P
+    if (Math.abs(pvyVal) > 0.08) {
+      var vyLen = pvyVal * 32;
+      drawArrow(ctx, pScreenX, pScreenY, pScreenX, pScreenY - vyLen, '#f59e0b', 2.8);
+    }
+
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.arc(pScreenX, pScreenY, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    ctx.fillStyle = '#fca5a5';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('P', pScreenX - 4, mid1 - amp1 - 12);
+
+    // Divider
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(8, 168); ctx.lineTo(w - 8, 168);
+    ctx.stroke();
+
+    // --- Lower plot: y-t (Heart Monitor of P) ---
+    var mid2 = 248, amp2 = 44;
+    ctx.fillStyle = '#fca5a5';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('② 振动图像 y-t（只盯红球 P 的心电图，T=4s）', 10, 188);
+
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, mid2); ctx.lineTo(w - padR, mid2);
+    ctx.moveTo(padL, mid2 - amp2 - 10); ctx.lineTo(padL, mid2 + amp2 + 10);
+    ctx.stroke();
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '10px sans-serif';
+    for (var gt = 0; gt <= 8; gt += 2) {
+      var tx = padL + (gt / 8) * plotW;
+      ctx.fillText(gt + 's', tx - 6, mid2 + amp2 + 20);
+    }
+
+    // y-t curve for P
+    ctx.strokeStyle = '#fb7185';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (var j = 0; j <= 160; j++) {
+      var tm = (j / 160) * 8;
+      var tcx = padL + (tm / 8) * plotW;
+      var tcy = mid2 - waveY(xp, tm) * amp2;
+      if (j === 0) ctx.moveTo(tcx, tcy); else ctx.lineTo(tcx, tcy);
+    }
+    ctx.stroke();
+
+    // Current time marker on y-t
+    var tMod = t1 % 8;
+    var curTx = padL + (tMod / 8) * plotW;
+    var curTy = mid2 - pyVal * amp2;
+
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.beginPath();
+    ctx.moveTo(curTx, mid2 - amp2 - 8);
+    ctx.lineTo(curTx, mid2 + amp2 + 8);
+    ctx.stroke();
+    ctx.restore();
+
+    // Tangent indicator on y-t
+    var slopeX = 18;
+    var slopeY = -pvyVal * 18;
+    drawArrow(ctx, curTx, curTy, curTx + slopeX, curTy + slopeY, '#f59e0b', 2.2);
+
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.arc(curTx, curTy, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Update readouts
+    document.getElementById('rdT').textContent = tMod.toFixed(2) + ' s';
+    document.getElementById('rdY').textContent = (pyVal >= 0 ? '+' : '') + pyVal.toFixed(2) + ' A';
+    var dirTxt = '瞬时静止 (波峰/波谷)';
+    if (pvyVal > 0.08) dirTxt = '向上振动 ↑ (y-t上坡)';
+    else if (pvyVal < -0.08) dirTxt = '向下振动 ↓ (y-t下坡)';
+    document.getElementById('rdDir').textContent = dirTxt;
+  }
+
+  // ===== TAB 2: 波的干涉 =====
+  var c2 = document.getElementById('interfCanvas');
+  var s2 = { ctx: null, w: 320, h: 270 };
+  var t2 = 0;
+  var playing2 = true;
+  var drLambda = 1.0; // Δr / λ
+  var sameSource = true; // true = 同相, false = 反相
+
+  var btnPlay2 = document.getElementById('btnPlay2');
+  var btnSourcePhase = document.getElementById('btnSourcePhase');
+  var sliderDr = document.getElementById('sliderDr');
+  var lblDr = document.getElementById('lblDr');
+  var presetBtns = document.querySelectorAll('.preset-btn');
+
+  btnPlay2.addEventListener('click', function() {
+    playing2 = !playing2;
+    btnPlay2.textContent = playing2 ? '暂停' : '播放';
+    btnPlay2.classList.toggle('primary', playing2);
+  });
+  btnSourcePhase.addEventListener('click', function() {
+    sameSource = !sameSource;
+    btnSourcePhase.textContent = sameSource ? '两波源：同相' : '两波源：反相';
+    btnSourcePhase.classList.toggle('danger', !sameSource);
+    btnSourcePhase.classList.toggle('active-btn', sameSource);
+    updateInterfUI();
+  });
+  sliderDr.addEventListener('input', function() {
+    drLambda = parseFloat(sliderDr.value);
+    syncPresetBtns();
+    updateInterfUI();
+  });
+  presetBtns.forEach(function(b) {
+    b.addEventListener('click', function() {
+      drLambda = parseFloat(b.getAttribute('data-dr'));
+      sliderDr.value = drLambda;
+      syncPresetBtns();
+      updateInterfUI();
+    });
+  });
+
+  function syncPresetBtns() {
+    presetBtns.forEach(function(b) {
+      var val = parseFloat(b.getAttribute('data-dr'));
+      b.classList.toggle('active', Math.abs(val - drLambda) < 0.01);
+    });
+  }
+
+  function getTotalPhaseDiff() {
+    return 2 * Math.PI * drLambda + (sameSource ? 0 : Math.PI);
+  }
+
+  function updateInterfUI() {
+    lblDr.textContent = 'Δr = ' + drLambda.toFixed(2) + ' λ';
+    var dphi = getTotalPhaseDiff();
+    var amp = 2 * Math.abs(Math.cos(dphi / 2));
+    document.getElementById('rdInterfAmp').textContent = amp.toFixed(2) + ' A';
+
+    var stateEl = document.getElementById('rdInterfState');
+    var tipEl = document.getElementById('interfTip');
+    if (amp > 1.95) {
+      stateEl.textContent = '最强 · 振动加强点';
+      stateEl.style.color = '#ef4444';
+      tipEl.className = 'tip-box red';
+      tipEl.innerHTML = '<b>盯紧左边大红球！</b>蓝绿两波步调完全一致，叠加后红球上下狂飙到 +2A 和 -2A。但你看它每隔半周期就会刷地穿过 <b>y = 0</b>！所以<b>加强点只是振幅最大，不是永远停在波峰！</b>';
+    } else if (amp < 0.08) {
+      stateEl.textContent = '完全抵消 · 振动减弱点';
+      stateEl.style.color = '#10b981';
+      tipEl.className = 'tip-box green';
+      tipEl.innerHTML = '<b>太直观了！</b>蓝球往上时绿球正好等大往下，两股力量时刻完全抵消，大红球死死钉在 <b>y = 0</b> 一动不动（合成振幅 = 0）。';
+    } else {
+      stateEl.textContent = '介于加强与减弱之间';
+      stateEl.style.color = '#f59e0b';
+      tipEl.className = 'tip-box warn';
+      tipEl.innerHTML = '此时蓝绿两波既没完全同步、也没完全反相，合成振幅为 <b>' + amp.toFixed(2) + ' A</b>，处于 0 和 2A 之间。';
+    }
+  }
+
+  function renderTab2() {
+    var ctx = s2.ctx, w = s2.w, h = s2.h;
+    ctx.clearRect(0, 0, w, h);
+
+    var mid = h / 2 + 8;
+    var unitA = 44; // 1A in pixels (2A = 88px)
+    var dphi = getTotalPhaseDiff();
+    var omega = 2.6;
+
+    var y1 = Math.sin(omega * t2);
+    var y2 = Math.sin(omega * t2 - dphi);
+    var ySum = y1 + y2;
+
+    // Left zone: 3 vertical tracks for balls
+    var bx1 = 28, bx2 = 54, bx3 = 92;
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.fillText('波1', bx1 - 10, 18);
+    ctx.fillText('波2', bx2 - 10, 18);
+    ctx.fillStyle = '#fda4af';
+    ctx.fillText('合成P', bx3 - 15, 18);
+
+    // Zero line across whole canvas
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(10, mid); ctx.lineTo(w - 10, mid);
+    ctx.stroke();
+
+    // +2A / -2A guide lines
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(244, 63, 94, 0.35)';
+    ctx.beginPath();
+    ctx.moveTo(122, mid - 2 * unitA); ctx.lineTo(w - 10, mid - 2 * unitA);
+    ctx.moveTo(122, mid + 2 * unitA); ctx.lineTo(w - 10, mid + 2 * unitA);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '10px sans-serif';
+    ctx.fillText('+2A', 124, mid - 2 * unitA - 4);
+    ctx.fillText('0', 124, mid - 4);
+    ctx.fillText('-2A', 124, mid + 2 * unitA + 11);
+
+    // Tracks
+    [bx1, bx2, bx3].forEach(function(bx) {
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(bx, mid - 2 * unitA - 6);
+      ctx.lineTo(bx, mid + 2 * unitA + 6);
+      ctx.stroke();
+    });
+
+    // Balls
+    function drawBall(x, yVal, r, col) {
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(x, mid - yVal * unitA, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    drawBall(bx1, y1, 5.5, '#38bdf8');
+    drawBall(bx2, y2, 5.5, '#34d399');
+    drawBall(bx3, ySum, 8.5, '#f43f5e');
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(bx3, mid - ySum * unitA, 8.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Right zone: scrolling time waveforms
+    var rx0 = 122, rw = w - rx0 - 12;
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.fillText('质点 P 的振动曲线（红线 = 蓝线 + 绿线）', rx0 + 18, 18);
+
+    function drawCurve(fn, col, lw, dashed) {
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = lw;
+      if (dashed) ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      for (var i = 0; i <= 120; i++) {
+        var frac = i / 120;
+        var dt = frac * 4.5;
+        var cx = rx0 + frac * rw;
+        var cy = mid - fn(t2 - dt) * unitA;
+        if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    drawCurve(function(tt) { return Math.sin(omega * tt); }, '#38bdf8', 1.6, true);
+    drawCurve(function(tt) { return Math.sin(omega * tt - dphi); }, '#34d399', 1.6, true);
+    drawCurve(function(tt) { return Math.sin(omega * tt) + Math.sin(omega * tt - dphi); }, '#f43f5e', 3, false);
+
+    // Connect red ball to curve start
+    ctx.save();
+    ctx.setLineDash([2, 2]);
+    ctx.strokeStyle = 'rgba(244,63,94,0.6)';
+    ctx.beginPath();
+    ctx.moveTo(bx3 + 9, mid - ySum * unitA);
+    ctx.lineTo(rx0, mid - ySum * unitA);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ===== TAB 3: 波的多解 =====
+  var c3 = document.getElementById('multiCanvas');
+  var s3 = { ctx: null, w: 320, h: 220 };
+  var multiCases = [
+    { shift: 1, label: '向右平移 1m (¼λ, n=0)：走最短距离正好重合！' },
+    { shift: 5, label: '向右平移 5m (1¼λ, n=1)：多滚了整整 1 个波长，照样完全重合！' },
+    { shift: -3, label: '向左平移 3m (¾λ, n=0)：反方向走 ¾ 波长也能完美重合！' },
+    { shift: -7, label: '向左平移 7m (1¾λ, n=1)：反方向多滚 1 圈，依然完美重合！' }
+  ];
+  var curCase = 0;
+  var animProg = 0;
+  var caseBtns = document.querySelectorAll('#tab3 [data-case]');
+  var multiDesc = document.getElementById('multiDesc');
+
+  caseBtns.forEach(function(b) {
+    b.addEventListener('click', function() {
+      curCase = parseInt(b.getAttribute('data-case'), 10);
+      animProg = 0;
+      caseBtns.forEach(function(x) { x.classList.remove('active-btn'); });
+      b.classList.add('active-btn');
+      multiDesc.innerHTML = '<b>当前演示：</b>' + multiCases[curCase].label;
+    });
+  });
+
+  function renderTab3() {
+    var ctx = s3.ctx, w = s3.w, h = s3.h;
+    ctx.clearRect(0, 0, w, h);
+
+    var padL = 24, padR = 16, plotW = w - padL - padR;
+    var mid = h / 2 + 12, amp = 55;
+    var targetShift = multiCases[curCase].shift;
+    // Ease out cubic
+    var ease = 1 - Math.pow(1 - Math.min(1, animProg), 3);
+    var curShift = targetShift * ease;
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 12px sans-serif';
+    var dirStr = targetShift > 0 ? '向右平移' : '向左平移';
+    ctx.fillText(dirStr + '：已移动 ' + Math.abs(curShift).toFixed(2) + ' m / 目标 ' + Math.abs(targetShift) + ' m', 10, 20);
+
+    // Axis
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, mid); ctx.lineTo(w - padR, mid);
+    ctx.stroke();
+
+    // Target dashed wave (shifted by +1m)
+    ctx.save();
+    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (var i = 0; i <= 160; i++) {
+      var xm = (i / 160) * 8;
+      var cx = padL + (xm / 8) * plotW;
+      var cy = mid - Math.sin(2 * Math.PI * (xm - 1) / 4) * amp;
+      if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // Moving solid wave
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (var j = 0; j <= 160; j++) {
+      var xm2 = (j / 160) * 8;
+      var cx2 = padL + (xm2 / 8) * plotW;
+      var cy2 = mid - Math.sin(2 * Math.PI * (xm2 - curShift) / 4) * amp;
+      if (j === 0) ctx.moveTo(cx2, cy2); else ctx.lineTo(cx2, cy2);
+    }
+    ctx.stroke();
+
+    // Direction banner arrow
+    var ax1 = w / 2 - (targetShift > 0 ? 45 : -45);
+    var ax2 = w / 2 + (targetShift > 0 ? 45 : -45);
+    drawArrow(ctx, ax1, 38, ax2, 38, '#10b981', 3);
+
+    if (animProg >= 1) {
+      ctx.fillStyle = '#10b981';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('✓ 与虚线完全重合！', w - 135, 20);
+    }
+  }
+
+  // ===== Quiz Toggle =====
+  var btnQuiz = document.getElementById('btnToggleQuiz');
+  var quizAns = document.getElementById('quizAns');
+  btnQuiz.addEventListener('click', function() {
+    var shown = quizAns.classList.toggle('show');
+    btnQuiz.textContent = shown ? '收起解析' : '点击展开答案与逐行解析';
+  });
+
+  // ===== Resize & Loop =====
+  function resizeAll() {
+    if (activeTab === 'tab1') s1 = setupCanvas(c1, 330);
+    if (activeTab === 'tab2') s2 = setupCanvas(c2, 270);
+    if (activeTab === 'tab3') s3 = setupCanvas(c3, 220);
+  }
+  window.addEventListener('resize', resizeAll);
+  resizeAll();
+  updateInterfUI();
+
+  var lastTime = performance.now();
+  function loop(now) {
+    var dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    if (activeTab === 'tab1') {
+      if (playing1) t1 += dt;
+      renderTab1();
+    } else if (activeTab === 'tab2') {
+      if (playing2) t2 += dt;
+      renderTab2();
+    } else if (activeTab === 'tab3') {
+      if (animProg < 1) animProg = Math.min(1, animProg + dt * 0.45);
+      renderTab3();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
