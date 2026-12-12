@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>静电场第1讲 · 库仑定律与电场强度可视化实验室</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --sub: #64748b;
+    --border: #e2e8f0;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --red: #ef4444;
+    --red-soft: #fef2f2;
+    --green: #10b981;
+    --green-soft: #ecfdf5;
+    --amber: #f59e0b;
+    --amber-soft: #fffbeb;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 14px 12px 44px; }
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #312e81 55%, #2563eb 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.2);
+  }
+  .hero h1 { margin: 0 0 4px; font-size: 19px; line-height: 1.3; }
+  .hero p { margin: 0; font-size: 13px; opacity: 0.9; }
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    background: #e2e8f0;
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    position: sticky;
+    top: 8px;
+    z-index: 20;
+  }
+  .nav-tab {
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 2px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-tab.active {
+    background: #fff;
+    color: var(--blue);
+    box-shadow: 0 2px 6px rgba(15,23,42,0.08);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 15px 14px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+  }
+  .sec-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15.5px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    color: #0f172a;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+  .badge.red { background: var(--red-soft); color: var(--red); }
+  .badge.green { background: var(--green-soft); color: var(--green); }
+  .badge.amber { background: var(--amber-soft); color: #b45309; }
+  .canvas-box {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 8px;
+    margin-bottom: 10px;
+  }
+  canvas { display: block; width: 100%; border-radius: 8px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #1e293b;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 8px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    flex: 1;
+    min-width: 80px;
+    text-align: center;
+  }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.active-btn { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+  .slider-row {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+  }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  input[type="range"] { width: 100%; height: 6px; accent-color: var(--blue); }
+  .readout-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .readout {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .readout .k { font-size: 11.5px; color: var(--sub); }
+  .readout .v { font-size: 13.5px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+  .tip-box {
+    background: var(--blue-soft);
+    border-left: 4px solid var(--blue);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    margin-top: 8px;
+  }
+  .tip-box.red { background: var(--red-soft); border-left-color: var(--red); }
+  .tip-box.green { background: var(--green-soft); border-left-color: var(--green); }
+  .tip-box.amber { background: var(--amber-soft); border-left-color: var(--amber); }
+  .tip-box.purple { background: var(--purple-soft); border-left-color: var(--purple); }
+  .p-line { margin: 0 0 7px; font-size: 13.8px; }
+  .p-line:last-child { margin-bottom: 0; }
+  .formula-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    margin-bottom: 10px;
+  }
+  .f-big {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--blue);
+    margin-bottom: 4px;
+  }
+  .opts { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+  .opt-btn {
+    text-align: left;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 13.5px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    line-height: 1.45;
+  }
+  .opt-btn.correct { background: var(--green-soft); border-color: var(--green); color: #065f46; font-weight: 700; }
+  .opt-btn.wrong { background: var(--red-soft); border-color: var(--red); color: #991b1b; }
+  .ans-box {
+    display: none;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1.5px dashed #cbd5e1;
+    font-size: 13.5px;
+  }
+  .ans-box.show { display: block; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    font-size: 12px; color: #475569; margin: 4px 0 8px;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>静电场第 1 讲：库仑定律与电场强度</h1>
+    <p>手拖探针看透等量电荷场强分布、非点电荷偏移陷阱、挖补法与三大公式辨析。</p>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-tab="t1">1. 库仑定律</button>
+    <button class="nav-tab" data-tab="t2">2. 等量电荷</button>
+    <button class="nav-tab" data-tab="t3">3. 公式与挖补</button>
+    <button class="nav-tab" data-tab="t4">4. 练题与速查</button>
+  </div>
+
+  <!-- ================= TAB 1: 库仑定律与非点电荷坑 ================= -->
+  <div class="panel active" id="t1">
+    <div class="card">
+      <div class="sec-title">
+        <span>动态演示：两金属球太近时，为什么公式会算错？</span>
+        <span class="badge red">高频阴坑</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="cCoulomb" height="210"></canvas>
+      </div>
+
+      <div class="controls">
+        <button class="btn active-btn" id="btnSameQ">同种电荷 (+Q, +Q)</button>
+        <button class="btn" id="btnOppQ">异种电荷 (+Q, -Q)</button>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head">
+          <span>拖动两球心距离 r（越近越不能看成点电荷！）</span>
+          <span id="lblDist1" style="color:var(--blue)">较近（明显偏移）</span>
+        </div>
+        <input type="range" id="sliderDist1" min="1" max="10" step="0.2" value="2.4">
+      </div>
+
+      <div class="readout-grid">
+        <div class="readout">
+          <div class="k">电荷等效中心间距 r<sub>实</sub></div>
+          <div class="v" id="rdRreal" style="color:var(--red)">r实 &gt; r心（被推远）</div>
+        </div>
+        <div class="readout">
+          <div class="k">真实库仑力 vs 公式值 kQ²/r²</div>
+          <div class="v" id="rdFcmp" style="color:var(--red)">F实 &lt; kQ²/r²</div>
+        </div>
+      </div>
+
+      <div class="tip-box red">
+        <b>一眼记住：</b>库仑定律 <b>F = k q₁q₂ / r²</b> 的死前提是<b>真空中 + 点电荷</b>。金属球靠得太近时，电荷会重新分布：同种互相排斥往外挤 → 等效距离变大 → <b>真实力更小</b>；异种互相吸引往里凑 → 等效距离变小 → <b>真实力更大</b>！
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>必背两大基础模型：接触平分 + 三电荷平衡</span>
+        <span class="badge">直接套口诀</span>
+      </div>
+      <div class="tip-box">
+        <b>1. 完全相同金属球接触平分电量：</b><br>
+        接触再分开后，两球电量均为 <b>q' = (q₁ + q₂) ÷ 2</b>（带正负号相加！例如 +6Q 和 -2Q 接触后先中和剩 +4Q，再平分各得 +2Q）。<br>
+        元电荷 <b>e = 1.6×10⁻¹⁹ C</b> 是最小电荷量，不是实物粒子，任何带电量都是 e 的整数倍。
+      </div>
+      <div class="tip-box green">
+        <b>2. 三个自由点电荷平衡（8 字死口诀）：</b><br>
+        <b>“三点共线、两同夹异、两大夹小、近小远大”</b><br>
+        解释：放中间的一定电量最小、且电性与两边相反；离电量小的外侧电荷更近！
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 2: 等量电荷电场探针实验室 ================= -->
+  <div class="panel" id="t2">
+    <div class="card">
+      <div class="sec-title">
+        <span>探针实验室：彻底看透等量同种 vs 等量异种</span>
+        <span class="badge red">高考最爱考</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="cField" height="255"></canvas>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot" style="background:#f59e0b"></i>橙粗箭头：合场强 E</span>
+        <span><i class="dot" style="background:#38bdf8"></i>蓝细箭头：左电荷 E₁</span>
+        <span><i class="dot" style="background:#34d399"></i>绿细箭头：右电荷 E₂</span>
+      </div>
+
+      <div class="controls">
+        <button class="btn active-btn" id="btnDipole">等量异种 (+Q, -Q)</button>
+        <button class="btn" id="btnTwin">等量同种 (+Q, +Q)</button>
+      </div>
+      <div class="controls">
+        <button class="btn active-btn" id="btnAxisX">探针沿【连线】滑动</button>
+        <button class="btn" id="btnAxisY">探针沿【中垂线】滑动</button>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head">
+          <span id="lblProbeAxis">拖动探针 P 在两电荷连线上移动</span>
+          <span id="lblProbePos" style="color:var(--amber)">中点 O (位置 = 0.00)</span>
+        </div>
+        <input type="range" id="sliderProbe" min="-0.82" max="0.82" step="0.02" value="0">
+      </div>
+
+      <div class="readout-grid">
+        <div class="readout">
+          <div class="k">合场强大小 |E|</div>
+          <div class="v" id="rdEmag" style="color:var(--amber)">2.00（中点最小但不为0）</div>
+        </div>
+        <div class="readout">
+          <div class="k">合场强方向</div>
+          <div class="v" id="rdEdir">水平向右 →（指向负电荷）</div>
+        </div>
+      </div>
+
+      <div class="tip-box" id="fieldSummary">
+        <b>等量异种规律（拖滑块验证！）：</b><br>
+        ① <b>连线上：</b>从 +Q 到 -Q，场强方向永远向右；大小<b>先减小后增大</b>，中点 O 处<b>最小但不为 0</b>。<br>
+        ② <b>中垂线上：</b>所有点场强方向都<b>垂直中垂线指向负电荷</b>；大小从 O 点向两侧<b>单调减小</b>（O 点最大）。
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 3: 三大公式辨析 + 挖补法 ================= -->
+  <div class="panel" id="t3">
+    <div class="card">
+      <div class="sec-title">
+        <span>电场强度三大公式：绝不张冠李戴</span>
+        <span class="badge">概念必考</span>
+      </div>
+
+      <div class="formula-card">
+        <div class="f-big">① 定义式：E = F / q</div>
+        <p class="p-line"><b>适用：</b>一切电场通用。</p>
+        <p class="p-line"><b>铁律：</b>比值定义法！E 只由<b>场源电荷与位置</b>决定，跟放不放试探电荷 q、q 是正还是负毫无关系！正电荷受力与 E 同向，负电荷受力与 E 反向。</p>
+      </div>
+
+      <div class="formula-card">
+        <div class="f-big">② 决定式：E = kQ / r²</div>
+        <p class="p-line"><b>适用：</b>仅限<b>真空中静止点电荷</b>。</p>
+        <p class="p-line"><b>铁律：</b>Q 是产生电场的<b>场源电荷</b>，不是试探电荷！</p>
+      </div>
+
+      <div class="formula-card">
+        <div class="f-big">③ 匀强电场：E = U / d</div>
+        <p class="p-line"><b>适用：</b>仅限<b>匀强电场</b>（下讲结合电势深挖）。</p>
+        <p class="p-line"><b>铁律：</b>d 必须是两点<b>沿电场线方向</b>的距离！</p>
+      </div>
+
+      <div class="tip-box amber">
+        <b>电场线 4 条铁律：</b>从正出发到负（或无穷远）；切线 = 场强方向；疏密 = 场强大小；永不相交不闭合；<b>绝不是粒子运动轨迹</b>（仅当直线电场线 + 初速为 0 或沿线发射才重合）。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>压轴秒杀技：对称挖补法求圆心场强</span>
+        <span class="badge green">一招通杀</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="cRing" height="205"></canvas>
+      </div>
+
+      <div class="controls">
+        <button class="btn active-btn" id="btnRingWhole">1. 完整均匀带电圆环</button>
+        <button class="btn" id="btnRingCut">2. 顶部挖去一小块 +q</button>
+      </div>
+
+      <div class="tip-box purple" id="ringTip">
+        <b>完整圆环：</b>由于对称性，每一小块在圆心 O 产生的场强都两两抵消，所以圆心合场强 <b>E<sub>总</sub> = 0</b>！
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 4: 练题与速查卡 ================= -->
+  <div class="panel" id="t4">
+    <div class="card">
+      <div class="sec-title">
+        <span>即时练题 1：非点电荷与接触平分</span>
+        <span class="badge">自测</span>
+      </div>
+      <p class="p-line">两个半径均为 R 的相同金属小球，球心相距 3R，分别带电 +4Q 和 -2Q，此时两球间库仑力大小为 F₁。现让两球接触后再放回原处，库仑力大小变为 F₂。若按点电荷公式粗算，F₁ 与 F₂ 的比值近似为 8:1，但考虑电荷重新分布后，实际比值 F₁ / F₂ 应该：</p>
+      <div class="opts" data-q="1" data-ans="A">
+        <button class="opt-btn" data-v="A">A. 大于 8</button>
+        <button class="opt-btn" data-v="B">B. 等于 8</button>
+        <button class="opt-btn" data-v="C">C. 小于 8</button>
+        <button class="opt-btn" data-v="D">D. 无法判断</button>
+      </div>
+      <div class="ans-box" id="a1">
+        <p class="p-line"><b>【答案】A（大于 8）</b></p>
+        <p class="p-line"><b>【逐行解析】</b></p>
+        <p class="p-line">① 接触前：带电 +4Q 和 -2Q（<b>异种吸引</b>），电荷往内侧挤，等效距离 r₁ &lt; 3R，所以真实库仑力 <b>F₁ &gt; k(8Q²)/(3R)²</b>。</p>
+        <p class="p-line">② 接触后：先中和剩 +2Q，再平分各带 <b>+Q</b>（<b>同种排斥</b>），电荷往外侧挤，等效距离 r₂ &gt; 3R，所以真实库仑力 <b>F₂ &lt; k(Q²)/(3R)²</b>。</p>
+        <p class="p-line">③ 分子偏大、分母偏小 → 实际比值 <b>F₁ / F₂ 必然大于 8</b>！</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>即时练题 2：等量电荷场强对比</span>
+        <span class="badge">高考真题变式</span>
+      </div>
+      <p class="p-line">关于真空中两个<b>等量同种正点电荷</b>的电场，下列说法<b>正确</b>的是：</p>
+      <div class="opts" data-q="2" data-ans="C">
+        <button class="opt-btn" data-v="A">A. 两电荷连线中点 O 处电场强度最大</button>
+        <button class="opt-btn" data-v="B">B. 沿中垂线从 O 点到无穷远，电场强度一直减小</button>
+        <button class="opt-btn" data-v="C">C. 沿中垂线从 O 点到无穷远，电场强度先增大后减小</button>
+        <button class="opt-btn" data-v="D">D. 中垂线上关于 O 点对称的两点，电场强度完全相同</button>
+      </div>
+      <div class="ans-box" id="a2">
+        <p class="p-line"><b>【答案】C</b></p>
+        <p class="p-line"><b>【逐行解析】</b></p>
+        <p class="p-line">A 错：等量同种电荷连线中点 O 处两场强等大反向，合场强 <b>E = 0</b>（最小）。</p>
+        <p class="p-line">B 错、C 对：中垂线上 O 点 E = 0，无穷远处 E 也为 0，中间必有极大值，所以从 O 到无穷远 <b>先增大后减小</b>！</p>
+        <p class="p-line">D 错：场强是<b>矢量</b>！中垂线上关于 O 对称的上下两点，场强大小相等，但一个向上、一个向下（<b>方向相反</b>），所以不相同！</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>本讲必背速查卡</span>
+        <span class="badge green">截图收藏</span>
+      </div>
+      <div class="tip-box">
+        <b>① 库仑定律：</b>F = k q₁q₂ / r²（真空点电荷）；靠太近时同种排斥力偏小、异种吸引力偏大；三电荷平衡：三点共线、两同夹异、两大夹小、近小远大。<br>
+        <b>② 场强本质：</b>E = F/q 通用且与 q 无关；E = kQ/r² 仅点电荷；对称结构挖去一小块，剩余场强 = 挖去块场强的反方向。<br>
+        <b>③ 等量电荷铁律：</b>同种中点 E=0、中垂线先增后减；异种中点 E 最小不为 0、中垂线 O 点最大单调减且垂直指向负电荷。
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var tabs = document.querySelectorAll('.nav-tab');
+  var panels = document.querySelectorAll('.panel');
+  var activeTab = 't1';
+
+  tabs.forEach(function(b) {
+    b.addEventListener('click', function() {
+      activeTab = b.getAttribute('data-tab');
+      tabs.forEach(function(x) { x.classList.remove('active'); });
+      panels.forEach(function(p) { p.classList.remove('active'); });
+      b.classList.add('active');
+      document.getElementById(activeTab).classList.add('active');
+      resizeAll();
+    });
+  });
+
+  function setupCanvas(canvas, h) {
+    var dpr = window.devicePixelRatio || 1;
+    var w = Math.max(280, Math.floor(canvas.parentElement.getBoundingClientRect().width - 16));
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, col, lw) {
+    var dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    if (len < 3) return;
+    var ang = Math.atan2(dy, dx), head = Math.min(9, len * 0.38);
+    ctx.save();
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw || 2.4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - head * Math.cos(ang - 0.48), y2 - head * Math.sin(ang - 0.48));
+    ctx.lineTo(x2 - head * Math.cos(ang + 0.48), y2 - head * Math.sin(ang + 0.48));
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  // ===== TAB 1: Coulomb =====
+  var c1 = document.getElementById('cCoulomb'), s1 = { ctx: null, w: 320, h: 210 };
+  var sameQ = true, distVal = 2.4;
+  var btnSameQ = document.getElementById('btnSameQ');
+  var btnOppQ = document.getElementById('btnOppQ');
+  var sliderDist1 = document.getElementById('sliderDist1');
+
+  function updateTab1UI() {
+    var ratio = Math.max(0, (10 - distVal) / 9);
+    document.getElementById('lblDist1').textContent = distVal < 4 ? '很近（电荷严重偏移）' : (distVal < 7 ? '中等（轻度偏移）' : '很远（近似点电荷）');
+    var rdR = document.getElementById('rdRreal'), rdF = document.getElementById('rdFcmp');
+    if (distVal >= 8) {
+      rdR.textContent = 'r实 ≈ r心（可用点电荷公式）'; rdR.style.color = '#10b981';
+      rdF.textContent = 'F实 ≈ kQ²/r²'; rdF.style.color = '#10b981';
+    } else if (sameQ) {
+      rdR.textContent = 'r实 > r心（电荷被推向外侧）'; rdR.style.color = '#ef4444';
+      rdF.textContent = 'F实 < kQ²/r²（真实力偏小）'; rdF.style.color = '#ef4444';
+    } else {
+      rdR.textContent = 'r实 < r心（电荷被吸向内侧）'; rdR.style.color = '#2563eb';
+      rdF.textContent = 'F实 > kQ²/r²（真实力偏大）'; rdF.style.color = '#2563eb';
+    }
+    renderTab1();
+  }
+
+  btnSameQ.addEventListener('click', function() {
+    sameQ = true;
+    btnSameQ.classList.add('active-btn'); btnOppQ.classList.remove('active-btn');
+    updateTab1UI();
+  });
+  btnOppQ.addEventListener('click', function() {
+    sameQ = false;
+    btnOppQ.classList.add('active-btn'); btnSameQ.classList.remove('active-btn');
+    updateTab1UI();
+  });
+  sliderDist1.addEventListener('input', function() {
+    distVal = parseFloat(sliderDist1.value);
+    updateTab1UI();
+  });
+
+  function renderTab1() {
+    var ctx = s1.ctx, w = s1.w, h = s1.h;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+
+    var cy = 104, R = 28;
+    var halfGap = R + 12 + (distVal - 1) * ((w * 0.34 - R - 12) / 9);
+    var x1 = w / 2 - halfGap, x2 = w / 2 + halfGap;
+
+    // Shift factor: bigger when closer
+    var shiftFactor = Math.max(0, 1 - (distVal - 1) / 8.5);
+    var shiftPx = (sameQ ? 1 : -1) * shiftFactor * 16; // + pushes outward, - pulls inward
+    var eff1 = x1 - shiftPx, eff2 = x2 + shiftPx;
+
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText(sameQ ? '同种电荷互相排斥 → 表面电荷往外侧挤' : '异种电荷互相吸引 → 表面电荷往内侧聚', 10, 18);
+
+    // Draw metal spheres
+    function drawSphere(cx, isPos, effX) {
+      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Surface charge dots biased toward effX
+      var side = effX < cx ? -1 : 1;
+      for (var k = -2; k <= 2; k++) {
+        var ang = (side === 1 ? 0 : Math.PI) + k * 0.38 * (1.2 - shiftFactor * 0.55);
+        var dx = cx + (R - 6) * Math.cos(ang);
+        var dy = cy + (R - 6) * Math.sin(ang);
+        ctx.fillStyle = isPos ? '#ef4444' : '#38bdf8';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillText(isPos ? '+' : '−', dx - 4, dy + 4);
+      }
+
+      // Geometric center
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI * 2); ctx.fill();
+
+      // Effective charge center
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.arc(effX, cy, 5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    drawSphere(x1, true, eff1);
+    drawSphere(x2, sameQ, eff2);
+
+    // r_center bracket (top)
+    var topY = cy - R - 18;
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(x1, cy - R - 4); ctx.lineTo(x1, topY);
+    ctx.lineTo(x2, topY); ctx.lineTo(x2, cy - R - 4);
+    ctx.stroke();
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('球心距 r心', w / 2, topY - 5);
+
+    // r_real bracket (bottom)
+    var botY = cy + R + 22;
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(eff1, cy + 8); ctx.lineTo(eff1, botY);
+    ctx.lineTo(eff2, botY); ctx.lineTo(eff2, cy + 8);
+    ctx.stroke();
+    ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText('电荷等效中心距 r实', w / 2, botY + 15);
+    ctx.textAlign = 'left';
+  }
+
+  // ===== TAB 2: 等量电荷探针 =====
+  var c2 = document.getElementById('cField'), s2 = { ctx: null, w: 320, h: 255 };
+  var isDipole = true; // true: (+,-), false: (+,+)
+  var probeAxis = 'x'; // 'x' 连线, 'y' 中垂线
+  var probePos = 0;
+
+  var btnDipole = document.getElementById('btnDipole');
+  var btnTwin = document.getElementById('btnTwin');
+  var btnAxisX = document.getElementById('btnAxisX');
+  var btnAxisY = document.getElementById('btnAxisY');
+  var sliderProbe = document.getElementById('sliderProbe');
+
+  function updateFieldUI() {
+    var tip = document.getElementById('fieldSummary');
+    if (isDipole) {
+      tip.innerHTML = '<b>等量异种 (+Q, -Q) 铁律：</b><br>① <b>连线上：</b>方向永远向右指向 -Q；大小<b>先减小后增大</b>，中点 O 最小但不为 0。<br>② <b>中垂线上：</b>方向处处垂直中垂线指向 -Q；大小从 O 点向两侧<b>单调减小</b>（O 点最大）。';
+    } else {
+      tip.innerHTML = '<b>等量同种 (+Q, +Q) 铁律：</b><br>① <b>连线上：</b>中点 O 处 <b>E = 0</b>；左侧向右、右侧向左（都背离正电荷）。<br>② <b>中垂线上：</b>O 点 E = 0，无穷远 E = 0，所以从 O 向外<b>先增大后减小</b>（上下对称点方向相反！）。';
+    }
+    document.getElementById('lblProbeAxis').textContent = probeAxis === 'x' ? '拖动探针 P 在【连线】上移动' : '拖动探针 P 在【中垂线】上移动';
+    renderTab2();
+  }
+
+  btnDipole.addEventListener('click', function() {
+    isDipole = true;
+    btnDipole.classList.add('active-btn'); btnTwin.classList.remove('active-btn');
+    updateFieldUI();
+  });
+  btnTwin.addEventListener('click', function() {
+    isDipole = false;
+    btnTwin.classList.add('active-btn'); btnDipole.classList.remove('active-btn');
+    updateFieldUI();
+  });
+  btnAxisX.addEventListener('click', function() {
+    probeAxis = 'x';
+    sliderProbe.min = -0.78; sliderProbe.max = 0.78; sliderProbe.value = 0; probePos = 0;
+    btnAxisX.classList.add('active-btn'); btnAxisY.classList.remove('active-btn');
+    updateFieldUI();
+  });
+  btnAxisY.addEventListener('click', function() {
+    probeAxis = 'y';
+    sliderProbe.min = -1.6; sliderProbe.max = 1.6; sliderProbe.value = 0; probePos = 0;
+    btnAxisY.classList.add('active-btn'); btnAxisX.classList.remove('active-btn');
+    updateFieldUI();
+  });
+  sliderProbe.addEventListener('input', function() {
+    probePos = parseFloat(sliderProbe.value);
+    renderTab2();
+  });
+
+  function calcE(px, py) {
+    var q1 = 1, q2 = isDipole ? -1 : 1;
+    var dx1 = px + 1, dy1 = py, r1 = Math.hypot(dx1, dy1);
+    var dx2 = px - 1, dy2 = py, r2 = Math.hypot(dx2, dy2);
+    var e1x = q1 * dx1 / (r1 * r1 * r1), e1y = q1 * dy1 / (r1 * r1 * r1);
+    var e2x = q2 * dx2 / (r2 * r2 * r2), e2y = q2 * dy2 / (r2 * r2 * r2);
+    return { e1x: e1x, e1y: e1y, e2x: e2x, e2y: e2y, ex: e1x + e2x, ey: e1y + e2y };
+  }
+
+  function renderTab2() {
+    var ctx = s2.ctx, w = s2.w, h = s2.h;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+
+    var cx = w / 2, cy = h / 2 + 4;
+    var scale = Math.min(w * 0.28, 86); // 1 unit in physics = scale px
+
+    // Background vector grid (subtle)
+    for (var gx = -1.6; gx <= 1.61; gx += 0.4) {
+      for (var gy = -1.2; gy <= 1.21; gy += 0.4) {
+        if (Math.hypot(gx + 1, gy) < 0.35 || Math.hypot(gx - 1, gy) < 0.35) continue;
+        var ev = calcE(gx, gy);
+        var em = Math.hypot(ev.ex, ev.ey);
+        if (em < 0.05) continue;
+        var ux = ev.ex / em, uy = ev.ey / em;
+        var sx = cx + gx * scale, sy = cy - gy * scale;
+        drawArrow(ctx, sx - ux * 6, sy + uy * 6, sx + ux * 7, sy - uy * 7, 'rgba(148,163,184,0.32)', 1.3);
+      }
+    }
+
+    // Connecting line & perpendicular bisector
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = probeAxis === 'x' ? 'rgba(245,158,11,0.55)' : 'rgba(100,116,139,0.4)';
+    ctx.lineWidth = probeAxis === 'x' ? 1.8 : 1.2;
+    ctx.beginPath(); ctx.moveTo(14, cy); ctx.lineTo(w - 14, cy); ctx.stroke();
+
+    ctx.strokeStyle = probeAxis === 'y' ? 'rgba(245,158,11,0.55)' : 'rgba(100,116,139,0.4)';
+    ctx.lineWidth = probeAxis === 'y' ? 1.8 : 1.2;
+    ctx.beginPath(); ctx.moveTo(cx, 24); ctx.lineTo(cx, h - 14); ctx.stroke();
+    ctx.restore();
+
+    // Charges
+    var q1x = cx - scale, q2x = cx + scale;
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(q1x, cy, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('+Q', q1x, cy + 5);
+
+    ctx.fillStyle = isDipole ? '#38bdf8' : '#ef4444';
+    ctx.beginPath(); ctx.arc(q2x, cy, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.fillText(isDipole ? '−Q' : '+Q', q2x, cy + 5);
+    ctx.textAlign = 'left';
+
+    // Probe P
+    var px = probeAxis === 'x' ? probePos : 0;
+    var py = probeAxis === 'y' ? probePos : 0;
+    var psx = cx + px * scale, psy = cy - py * scale;
+
+    var res = calcE(px, py);
+    var eMag = Math.hypot(res.ex, res.ey);
+
+    // Draw E1, E2, and E_net (clamped visual length)
+    function vecLen(vx, vy) {
+      var m = Math.hypot(vx, vy);
+      if (m < 0.02) return { dx: 0, dy: 0 };
+      var L = Math.min(54, 18 * Math.log(1 + m * 2.2));
+      return { dx: (vx / m) * L, dy: -(vy / m) * L };
+    }
+    var v1 = vecLen(res.e1x, res.e1y);
+    var v2 = vecLen(res.e2x, res.e2y);
+    var vt = vecLen(res.ex, res.ey);
+
+    drawArrow(ctx, psx, psy, psx + v1.dx, psy + v1.dy, '#38bdf8', 2);
+    drawArrow(ctx, psx, psy, psx + v2.dx, psy + v2.dy, '#34d399', 2);
+    if (eMag > 0.03) {
+      drawArrow(ctx, psx, psy, psx + vt.dx, psy + vt.dy, '#f59e0b', 3.4);
+    }
+
+    ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(psx, psy, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+
+    // Update readouts
+    var posTxt = Math.abs(probePos) < 0.03 ? '正中点 O' : ((probeAxis === 'x' ? 'x = ' : 'y = ') + probePos.toFixed(2));
+    document.getElementById('lblProbePos').textContent = posTxt;
+
+    var magNote = '';
+    if (Math.abs(probePos) < 0.03) {
+      magNote = isDipole ? '（连线最小 / 中垂线最大）' : '（完全抵消为 0！）';
+    } else if (!isDipole && probeAxis === 'y' && Math.abs(Math.abs(probePos) - 0.71) < 0.08) {
+      magNote = '（中垂线极大值附近！）';
+    }
+    document.getElementById('rdEmag').textContent = eMag.toFixed(2) + ' ' + magNote;
+
+    var dirStr = '场强为 0（无方向）';
+    if (eMag > 0.03) {
+      if (Math.abs(res.ex) > Math.abs(res.ey)) dirStr = res.ex > 0 ? '水平向右 →' : '水平向左 ←';
+      else dirStr = res.ey > 0 ? '竖直向上 ↑' : '竖直向下 ↓';
+    }
+    document.getElementById('rdEdir').textContent = dirStr;
+  }
+
+  // ===== TAB 3: 挖补法 =====
+  var c3 = document.getElementById('cRing'), s3 = { ctx: null, w: 320, h: 205 };
+  var ringCut = false;
+  var btnRingWhole = document.getElementById('btnRingWhole');
+  var btnRingCut = document.getElementById('btnRingCut');
+  var ringTip = document.getElementById('ringTip');
+
+  btnRingWhole.addEventListener('click', function() {
+    ringCut = false;
+    btnRingWhole.classList.add('active-btn'); btnRingCut.classList.remove('active-btn');
+    ringTip.innerHTML = '<b>完整均匀带电圆环：</b>由于完全对称，每两块相对电荷在圆心 O 的场强都等大反向抵消，所以圆心合场强 <b>E<sub>总</sub> = 0</b>！';
+    renderTab3();
+  });
+  btnRingCut.addEventListener('click', function() {
+    ringCut = true;
+    btnRingCut.classList.add('active-btn'); btnRingWhole.classList.remove('active-btn');
+    ringTip.innerHTML = '<b>挖去顶部一小块 +q 后：</b>原来“剩余部分 + 顶部小块 = 0”，现在把顶部拿走，剩余部分在 O 点产生的场强大小就等于那一小块 <b>kq/R²</b>，方向与顶部小块产生的场强（向下）<b>完全相反 → 竖直向上 ↑</b>！';
+    renderTab3();
+  });
+
+  function renderTab3() {
+    var ctx = s3.ctx, w = s3.w, h = s3.h;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+    var cx = w / 2, cy = h / 2 + 8, R = 66;
+
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText(ringCut ? '顶部挖走 +q 后，圆心 O 场强 = kq/R²（竖直向上）' : '完整均匀带正电圆环，圆心 O 场强 = 0', 10, 18);
+
+    // Main ring
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 7;
+    ctx.beginPath();
+    if (ringCut) {
+      ctx.arc(cx, cy, R, -Math.PI / 2 + 0.16, Math.PI * 1.5 - 0.16);
+    } else {
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    }
+    ctx.stroke();
+
+    // Dashed missing piece
+    if (ringCut) {
+      ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2 - 0.14, -Math.PI / 2 + 0.14); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('挖去 +q', cx, cy - R - 8);
+      ctx.textAlign = 'left';
+
+      // Remaining field arrow at O (UP)
+      drawArrow(ctx, cx, cy, cx, cy - 42, '#f59e0b', 3.4);
+      ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('E剩 = kq/R² ↑', cx + 10, cy - 22);
+    } else {
+      // Opposite arrows canceling
+      drawArrow(ctx, cx, cy, cx, cy + 32, '#38bdf8', 2.2);
+      drawArrow(ctx, cx, cy, cx, cy - 32, '#34d399', 2.2);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11.5px sans-serif';
+      ctx.fillText('E总 = 0（两两抵消）', cx + 14, cy + 4);
+    }
+
+    // Center O
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('O', cx - 16, cy + 4);
+  }
+
+  // ===== TAB 4: Quiz =====
+  document.querySelectorAll('#t4 .opts').forEach(function(g) {
+    var q = g.getAttribute('data-q'), ans = g.getAttribute('data-ans');
+    var btns = g.querySelectorAll('.opt-btn');
+    btns.forEach(function(b) {
+      b.addEventListener('click', function() {
+        var v = b.getAttribute('data-v');
+        btns.forEach(function(x) {
+          x.classList.remove('correct', 'wrong');
+          if (x.getAttribute('data-v') === ans) x.classList.add('correct');
+          else if (x === b && v !== ans) x.classList.add('wrong');
+        });
+        document.getElementById('a' + q).classList.add('show');
+      });
+    });
+  });
+
+  function resizeAll() {
+    if (activeTab === 't1') { s1 = setupCanvas(c1, 210); renderTab1(); }
+    if (activeTab === 't2') { s2 = setupCanvas(c2, 255); renderTab2(); }
+    if (activeTab === 't3') { s3 = setupCanvas(c3, 205); renderTab3(); }
+  }
+  window.addEventListener('resize', resizeAll);
+  resizeAll();
+  updateTab1UI();
+})();
+</script>
+</body>
+</html>
