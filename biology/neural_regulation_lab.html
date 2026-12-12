@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>内环境稳态与神经调节 · 交互式可视化实验室</title>
+<style>
+  :root {
+    --bg: #f3f6fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --blue: #0284c7;
+    --blue-soft: #e0f2fe;
+    --purple: #7c3aed;
+    --purple-soft: #ede9fe;
+    --orange: #ea580c;
+    --orange-soft: #ffedd5;
+    --green: #059669;
+    --green-soft: #d1fae5;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    --radius: 16px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    overflow-x: hidden;
+    padding-bottom: 36px;
+  }
+
+  .app-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+    color: #fff;
+    padding: 18px 16px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
+  }
+
+  .header-inner {
+    max-width: 920px;
+    margin: 0 auto;
+  }
+
+  .app-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .badge-pill {
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: rgba(56, 189, 248, 0.22);
+    color: #bae6fd;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+
+  .tabs-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .tab-btn {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.08);
+    color: #cbd5e1;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 8px 4px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tab-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .tab-btn.active {
+    background: #38bdf8;
+    color: #0f172a;
+    border-color: #38bdf8;
+    box-shadow: 0 2px 10px rgba(56, 189, 248, 0.4);
+  }
+
+  .container {
+    max-width: 920px;
+    margin: 14px auto 0;
+    padding: 0 12px;
+  }
+
+  .panel {
+    display: none;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .panel.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .card-sub {
+    font-size: 0.84rem;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .canvas-wrap {
+    width: 100%;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .ctrl-btn {
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    font-size: 0.84rem;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    flex: 1 1 auto;
+    min-width: 110px;
+    text-align: center;
+  }
+
+  .ctrl-btn:hover {
+    border-color: var(--blue);
+    background: #f8fafc;
+  }
+
+  .ctrl-btn.active {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
+  }
+
+  .ctrl-btn.primary {
+    background: var(--orange);
+    color: #fff;
+    border-color: var(--orange);
+    box-shadow: 0 3px 10px rgba(234, 88, 12, 0.25);
+  }
+
+  .ctrl-btn.primary:hover {
+    background: #c2410c;
+  }
+
+  .ctrl-btn.green {
+    background: var(--green);
+    color: #fff;
+    border-color: var(--green);
+  }
+
+  .ctrl-btn.green:hover {
+    background: #047857;
+  }
+
+  .ctrl-btn.red {
+    background: var(--red);
+    color: #fff;
+    border-color: var(--red);
+  }
+
+  .ctrl-btn.red:hover {
+    background: #b91c1c;
+  }
+
+  .info-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--blue-soft);
+    border-left: 4px solid var(--blue);
+    font-size: 0.88rem;
+    color: #0c4a6e;
+  }
+
+  .info-box.warn {
+    background: var(--orange-soft);
+    border-left-color: var(--orange);
+    color: #7c2d12;
+  }
+
+  .info-box.good {
+    background: var(--green-soft);
+    border-left-color: var(--green);
+    color: #064e3b;
+  }
+
+  .info-box.danger {
+    background: var(--red-soft);
+    border-left-color: var(--red);
+    color: #7f1d1d;
+  }
+
+  .info-box strong {
+    font-weight: 700;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 600px) {
+    .grid-2 {
+      grid-template-columns: 1fr;
+    }
+    .tab-btn {
+      font-size: 0.74rem;
+      padding: 7px 2px;
+    }
+  }
+
+  .mini-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 0.84rem;
+  }
+
+  .mini-card h4 {
+    font-size: 0.88rem;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.84rem;
+    flex-wrap: wrap;
+  }
+
+  .slider-row input[type="range"] {
+    flex: 1;
+    min-width: 140px;
+    accent-color: var(--orange);
+  }
+
+  .pill-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .pill-blue { background: var(--blue-soft); color: var(--blue); }
+  .pill-purple { background: var(--purple-soft); color: var(--purple); }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); }
+  .pill-green { background: var(--green-soft); color: var(--green); }
+  .pill-red { background: var(--red-soft); color: var(--red); }
+
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .organ-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 520px) {
+    .organ-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .organ-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    transition: all 0.25s ease;
+  }
+
+  .organ-icon {
+    font-size: 1.8rem;
+    display: inline-block;
+    margin-bottom: 4px;
+  }
+
+  .pulse-fast {
+    animation: beat 0.45s infinite alternate;
+  }
+
+  .pulse-slow {
+    animation: beat 1.1s infinite alternate;
+  }
+
+  @keyframes beat {
+    from { transform: scale(1); }
+    to { transform: scale(1.18); }
+  }
+
+  .organ-status {
+    font-weight: 700;
+    font-size: 0.88rem;
+    margin-top: 2px;
+  }
+
+  .organ-desc {
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="app-title">
+      <span>🧬 内环境与神经调节实验室</span>
+      <span class="badge-pill">高考一轮可视化</span>
+    </div>
+    <nav class="tabs-bar" role="tablist">
+      <button class="tab-btn active" data-tab="env" role="tab">1. 内环境稳态</button>
+      <button class="tab-btn" data-tab="ap" role="tab">2. 静息/动作电位</button>
+      <button class="tab-btn" data-tab="synapse" role="tab">3. 突触传递</button>
+      <button class="tab-btn" data-tab="reflex" role="tab">4. 反射弧与神经</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ==================== TAB 1: 内环境与组织水肿 ==================== -->
+  <section id="panel-env" class="panel active">
+    <div class="card">
+      <div class="card-title">
+        <span>💧 细胞外液流向与“组织水肿”模拟器</span>
+        <span class="pill-tag pill-blue" id="env-status-badge">状态：正常稳态</span>
+      </div>
+      <div class="card-sub">点击下方 4 种病理情景，直观观察血浆、组织液、淋巴液的渗透压和水分流向变化。</div>
+
+      <div class="canvas-wrap">
+        <canvas id="canvas-env" width="840" height="360"></canvas>
+      </div>
+
+      <div class="btn-group" id="env-btns">
+        <button class="ctrl-btn active" data-mode="normal">✅ 正常稳态</button>
+        <button class="ctrl-btn" data-mode="malnutrition">🥣 营养不良 / 肾炎</button>
+        <button class="ctrl-btn" data-mode="allergy">🤧 过敏反应</button>
+        <button class="ctrl-btn" data-mode="lymph">🚧 淋巴管堵塞</button>
+      </div>
+
+      <div class="info-box good" id="env-explain">
+        <strong>正常稳态：</strong>血浆与组织液双向交换，组织液单向渗入毛细淋巴管形成淋巴液，再单向汇入血浆。血浆渗透压主要由无机盐（Na⁺、Cl⁻）和蛋白质维持，pH 靠 HCO₃⁻/H₂CO₃ 缓冲对稳定在 7.35~7.45。
+      </div>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>✅ 属于内环境（细胞外液）</h4>
+          血浆蛋白、葡萄糖、氨基酸、O₂、CO₂、尿素、激素、神经递质（突触间隙）、抗体。
+        </div>
+        <div class="mini-card">
+          <h4>🚫 绝对不属于内环境（高频雷区）</h4>
+          细胞内物质（血红蛋白、呼吸酶、糖原）；外通管腔液（消化液、尿液、汗液、泪液）；膜上载体与受体。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: 静息与动作电位 ==================== -->
+  <section id="panel-ap" class="panel">
+    <div class="card">
+      <div class="card-title">
+        <span>⚡ 离子通道与膜电位同步示波器</span>
+        <span class="pill-tag pill-purple" id="ap-stage-badge">静息状态：-70 mV</span>
+      </div>
+      <div class="card-sub">点“施加有效刺激”看全流程动画，或点分步按钮逐帧看懂“协助扩散 vs 主动运输”。</div>
+
+      <div class="canvas-wrap">
+        <canvas id="canvas-ap" width="840" height="420"></canvas>
+      </div>
+
+      <div class="legend-row">
+        <span class="legend-item"><span class="dot" style="background:#ea580c"></span>Na⁺（膜外浓度远高于膜内）</span>
+        <span class="legend-item"><span class="dot" style="background:#7c3aed"></span>K⁺（膜内浓度远高于膜外）</span>
+        <span class="legend-item"><span class="dot" style="background:#059669"></span>钠-钾泵（耗ATP，主动运输）</span>
+      </div>
+
+      <div class="btn-group">
+        <button class="ctrl-btn primary" id="btn-stimulate">⚡ 施加有效刺激（完整动画）</button>
+        <button class="ctrl-btn" id="btn-step-rest">① 静息电位</button>
+        <button class="ctrl-btn" id="btn-step-depol">② Na⁺内流</button>
+        <button class="ctrl-btn" id="btn-step-repol">③ K⁺外流</button>
+        <button class="ctrl-btn" id="btn-step-pump">④ 钠-钾泵</button>
+      </div>
+
+      <div class="slider-row">
+        <span><strong>🧪 高考变式实验：细胞外 Na⁺ 浓度</strong></span>
+        <input type="range" id="na-slider" min="0.5" max="1.4" step="0.1" value="1.0">
+        <span class="pill-tag pill-orange" id="na-val-label">正常 (100%) → 峰值 +30 mV</span>
+      </div>
+
+      <div class="info-box" id="ap-explain">
+        <strong>静息电位（外正内负，约 -70 mV）：</strong>静息时 K⁺ 通道开放，膜内高浓度 K⁺ 顺浓度梯度外流，方式是<strong>协助扩散（不耗能）</strong>，使膜外阳离子增多、膜内呈负电。
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: 突触传递 ==================== -->
+  <section id="panel-synapse" class="panel">
+    <div class="card">
+      <div class="card-title">
+        <span>🔗 突触传递模拟器（兴奋性 vs 抑制性）</span>
+        <span class="pill-tag pill-green" id="syn-signal-badge">信号：等待触发</span>
+      </div>
+      <div class="card-sub">分别点击释放“兴奋性递质”与“抑制性递质”，亲眼看懂为什么神经递质不一定引起下一个神经元兴奋！</div>
+
+      <div class="canvas-wrap">
+        <canvas id="canvas-synapse" width="840" height="370"></canvas>
+      </div>
+
+      <div class="btn-group">
+        <button class="ctrl-btn green" id="btn-syn-excite">🟢 释放兴奋性递质（Na⁺内流）</button>
+        <button class="ctrl-btn red" id="btn-syn-inhibit">🔴 释放抑制性递质（Cl⁻内流）</button>
+        <button class="ctrl-btn" id="btn-syn-reset">🔄 重置突触</button>
+      </div>
+
+      <div class="info-box" id="syn-explain">
+        <strong>单向传递铁律：</strong>神经递质只存在于突触小泡中，只能由<strong>突触前膜</strong>通过<strong>胞吐（耗ATP）</strong>释放到突触间隙（组织液），扩散后与<strong>突触后膜</strong>上的特异性受体结合。信号转换：电信号 → 化学信号 → 电信号。
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: 反射弧与自主神经 ==================== -->
+  <section id="panel-reflex" class="panel">
+    <div class="card">
+      <div class="card-title">
+        <span>🦵 反射弧电刺激与切断实验台</span>
+        <span class="pill-tag pill-blue" id="reflex-result-badge">点击下方按钮做实验</span>
+      </div>
+      <div class="card-sub">自由切断传入/传出神经，再在不同位置施加电刺激，3 秒看懂“能收缩 ≠ 是反射”！</div>
+
+      <div class="canvas-wrap">
+        <canvas id="canvas-reflex" width="840" height="300"></canvas>
+      </div>
+
+      <div class="btn-group">
+        <button class="ctrl-btn primary" id="btn-stim-receptor">⚡ 刺激感受器</button>
+        <button class="ctrl-btn" id="btn-stim-afferent">⚡ 刺激传入神经</button>
+        <button class="ctrl-btn" id="btn-stim-efferent">⚡ 刺激传出神经</button>
+      </div>
+      <div class="btn-group">
+        <button class="ctrl-btn" id="btn-cut-afferent">✂️ 切断传入神经：正常</button>
+        <button class="ctrl-btn" id="btn-cut-efferent">✂️ 切断传出神经：正常</button>
+      </div>
+
+      <div class="info-box" id="reflex-explain">
+        <strong>实验提示：</strong>识别传入神经的绝招是看它上面有没有<strong>神经节（小鼓包）</strong>。点击上方刺激按钮，观察兴奋能否传到大脑（痛觉）和肌肉（收缩），并判断是否属于反射！
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>⚖️ 自主神经系统（全是传出神经！）</span>
+        <span class="pill-tag pill-orange" id="ans-badge">当前：交感神经占优势</span>
+      </div>
+      <div class="card-sub">一键切换“紧张跑步”与“饭后休息”，记住交感神经和副交感神经对内脏的拮抗调控。</div>
+
+      <div class="btn-group">
+        <button class="ctrl-btn primary" id="btn-ans-symp">🏃 紧张 / 剧烈运动（交感神经占优势）</button>
+        <button class="ctrl-btn" id="btn-ans-para">🛋️ 安静 / 饭后休息（副交感神经占优势）</button>
+      </div>
+
+      <div class="organ-grid">
+        <div class="organ-card" id="organ-heart">
+          <div class="organ-icon pulse-fast" id="icon-heart">❤️</div>
+          <div class="organ-status" id="text-heart">心跳加快、血压升</div>
+          <div class="organ-desc" id="desc-heart">给肌肉泵出更多氧气和养料</div>
+        </div>
+        <div class="organ-card" id="organ-lung">
+          <div class="organ-icon" id="icon-lung">🫁</div>
+          <div class="organ-status" id="text-lung">支气管扩张</div>
+          <div class="organ-desc" id="desc-lung">大口吸氧，保障细胞呼吸</div>
+        </div>
+        <div class="organ-card" id="organ-gut">
+          <div class="organ-icon" id="icon-gut">🍽️</div>
+          <div class="organ-status" id="text-gut">胃肠蠕动减弱</div>
+          <div class="organ-desc" id="desc-gut">打架逃命时先暂停消化</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function() {
+  // ==================== TAB NAVIGATION ====================
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+  let activeTab = 'env';
+
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-tab');
+      activeTab = target;
+      tabBtns.forEach(b => b.classList.toggle('active', b === btn));
+      panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + target));
+    });
+  });
+
+  // ==================== MODULE 1: 内环境与组织水肿 ====================
+  const envCanvas = document.getElementById('canvas-env');
+  const envCtx = envCanvas.getContext('2d');
+  const envBtns = document.querySelectorAll('#env-btns .ctrl-btn');
+  const envExplain = document.getElementById('env-explain');
+  const envBadge = document.getElementById('env-status-badge');
+
+  let envMode = 'normal';
+  let envTime = 0;
+
+  const envConfigs = {
+    normal: {
+      badge: '状态：正常稳态',
+      badgeClass: 'pill-blue',
+      boxClass: 'info-box good',
+      text: '<strong>正常稳态：</strong>血浆与组织液双向交换，组织液单向渗入毛细淋巴管形成淋巴液，再单向汇入血浆。血浆渗透压主要由无机盐（Na⁺、Cl⁻）和蛋白质维持，pH 靠 HCO₃⁻/H₂CO₃ 缓冲对稳定在 7.35~7.45。',
+      plasmaProteins: 14,
+      tissueProteins: 2,
+      tissueFluidLevel: 0.35,
+      lymphBlocked: false,
+      vesselLeaky: false,
+      outFlowSpeed: 1.0,
+      inFlowSpeed: 1.0
+    },
+    malnutrition: {
+      badge: '⚠️ 组织水肿（血浆蛋白↓）',
+      badgeClass: 'pill-red',
+      boxClass: 'info-box danger',
+      text: '<strong>营养不良 / 肾小球肾炎：</strong>血浆蛋白合成减少或随尿液流失 → <strong>血浆渗透压下降</strong> → 血浆吸水能力减弱，水分更多留在组织液中 → 引起<strong>组织水肿</strong>！',
+      plasmaProteins: 5,
+      tissueProteins: 2,
+      tissueFluidLevel: 0.85,
+      lymphBlocked: false,
+      vesselLeaky: false,
+      outFlowSpeed: 1.8,
+      inFlowSpeed: 0.35
+    },
+    allergy: {
+      badge: '⚠️ 组织水肿（蛋白渗出）',
+      badgeClass: 'pill-orange',
+      boxClass: 'info-box warn',
+      text: '<strong>过敏反应：</strong>毛细血管壁通透性增大 → 血浆蛋白渗出进入组织液 → <strong>组织液渗透压升高</strong> → 吸水增多 → 局部<strong>组织水肿</strong>（如起风团、红肿）！',
+      plasmaProteins: 9,
+      tissueProteins: 10,
+      tissueFluidLevel: 0.88,
+      lymphBlocked: false,
+      vesselLeaky: true,
+      outFlowSpeed: 1.9,
+      inFlowSpeed: 0.4
+    },
+    lymph: {
+      badge: '⚠️ 组织水肿（淋巴受阻）',
+      badgeClass: 'pill-red',
+      boxClass: 'info-box danger',
+      text: '<strong>淋巴管堵塞（如丝虫病）：</strong>组织液无法正常单向渗入毛细淋巴管回流血浆 → 组织液中大分子蛋白质和水分不断积聚 → 引起严重<strong>组织水肿</strong>！',
+      plasmaProteins: 13,
+      tissueProteins: 6,
+      tissueFluidLevel: 0.9,
+      lymphBlocked: true,
+      vesselLeaky: false,
+      outFlowSpeed: 1.0,
+      inFlowSpeed: 0.7
+    }
+  };
+
+  envBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      envMode = btn.getAttribute('data-mode');
+      envBtns.forEach(b => b.classList.toggle('active', b === btn));
+      const cfg = envConfigs[envMode];
+      envBadge.textContent = cfg.badge;
+      envBadge.className = 'pill-tag ' + cfg.badgeClass;
+      envExplain.className = cfg.boxClass;
+      envExplain.innerHTML = cfg.text;
+    });
+  });
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, color, width) {
+    const headlen = 9;
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width || 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - headlen * Math.cos(angle - Math.PI / 6), y2 - headlen * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(x2 - headlen * Math.cos(angle + Math.PI / 6), y2 - headlen * Math.sin(angle + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function renderEnv() {
+    const ctx = envCtx;
+    const W = envCanvas.width;
+    const H = envCanvas.height;
+    const cfg = envConfigs[envMode];
+    envTime += 0.03;
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Background tissue fluid area
+    const bgAlpha = 0.12 + cfg.tissueFluidLevel * 0.25;
+    ctx.fillStyle = `rgba(56, 189, 248, ${bgAlpha})`;
+    ctx.fillRect(0, 0, 620, H);
+
+    // Label Tissue Fluid
+    ctx.fillStyle = '#0369a1';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText('组织液（细胞间隙液体）', 24, 152);
+    if (cfg.tissueFluidLevel > 0.6) {
+      ctx.fillStyle = '#dc2626';
+      ctx.font = 'bold 15px sans-serif';
+      ctx.fillText('💧 组织液显著增多 → 组织水肿！', 220, 152);
+    }
+
+    // 1. Blood Capillary (Top)
+    ctx.fillStyle = '#fee2e2';
+    ctx.fillRect(20, 22, 570, 74);
+    ctx.strokeStyle = cfg.vesselLeaky ? '#ea580c' : '#dc2626';
+    ctx.lineWidth = 3;
+    if (cfg.vesselLeaky) ctx.setLineDash([10, 8]);
+    ctx.strokeRect(20, 22, 570, 74);
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#991b1b';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText('毛细血管 · 血浆', 32, 46);
+    if (cfg.vesselLeaky) {
+      ctx.fillStyle = '#ea580c';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('（通透性增大，血浆蛋白渗出！）', 160, 46);
+    }
+
+    // Red blood cells inside plasma (moving)
+    for (let i = 0; i < 4; i++) {
+      const rx = ((envTime * 45 + i * 145) % 530) + 40;
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.ellipse(rx, 68, 18, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.fillText('红细胞', rx - 15, 72);
+    }
+
+    // Plasma proteins (purple dots)
+    ctx.fillStyle = '#7c3aed';
+    for (let i = 0; i < cfg.plasmaProteins; i++) {
+      const px = 45 + ((i * 39 + envTime * 18) % 520);
+      const py = 68 + Math.sin(i * 2.1 + envTime) * 14;
+      ctx.beginPath();
+      ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Tissue proteins
+    ctx.fillStyle = '#7c3aed';
+    for (let i = 0; i < cfg.tissueProteins; i++) {
+      const px = 60 + (i * 53) % 480;
+      const py = 165 + Math.sin(i * 1.7 + envTime * 0.8) * 20;
+      ctx.beginPath();
+      ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Bidirectional arrows between Plasma and Tissue Fluid
+    const outShift = (envTime * 22 * cfg.outFlowSpeed) % 24;
+    const inShift = (envTime * 22 * cfg.inFlowSpeed) % 24;
+    drawArrow(ctx, 130, 96, 130, 126 + outShift * 0.35, '#0284c7', cfg.outFlowSpeed > 1.3 ? 4 : 2.5);
+    drawArrow(ctx, 175, 134 - inShift * 0.35, 175, 98, '#0284c7', cfg.inFlowSpeed < 0.6 ? 1.5 : 2.5);
+    ctx.fillStyle = '#0369a1';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('双向交换', 190, 120);
+
+    // Tissue Cells (Bottom Left)
+    for (let i = 0; i < 3; i++) {
+      const cx = 85 + i * 125;
+      const cy = 245;
+      drawRoundedRect(ctx, cx - 48, cy - 36, 96, 72, 18);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fill();
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fillStyle = '#92400e';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('组织细胞', cx - 26, cy - 4);
+      ctx.font = '11px sans-serif';
+      ctx.fillText('(细胞内液)', cx - 27, cy + 14);
+    }
+
+    // Lymphatic Capillary (Bottom Right -> curves up to Plasma)
+    ctx.save();
+    ctx.strokeStyle = '#059669';
+    ctx.fillStyle = '#d1fae5';
+    ctx.lineWidth = 3;
+    drawRoundedRect(ctx, 430, 215, 155, 62, 24);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#065f46';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('毛细淋巴管', 462, 242);
+    ctx.font = '12px sans-serif';
+    ctx.fillText('（淋巴液）', 468, 261);
+    ctx.restore();
+
+    // Unidirectional arrow Tissue -> Lymph
+    if (!cfg.lymphBlocked) {
+      drawArrow(ctx, 465, 176, 465, 212, '#059669', 3);
+      ctx.fillStyle = '#059669';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('单向渗入', 475, 198);
+
+      // Arrow Lymph -> Plasma
+      ctx.strokeStyle = '#059669';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(560, 215);
+      ctx.lineTo(560, 102);
+      ctx.stroke();
+      drawArrow(ctx, 560, 120, 560, 99, '#059669', 3);
+      ctx.fillText('单向汇入血浆', 468, 122);
+    } else {
+      // Blocked mark
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(442, 192, 50, 12);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.fillText('堵塞!', 455, 202);
+      ctx.fillStyle = '#dc2626';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('回流受阻！', 502, 202);
+    }
+
+    // Water accumulation bar at bottom
+    ctx.fillStyle = '#e2e8f0';
+    drawRoundedRect(ctx, 24, 310, 566, 26, 8);
+    ctx.fill();
+    ctx.fillStyle = cfg.tissueFluidLevel > 0.6 ? '#ef4444' : '#0284c7';
+    drawRoundedRect(ctx, 24, 310, 566 * cfg.tissueFluidLevel, 26, 8);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText(
+      cfg.tissueFluidLevel > 0.6 ? '组织液含量：严重偏高（水肿）' : '组织液含量：动态平衡（正常）',
+      36, 328
+    );
+
+    // Right Side: Non-Internal Environment Forbidden Zone
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(625, 0, 215, H);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(625, 0);
+    ctx.lineTo(625, H);
+    ctx.stroke();
+
+    ctx.fillStyle = '#dc2626';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText('🚫 非内环境禁区', 648, 36);
+
+    const blocks = [
+      { y: 54, title: '细胞内液', desc: '血红蛋白、呼吸酶\n糖原、DNA聚合酶' },
+      { y: 148, title: '外通管腔液', desc: '消化液（胃液/肠液）\n尿液、汗液、泪液' },
+      { y: 242, title: '细胞膜结构', desc: '载体蛋白、受体\n（不在液体中）' }
+    ];
+
+    blocks.forEach(b => {
+      drawRoundedRect(ctx, 642, b.y, 182, 78, 10);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+      ctx.strokeStyle = '#fca5a5';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#b91c1c';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText(b.title, 654, b.y + 22);
+      ctx.fillStyle = '#475569';
+      ctx.font = '12px sans-serif';
+      const lines = b.desc.split('\n');
+      ctx.fillText(lines[0], 654, b.y + 44);
+      ctx.fillText(lines[1], 654, b.y + 62);
+    });
+  }
+
+  // ==================== MODULE 2: 静息与动作电位 ====================
+  const apCanvas = document.getElementById('canvas-ap');
+  const apCtx = apCanvas.getContext('2d');
+  const apStageBadge = document.getElementById('ap-stage-badge');
+  const apExplain = document.getElementById('ap-explain');
+  const naSlider = document.getElementById('na-slider');
+  const naValLabel = document.getElementById('na-val-label');
+
+  let apProgress = 0; // 0 to 100
+  let apPlaying = false;
+  let apPhase = 'rest'; // rest | depol | repol | pump
+  let naFactor = 1.0;
+  let apTick = 0;
+
+  function calcVoltage(p, naScale) {
+    // p: 0..100
+    const peak = -70 + 100 * naScale; // normal naScale=1 -> +30mV; 0.5 -> -20mV; 1.4 -> +70mV
+    if (p < 18) return -70;
+    if (p < 38) {
+      const t = (p - 18) / 20;
+      const ease = 0.5 - 0.5 * Math.cos(t * Math.PI);
+      return -70 + (peak + 70) * ease;
+    }
+    if (p < 64) {
+      const t = (p - 38) / 26;
+      const ease = 0.5 - 0.5 * Math.cos(t * Math.PI);
+      return peak - (peak + 82) * ease; // undershoot to -82mV
+    }
+    if (p < 85) {
+      const t = (p - 64) / 21;
+      return -82 + 12 * t;
+    }
+    return -70;
+  }
+
+  function updateApExplanation(phase) {
+    apPhase = phase;
+    const peakVal = Math.round(-70 + 100 * naFactor);
+    if (phase === 'rest') {
+      apStageBadge.textContent = '静息状态：-70 mV';
+      apStageBadge.className = 'pill-tag pill-purple';
+      apExplain.className = 'info-box';
+      apExplain.innerHTML = '<strong>① 静息电位（外正内负，约 -70 mV）：</strong>K⁺ 通道开放，膜内高浓度 K⁺ 顺浓度梯度外流，方式是<strong>协助扩散（不耗能）</strong>。注意：改变细胞外 Na⁺ 浓度几乎不影响静息电位！';
+    } else if (phase === 'depol') {
+      apStageBadge.textContent = `去极化峰值：${peakVal >= 0 ? '+' : ''}${peakVal} mV`;
+      apStageBadge.className = 'pill-tag pill-orange';
+      apExplain.className = 'info-box warn';
+      apExplain.innerHTML = `<strong>② 动作电位上升支（外负内正，峰值 ${peakVal >= 0 ? '+' : ''}${peakVal} mV）：</strong>受有效刺激后 Na⁺ 通道大量开放，膜外高浓度 Na⁺ 顺浓度梯度内流，方式是<strong>协助扩散（不耗能）</strong>！细胞外 Na⁺ 浓度越高，浓度差越大，动作电位峰值越高。`;
+    } else if (phase === 'repol') {
+      apStageBadge.textContent = '复极化：K⁺ 外流恢复';
+      apStageBadge.className = 'pill-tag pill-purple';
+      apExplain.className = 'info-box';
+      apExplain.innerHTML = '<strong>③ 动作电位下降支（恢复外正内负）：</strong>Na⁺ 通道关闭，K⁺ 通道大量开放，膜内 K⁺ 快速外流（仍为<strong>协助扩散，不耗能</strong>），膜电位回落至静息水平（伴随短暂超极化）。';
+    } else if (phase === 'pump') {
+      apStageBadge.textContent = '钠-钾泵：主动运输耗ATP';
+      apStageBadge.className = 'pill-tag pill-green';
+      apExplain.className = 'info-box good';
+      apExplain.innerHTML = '<strong>④ 钠-钾泵维持离子浓度差：</strong>逆浓度梯度将进入膜内的 Na⁺ 泵出（排3个 Na⁺）、将流出的 K⁺ 泵回（吸2个 K⁺），属于<strong>主动运输（消耗 ATP）</strong>，为下一次兴奋做好准备！';
+    }
+  }
+
+  document.getElementById('btn-stimulate').addEventListener('click', () => {
+    apProgress = 0;
+    apPlaying = true;
+  });
+
+  document.getElementById('btn-step-rest').addEventListener('click', () => {
+    apPlaying = false;
+    apProgress = 8;
+    updateApExplanation('rest');
+  });
+  document.getElementById('btn-step-depol').addEventListener('click', () => {
+    apPlaying = false;
+    apProgress = 34;
+    updateApExplanation('depol');
+  });
+  document.getElementById('btn-step-repol').addEventListener('click', () => {
+    apPlaying = false;
+    apProgress = 52;
+    updateApExplanation('repol');
+  });
+  document.getElementById('btn-step-pump').addEventListener('click', () => {
+    apPlaying = false;
+    apProgress = 76;
+    updateApExplanation('pump');
+  });
+
+  naSlider.addEventListener('input', () => {
+    naFactor = parseFloat(naSlider.value);
+    const pct = Math.round(naFactor * 100);
+    const peak = Math.round(-70 + 100 * naFactor);
+    const labelText = naFactor < 0.95 ? '降低' : (naFactor > 1.05 ? '升高' : '正常');
+    naValLabel.textContent = `${labelText} (${pct}%) → 峰值 ${peak >= 0 ? '+' : ''}${peak} mV`;
+    if (apPhase === 'depol') updateApExplanation('depol');
+  });
+
+  function renderAP() {
+    const ctx = apCtx;
+    const W = apCanvas.width;
+    const H = apCanvas.height;
+    apTick += 0.06;
+
+    if (apPlaying) {
+      apProgress += 0.65;
+      if (apProgress < 18) updateApExplanation('rest');
+      else if (apProgress < 40) updateApExplanation('depol');
+      else if (apProgress < 65) updateApExplanation('repol');
+      else if (apProgress < 92) updateApExplanation('pump');
+      else {
+        apProgress = 100;
+        apPlaying = false;
+        updateApExplanation('rest');
+      }
+    }
+
+    ctx.clearRect(0, 0, W, H);
+
+    // ===== TOP HALF: MEMBRANE & CHANNELS (y: 0..205) =====
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(0, 0, W, 205);
+
+    const vNow = calcVoltage(apProgress, naFactor);
+    const isAction = vNow > -10;
+
+    // Labels Extracellular / Intracellular
+    ctx.fillStyle = '#475569';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('膜外（组织液 · 高 Na⁺）', 18, 24);
+    ctx.fillText('膜内（细胞质 · 高 K⁺）', 18, 192);
+
+    // Membrane polarity signs
+    ctx.font = 'bold 20px monospace';
+    for (let x = 220; x < 790; x += 72) {
+      ctx.fillStyle = isAction ? '#0284c7' : '#dc2626';
+      ctx.fillText(isAction ? '−' : '+', x, 64);
+      ctx.fillStyle = isAction ? '#dc2626' : '#0284c7';
+      ctx.fillText(isAction ? '+' : '−', x, 158);
+    }
+
+    // Phospholipid Bilayer
+    ctx.fillStyle = '#fde68a';
+    ctx.fillRect(0, 82, W, 42);
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 82); ctx.lineTo(W, 82);
+    ctx.moveTo(0, 124); ctx.lineTo(W, 124);
+    ctx.stroke();
+
+    // 3 Proteins: Na+ channel (x=230), K+ channel (x=440), Na-K Pump (x=660)
+    const naOpen = apPhase === 'depol';
+    const kOpen = apPhase === 'rest' || apPhase === 'repol';
+    const pumpActive = apPhase === 'pump';
+
+    // 1) Na+ Channel
+    drawRoundedRect(ctx, 195, 70, 74, 66, 12);
+    ctx.fillStyle = naOpen ? '#fb923c' : '#cbd5e1';
+    ctx.fill();
+    ctx.strokeStyle = naOpen ? '#c2410c' : '#64748b';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    if (naOpen) {
+      ctx.fillStyle = '#fff7ed';
+      ctx.fillRect(223, 70, 18, 66);
+      for (let i = 0; i < 3; i++) {
+        const y = 34 + ((apTick * 38 + i * 48) % 140);
+        ctx.fillStyle = '#ea580c';
+        ctx.beginPath();
+        ctx.arc(232, y, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      drawArrow(ctx, 282, 55, 282, 148, '#ea580c', 3);
+    }
+    ctx.fillStyle = '#1e293b';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('Na⁺通道', 208, 107);
+    ctx.fillStyle = naOpen ? '#c2410c' : '#64748b';
+    ctx.fillText(naOpen ? '开放(内流)' : '关闭', 202, 152);
+
+    // 2) K+ Channel
+    drawRoundedRect(ctx, 410, 70, 74, 66, 12);
+    ctx.fillStyle = kOpen ? '#a78bfa' : '#cbd5e1';
+    ctx.fill();
+    ctx.strokeStyle = kOpen ? '#6d28d9' : '#64748b';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    if (kOpen) {
+      ctx.fillStyle = '#f5f3ff';
+      ctx.fillRect(438, 70, 18, 66);
+      for (let i = 0; i < 3; i++) {
+        const y = 172 - ((apTick * (apPhase === 'repol' ? 42 : 20) + i * 48) % 140);
+        ctx.fillStyle = '#7c3aed';
+        ctx.beginPath();
+        ctx.arc(447, y, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      drawArrow(ctx, 498, 148, 498, 55, '#7c3aed', 3);
+    }
+    ctx.fillStyle = '#1e293b';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('K⁺通道', 426, 107);
+    ctx.fillStyle = kOpen ? '#6d28d9' : '#64748b';
+    ctx.fillText(kOpen ? '开放(外流)' : '关闭', 418, 152);
+
+    // 3) Na+-K+ Pump
+    drawRoundedRect(ctx, 625, 70, 96, 66, 14);
+    ctx.fillStyle = pumpActive ? '#34d399' : '#d1fae5';
+    ctx.fill();
+    ctx.strokeStyle = '#059669';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = '#064e3b';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('钠-钾泵', 651, 98);
+    ctx.font = '11px sans-serif';
+    ctx.fillText('排3Na⁺ 吸2K⁺', 638, 117);
+    if (pumpActive) {
+      drawArrow(ctx, 648, 148, 648, 52, '#ea580c', 2.5);
+      drawArrow(ctx, 698, 52, 698, 148, '#7c3aed', 2.5);
+      ctx.fillStyle = '#059669';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('消耗ATP!', 730, 107);
+    }
+
+    // ===== BOTTOM HALF: OSCILLOSCOPE CURVE (y: 215..410) =====
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 212); ctx.lineTo(W, 212);
+    ctx.stroke();
+
+    const ox = 72, oy = 385, ow = 720, oh = 150;
+    const mapY = (mv) => oy - ((mv + 90) / 170) * oh;
+
+    // Grid lines
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
+    [-70, 0, 30].forEach(mv => {
+      const y = mapY(mv);
+      ctx.beginPath();
+      ctx.moveTo(ox, y); ctx.lineTo(ox + ow, y);
+      ctx.stroke();
+      ctx.fillStyle = '#64748b';
+      ctx.font = '11px monospace';
+      ctx.fillText((mv > 0 ? '+' : '') + mv + 'mV', 14, y + 4);
+    });
+
+    // Reference normal curve (dashed gray if naFactor != 1)
+    if (Math.abs(naFactor - 1.0) > 0.05) {
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      for (let p = 0; p <= 100; p += 1) {
+        const x = ox + (p / 100) * ow;
+        const y = mapY(calcVoltage(p, 1.0));
+        if (p === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Active voltage curve
+    ctx.strokeStyle = '#0284c7';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    for (let p = 0; p <= 100; p += 1) {
+      const x = ox + (p / 100) * ow;
+      const y = mapY(calcVoltage(p, naFactor));
+      if (p === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Current cursor dot
+    const cx = ox + (apProgress / 100) * ow;
+    const cy = mapY(vNow);
+    ctx.fillStyle = '#ea580c';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Label curve annotations
+    ctx.fillStyle = '#334155';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('静息', ox + 45, mapY(-70) - 10);
+    ctx.fillText('Na⁺内流(去极化)', ox + 175, mapY(0) - 24);
+    ctx.fillText('K⁺外流(复极化)', ox + 380, mapY(0) - 10);
+    ctx.fillText('钠-钾泵恢复', ox + 550, mapY(-70) - 12);
+  }
+
+  // ==================== MODULE 3: 突触传递 ====================
+  const synCanvas = document.getElementById('canvas-synapse');
+  const synCtx = synCanvas.getContext('2d');
+  const synBadge = document.getElementById('syn-signal-badge');
+  const synExplain = document.getElementById('syn-explain');
+
+  let synType = 'idle'; // idle | excite | inhibit
+  let synT = 0; // 0..120
+
+  function triggerSynapse(type) {
+    synType = type;
+    synT = 1;
+    if (type === 'excite') {
+      synBadge.textContent = '电信号 → 化学信号 → 兴奋(电信号)';
+      synBadge.className = 'pill-tag pill-green';
+      synExplain.className = 'info-box good';
+      synExplain.innerHTML = '<strong>兴奋性神经递质（如乙酰胆碱）：</strong>突触小泡<strong>胞吐（耗ATP）</strong>释放递质到突触间隙（组织液）→ 与突触后膜受体结合 → <strong>Na⁺ 通道开放、Na⁺ 内流</strong> → 突触后膜电位变为<strong>外负内正（产生兴奋）</strong>！作用完后递质迅速被酶降解或回收。';
+    } else if (type === 'inhibit') {
+      synBadge.textContent = '电信号 → 化学信号 → 抑制(超极化)';
+      synBadge.className = 'pill-tag pill-red';
+      synExplain.className = 'info-box danger';
+      synExplain.innerHTML = '<strong>抑制性神经递质（如 GABA）：</strong>突触小泡胞吐释放递质 → 与突触后膜受体结合 → <strong>Cl⁻ 通道开放、Cl⁻ 内流</strong> → 膜内负电荷更多，<strong>“外正内负”电位差更大（如 -70 mV → -85 mV）</strong>，下一个神经元更难兴奋（被抑制）！';
+    } else {
+      synBadge.textContent = '信号：等待触发';
+      synBadge.className = 'pill-tag pill-blue';
+      synExplain.className = 'info-box';
+      synExplain.innerHTML = '<strong>单向传递铁律：</strong>神经递质只存在于突触小泡中，只能由<strong>突触前膜</strong>通过<strong>胞吐（耗ATP）</strong>释放到突触间隙（组织液），扩散后与<strong>突触后膜</strong>上的特异性受体结合。信号转换：电信号 → 化学信号 → 电信号。';
+    }
+  }
+
+  document.getElementById('btn-syn-excite').addEventListener('click', () => triggerSynapse('excite'));
+  document.getElementById('btn-syn-inhibit').addEventListener('click', () => triggerSynapse('inhibit'));
+  document.getElementById('btn-syn-reset').addEventListener('click', () => triggerSynapse('idle'));
+
+  function renderSynapse() {
+    const ctx = synCtx;
+    const W = synCanvas.width;
+    const H = synCanvas.height;
+
+    if (synType !== 'idle' && synT < 130) {
+      synT += 0.9;
+    }
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Synaptic cleft background (tissue fluid)
+    ctx.fillStyle = '#e0f2fe';
+    ctx.fillRect(0, 175, W, 62);
+    ctx.fillStyle = '#0369a1';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('突触间隙（组织液）', 22, 211);
+
+    // Presynaptic knob (Top)
+    ctx.beginPath();
+    ctx.moveTo(270, 0);
+    ctx.lineTo(270, 58);
+    ctx.quadraticCurveTo(185, 105, 195, 165);
+    ctx.quadraticCurveTo(420, 185, 645, 165);
+    ctx.quadraticCurveTo(655, 105, 570, 58);
+    ctx.lineTo(570, 0);
+    ctx.closePath();
+    ctx.fillStyle = '#fef3c7';
+    ctx.fill();
+    ctx.strokeStyle = '#d97706';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = '#92400e';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('突触小体（轴突末梢）', 345, 36);
+    ctx.fillText('突触前膜', 540, 154);
+
+    // Electric impulse arriving at presynaptic knob (t: 1..25)
+    if (synType !== 'idle' && synT < 30) {
+      const ey = synT * 5.2;
+      ctx.fillStyle = '#f59e0b';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText('⚡电信号到达', 355, Math.min(130, 45 + ey));
+    }
+
+    // Synaptic vesicles moving to membrane & exocytosis (t: 20..50)
+    const ntColor = synType === 'inhibit' ? '#dc2626' : '#059669';
+    const vesicleY = synType === 'idle' ? 105 : Math.min(165, 105 + Math.max(0, synT - 15) * 2.2);
+
+    [320, 420, 520].forEach(vx => {
+      if (synT < 52 || synType === 'idle') {
+        ctx.fillStyle = '#fff';
+        ctx.strokeStyle = ntColor;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(vx, vesicleY, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Dots inside vesicle
+        ctx.fillStyle = ntColor;
+        [-6, 0, 6].forEach(dx => {
+          ctx.beginPath();
+          ctx.arc(vx + dx, vesicleY, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+    });
+    if (synType !== 'idle' && synT >= 35 && synT < 65) {
+      ctx.fillStyle = '#b45309';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('胞吐释放（耗ATP）', 20, 148);
+    }
+
+    // Postsynaptic membrane (Bottom)
+    ctx.beginPath();
+    ctx.moveTo(140, 370);
+    ctx.lineTo(140, 248);
+    ctx.quadraticCurveTo(420, 232, 700, 248);
+    ctx.lineTo(700, 370);
+    ctx.closePath();
+    ctx.fillStyle = synType === 'excite' && synT > 75 ? '#dcfce7' : (synType === 'inhibit' && synT > 75 ? '#fee2e2' : '#f1f5f9');
+    ctx.fill();
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = '#1e293b';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('突触后膜（下一个神经元树突或胞体）', 295, 348);
+
+    // Receptors + Ion channels on postsynaptic membrane
+    const bound = synType !== 'idle' && synT >= 65 && synT < 120;
+    [320, 420, 520].forEach(rx => {
+      drawRoundedRect(ctx, rx - 18, 228, 36, 36, 8);
+      ctx.fillStyle = bound ? (synType === 'excite' ? '#fb923c' : '#f87171') : '#94a3b8';
+      ctx.fill();
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      // Receptor cup
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(rx, 228, 8, 0, Math.PI, false);
+      ctx.fill();
+    });
+
+    // Neurotransmitter molecules diffusing across cleft (t: 45..115)
+    if (synType !== 'idle' && synT >= 45) {
+      const frac = Math.min(1, (synT - 45) / 22);
+      const fade = synT > 110 ? Math.max(0, 1 - (synT - 110) / 20) : 1;
+      ctx.globalAlpha = fade;
+      [320, 420, 520].forEach((rx, idx) => {
+        const ny = 172 + frac * 54;
+        ctx.fillStyle = ntColor;
+        ctx.beginPath();
+        ctx.arc(rx + (idx - 1) * 2 * (1 - frac), ny, 6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      if (synT > 110) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.fillText('递质被酶分解或回收（不持续作用）', 560, 211);
+      }
+    }
+
+    // Ion influx into postsynaptic neuron (t: 70..120)
+    if (bound) {
+      const ionLabel = synType === 'excite' ? 'Na⁺ 内流' : 'Cl⁻ 内流';
+      const ionColor = synType === 'excite' ? '#ea580c' : '#dc2626';
+      [320, 420, 520].forEach(rx => {
+        drawArrow(ctx, rx, 250, rx, 295, ionColor, 3);
+      });
+      ctx.fillStyle = ionColor;
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText(ionLabel, 565, 292);
+    }
+
+    // Postsynaptic membrane potential readout
+    let postText = '突触后膜电位：静息 (-70 mV，外正内负)';
+    let postColor = '#334155';
+    if (synType === 'excite' && synT >= 75) {
+      postText = '⚡ 突触后膜兴奋：+30 mV（外负内正！）';
+      postColor = '#059669';
+    } else if (synType === 'inhibit' && synT >= 75) {
+      postText = '🛑 突触后膜抑制：-85 mV（外正内负差更大！）';
+      postColor = '#dc2626';
+    }
+    ctx.fillStyle = postColor;
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText(postText, 265, 322);
+  }
+
+  // ==================== MODULE 4: 反射弧与自主神经 ====================
+  const refCanvas = document.getElementById('canvas-reflex');
+  const refCtx = refCanvas.getContext('2d');
+  const refBadge = document.getElementById('reflex-result-badge');
+  const refExplain = document.getElementById('reflex-explain');
+  const btnCutAff = document.getElementById('btn-cut-afferent');
+  const btnCutEff = document.getElementById('btn-cut-efferent');
+
+  let cutAfferent = false;
+  let cutEfferent = false;
+  let stimSource = null; // receptor | afferent | efferent
+  let stimT = 0;
+
+  btnCutAff.addEventListener('click', () => {
+    cutAfferent = !cutAfferent;
+    btnCutAff.textContent = cutAfferent ? '✂️ 切断传入神经：已切断' : '✂️ 切断传入神经：正常';
+    btnCutAff.classList.toggle('red', cutAfferent);
+    stimSource = null;
+  });
+
+  btnCutEff.addEventListener('click', () => {
+    cutEfferent = !cutEfferent;
+    btnCutEff.textContent = cutEfferent ? '✂️ 切断传出神经：已切断' : '✂️ 切断传出神经：正常';
+    btnCutEff.classList.toggle('red', cutEfferent);
+    stimSource = null;
+  });
+
+  function runReflexExp(src) {
+    stimSource = src;
+    stimT = 1;
+
+    let feelsPain = false;
+    let muscleContracts = false;
+    let isReflex = false;
+    let reason = '';
+
+    if (src === 'receptor') {
+      if (!cutAfferent) {
+        feelsPain = true;
+        if (!cutEfferent) {
+          muscleContracts = true;
+          isReflex = true;
+          reason = '经过了完整的 5 环节反射弧（感受器→传入神经→神经中枢→传出神经→效应器），既有痛觉，肌肉也收缩，<strong>属于完整反射</strong>！';
+        } else {
+          reason = '传入神经完好，信号能上传大脑皮层（<strong>有痛觉</strong>）；但传出神经被切断，信号到不了肌肉（<strong>肌肉不收缩</strong>），反射弧不完整，<strong>不属于反射</strong>！';
+        }
+      } else {
+        reason = '传入神经被切断，感受器产生的兴奋根本传不进脊髓和大脑，所以<strong>无痛觉、肌肉也不收缩</strong>！';
+      }
+    } else if (src === 'afferent') {
+      if (!cutAfferent) {
+        feelsPain = true;
+        if (!cutEfferent) {
+          muscleContracts = true;
+          reason = '直接电刺激传入神经，绕过了感受器！虽然有痛觉且肌肉收缩，但<strong>未经过完整反射弧，不属于反射</strong>！';
+        } else {
+          reason = '有痛觉，但传出神经已断，肌肉不收缩，<strong>不属于反射</strong>。';
+        }
+      } else {
+        reason = '传入神经已切断（默认刺激在断口外侧），信号无法进入中枢，无痛觉、不收缩。';
+      }
+    } else if (src === 'efferent') {
+      if (!cutEfferent) {
+        muscleContracts = true;
+        reason = '<strong>高考超级高频大坑！</strong>直接刺激传出神经，兴奋可传给肌肉引起<strong>肌肉收缩</strong>，但因为突触只能单向传递，兴奋传不到脊髓和大脑（<strong>无痛觉</strong>），且未经过完整反射弧，<strong>绝对不属于反射</strong>！';
+      } else {
+        reason = '传出神经已切断，兴奋无法到达效应器，无痛觉、肌肉也不收缩。';
+      }
+    }
+
+    refBadge.textContent = `${muscleContracts ? '肌肉收缩' : '不收缩'} | ${feelsPain ? '有痛觉' : '无痛觉'} | ${isReflex ? '✅ 是反射' : '❌ 非反射'}`;
+    refBadge.className = 'pill-tag ' + (isReflex ? 'pill-green' : 'pill-red');
+    refExplain.className = isReflex ? 'info-box good' : 'info-box warn';
+    refExplain.innerHTML = reason;
+  }
+
+  document.getElementById('btn-stim-receptor').addEventListener('click', () => runReflexExp('receptor'));
+  document.getElementById('btn-stim-afferent').addEventListener('click', () => runReflexExp('afferent'));
+  document.getElementById('btn-stim-efferent').addEventListener('click', () => runReflexExp('efferent'));
+
+  function renderReflex() {
+    const ctx = refCtx;
+    const W = refCanvas.width;
+    const H = refCanvas.height;
+
+    if (stimSource && stimT < 100) stimT += 1.6;
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Brain (Top Center)
+    drawRoundedRect(ctx, 355, 12, 130, 44, 16);
+    ctx.fillStyle = '#ede9fe';
+    ctx.fill();
+    ctx.strokeStyle = '#7c3aed';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#5b21b6';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('🧠 大脑皮层(痛觉)', 367, 39);
+
+    // Spinal cord (Center)
+    drawRoundedRect(ctx, 345, 118, 150, 122, 22);
+    ctx.fillStyle = '#e0f2fe';
+    ctx.fill();
+    ctx.strokeStyle = '#0284c7';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = '#0369a1';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('脊髓(神经中枢)', 372, 184);
+
+    // Connection Spinal Cord -> Brain
+    ctx.strokeStyle = '#7c3aed';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(420, 118); ctx.lineTo(420, 56);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Receptor (Left)
+    drawRoundedRect(ctx, 24, 96, 110, 58, 12);
+    ctx.fillStyle = '#ffedd5';
+    ctx.fill();
+    ctx.strokeStyle = '#ea580c';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = '#9a3412';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('① 感受器', 46, 124);
+    ctx.font = '11px sans-serif';
+    ctx.fillText('(皮肤等)', 55, 142);
+
+    // Effector (Right)
+    const contracted = stimSource && stimT > 60 && !cutEfferent && (stimSource === 'efferent' || !cutAfferent);
+    drawRoundedRect(ctx, 700, 176, 120, 64, 12);
+    ctx.fillStyle = contracted ? '#fca5a5' : '#fee2e2';
+    ctx.fill();
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = contracted ? 4 : 2.5;
+    ctx.stroke();
+    ctx.fillStyle = '#991b1b';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText(contracted ? '⑤ 效应器(收缩!)' : '⑤ 效应器', 712, 206);
+    ctx.font = '11px sans-serif';
+    ctx.fillText('(神经末梢+肌肉)', 714, 226);
+
+    // Afferent Nerve (Receptor -> Spinal Cord)
+    ctx.strokeStyle = cutAfferent ? '#94a3b8' : '#0284c7';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(134, 125);
+    ctx.lineTo(cutAfferent ? 215 : 345, 142);
+    ctx.stroke();
+    if (cutAfferent) {
+      ctx.beginPath();
+      ctx.moveTo(255, 140);
+      ctx.lineTo(345, 142);
+      ctx.stroke();
+      ctx.fillStyle = '#dc2626';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.fillText('✂️', 224, 144);
+    }
+
+    // Ganglion (神经节小鼓包) on Afferent Nerve
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.arc(285, 138, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#0369a1';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#0369a1';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('② 传入神经（带神经节！）', 165, 108);
+
+    // Efferent Nerve (Spinal Cord -> Effector)
+    ctx.strokeStyle = cutEfferent ? '#94a3b8' : '#dc2626';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(495, 208);
+    ctx.lineTo(cutEfferent ? 575 : 700, 208);
+    ctx.stroke();
+    if (cutEfferent) {
+      ctx.beginPath();
+      ctx.moveTo(615, 208);
+      ctx.lineTo(700, 208);
+      ctx.stroke();
+      ctx.fillStyle = '#dc2626';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.fillText('✂️', 584, 214);
+    }
+    ctx.fillStyle = '#991b1b';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('④ 传出神经', 562, 236);
+
+    // Impulse particle animation
+    if (stimSource) {
+      let sx = -20, sy = -20;
+      if (stimSource === 'receptor' || stimSource === 'afferent') {
+        const startX = stimSource === 'receptor' ? 134 : 180;
+        if (!cutAfferent) {
+          if (stimT < 40) {
+            sx = startX + (345 - startX) * (stimT / 40);
+            sy = 128 + 14 * (stimT / 40);
+          } else if (stimT < 60) {
+            // Going up to brain AND through cord
+            const f = (stimT - 40) / 20;
+            ctx.fillStyle = '#7c3aed';
+            ctx.beginPath();
+            ctx.arc(420, 118 - 62 * f, 7, 0, Math.PI * 2);
+            ctx.fill();
+            sx = 345 + 150 * f;
+            sy = 142 + 66 * f;
+          } else if (!cutEfferent) {
+            const f = Math.min(1, (stimT - 60) / 35);
+            sx = 495 + 205 * f;
+            sy = 208;
+          }
+        } else if (stimT < 25) {
+          sx = startX + (210 - startX) * (stimT / 25);
+          sy = 132;
+        }
+      } else if (stimSource === 'efferent' && !cutEfferent) {
+        const f = Math.min(1, stimT / 45);
+        sx = 540 + 160 * f;
+        sy = 208;
+      }
+
+      if (sx > 0) {
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(sx, sy, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+  }
+
+  // ==================== AUTONOMIC NERVOUS SYSTEM ====================
+  const btnSymp = document.getElementById('btn-ans-symp');
+  const btnPara = document.getElementById('btn-ans-para');
+  const ansBadge = document.getElementById('ans-badge');
+  const iconHeart = document.getElementById('icon-heart');
+  const textHeart = document.getElementById('text-heart');
+  const descHeart = document.getElementById('desc-heart');
+  const textLung = document.getElementById('text-lung');
+  const descLung = document.getElementById('desc-lung');
+  const textGut = document.getElementById('text-gut');
+  const descGut = document.getElementById('desc-gut');
+
+  btnSymp.addEventListener('click', () => {
+    btnSymp.classList.add('primary');
+    btnPara.classList.remove('active');
+    ansBadge.textContent = '当前：交感神经占优势';
+    ansBadge.className = 'pill-tag pill-orange';
+    iconHeart.className = 'organ-icon pulse-fast';
+    textHeart.textContent = '心跳加快、血压升';
+    descHeart.textContent = '给肌肉泵出更多氧气和养料';
+    textLung.textContent = '支气管扩张';
+    descLung.textContent = '大口吸氧，保障细胞呼吸';
+    textGut.textContent = '胃肠蠕动减弱';
+    descGut.textContent = '打架逃命时先暂停消化';
+  });
+
+  btnPara.addEventListener('click', () => {
+    btnPara.classList.add('active');
+    btnSymp.classList.remove('primary');
+    ansBadge.textContent = '当前：副交感神经占优势';
+    ansBadge.className = 'pill-tag pill-blue';
+    iconHeart.className = 'organ-icon pulse-slow';
+    textHeart.textContent = '心跳减慢、省能量';
+    descHeart.textContent = '身体进入休整恢复模式';
+    textLung.textContent = '支气管收缩';
+    descLung.textContent = '呼吸平稳舒缓，无需大口喘气';
+    textGut.textContent = '胃肠蠕动加强';
+    descGut.textContent = '消化液分泌增多，专心干饭消化';
+  });
+
+  // ==================== MAIN ANIMATION LOOP ====================
+  function loop() {
+    if (activeTab === 'env') renderEnv();
+    else if (activeTab === 'ap') renderAP();
+    else if (activeTab === 'synapse') renderSynapse();
+    else if (activeTab === 'reflex') renderReflex();
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('load', () => {
+    renderEnv();
+    renderAP();
+    renderSynapse();
+    renderReflex();
+    requestAnimationFrame(loop);
+  });
+})();
+</script>
+</body>
+</html>
