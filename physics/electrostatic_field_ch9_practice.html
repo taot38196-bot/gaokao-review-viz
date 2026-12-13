@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>第9章 静电场练习 · 可视化保姆级精讲</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --accent: #ea580c;
+    --accent-soft: #fff7ed;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+    --border: #e2e8f0;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 12px 12px 48px;
+  }
+  .hero {
+    background: linear-gradient(135deg, #4f46e5, #2563eb);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .hero h1 {
+    margin: 0 0 4px;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .hero p {
+    margin: 0;
+    font-size: 13px;
+    opacity: 0.92;
+  }
+  .problem-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+    position: sticky;
+    top: 6px;
+    z-index: 30;
+    background: rgba(244, 246, 251, 0.92);
+    backdrop-filter: blur(8px);
+    padding: 4px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+  }
+  .ptab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .ptab.active {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+  }
+  .problem-pane { display: none; }
+  .problem-pane.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .section-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .badge-blue { background: var(--primary-soft); color: var(--primary); }
+  .badge-orange { background: var(--accent-soft); color: var(--accent); }
+  .badge-green { background: var(--green-soft); color: var(--green); }
+  .badge-red { background: var(--red-soft); color: var(--red); }
+  .badge-purple { background: var(--purple-soft); color: var(--purple); }
+
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    background: #0f172a;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 10px;
+    border: 1px solid #1e293b;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    flex: 1 1 auto;
+    text-align: center;
+    min-width: 72px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .btn-stage {
+    font-size: 12px;
+    padding: 6px 8px;
+    background: #f8fafc;
+  }
+  .btn-stage.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-color: var(--primary);
+  }
+  .telemetry {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    margin-bottom: 8px;
+  }
+  .tele-item { text-align: center; }
+  .tele-label { font-size: 11px; color: var(--muted); display: block; }
+  .tele-val { font-size: 13.5px; font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; }
+
+  .stage-caption {
+    font-size: 13px;
+    color: #334155;
+    background: var(--primary-soft);
+    border-left: 3px solid var(--primary);
+    padding: 8px 10px;
+    border-radius: 0 8px 8px 0;
+    margin: 0;
+  }
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin: 6px 0 10px;
+  }
+  .dot {
+    display: inline-block;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+  .kw-list { display: flex; flex-direction: column; gap: 8px; }
+  .kw-item {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+  .kw-tag {
+    display: inline-block;
+    background: #dbeafe;
+    color: #1e40af;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 1px 7px;
+    border-radius: 6px;
+    margin-right: 6px;
+  }
+  .formula-grid { display: flex; flex-direction: column; gap: 8px; }
+  .f-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .f-title { font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+  .f-note { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+
+  .math-line {
+    font-family: "Times New Roman", "STSong", Georgia, serif;
+    font-size: 16px;
+    color: #0f172a;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin: 6px 0;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    line-height: 1.9;
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    margin: 0 2px;
+    font-size: 0.88em;
+    line-height: 1.15;
+  }
+  .frac .num { border-bottom: 1.2px solid #0f172a; padding: 0 3px 1px; }
+  .frac .den { padding: 1px 3px 0; }
+  .rad { display: inline-block; border-top: 1.2px solid #0f172a; padding: 0 2px; line-height: 1.1; }
+  .sub { font-size: 0.72em; vertical-align: sub; }
+  .sup { font-size: 0.72em; vertical-align: super; }
+
+  .subq-box {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .subq-head {
+    width: 100%;
+    border: none;
+    background: #f8fafc;
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #0f172a;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .subq-head .arrow { font-size: 12px; color: var(--primary); transition: transform 0.2s; }
+  .subq-box.open .subq-head {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-bottom: 1px solid #dbeafe;
+  }
+  .subq-box.open .subq-head .arrow { transform: rotate(180deg); }
+  .subq-body { display: none; padding: 12px 14px; font-size: 14px; background: #fff; }
+  .subq-box.open .subq-body { display: block; }
+  .step-p { margin: 0 0 8px; }
+  .step-label { font-weight: 700; color: var(--primary); }
+  .ans-box {
+    background: var(--green-soft);
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-weight: 700;
+    font-size: 14.5px;
+    margin-top: 8px;
+  }
+  .warn-inline {
+    background: var(--red-soft);
+    border-left: 3px solid var(--red);
+    color: #991b1b;
+    padding: 8px 10px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13.5px;
+    margin: 8px 0;
+  }
+  .pitfall-item {
+    background: var(--red-soft);
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    padding: 11px 13px;
+    margin-bottom: 8px;
+    font-size: 13.5px;
+    color: #7f1d1d;
+  }
+  .pitfall-item strong { color: #b91c1c; display: block; margin-bottom: 3px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="hero">
+    <h1>第9章 静电场练习 · 可视化保姆级精讲</h1>
+    <p>复合场等效重力 + 变电场 S 形管道平抛（点击上方标签切换两道大题）</p>
+  </div>
+
+  <div class="problem-tabs">
+    <button class="ptab active" onclick="switchProblem(1)">第 1 题：等效重力圆周</button>
+    <button class="ptab" onclick="switchProblem(2)">第 2 题：变电场+S管道</button>
+  </div>
+
+  <!-- ======================== PROBLEM 1 ======================== -->
+  <div id="pane-1" class="problem-pane active">
+    <div class="card">
+      <span class="section-badge badge-blue">交互动画演示 · 第 1 题</span>
+      <h2>匀强电场 + 重力场中的“环套环”圆周运动</h2>
+      <div class="canvas-wrap">
+        <canvas id="canvas1" width="640" height="330"></canvas>
+      </div>
+      <div class="legend-row">
+        <span><i class="dot" style="background:#f97316"></i>小圆环 (+q, m)</span>
+        <span><i class="dot" style="background:#facc15"></i>等效重力轴 (45°)</span>
+        <span><i class="dot" style="background:#38bdf8"></i>匀强电场 E</span>
+        <span><i class="dot" style="background:#22c55e"></i>机械能最值点</span>
+      </div>
+      <div class="controls-row">
+        <button class="btn btn-primary" id="p1-play" onclick="p1TogglePlay()">暂停动画</button>
+        <button class="btn" onclick="p1Jump(0)">重播全程</button>
+      </div>
+      <div class="controls-row">
+        <button class="btn btn-stage active" id="p1-m0" onclick="p1Jump(0)">① 全程变速转动</button>
+        <button class="btn btn-stage" id="p1-m1" onclick="p1Jump(1)">② 等效场与关键四点</button>
+        <button class="btn btn-stage" id="p1-m2" onclick="p1Jump(2)">③ 定格：等效最高点C</button>
+        <button class="btn btn-stage" id="p1-m3" onclick="p1Jump(3)">④ 定格：B点受力</button>
+      </div>
+      <div class="telemetry">
+        <div class="tele-item">
+          <span class="tele-label">等效重力 F<span class="sub">合</span></span>
+          <span class="tele-val">√2 mg (右下45°)</span>
+        </div>
+        <div class="tele-item">
+          <span class="tele-label">当前速率 v / √(gR)</span>
+          <span class="tele-val" id="p1-v">2.20</span>
+        </div>
+        <div class="tele-item">
+          <span class="tele-label">C点临界速度</span>
+          <span class="tele-val">v<span class="sub">C</span> = 0 (环套环!)</span>
+        </div>
+      </div>
+      <p class="stage-caption" id="p1-caption">全程演示：小圆环从 A 点以初速度 v₀ 出发，在等效最低点 D 最快，爬到左上 45° 的等效最高点 C 时速率恰好减为 0 后继续滑过。</p>
+    </div>
+
+    <div class="card">
+      <span class="section-badge badge-orange">模块一 · 大白话翻译题意与隐含条件</span>
+      <h2>这道题的 3 个核心“密码”</h2>
+      <div class="kw-list">
+        <div class="kw-item"><span class="kw-tag">小圆环套在大圆环上</span>这是<strong>轻杆 / 双轨模型</strong>！大圆环既可以往里拉它，也可以往外托它，所以小圆环绝对不会掉下来。因此“恰好做完整圆周运动”的临界条件是：<strong>等效最高点速度 v<span class="sub">C</span> = 0</strong>（千万别套绳模型的 √(g<span class="sub">效</span>R)！）。</div>
+        <div class="kw-item"><span class="kw-tag">E = mg/q 水平向右</span>带电量为 +q，所以电场力 F<span class="sub">电</span> = qE = mg（水平向右），和重力 mg（竖直向下）大小完全相等！两力合成出一个<strong>斜向右下方 45°、大小为 √2 mg 的等效重力</strong>。</div>
+        <div class="kw-item"><span class="kw-tag">机械能最大和最小</span>光滑圆环弹力不做功，只有重力和电场力做功。<strong>除重力外电场力做功 = 机械能变化</strong>！电场力水平向右，所以<strong>最右端 E 点机械能最大</strong>，<strong>最左端 F 点机械能最小</strong>！</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="section-badge badge-purple">模块二 · 前置知识与公式工具箱</span>
+      <h2>用这 4 条公式稳稳拿下全部分数</h2>
+      <div class="formula-grid">
+        <div class="f-card">
+          <div class="f-title">1. 等效重力（合力合成）</div>
+          <div class="math-line">F<span class="sub">合</span> = √<span class="rad">(mg)<span class="sup">2</span> + (qE)<span class="sup">2</span></span> = √<span class="rad">2</span> mg ， tanθ = <span class="frac"><span class="num">qE</span><span class="den">mg</span></span> = 1 ⇒ θ = 45°</div>
+          <div class="f-note">等效重力方向斜向右下方 45°，过 O 作此直径，下端是等效最低点 D，上端是等效最高点 C。</div>
+        </div>
+        <div class="f-card">
+          <div class="f-title">2. 功能关系判机械能最值</div>
+          <div class="math-line">ΔE<span class="sub">机</span> = W<span class="sub">电</span> = q E · Δx</div>
+          <div class="f-note">因为 +q 受力向右，越靠右 Δx 越大，机械能越大。</div>
+        </div>
+        <div class="f-card">
+          <div class="f-title">3. 动能定理（拆成重力功 + 电场力功最不易错！）</div>
+          <div class="math-line">W<span class="sub">G</span> + W<span class="sub">电</span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">末</span><span class="sup">2</span> − <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">初</span><span class="sup">2</span></div>
+          <div class="f-note">重力功只看竖直高度差 Δy，电场力功只看水平位移 Δx。</div>
+        </div>
+        <div class="f-card">
+          <div class="f-title">4. 最高点 B 法向牛顿第二定律</div>
+          <div class="math-line">m g + F<span class="sub">N</span> = m <span class="frac"><span class="num">v<span class="sub">B</span><span class="sup">2</span></span><span class="den">R</span></span></div>
+          <div class="f-note">光滑圆环在 B 点弹力沿半径（竖直方向），电场力沿切线不提供向心力！</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="section-badge badge-green">模块三 · 零跳跃保姆级推导过程</span>
+      <h2>一步不跳，算清每一个根号和正负号</h2>
+
+      <div class="subq-box open">
+        <button class="subq-head" onclick="toggleSubq(this)">
+          <span>(1) 等效最高点/最低点 &amp; 机械能最大/最小位置</span>
+          <span class="arrow">▼</span>
+        </button>
+        <div class="subq-body">
+          <p class="step-p"><span class="step-label">第一步（找等效重力方向）：</span>小圆环受竖直向下的重力 mg 和水平向右的电场力 F<span class="sub">电</span> = qE = mg。两力大小相等、互相垂直，故合力（等效重力）方向<strong>斜向右下方，与竖直向下方向夹角为 45°</strong>。</p>
+          <p class="step-p"><span class="step-label">第二步（画等效最高/最低点）：</span>过环心 O 作一条与竖直方向成 45° 角（从左上指向右下）的直径，与大圆环交于 C、D 两点：</p>
+          <p class="step-p">• <strong>等效“最低点” D</strong>：位于第四象限，OD 与 OA 夹角 45°（斜向右下方 45°）。</p>
+          <p class="step-p">• <strong>等效“最高点” C</strong>：位于第二象限，OC 与 OB 夹角 45°（斜向左上方 45°）。</p>
+          <p class="step-p"><span class="step-label">第三步（找机械能最值）：</span>除重力外只有电场力做功，且电场力水平向右。运动到最右端 E 点时电场力做正功最多，机械能最大；运动到最左端 F 点时电场力做负功最多，机械能最小。</p>
+          <div class="ans-box">答：(1) 等效“最低点”在过 O 斜向右下方 45° 处（D 点），等效“最高点”在过 O 斜向左上方 45° 处（C 点）；机械能最大位置在圆环最右端（E 点），最小位置在圆环最左端（F 点）。</div>
+        </div>
+      </div>
+
+      <div class="subq-box open">
+        <button class="subq-head" onclick="toggleSubq(this)">
+          <span>(2) 求小圆环在 A 点获得的初速度 v₀</span>
+          <span class="arrow">▼</span>
+        </button>
+        <div class="subq-body">
+          <p class="step-p"><span class="step-label">第一步（明确临界条件）：</span>因为小圆环套在大圆环上（双轨/杆模型），恰好做完整圆周运动的临界条件是在等效最高点 C 处速度恰好减为 0：</p>
+          <div class="math-line">v<span class="sub">C</span> = 0</div>
+          <p class="step-p"><span class="step-label">第二步（算从 A 到 C 的高度差与水平位移）：</span>C 点在 O 点左上方 45° 处：</p>
+          <div class="math-line">上升高度：Δh = R + R cos45° = R ( 1 + <span class="frac"><span class="num">√<span class="rad">2</span></span><span class="den">2</span></span> )</div>
+          <div class="math-line">向左位移：Δx = R sin45° = <span class="frac"><span class="num">√<span class="rad">2</span></span><span class="den">2</span></span> R</div>
+          <p class="step-p"><span class="step-label">第三步（对 A → C 列动能定理）：</span>重力做负功，电场力向右而位移向左，电场力也做负功：</p>
+          <div class="math-line">− m g · Δh − q E · Δx = 0 − <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">0</span><span class="sup">2</span></div>
+          <p class="step-p">代入 qE = mg 以及 Δh、Δx：</p>
+          <div class="math-line">− m g R ( 1 + <span class="frac"><span class="num">√<span class="rad">2</span></span><span class="den">2</span></span> ) − m g R ( <span class="frac"><span class="num">√<span class="rad">2</span></span><span class="den">2</span></span> ) = − <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">0</span><span class="sup">2</span></div>
+          <p class="step-p">左边合并（两个 √2/2 相加等于 √2），两边同消去 −m 并乘以 2：</p>
+          <div class="math-line">v<span class="sub">0</span><span class="sup">2</span> = 2 ( 1 + √<span class="rad">2</span> ) g R = ( 2 + 2√<span class="rad">2</span> ) g R</div>
+          <div class="math-line">v<span class="sub">0</span> = √<span class="rad">( 2 + 2√<span class="rad">2</span> ) g R</span></div>
+          <div class="ans-box">答：(2) 小圆环在 A 点获得的初速度 v<span class="sub">0</span> = √<span class="rad">(2 + 2√<span class="rad">2</span>) gR</span>。</div>
+        </div>
+      </div>
+
+      <div class="subq-box open">
+        <button class="subq-head" onclick="toggleSubq(this)">
+          <span>(3) 求小圆环过 B 点受到大圆环的弹力大小</span>
+          <span class="arrow">▼</span>
+        </button>
+        <div class="subq-body">
+          <p class="step-p"><span class="step-label">第一步（求 B 点速度 v<span class="sub">B</span>）：</span>从 A 到 B，A、B 在同一条竖直线上，水平位移 Δx = 0，所以<strong>电场力做功为 0</strong>！只需算重力做功 −mg(2R)：</p>
+          <div class="math-line">− m g (2R) = <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">B</span><span class="sup">2</span> − <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">0</span><span class="sup">2</span></div>
+          <p class="step-p">由第 (2) 问已知 <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">0</span><span class="sup">2</span> = (1 + √2) mgR，直接整体代入：</p>
+          <div class="math-line"><span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">B</span><span class="sup">2</span> = (1 + √<span class="rad">2</span>) m g R − 2 m g R = (√<span class="rad">2</span> − 1) m g R</div>
+          <p class="step-p">两边同乘以 2 再除以 R，直接得到向心力项：</p>
+          <div class="math-line">m <span class="frac"><span class="num">v<span class="sub">B</span><span class="sup">2</span></span><span class="den">R</span></span> = 2 (√<span class="rad">2</span> − 1) m g = (2√<span class="rad">2</span> − 2) m g</div>
+
+          <p class="step-p"><span class="step-label">第二步（B 点竖直方向列向心力方程）：</span>在最高点 B，光滑大圆环给小圆环的弹力沿半径（竖直方向），电场力水平向右（切线方向）不参与提供向心力。假设弹力 F<span class="sub">N</span> 方向竖直向下（指向圆心 O）：</p>
+          <div class="math-line">m g + F<span class="sub">N</span> = m <span class="frac"><span class="num">v<span class="sub">B</span><span class="sup">2</span></span><span class="den">R</span></span></div>
+          <div class="math-line">F<span class="sub">N</span> = (2√<span class="rad">2</span> − 2) m g − m g = (2√<span class="rad">2</span> − 3) m g</div>
+
+          <div class="warn-inline">
+            <strong>千万注意正负号！</strong><br>
+            因为 2√2 ≈ 2.828 &lt; 3，所以 (2√2 − 3)mg 是一个<strong>负数</strong>！<br>
+            负号说明：弹力 F<span class="sub">N</span> 的实际方向与假设相反，是<strong>竖直向上</strong>的（大圆环在托着小圆环）！题目问的是“弹力大小”，必须取绝对值！
+          </div>
+          <div class="math-line">| F<span class="sub">N</span> | = ( 3 − 2√<span class="rad">2</span> ) m g</div>
+          <div class="ans-box">答：(3) 小圆环过 B 点受到大圆环的弹力大小为 (3 − 2√<span class="rad">2</span>)mg（方向竖直向上）。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="section-badge badge-red">模块四 · 复盘与防踩坑红线速查卡</span>
+      <h2>第 1 题必避的 3 个高频失分坑</h2>
+      <div class="pitfall-item">
+        <strong>红线 1：把“环套环”误当成“轻绳/单轨模型”</strong>
+        看到“小圆环套在大圆环上”或“细管内运动”，临界条件一律是等效最高点 <strong>v = 0</strong>，不是 √(g<span class="sub">效</span>R)！
+      </div>
+      <div class="pitfall-item">
+        <strong>红线 2：把机械能最大和等效最低点搞混</strong>
+        等效最低点 D 是<strong>动能（速度）最大</strong>的位置；机械能最大只看<strong>除重力外其他力（电场力）做正功最多</strong>的位置，即最右端 E 点！
+      </div>
+      <div class="pitfall-item">
+        <strong>红线 3：弹力大小漏取绝对值写成 (2√2 − 3)mg</strong>
+        考场上遇到带根号的式子相减，一定要顺手估一下大小（2√2 ≈ 2.83 &lt; 3），写成正数 (3 − 2√2)mg 才不丢分！
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== PROBLEM 2 ======================== -->
+  <div id="pane-2" class="problem-pane">
+    <div class="card">
+      <span class="section-badge badge-blue">交互动画演示 · 第 2 题</span>
+      <h2>弹性正碰 → 变电场加速 → S形管道 → 平抛转45°直线落地</h2>
+      <div class="canvas-wrap">
+        <canvas id="canvas2" width="640" height="330"></canvas>
+      </div>
+      <div class="legend-row">
+        <span><i class="dot" style="background:#94a3b8"></i>不带电球 Q (0.2kg)</span>
+        <span><i class="dot" style="background:#f97316"></i>负电球 P (0.4kg)</span>
+        <span><i class="dot" style="background:#38bdf8"></i>界面下方电场区 (E向左)</span>
+        <span><i class="dot" style="background:#22c55e"></i>45°匀加速直线段</span>
+      </div>
+      <div class="controls-row">
+        <button class="btn btn-primary" id="p2-play" onclick="p2TogglePlay()">暂停动画</button>
+        <button class="btn" onclick="p2Reset()">重播全程</button>
+      </div>
+      <div class="controls-row">
+        <button class="btn btn-stage active" id="p2-s0" onclick="p2Jump(0)">① 弹性碰撞</button>
+        <button class="btn btn-stage" id="p2-s1" onclick="p2Jump(1)">② 变电场+管道</button>
+        <button class="btn btn-stage" id="p2-s2" onclick="p2Jump(2)">③ 定格：C点受力</button>
+        <button class="btn btn-stage" id="p2-s3" onclick="p2Jump(3)">④ 平抛→45°直线</button>
+      </div>
+      <div class="telemetry">
+        <div class="tele-item">
+          <span class="tele-label">当前阶段</span>
+          <span class="tele-val" id="p2-st">碰撞前</span>
+        </div>
+        <div class="tele-item">
+          <span class="tele-label">小球 P 速度</span>
+          <span class="tele-val" id="p2-vp">0.00 m/s</span>
+        </div>
+        <div class="tele-item">
+          <span class="tele-label" id="p2-ex-lbl">水平位置 x</span>
+          <span class="tele-val" id="p2-ex">0.00 m</span>
+        </div>
+      </div>
+      <p class="stage-caption" id="p2-caption">阶段 ①：不带电小球 Q (0.2kg) 以 6 m/s 弹性撞击静止的负电小球 P (0.4kg)，碰后 P 获得 4 m/s 向右出发。</p>
+    </div>
+
+    <div class="card">
+      <span class="section-badge badge-orange">模块一 · 大白话翻译题意与隐含条件</span>
+      <h2>这 4 个细节决定你能不能一气呵成算对</h2>
+      <div class="kw-list">
+        <div class="kw-item"><span class="kw-tag">带负电 + 电场水平向左</span>负电荷受力与电场方向相反！所以小球 P 在电场区受到的电场力<strong>水平向右</strong>，一直推着 P 往前加速（做正功）！</div>
+        <div class="kw-item"><span class="kw-tag">E−x 图像起点是 (0, 10)</span>放大看图乙！在 0 ~ 3.2 m 间，E 是从 <strong>10 N/C</strong> 线性涨到 20 N/C 的<strong>梯形</strong>，不是从 0 开始的三角形！用“面积 × q”直接算变力电场功。</div>
+        <div class="kw-item"><span class="kw-tag">过 O₁、O₂ 水平界面下方有电场</span>高度 y &lt; R (0.8 m) 有电场，y &gt; R 无电场！所以：<br>• 上升时：AB 段和第一个 ¼ 圆弧 BE 有电场；第二个 ¼ 圆弧 EC <strong>无电场</strong>！<br>• 飞出后：上半段（从 1.6 m 落到 0.8 m）<strong>无电场，纯平抛</strong>；下半段（从 0.8 m 落到地面）<strong>有恒定电场，类平抛</strong>！</div>
+        <div class="kw-item"><span class="kw-tag">对管道的作用力</span>注意没写“大小”二字！算完管道对球的力后，必须用牛顿第三定律反转方向，写出<strong>大小 + 方向</strong>！</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="section-badge badge-purple">模块二 · 前置知识与公式工具箱</span>
+      <h2>4 把利器打通全题</h2>
+      <div class="formula-grid">
+        <div class="f-card">
+          <div class="f-title">1. 一维弹性正碰（Q 撞静止 P）</div>
+          <div class="math-line">M v<span class="sub">0</span> = M v<span class="sub">Q</span> + m v<span class="sub">P</span> ， <span class="frac"><span class="num">1</span><span class="den">2</span></span> M v<span class="sub">0</span><span class="sup">2</span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span> M v<span class="sub">Q</span><span class="sup">2</span> + <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">P</span><span class="sup">2</span></div>
+          <div class="f-note">M = 0.2 kg，m = 0.4 kg，v<span class="sub">0</span> = 6 m/s。</div>
+        </div>
+        <div class="f-card">
+          <div class="f-title">2. E−x 图像面积求变电场力做功</div>
+          <div class="math-line">W<span class="sub">电1</span> = q · S<span class="sub">梯形</span> = q · <span class="frac"><span class="num">(E<span class="sub">1</span> + E<span class="sub">2</span>) L</span><span class="den">2</span></span></div>
+          <div class="f-note">这是变力做功的神招！因为 F = qE，所以 F−x 图像面积就是 q 乘以 E−x 图像面积。</div>
+        </div>
+        <div class="f-card">
+          <div class="f-title">3. 最高点 C 向心力 + 牛顿第三定律</div>
+          <div class="math-line">m g + F<span class="sub">N</span> = m <span class="frac"><span class="num">v<span class="sub">C</span><span class="sup">2</span></span><span class="den">R</span></span> ， F<span class="sub">N</span>' = − F<span class="sub">N</span></div>
+          <div class="f-note">算出 F<span class="sub">N</span> 为正表示管道向下压球，则球向上顶管道。</div>
+        </div>
+        <div class="f-card">
+          <div class="f-title">4. 运动的合成与分解（两段下落）</div>
+          <div class="math-line">上段无电场：h<span class="sub">1</span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span> g t<span class="sub">1</span><span class="sup">2</span> ， x<span class="sub">1</span> = v<span class="sub">C</span> t<span class="sub">1</span></div>
+          <div class="math-line">下段有电场：a<span class="sub">x</span> = <span class="frac"><span class="num">q E<span class="sub">0</span></span><span class="den">m</span></span> ， x<span class="sub">2</span> = v<span class="sub">x1</span> t<span class="sub">2</span> + <span class="frac"><span class="num">1</span><span class="den">2</span></span> a<span class="sub">x</span> t<span class="sub">2</span><span class="sup">2</span></div>
+          <div class="f-note">神奇巧合：进入下段时 v<span class="sub">x1</span> = v<span class="sub">y1</span> = 4 m/s，且 a<span class="sub">x</span> = g = 10 m/s²，合运动是 45° 匀加速直线！</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="section-badge badge-green">模块三 · 零跳跃保姆级推导过程</span>
+      <h2>每一步代数字、化简全透明</h2>
+
+      <div class="subq-box open">
+        <button class="subq-head" onclick="toggleSubq(this)">
+          <span>(1) 求碰后小球 P 的速度大小 v<span class="sub">P</span></span>
+          <span class="arrow">▼</span>
+        </button>
+        <div class="subq-body">
+          <p class="step-p"><span class="step-label">第一步（列弹性正碰方程）：</span>取水平向右为正方向，M = 0.2 kg，m = 0.4 kg（恰好 m = 2M），v<span class="sub">0</span> = 6 m/s：</p>
+          <div class="math-line">0.2 × 6 = 0.2 v<span class="sub">Q</span> + 0.4 v<span class="sub">P</span>  ⇒  6 − v<span class="sub">Q</span> = 2 v<span class="sub">P</span>   …… ①</div>
+          <div class="math-line"><span class="frac"><span class="num">1</span><span class="den">2</span></span> (0.2) × 6<span class="sup">2</span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span> (0.2) v<span class="sub">Q</span><span class="sup">2</span> + <span class="frac"><span class="num">1</span><span class="den">2</span></span> (0.4) v<span class="sub">P</span><span class="sup">2</span></div>
+          <p class="step-p">动能式两边同除以 0.1 并移项做平方差：</p>
+          <div class="math-line">36 − v<span class="sub">Q</span><span class="sup">2</span> = 2 v<span class="sub">P</span><span class="sup">2</span>  ⇒  (6 − v<span class="sub">Q</span>)(6 + v<span class="sub">Q</span>) = 2 v<span class="sub">P</span><span class="sup">2</span>   …… ②</div>
+          <p class="step-p"><span class="step-label">第二步（② ÷ ① 联立求解）：</span></p>
+          <div class="math-line">6 + v<span class="sub">Q</span> = v<span class="sub">P</span>   …… ③</div>
+          <p class="step-p">① + ③ 消去 v<span class="sub">Q</span>：</p>
+          <div class="math-line">12 = 3 v<span class="sub">P</span>  ⇒  v<span class="sub">P</span> = 4 m/s</div>
+          <div class="ans-box">答：(1) 碰后小球 P 的速度大小为 4 m/s。</div>
+        </div>
+      </div>
+
+      <div class="subq-box open">
+        <button class="subq-head" onclick="toggleSubq(this)">
+          <span>(2) 求小球 P 运动到最高点 C 时对管道的作用力</span>
+          <span class="arrow">▼</span>
+        </button>
+        <div class="subq-body">
+          <p class="step-p"><span class="step-label">第一步（分段算清 A → C 各个力做的功）：</span></p>
+          <p class="step-p">① <strong>AB 段变电场做功</strong>（图乙是底为 3.2、上下底为 10 和 20 的梯形，负电荷受力向右做正功）：</p>
+          <div class="math-line">W<span class="sub">电1</span> = q · <span class="frac"><span class="num">10 + 20</span><span class="den">2</span></span> × 3.2 = 0.2 × 15 × 3.2 = 9.6 J</div>
+          <p class="step-p">② <strong>BE 段匀强电场做功</strong>（水平位移为 R = 0.8 m，E<span class="sub">0</span> = 20 N/C；而 EC 段在界面上方无电场，做功为 0）：</p>
+          <div class="math-line">W<span class="sub">电2</span> = q E<span class="sub">0</span> R = 0.2 × 20 × 0.8 = 3.2 J</div>
+          <p class="step-p">③ <strong>AB 段摩擦力做功</strong>（管道光滑，只在 AB 段受摩擦）：</p>
+          <div class="math-line">W<span class="sub">f</span> = − μ m g L = − 0.5 × 0.4 × 10 × 3.2 = − 6.4 J</div>
+          <p class="step-p">④ <strong>全过程重力做功</strong>（C 点比地面高 2R = 1.6 m）：</p>
+          <div class="math-line">W<span class="sub">G</span> = − m g (2R) = − 0.4 × 10 × 1.6 = − 6.4 J</div>
+
+          <p class="step-p"><span class="step-label">第二步（A → C 全过程动能定理求 v<span class="sub">C</span>）：</span></p>
+          <div class="math-line">W<span class="sub">电1</span> + W<span class="sub">电2</span> + W<span class="sub">f</span> + W<span class="sub">G</span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">C</span><span class="sup">2</span> − <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">P</span><span class="sup">2</span></div>
+          <div class="math-line">9.6 + 3.2 − 6.4 − 6.4 = <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">C</span><span class="sup">2</span> − <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<span class="sub">P</span><span class="sup">2</span></div>
+          <p class="step-p">左边恰好等于 <strong>0</strong>！所以动能不变：</p>
+          <div class="math-line">v<span class="sub">C</span> = v<span class="sub">P</span> = 4 m/s</div>
+
+          <p class="step-p"><span class="step-label">第三步（C 点列牛顿第二定律）：</span>设管道对小球 P 的作用力 F<span class="sub">N</span> 方向竖直向下（指向圆心 O<span class="sub">2</span>）：</p>
+          <div class="math-line">m g + F<span class="sub">N</span> = m <span class="frac"><span class="num">v<span class="sub">C</span><span class="sup">2</span></span><span class="den">R</span></span></div>
+          <div class="math-line">0.4 × 10 + F<span class="sub">N</span> = 0.4 × <span class="frac"><span class="num">4<span class="sup">2</span></span><span class="den">0.8</span></span></div>
+          <div class="math-line">4 + F<span class="sub">N</span> = 0.4 × 20 = 8 N  ⇒  F<span class="sub">N</span> = 4 N（竖直向下）</div>
+          <p class="step-p"><span class="step-label">第四步（牛顿第三定律答出方向）：</span>小球 P 对管道的作用力与 F<span class="sub">N</span> 大小相等、方向相反。</p>
+          <div class="ans-box">答：(2) 小球 P 在 C 点对管道的作用力大小为 4 N，方向竖直向上。</div>
+        </div>
+      </div>
+
+      <div class="subq-box open">
+        <button class="subq-head" onclick="toggleSubq(this)">
+          <span>(3) 求再次到达水平地面时与 C 点的水平距离 x</span>
+          <span class="arrow">▼</span>
+        </button>
+        <div class="subq-body">
+          <p class="step-p"><span class="step-label">第一步（上半段：C 点到 O₁O₂ 界面，纯平抛）：</span>下落高度 h<span class="sub">1</span> = R = 0.8 m，无电场：</p>
+          <div class="math-line">h<span class="sub">1</span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span> g t<span class="sub">1</span><span class="sup">2</span>  ⇒  0.8 = 5 t<span class="sub">1</span><span class="sup">2</span>  ⇒  t<span class="sub">1</span> = 0.4 s</div>
+          <p class="step-p">上半段水平位移与到达界面时的速度分量：</p>
+          <div class="math-line">x<span class="sub">1</span> = v<span class="sub">C</span> t<span class="sub">1</span> = 4 × 0.4 = 1.6 m</div>
+          <div class="math-line">v<span class="sub">x1</span> = 4 m/s ， v<span class="sub">y1</span> = g t<span class="sub">1</span> = 10 × 0.4 = 4 m/s</div>
+
+          <p class="step-p"><span class="step-label">第二步（下半段：界面到地面，进入匀强电场）：</span>此时进入 E<span class="sub">0</span> = 20 N/C（向左）的电场，负电荷受力向右，水平加速度为：</p>
+          <div class="math-line">a<span class="sub">x</span> = <span class="frac"><span class="num">q E<span class="sub">0</span></span><span class="den">m</span></span> = <span class="frac"><span class="num">0.2 × 20</span><span class="den">0.4</span></span> = 10 m/s<span class="sup">2</span>（向右）</div>
+
+          <div class="warn-inline">
+            <strong>发现神级巧合（两条路都能秒算！）：</strong><br>
+            进入界面时，水平初速度 v<span class="sub">x1</span> = 4 m/s 与竖直初速度 v<span class="sub">y1</span> = 4 m/s <strong>相等</strong>；<br>
+            水平加速度 a<span class="sub">x</span> = 10 m/s² 与竖直加速度 g = 10 m/s² 也<strong>相等</strong>！<br>
+            所以两个方向的运动完全对称，下落高度 h<span class="sub">2</span> = 0.8 m，水平位移 x<span class="sub">2</span> 必然也等于 <strong>0.8 m</strong>！（合运动是 45° 匀加速直线）
+          </div>
+
+          <p class="step-p"><span class="step-label">第三步（常规代数硬算验证，考试写这个最稳）：</span>从 C 到地面竖直总下落 2R = 1.6 m：</p>
+          <div class="math-line">1.6 = <span class="frac"><span class="num">1</span><span class="den">2</span></span> × 10 × t<span class="sub">总</span><span class="sup">2</span>  ⇒  t<span class="sub">总</span> = 0.4√<span class="rad">2</span> s</div>
+          <div class="math-line">t<span class="sub">2</span> = t<span class="sub">总</span> − t<span class="sub">1</span> = 0.4 (√<span class="rad">2</span> − 1) s</div>
+          <p class="step-p">代入水平位移公式 x<span class="sub">2</span> = v<span class="sub">x1</span> t<span class="sub">2</span> + ½ a<span class="sub">x</span> t<span class="sub">2</span><span class="sup">2</span>：</p>
+          <div class="math-line">x<span class="sub">2</span> = 4 × 0.4(√<span class="rad">2</span> − 1) + 5 × 0.16(3 − 2√<span class="rad">2</span>)</div>
+          <div class="math-line">x<span class="sub">2</span> = 1.6√<span class="rad">2</span> − 1.6 + 2.4 − 1.6√<span class="rad">2</span> = 0.8 m</div>
+
+          <p class="step-p"><span class="step-label">第四步（两段相加得总水平距离）：</span></p>
+          <div class="math-line">x = x<span class="sub">1</span> + x<span class="sub">2</span> = 1.6 + 0.8 = 2.4 m</div>
+          <div class="ans-box">答：(3) 小球 P 再次到达水平地面时与 C 点的水平距离为 2.4 m。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="section-badge badge-red">模块四 · 复盘与防踩坑红线速查卡</span>
+      <h2>第 2 题最容易翻车的 3 个地方</h2>
+      <div class="pitfall-item">
+        <strong>红线 1：把图乙的梯形看成三角形（直接全盘崩溃！）</strong>
+        图乙纵轴起点是 <strong>10 N/C</strong>，面积是梯形 (10+20)×3.2/2 = 48 V。如果看成从 0 开始，算出来 C 点速度为 0，后面就彻底没法做了！
+      </div>
+      <div class="pitfall-item">
+        <strong>红线 2：漏掉 BE 段的电场力做功，或误算 EC 段的电场力做功</strong>
+        电场只存在于<strong>过 O₁、O₂ 水平界面下方</strong>！因此 BE 段（水平跨度 R）要做功 3.2 J，而 EC 段在界面上方不受电场力！
+      </div>
+      <div class="pitfall-item">
+        <strong>红线 3：第 (2) 问漏写方向，或第 (3) 问忘记下半段有电场加速</strong>
+        小球带<strong>负电</strong>，进入界面下方后电场力水平向右，水平方向做加速运动（不是一直匀速平抛！），且对管道的作用力一定要写明“方向竖直向上”。
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================= UI HELPERS =================
+let activeProblem = 1;
+function switchProblem(num) {
+  activeProblem = num;
+  document.querySelectorAll('.ptab').forEach((b, i) => b.classList.toggle('active', i + 1 === num));
+  document.querySelectorAll('.problem-pane').forEach((p, i) => p.classList.toggle('active', i + 1 === num));
+}
+function toggleSubq(btn) {
+  btn.parentElement.classList.toggle('open');
+}
+
+function setupCanvas(id, w = 640, h = 330) {
+  const c = document.getElementById(id);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  c.width = w * dpr;
+  c.height = h * dpr;
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { c, ctx, w, h };
+}
+
+function drawArrow(ctx, x1, y1, x2, y2, color, width = 2.4, label = '', offset = {x: 0, y: -8}) {
+  const dx = x2 - x1, dy = y2 - y1;
+  if (Math.hypot(dx, dy) < 2) return;
+  const ang = Math.atan2(dy, dx);
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+  const head = 8;
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+  ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+  ctx.closePath();
+  ctx.fill();
+  if (label) {
+    ctx.font = 'bold 12.5px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, (x1 + x2) / 2 + offset.x, (y1 + y2) / 2 + offset.y);
+  }
+  ctx.restore();
+}
+
+// ================= PROBLEM 1 SIMULATION =================
+const c1 = setupCanvas('canvas1', 640, 330);
+let p1 = {
+  mode: 0, // 0: animate, 1: key points, 2: freeze C, 3: freeze B
+  playing: true,
+  // angle phi measured CCW from bottom A (phi=0 at A, PI/2 at right E, PI at top B, 5PI/4 at C, 7PI/4 at D)
+  // Wait: starting at A moving right -> CCW!
+  // Let standard math angle alpha from +x axis (CCW):
+  // A is -PI/2 (270 deg), E is 0, B is PI/2 (90 deg), C is 3PI/4 (135 deg), F is PI (180 deg), D is -PI/4 (315 deg)
+  alpha: -Math.PI / 2
+};
+
+const p1Caps = [
+  "全程演示：小圆环从 A 点向右出发，在等效最低点 D 速率最快，在左上 45° 等效最高点 C 速率恰好减为 0 后顺利滑过。",
+  "等效场与关键四点：重力 mg 与电场力 qE 合成右下 45° 等效重力 √2mg；C/D 为等效最高/最低点，E/F 为机械能最大/最小点。",
+  "定格【等效最高点 C】：环套环临界条件 v_C = 0！从 A 到 C 上升 R(1+√2/2)、左移 R√2/2，动能定理直接算出 v₀。",
+  "定格【最高点 B 受力】：电场力水平向右（切向）不提供向心力！竖直方向重力 mg > mv_B²/R，大圆环给小圆环向上的支持力 (3-2√2)mg。"
+];
+
+function p1UpdateUI() {
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('p1-m' + i).classList.toggle('active', p1.mode === i);
+  }
+  document.getElementById('p1-play').textContent = p1.playing ? '暂停动画' : '继续播放';
+  document.getElementById('p1-caption').textContent = p1Caps[p1.mode];
+}
+
+function p1TogglePlay() {
+  if (p1.mode !== 0 && !p1.playing) {
+    p1.mode = 0;
+    p1.playing = true;
+    p1UpdateUI();
+    return;
+  }
+  p1.playing = !p1.playing;
+  p1UpdateUI();
+}
+
+function p1Jump(m) {
+  p1.mode = m;
+  if (m === 0) { p1.alpha = -Math.PI / 2; p1.playing = true; }
+  else if (m === 1) { p1.alpha = -Math.PI / 4; p1.playing = false; }
+  else if (m === 2) { p1.alpha = 3 * Math.PI / 4; p1.playing = false; }
+  else if (m === 3) { p1.alpha = Math.PI / 2; p1.playing = false; }
+  p1UpdateUI();
+}
+
+function renderP1(dt) {
+  const { ctx, w, h } = c1;
+  ctx.clearRect(0, 0, w, h);
+
+  // Energy conservation speed in units of sqrt(gR):
+  // At C (alpha = 3PI/4), v = 0.
+  // Potential in eff field: v^2/(gR) = 2*sqrt(2) * (1 + cos(alpha + PI/4))
+  // (Check: at C alpha=3PI/4 -> alpha+PI/4 = PI -> cos = -1 -> v=0!
+  //  At A alpha=-PI/2 -> alpha+PI/4 = -PI/4 -> cos = sqrt(2)/2 -> v^2 = 2sqrt(2) + 2!
+  //  At B alpha=PI/2 -> alpha+PI/4 = 3PI/4 -> cos = -sqrt(2)/2 -> v^2 = 2sqrt(2) - 2!)
+  const v2 = Math.max(0, 2 * Math.SQRT2 * (1 + Math.cos(p1.alpha + Math.PI / 4)));
+  const vNorm = Math.sqrt(v2);
+
+  if (p1.playing && p1.mode === 0) {
+    // Give a tiny minimum angular speed near C so animation smoothly passes through the critical point
+    const omega = 0.45 + 0.95 * vNorm;
+    p1.alpha += omega * dt;
+    if (p1.alpha > Math.PI * 1.5) p1.alpha -= Math.PI * 2;
+  }
+
+  document.getElementById('p1-v').textContent = (p1.mode === 2 ? '0.00' : vNorm.toFixed(2));
+
+  const cx = 230, cy = 165, R = 108;
+
+  // Draw uniform electric field lines (horizontal right)
+  ctx.save();
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+  ctx.lineWidth = 1.5;
+  for (let y = 45; y <= 285; y += 48) {
+    drawArrow(ctx, 40, y, 420, y, 'rgba(56, 189, 248, 0.28)', 1.5);
+  }
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('E = mg/q (向右)', 355, 36);
+  ctx.restore();
+
+  // Draw main ring
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Vertical & horizontal diameters (dashed)
+  ctx.save();
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - R - 12); ctx.lineTo(cx, cy + R + 12);
+  ctx.moveTo(cx - R - 12, cy); ctx.lineTo(cx + R + 12, cy);
+  ctx.stroke();
+
+  // Equivalent gravity diameter (C to D, 45 deg)
+  ctx.strokeStyle = 'rgba(250, 204, 21, 0.65)';
+  ctx.lineWidth = 2;
+  const dx45 = (R + 14) * Math.SQRT1_2;
+  ctx.beginPath();
+  ctx.moveTo(cx - dx45, cy - dx45);
+  ctx.lineTo(cx + dx45, cy + dx45);
+  ctx.stroke();
+  ctx.restore();
+
+  // Center O
+  ctx.fillStyle = '#e2e8f0';
+  ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('O', cx + 8, cy - 6);
+
+  // Key points A, B, C, D, E, F
+  const pts = [
+    { name: 'A (最低点)', x: cx, y: cy + R, ox: 0, oy: 19, col: '#cbd5e1' },
+    { name: 'B (最高点)', x: cx, y: cy - R, ox: 0, oy: -12, col: '#cbd5e1' },
+    { name: 'C 等效最高点', x: cx - R * Math.SQRT1_2, y: cy - R * Math.SQRT1_2, ox: -54, oy: -8, col: '#facc15' },
+    { name: 'D 等效最低点', x: cx + R * Math.SQRT1_2, y: cy + R * Math.SQRT1_2, ox: 56, oy: 14, col: '#facc15' },
+    { name: 'E 机械能最大', x: cx + R, y: cy, ox: 52, oy: 4, col: '#22c55e' },
+    { name: 'F 机械能最小', x: cx - R, y: cy, ox: -52, oy: 4, col: '#f87171' }
+  ];
+  pts.forEach(pt => {
+    ctx.fillStyle = pt.col;
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(pt.name, pt.x + pt.ox, pt.y + pt.oy);
+  });
+
+  // Draw small ring (+q)
+  const rx = cx + R * Math.cos(p1.alpha);
+  const ry = cy - R * Math.sin(p1.alpha);
+  ctx.fillStyle = '#f97316';
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(rx, ry, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('+q', rx, ry + 4);
+
+  // Right-side Vector Composition Box
+  ctx.save();
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(450, 24, 175, 162, 10);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('等效重力合成图', 466, 46);
+  const vx = 492, vy = 72, Lf = 62;
+  drawArrow(ctx, vx, vy, vx, vy + Lf, '#ef4444', 2.4, 'mg', {x: -16, y: 4});
+  drawArrow(ctx, vx, vy, vx + Lf, vy, '#38bdf8', 2.4, 'qE=mg', {x: 8, y: -8});
+  // Parallelogram dashed
+  ctx.setLineDash([3, 3]);
+  ctx.strokeStyle = '#64748b';
+  ctx.beginPath();
+  ctx.moveTo(vx + Lf, vy); ctx.lineTo(vx + Lf, vy + Lf);
+  ctx.moveTo(vx, vy + Lf); ctx.lineTo(vx + Lf, vy + Lf);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  drawArrow(ctx, vx, vy, vx + Lf, vy + Lf, '#facc15', 2.8, '√2mg', {x: 24, y: -4});
+  ctx.fillStyle = '#facc15';
+  ctx.font = '11.5px sans-serif';
+  ctx.fillText('45°', vx + 11, vy + 36);
+  ctx.restore();
+
+  // Mode-specific annotations
+  if (p1.mode === 2) {
+    // Show Δh and Δx from A to C
+    const cxPt = cx - R * Math.SQRT1_2, cyPt = cy - R * Math.SQRT1_2;
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = '#f97316';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(cxPt, cyPt); ctx.lineTo(cxPt, cy + R);
+    ctx.moveTo(cxPt, cy + R); ctx.lineTo(cx, cy + R);
+    ctx.stroke();
+    ctx.fillStyle = '#fdba74';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Δh = R(1+√2/2)', 454, 224);
+    ctx.fillText('Δx = R√2/2 (向左)', 454, 246);
+    ctx.fillStyle = '#facc15';
+    ctx.fillText('临界：v_C = 0 !', 454, 272);
+    ctx.restore();
+  }
+  if (p1.mode === 3) {
+    // Forces at B
+    drawArrow(ctx, rx, ry, rx, ry + 56, '#ef4444', 2.6, 'mg', {x: -18, y: 8});
+    drawArrow(ctx, rx, ry, rx, ry - 32, '#22c55e', 2.8, 'F_N(向上)', {x: 38, y: -2});
+    drawArrow(ctx, rx, ry, rx + 56, ry, '#38bdf8', 2.4, 'qE(切向)', {x: 16, y: 16});
+    ctx.fillStyle = '#86efac';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('B点向心力：', 454, 220);
+    ctx.fillText('mv_B²/R = (2√2-2)mg', 454, 242);
+    ctx.fillText('小于 mg，故圆环向上托：', 454, 264);
+    ctx.fillStyle = '#facc15';
+    ctx.fillText('F_N = (3-2√2)mg', 454, 286);
+  }
+}
+
+// ================= PROBLEM 2 SIMULATION =================
+const c2 = setupCanvas('canvas2', 640, 330);
+let p2 = {
+  playing: true,
+  phase: 0, // 0: collision, 1: AB+pipe, 2: freeze C, 3: flight
+  t: 0
+};
+
+const p2Caps = [
+  "阶段 ①：不带电小球 Q (0.2kg) 以 6 m/s 弹性撞击静止的负电小球 P (0.4kg)，碰后 Q 反弹，P 以 4 m/s 向右出发。",
+  "阶段 ②：AB 段变电场做功 +9.6 J（梯形面积）、BE 段恒电场做功 +3.2 J，恰好抵消摩擦 (-6.4 J) 和重力 (-6.4 J)，到达 C 点速率仍为 4 m/s！",
+  "阶段 ③（定格 C 点）：v_C = 4 m/s，mv_C²/R = 8 N > mg = 4 N，上管壁向下压球 4 N，故小球 P 对管道作用力为 4 N（竖直向上）。",
+  "阶段 ④：飞出 C 点后，上半段无电场纯平抛（x₁=1.6 m）；进入界面下方后 v_x=v_y=4 且 a_x=a_y=10，变成笔直的 45° 匀加速直线（x₂=0.8 m）！"
+];
+
+function p2UpdateUI() {
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('p2-s' + i).classList.toggle('active', p2.phase === i);
+  }
+  document.getElementById('p2-play').textContent = p2.playing ? '暂停动画' : '继续播放';
+  document.getElementById('p2-caption').textContent = p2Caps[p2.phase];
+}
+
+function p2TogglePlay() {
+  if (p2.phase === 2 && !p2.playing) {
+    p2Jump(3);
+    return;
+  }
+  if (p2.phase === 3 && p2.t >= 1 && !p2.playing) {
+    p2Reset();
+    return;
+  }
+  p2.playing = !p2.playing;
+  p2UpdateUI();
+}
+
+function p2Reset() {
+  p2.phase = 0; p2.t = 0; p2.playing = true;
+  p2UpdateUI();
+}
+
+function p2Jump(ph) {
+  p2.phase = ph;
+  p2.t = ph === 2 ? 1 : 0;
+  p2.playing = ph !== 2;
+  p2UpdateUI();
+}
+
+function renderP2(dt) {
+  const { ctx, w, h } = c2;
+  ctx.clearRect(0, 0, w, h);
+
+  if (p2.playing) {
+    const speeds = [0.75, 0.42, 0, 0.45];
+    p2.t += dt * speeds[p2.phase];
+    if (p2.t >= 1) {
+      if (p2.phase === 0) { p2.phase = 1; p2.t = 0; p2UpdateUI(); }
+      else if (p2.phase === 1) { p2.phase = 3; p2.t = 0; p2UpdateUI(); }
+      else if (p2.phase === 3) { p2.t = 1; p2.playing = false; p2UpdateUI(); }
+    }
+  }
+
+  // Scale: 1m = 66px
+  const scale = 66;
+  const xA = 74;
+  const groundY = 278;
+  const L = 3.2, R = 0.8;
+  const xB = xA + L * scale;          // 74 + 211.2 = 285.2
+  const yMid = groundY - R * scale;   // 278 - 52.8 = 225.2 (O1, E, O2 line)
+  const yTop = groundY - 2 * R * scale; // 172.4 (C height)
+  const xE = xB + R * scale;          // 338
+  const xC = xE + R * scale;          // 390.8
+  const rPx = R * scale;              // 52.8
+
+  // Draw Electric Field Region (below yMid)
+  ctx.save();
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.11)';
+  ctx.fillRect(xA, yMid, w - xA - 12, groundY - yMid);
+  // Interface dashed line
+  ctx.setLineDash([6, 4]);
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(xA, yMid); ctx.lineTo(w - 12, yMid);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#7dd3fc';
+  ctx.font = 'bold 11.5px sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('← 水平向左电场区 (y < R)', w - 16, yMid + 16);
+  ctx.restore();
+
+  // Ground
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(16, groundY); ctx.lineTo(w - 12, groundY);
+  ctx.stroke();
+  // Rough hatching on AB
+  ctx.strokeStyle = '#f97316';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(xA, groundY); ctx.lineTo(xB, groundY);
+  ctx.stroke();
+
+  // Draw S-shaped pipe (two 1/4 circles: B->E around O1(xB, yMid), E->C around O2(xC, yMid))
+  ctx.save();
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 10;
+  ctx.lineCap = 'butt';
+  ctx.beginPath();
+  ctx.arc(xB, yMid, rPx, Math.PI / 2, 0, true); // B(bottom) to E(right)
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(xC, yMid, rPx, Math.PI, Math.PI * 1.5, false); // E(left) to C(top)
+  ctx.stroke();
+  // Inner dark channel
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(xB, yMid, rPx, Math.PI / 2, 0, true);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(xC, yMid, rPx, Math.PI, Math.PI * 1.5, false);
+  ctx.stroke();
+  ctx.restore();
+
+  // Labels A, B, E, C, O1, O2
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('A(0)', xA, groundY + 18);
+  ctx.fillText('B(3.2m)', xB, groundY + 18);
+  ctx.fillText('E', xE + 11, yMid + 4);
+  ctx.fillText('C', xC, yTop - 12);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '11px sans-serif';
+  ctx.fillText('O₁', xB - 10, yMid - 6);
+  ctx.fillText('O₂', xC + 10, yMid + 14);
+
+  // Mini E-x graph in top-left corner
+  ctx.save();
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.roundRect(16, 14, 188, 118, 10);
+  ctx.fill();
+  ctx.stroke();
+  const gx = 46, gy = 110, gw = 138, gh = 72;
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(gx, gy - gh - 6); ctx.lineTo(gx, gy); ctx.lineTo(gx + gw, gy);
+  ctx.stroke();
+  // Trapezoid fill (0..3.2m)
+  const x32 = gx + 88;
+  const y10 = gy - 32;
+  const y20 = gy - 64;
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+  ctx.beginPath();
+  ctx.moveTo(gx, gy); ctx.lineTo(gx, y10); ctx.lineTo(x32, y20); ctx.lineTo(x32, gy);
+  ctx.closePath();
+  ctx.fill();
+  // E-x line
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(gx, y10); ctx.lineTo(x32, y20); ctx.lineTo(gx + gw - 6, y20);
+  ctx.stroke();
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = '10.5px sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('20', gx - 4, y20 + 4);
+  ctx.fillText('10', gx - 4, y10 + 4);
+  ctx.fillText('0', gx - 4, gy + 4);
+  ctx.textAlign = 'center';
+  ctx.fillText('3.2', x32, gy + 13);
+  ctx.fillStyle = '#7dd3fc';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('E-x 梯形面积=48V', gx + 58, 30);
+  ctx.restore();
+
+  // Compute ball Q and ball P positions
+  let qx = xA - 48, qy = groundY - 7;
+  let px = xA, py = groundY - 7;
+  let stTxt = '弹性碰撞', vpTxt = '4.00 m/s', exLbl = '水平位置 x', exVal = '0.00 m';
+
+  if (p2.phase === 0) {
+    const u = p2.t;
+    if (u < 0.55) {
+      const k = u / 0.55;
+      qx = xA - 52 * (1 - k) - 12;
+      px = xA;
+      stTxt = 'Q 向右撞向 P';
+      vpTxt = '0.00 m/s';
+      exVal = '0.00 m';
+    } else {
+      const k = (u - 0.55) / 0.45;
+      qx = xA - 12 - 22 * k;
+      px = xA + 34 * k;
+      stTxt = '碰后 P=4m/s';
+      vpTxt = '4.00 m/s';
+      exVal = (0.5 * k).toFixed(2) + ' m';
+    }
+  } else if (p2.phase === 1) {
+    qx = xA - 42;
+    const u = p2.t;
+    if (u < 0.58) {
+      const k = u / 0.58;
+      px = xA + (xB - xA) * k;
+      py = groundY - 7;
+      // Speed profile on AB: starts 4, increases to sqrt(32)=5.66 at B
+      const vNow = Math.sqrt(16 + 16 * k * k);
+      stTxt = 'AB段变电场加速';
+      vpTxt = vNow.toFixed(2) + ' m/s';
+      exVal = (L * k).toFixed(2) + ' m';
+    } else if (u < 0.79) {
+      const k = (u - 0.58) / 0.21;
+      const ang = Math.PI / 2 * (1 - k);
+      px = xB + rPx * Math.cos(ang);
+      py = yMid + rPx * Math.sin(ang);
+      stTxt = 'BE管道(有电场)';
+      vpTxt = (5.66 - 0.4 * k).toFixed(2) + ' m/s';
+      exVal = (L + R * Math.cos(ang)).toFixed(2) + ' m';
+    } else {
+      const k = (u - 0.79) / 0.21;
+      const ang = Math.PI + (Math.PI / 2) * k;
+      px = xC + rPx * Math.cos(ang);
+      py = yMid + rPx * Math.sin(ang);
+      stTxt = 'EC管道(无电场)';
+      vpTxt = (5.26 - 1.26 * k).toFixed(2) + ' m/s';
+      exVal = (L + R + R * (1 + Math.cos(ang))).toFixed(2) + ' m';
+    }
+  } else if (p2.phase === 2) {
+    qx = xA - 42;
+    px = xC;
+    py = yTop;
+    stTxt = '定格：最高点 C';
+    vpTxt = '4.00 m/s';
+    exLbl = '对管道作用力';
+    exVal = '4 N (向上)';
+  } else {
+    // Phase 3: Flight from C!
+    // Total time = 0.4*sqrt(2) = 0.5657 s
+    // t1 = 0.4 s (pure projectile: x = 4*t, y = 5*t^2)
+    // t2 = 0.1657 s (in field: x = 1.6 + 4*dt + 5*dt^2, y = 0.8 + 4*dt + 5*dt^2)
+    qx = xA - 42;
+    const tTot = 0.4 * Math.SQRT2;
+    const tNow = p2.t * tTot;
+    let dxM, dyM;
+    if (tNow <= 0.4) {
+      dxM = 4 * tNow;
+      dyM = 5 * tNow * tNow;
+      stTxt = '上段：无电场平抛';
+      vpTxt = Math.hypot(4, 10 * tNow).toFixed(2) + ' m/s';
+    } else {
+      const dt2 = tNow - 0.4;
+      dxM = 1.6 + 4 * dt2 + 5 * dt2 * dt2;
+      dyM = 0.8 + 4 * dt2 + 5 * dt2 * dt2;
+      stTxt = '下段：45°直线加速';
+      vpTxt = Math.hypot(4 + 10 * dt2, 4 + 10 * dt2).toFixed(2) + ' m/s';
+    }
+    px = xC + dxM * scale;
+    py = yTop + dyM * scale;
+    exLbl = '距C点水平距离';
+    exVal = dxM.toFixed(2) + ' m';
+
+    // Draw full flight trajectory (parabola + 45 deg straight line!)
+    ctx.save();
+    // Upper parabola (orange)
+    ctx.strokeStyle = '#f97316';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let i = 0; i <= 24; i++) {
+      const tt = (i / 24) * 0.4;
+      const tx = xC + (4 * tt) * scale;
+      const ty = yTop + (5 * tt * tt) * scale;
+      if (i === 0) ctx.moveTo(tx, ty); else ctx.lineTo(tx, ty);
+    }
+    ctx.stroke();
+    // Lower 45-deg straight line (green)
+    const xCross = xC + 1.6 * scale;
+    const xLand = xC + 2.4 * scale;
+    ctx.strokeStyle = '#22c55e';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(xCross, yMid);
+    ctx.lineTo(xLand, groundY);
+    ctx.stroke();
+
+    // Distance labels x1=1.6m, x2=0.8m
+    ctx.fillStyle = '#fdba74';
+    ctx.font = 'bold 11.5px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('x₁=1.6m (平抛)', (xC + xCross) / 2, yTop - 10);
+    ctx.fillStyle = '#86efac';
+    ctx.fillText('45°直线 x₂=0.8m', xLand - 14, yMid + 38);
+    ctx.fillStyle = '#facc15';
+    ctx.fillText('总距 x=2.4m', (xC + xLand) / 2, groundY + 18);
+    ctx.restore();
+  }
+
+  document.getElementById('p2-st').textContent = stTxt;
+  document.getElementById('p2-vp').textContent = vpTxt;
+  document.getElementById('p2-ex-lbl').textContent = exLbl;
+  document.getElementById('p2-ex').textContent = exVal;
+
+  // Draw Q ball
+  ctx.fillStyle = '#94a3b8';
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(qx, qy, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Q', qx, qy - 11);
+
+  // Draw P ball
+  ctx.fillStyle = '#f97316';
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.arc(px, py, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fdba74';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('P(-q)', px, py - 12);
+
+  // C point force overlay
+  if (p2.phase === 2) {
+    drawArrow(ctx, xC, yTop, xC + 56, yTop, '#22c55e', 2.5, 'v_C=4m/s', {x: 8, y: -10});
+    drawArrow(ctx, xC, yTop + 6, xC, yTop + 44, '#ef4444', 2.5, 'mg+F_N=8N', {x: 42, y: 12});
+    drawArrow(ctx, xC, yTop - 6, xC, yTop - 44, '#facc15', 2.8, '球顶管 4N(向上)', {x: 56, y: -4});
+  }
+}
+
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min((now - lastT) / 1000, 0.05);
+  lastT = now;
+  if (activeProblem === 1) renderP1(dt);
+  else renderP2(dt);
+  requestAnimationFrame(loop);
+}
+p1UpdateUI();
+p2UpdateUI();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
