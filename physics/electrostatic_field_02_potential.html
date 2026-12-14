@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>静电场第2讲 · 电势、等势面与图像可视化实验室</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --sub: #64748b;
+    --border: #e2e8f0;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --red: #ef4444;
+    --red-soft: #fef2f2;
+    --green: #10b981;
+    --green-soft: #ecfdf5;
+    --amber: #f59e0b;
+    --amber-soft: #fffbeb;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 14px 12px 44px; }
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e40af 55%, #0284c7 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 20px rgba(30, 64, 175, 0.2);
+  }
+  .hero h1 { margin: 0 0 4px; font-size: 19px; line-height: 1.3; }
+  .hero p { margin: 0; font-size: 13px; opacity: 0.9; }
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    background: #e2e8f0;
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    position: sticky;
+    top: 8px;
+    z-index: 20;
+  }
+  .nav-tab {
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 2px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-tab.active {
+    background: #fff;
+    color: var(--blue);
+    box-shadow: 0 2px 6px rgba(15,23,42,0.08);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 15px 14px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+  }
+  .sec-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15.5px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    color: #0f172a;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+  .badge.red { background: var(--red-soft); color: var(--red); }
+  .badge.green { background: var(--green-soft); color: var(--green); }
+  .badge.amber { background: var(--amber-soft); color: #b45309; }
+  .canvas-box {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 8px;
+    margin-bottom: 10px;
+  }
+  canvas { display: block; width: 100%; border-radius: 8px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+  .btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #1e293b;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 8px 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    flex: 1;
+    min-width: 74px;
+    text-align: center;
+  }
+  .btn.active-btn { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+  .btn.red-btn { background: var(--red-soft); border-color: #fca5a5; color: #b91c1c; }
+  .slider-row {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+  }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  input[type="range"] { width: 100%; height: 6px; accent-color: var(--blue); }
+  .readout-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .readout {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .readout .k { font-size: 11.5px; color: var(--sub); }
+  .readout .v { font-size: 13.5px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+  .tip-box {
+    background: var(--blue-soft);
+    border-left: 4px solid var(--blue);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    margin-top: 8px;
+  }
+  .tip-box.red { background: var(--red-soft); border-left-color: var(--red); }
+  .tip-box.green { background: var(--green-soft); border-left-color: var(--green); }
+  .tip-box.amber { background: var(--amber-soft); border-left-color: var(--amber); }
+  .p-line { margin: 0 0 7px; font-size: 13.8px; }
+  .p-line:last-child { margin-bottom: 0; }
+  .opts { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+  .opt-btn {
+    text-align: left;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 13.5px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    line-height: 1.45;
+  }
+  .opt-btn.correct { background: var(--green-soft); border-color: var(--green); color: #065f46; font-weight: 700; }
+  .opt-btn.wrong { background: var(--red-soft); border-color: var(--red); color: #991b1b; }
+  .ans-box {
+    display: none;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1.5px dashed #cbd5e1;
+    font-size: 13.5px;
+  }
+  .ans-box.show { display: block; }
+  .pill {
+    display: inline-block;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 1px 6px;
+    font-weight: 700;
+    font-size: 12.8px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>静电场第 2 讲：电势、等势面与图像</h1>
+    <p>把电势当“海拔”，手拖探针秒懂负电荷电势能陷阱、等分法、φ-x / E-x 图像与曲线轨迹。</p>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-tab="t1">1. 电势与等分</button>
+    <button class="nav-tab" data-tab="t2">2. φ-x与E-x</button>
+    <button class="nav-tab" data-tab="t3">3. 曲线轨迹</button>
+    <button class="nav-tab" data-tab="t4">4. 练题与速查</button>
+  </div>
+
+  <!-- ================= TAB 1: 电势/电势能 & 等分法 ================= -->
+  <div class="panel active" id="t1">
+    <div class="card">
+      <div class="sec-title">
+        <span>实验室 1：电势 φ 降低时，电势能 Ep 一定减小吗？</span>
+        <span class="badge red">负电荷陷阱</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="cPot" height="190"></canvas>
+      </div>
+
+      <div class="controls">
+        <button class="btn active-btn" id="btnPosQ">试探电荷：正电荷 (+2 C)</button>
+        <button class="btn" id="btnNegQ">试探电荷：负电荷 (-2 C)</button>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head">
+          <span>拖动小球顺着电场线向右走（电势一路降低）</span>
+          <span id="lblPotX" style="color:var(--blue)">当前电势 φ = 10 V</span>
+        </div>
+        <input type="range" id="sliderPotX" min="0" max="1" step="0.02" value="0.2">
+      </div>
+
+      <div class="readout-grid">
+        <div class="readout">
+          <div class="k">电势能 Ep = qφ</div>
+          <div class="v" id="rdEp" style="color:var(--blue)">+20.0 J</div>
+        </div>
+        <div class="readout">
+          <div class="k">向右滑时 Ep 变化趋势</div>
+          <div class="v" id="rdEpTrend">电场力做正功 → Ep 减小</div>
+        </div>
+      </div>
+
+      <div class="tip-box red">
+        <b>死记两条铁律：</b><br>
+        ① <b>沿电场线方向，电势 φ 一定降低</b>（跟放什么电荷无关）。<br>
+        ② <b>电势能 Ep = qφ 必须带正负号算！</b>正电荷在高电势处能量大；<b>负电荷刚好相反，电势越低、电势能反而越大！</b>（点一下切到负电荷向右拖，亲眼看 Ep 从 -20J 飙升到 -4J！）
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>实验室 2：匀强电场“等分法”三步找电场线</span>
+        <span class="badge green">必杀技</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="cBisect" height="205"></canvas>
+      </div>
+
+      <div class="controls">
+        <button class="btn active-btn" data-bstep="0">原题条件</button>
+        <button class="btn" data-bstep="1">① 找等势点D</button>
+        <button class="btn" data-bstep="2">② 连等势线</button>
+        <button class="btn" data-bstep="3">③ 画垂线得E</button>
+      </div>
+
+      <div class="tip-box green" id="bisectTip">
+        <b>原题：</b>匀强电场中 A(8V)、B(2V)、C(5V)。按上面 3 个步骤按钮依次点开，10 秒学会等分法！
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 2: φ-x 与 E-x 联动 ================= -->
+  <div class="panel" id="t2">
+    <div class="card">
+      <div class="sec-title">
+        <span>图像大杀器：φ-x 斜率 = E，E-x 面积 = U</span>
+        <span class="badge red">压轴选择题</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="cGraph" height="295"></canvas>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head">
+          <span>拖动探针 x（重点盯紧 x = 2 m 最高点！）</span>
+          <span id="lblGx" style="color:var(--amber)">x = 1.0 m</span>
+        </div>
+        <input type="range" id="sliderGx" min="0.2" max="5.8" step="0.1" value="1.0">
+      </div>
+
+      <div class="readout-grid">
+        <div class="readout">
+          <div class="k">φ-x 切线坡度 → 场强方向</div>
+          <div class="v" id="rdGdir" style="color:var(--blue)">上坡 → E 沿 -x (向左)</div>
+        </div>
+        <div class="readout">
+          <div class="k">当前场强 E 值</div>
+          <div class="v" id="rdGe">-2.0 V/m</div>
+        </div>
+      </div>
+
+      <div class="tip-box amber">
+        <b>考场直接套口诀（绝不出错）：</b><br>
+        ① <b>看 φ-x 图找 E：</b>切线斜率绝对值 = E 大小！<b>波峰/波谷（极值点）切线水平 → 场强 E = 0</b>！<br>
+        ② <b>定 E 方向：</b>顺着 +x 往右看，<b>下坡（电势降）→ E 向右 (+x)</b>；<b>上坡（电势升）→ E 向左 (-x)</b>！<br>
+        ③ <b>看 E-x 图找 U：</b>图线与 x 轴围成的<b>阴影面积</b>就是两点间的电势差 U！
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 3: 曲线轨迹三步破题 ================= -->
+  <div class="panel" id="t3">
+    <div class="card">
+      <div class="sec-title">
+        <span>必考题型：带电粒子在等势面中的曲线轨迹</span>
+        <span class="badge">三步秒杀</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="cTraj" height="235"></canvas>
+      </div>
+
+      <div class="controls">
+        <button class="btn active-btn" data-tstep="0">原题轨迹</button>
+        <button class="btn" data-tstep="1">① 画速度与E</button>
+        <button class="btn" data-tstep="2">② 凹侧定力F</button>
+        <button class="btn" data-tstep="3">③ 夹角判功</button>
+      </div>
+
+      <div class="tip-box" id="trajTip">
+        <b>情景：</b>虚线是等差等势面（左侧 10V → 右侧 2V），某粒子仅受电场力沿实线从 A 飞向 B。依次点上方按钮拆解！
+      </div>
+
+      <div class="tip-box green">
+        <b>终极防呆结论：</b>如果题目<b>没告诉你是从 A→B 还是 B→A</b>，照样能比出 A、B 两点谁的动能大、谁的电势能大！你随便假定一个方向算，结论一模一样！
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 4: 2道真题级自测 + 速查卡 ================= -->
+  <div class="panel" id="t4">
+    <div class="card">
+      <div class="sec-title">
+        <span>即时练题 1：φ-x 图像 + 负电荷移动</span>
+        <span class="badge red">高考高频</span>
+      </div>
+      <p class="p-line">某静电场沿 x 轴方向的电势 φ 随 x 变化规律：从 x = 0 到 x₁ 电势一直升高，在 x₁ 处达到最高点，从 x₁ 到 x₂ 电势一直降低。现将一个<b>负电荷</b>从 x = 0 处沿 x 轴移到 x₂ 处，下列说法<b>正确</b>的是：</p>
+      <div class="opts" data-q="1" data-ans="C">
+        <button class="opt-btn" data-v="A">A. x₁ 处电场强度最大</button>
+        <button class="opt-btn" data-v="B">B. 0 到 x₁ 区间电场强度沿 +x 方向</button>
+        <button class="opt-btn" data-v="C">C. 负电荷的电势能先减小后增大</button>
+        <button class="opt-btn" data-v="D">D. 电场力对负电荷一直做负功</button>
+      </div>
+      <div class="ans-box" id="a1">
+        <p class="p-line"><b>【答案】C</b></p>
+        <p class="p-line"><b>【逐行解析】</b></p>
+        <p class="p-line">A 错：x₁ 是 φ-x 图的最高点，切线水平（斜率为 0），所以 x₁ 处场强 <b>E = 0</b>！</p>
+        <p class="p-line">B 错：0 到 x₁ 沿 +x 方向电势升高（上坡），说明场强 E 沿 <b>-x 方向</b>。</p>
+        <p class="p-line">C 对、D 错：直接套 <span class="pill">Ep = qφ</span> 秒杀！因为是<b>负电荷 (q &lt; 0)</b>，φ 先升后降 → Ep 必然<b>先减小后增大</b>（说明电场力先做正功、后做负功）！</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>即时练题 2：匀强电场平行等长结论</span>
+        <span class="badge green">送分母题</span>
+      </div>
+      <p class="p-line">匀强电场中有一矩形 ABCD，已知 φ<sub>A</sub> = 10 V，φ<sub>B</sub> = 6 V，φ<sub>C</sub> = 2 V，则 D 点电势 φ<sub>D</sub> 为多少？</p>
+      <div class="opts" data-q="2" data-ans="B">
+        <button class="opt-btn" data-v="A">A. 4 V</button>
+        <button class="opt-btn" data-v="B">B. 6 V</button>
+        <button class="opt-btn" data-v="C">C. 8 V</button>
+        <button class="opt-btn" data-v="D">D. 14 V</button>
+      </div>
+      <div class="ans-box" id="a2">
+        <p class="p-line"><b>【答案】B（6 V）</b></p>
+        <p class="p-line"><b>【逐行解析】</b></p>
+        <p class="p-line">矩形对边平行且相等（AB ∥ DC 且 AB = DC），匀强电场中平行等长线段电势差相等：</p>
+        <p class="p-line"><span class="pill">φ<sub>A</sub> - φ<sub>B</sub> = φ<sub>D</sub> - φ<sub>C</sub></span> → 10 - 6 = φ<sub>D</sub> - 2 → 解得 <b>φ<sub>D</sub> = 6 V</b>！（且 BD 连线就是 6V 等势线！）</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>本讲必背速查卡</span>
+        <span class="badge green">截图收藏</span>
+      </div>
+      <div class="tip-box">
+        <b>① 功能铁链：</b>W<sub>AB</sub> = qU<sub>AB</sub> = q(φ<sub>A</sub> - φ<sub>B</sub>) = E<sub>pA</sub> - E<sub>pB</sub> = -ΔE<sub>p</sub>；电场力做正功 Ep 减，做负功 Ep 增；仅电场力做功时 E<sub>k</sub> + E<sub>p</sub> 守恒。<br>
+        <b>② 负电荷红线：</b>沿电场线电势必降；正电荷高电势能量大，<b>负电荷高电势能量反而小</b>！<br>
+        <b>③ 匀强电场：</b>U = Ed（沿线距离）；平行等长电势差相等；等分找等势线再作垂线指向低电势。<br>
+        <b>④ 图像与轨迹：</b>φ-x 斜率 = E（极值点 E=0，下坡向右、上坡向左）；E-x 面积 = U；轨迹凹侧必是电场力方向。
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var tabs = document.querySelectorAll('.nav-tab');
+  var panels = document.querySelectorAll('.panel');
+  var activeTab = 't1';
+
+  tabs.forEach(function(b) {
+    b.addEventListener('click', function() {
+      activeTab = b.getAttribute('data-tab');
+      tabs.forEach(function(x) { x.classList.remove('active'); });
+      panels.forEach(function(p) { p.classList.remove('active'); });
+      b.classList.add('active');
+      document.getElementById(activeTab).classList.add('active');
+      resizeAll();
+    });
+  });
+
+  function setupCanvas(canvas, h) {
+    var dpr = window.devicePixelRatio || 1;
+    var w = Math.max(280, Math.floor(canvas.parentElement.getBoundingClientRect().width - 16));
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, col, lw) {
+    var dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    if (len < 3) return;
+    var ang = Math.atan2(dy, dx), head = Math.min(9, len * 0.4);
+    ctx.save();
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw || 2.4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - head * Math.cos(ang - 0.48), y2 - head * Math.sin(ang - 0.48));
+    ctx.lineTo(x2 - head * Math.cos(ang + 0.48), y2 - head * Math.sin(ang + 0.48));
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  // ===== TAB 1A: Pot & Ep =====
+  var cPot = document.getElementById('cPot'), sPot = { ctx: null, w: 320, h: 190 };
+  var qSign = 1, potFrac = 0.2; // phi from 10V down to 2V
+  var btnPosQ = document.getElementById('btnPosQ'), btnNegQ = document.getElementById('btnNegQ');
+  var sliderPotX = document.getElementById('sliderPotX');
+
+  function updatePotUI() {
+    var phi = 10 - 8 * potFrac;
+    var q = qSign * 2;
+    var ep = q * phi;
+    document.getElementById('lblPotX').textContent = '当前电势 φ = ' + phi.toFixed(1) + ' V';
+    var rdEp = document.getElementById('rdEp');
+    rdEp.textContent = (ep >= 0 ? '+' : '') + ep.toFixed(1) + ' J';
+    rdEp.style.color = qSign > 0 ? '#2563eb' : '#ef4444';
+    document.getElementById('rdEpTrend').textContent = qSign > 0
+      ? '电场力向右(做正功) → Ep 减小'
+      : '电场力向左(做负功) → Ep 增大！';
+    renderPot();
+  }
+  btnPosQ.addEventListener('click', function() {
+    qSign = 1; btnPosQ.classList.add('active-btn'); btnNegQ.classList.remove('red-btn'); updatePotUI();
+  });
+  btnNegQ.addEventListener('click', function() {
+    qSign = -1; btnNegQ.classList.add('red-btn'); btnPosQ.classList.remove('active-btn'); updatePotUI();
+  });
+  sliderPotX.addEventListener('input', function() { potFrac = parseFloat(this.value); updatePotUI(); });
+
+  function renderPot() {
+    var ctx = sPot.ctx, w = sPot.w, h = sPot.h;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+    var padL = 26, padR = 26, pw = w - padL - padR;
+
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText('匀强电场向右 E →（沿电场线电势从 10V 降至 2V）', 10, 18);
+
+    // Equipotential vertical dashed lines
+    var volts = [10, 8, 6, 4, 2];
+    for (var i = 0; i < volts.length; i++) {
+      var vx = padL + (i / 4) * pw;
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(vx, 34); ctx.lineTo(vx, 152); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(volts[i] + 'V', vx, 170);
+    }
+    ctx.textAlign = 'left';
+
+    // Electric field horizontal lines
+    for (var fy = 54; fy <= 134; fy += 40) {
+      drawArrow(ctx, padL + 8, fy, w - padR - 8, fy, 'rgba(56,189,248,0.35)', 1.6);
+    }
+
+    // Charge ball
+    var bx = padL + potFrac * pw, by = 94;
+    // Force arrow
+    var fDir = qSign > 0 ? 1 : -1;
+    drawArrow(ctx, bx, by, bx + fDir * 44, by, '#f59e0b', 3.2);
+    ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText(qSign > 0 ? 'F电 →' : '← F电', bx + (fDir > 0 ? 12 : -44), by - 12);
+
+    ctx.fillStyle = qSign > 0 ? '#ef4444' : '#38bdf8';
+    ctx.beginPath(); ctx.arc(bx, by, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(qSign > 0 ? '+q' : '-q', bx, by + 5);
+    ctx.textAlign = 'left';
+  }
+
+  // ===== TAB 1B: 等分法 =====
+  var cBis = document.getElementById('cBisect'), sBis = { ctx: null, w: 320, h: 205 };
+  var bStep = 0;
+  var bTips = [
+    '<b>原题：</b>匀强电场中已知三点电势 A(8V)、B(2V)、C(5V)，怎么画出电场线方向？',
+    '<b>第 1 步：</b>连接最高点 A(8V) 和最低点 B(2V)，中点 D 的电势正好是 (8+2)÷2 = <b>5V</b>！',
+    '<b>第 2 步：</b>把电势同为 5V 的 C 点和 D 点连起来——这条绿线就是 <b>5V 等势线</b>！',
+    '<b>第 3 步：</b>过等势线作垂线，并<b>指向电势更低的 B(2V) 一侧</b>——橙色箭头就是电场强度 <b>E 的方向</b>！'
+  ];
+  document.querySelectorAll('[data-bstep]').forEach(function(b) {
+    b.addEventListener('click', function() {
+      bStep = parseInt(b.getAttribute('data-bstep'), 10);
+      document.querySelectorAll('[data-bstep]').forEach(function(x) { x.classList.remove('active-btn'); });
+      b.classList.add('active-btn');
+      document.getElementById('bisectTip').innerHTML = bTips[bStep];
+      renderBisect();
+    });
+  });
+
+  function renderBisect() {
+    var ctx = sBis.ctx, w = sBis.w, h = sBis.h;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+
+    var A = { x: w * 0.22, y: 46 };
+    var B = { x: w * 0.78, y: 158 };
+    var C = { x: w * 0.68, y: 48 };
+    var D = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+
+    // Triangle outline
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.lineTo(C.x, C.y); ctx.closePath(); ctx.stroke();
+
+    if (bStep >= 2) {
+      // Equipotential line CD extended
+      var dx = C.x - D.x, dy = C.y - D.y;
+      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(D.x - dx * 0.8, D.y - dy * 0.8); ctx.lineTo(C.x + dx * 0.45, C.y + dy * 0.45); ctx.stroke();
+      ctx.fillStyle = '#34d399'; ctx.font = 'bold 11.5px sans-serif';
+      ctx.fillText('5V 等势线', D.x - dx * 0.65 - 10, D.y - dy * 0.65 + 14);
+    }
+
+    if (bStep >= 3) {
+      // Perpendicular to CD pointing toward B (lower potential)
+      var dx2 = C.x - D.x, dy2 = C.y - D.y;
+      var nx = -dy2, ny = dx2;
+      var nlen = Math.hypot(nx, ny);
+      nx /= nlen; ny /= nlen;
+      // Ensure pointing toward B (dot with B-D > 0)
+      if (nx * (B.x - D.x) + ny * (B.y - D.y) < 0) { nx = -nx; ny = -ny; }
+      var mx = (C.x + D.x) / 2, my = (C.y + D.y) / 2;
+      drawArrow(ctx, mx - nx * 24, my - ny * 24, mx + nx * 46, my + ny * 46, '#f59e0b', 3.4);
+      ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('E 方向', mx + nx * 50, my + ny * 50 + 4);
+      // Right angle symbol
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.4;
+      var ux = dx2 / nlen, uy = dy2 / nlen, s = 8;
+      ctx.beginPath();
+      ctx.moveTo(mx + ux * s, my + uy * s);
+      ctx.lineTo(mx + ux * s + nx * s, my + uy * s + ny * s);
+      ctx.lineTo(mx + nx * s, my + ny * s);
+      ctx.stroke();
+    }
+
+    function dot(pt, lbl, col) {
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif';
+      ctx.fillText(lbl, pt.x + 8, pt.y + 4);
+    }
+    dot(A, 'A (8V)', '#ef4444');
+    dot(B, 'B (2V)', '#38bdf8');
+    dot(C, 'C (5V)', '#10b981');
+    if (bStep >= 1) dot(D, 'D (5V)', '#34d399');
+  }
+
+  // ===== TAB 2: φ-x & E-x =====
+  var cG = document.getElementById('cGraph'), sG = { ctx: null, w: 320, h: 295 };
+  var gxVal = 1.0;
+  document.getElementById('sliderGx').addEventListener('input', function() {
+    gxVal = parseFloat(this.value);
+    renderGraph();
+  });
+
+  // Smooth bell-like phi(x): peak at x=2m, falls to 0 at x=6m
+  // phi(x) = 8 * exp(-((x - 2)^2) / 4.5)
+  function phiFn(x) { return 8 * Math.exp(-((x - 2) * (x - 2)) / 4.5); }
+  // E(x) = -dphi/dx = 8 * (2*(x-2)/4.5) * exp(...)
+  function eFn(x) { return 8 * (2 * (x - 2) / 4.5) * Math.exp(-((x - 2) * (x - 2)) / 4.5); }
+
+  function renderGraph() {
+    var ctx = sG.ctx, w = sG.w, h = sG.h;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+    var padL = 34, padR = 16, pw = w - padL - padR;
+
+    // Upper: φ-x
+    var base1 = 128, scY1 = 11.5;
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText('① 电势分布 φ-x（切线斜率绝对值 = 场强 E）', 10, 16);
+
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, base1); ctx.lineTo(w - padR, base1);
+    ctx.moveTo(padL, 26); ctx.lineTo(padL, base1 + 6);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (var i = 0; i <= 120; i++) {
+      var x = (i / 120) * 6;
+      var cx = padL + (x / 6) * pw, cy = base1 - phiFn(x) * scY1;
+      if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+    }
+    ctx.stroke();
+
+    // Tangent at gxVal
+    var curPx = padL + (gxVal / 6) * pw;
+    var curPy = base1 - phiFn(gxVal) * scY1;
+    var curE = eFn(gxVal); // E = -dphi/dx -> slope dphi/dx = -curE
+    var slope = -curE;
+    var dxScreen = 32;
+    var dyScreen = -slope * (dxScreen / (pw / 6)) * scY1;
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(curPx - dxScreen, curPy - dyScreen);
+    ctx.lineTo(curPx + dxScreen, curPy + dyScreen);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(curPx, curPy, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // Lower: E-x
+    var base2 = 224, scY2 = 17;
+    ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText('② 对应场强 E-x（阴影面积 = 电势差 U）', 10, 158);
+
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, base2); ctx.lineTo(w - padR, base2);
+    ctx.moveTo(padL, 168); ctx.lineTo(padL, 278);
+    ctx.stroke();
+
+    // Shaded area from 0 to gxVal
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
+    ctx.beginPath();
+    ctx.moveTo(padL, base2);
+    for (var j = 0; j <= 80; j++) {
+      var xa = (j / 80) * gxVal;
+      ctx.lineTo(padL + (xa / 6) * pw, base2 - eFn(xa) * scY2);
+    }
+    ctx.lineTo(curPx, base2); ctx.closePath(); ctx.fill();
+
+    // E curve
+    ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (var k = 0; k <= 120; k++) {
+      var xe = (k / 120) * 6;
+      var ex = padL + (xe / 6) * pw, ey = base2 - eFn(xe) * scY2;
+      if (k === 0) ctx.moveTo(ex, ey); else ctx.lineTo(ex, ey);
+    }
+    ctx.stroke();
+
+    // Vertical guide
+    ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = '#64748b';
+    ctx.beginPath(); ctx.moveTo(curPx, 28); ctx.lineTo(curPx, 275); ctx.stroke(); ctx.restore();
+
+    var curEy = base2 - curE * scY2;
+    ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(curPx, curEy, 5.5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif';
+    for (var tx = 0; tx <= 6; tx++) ctx.fillText(tx + 'm', padL + (tx / 6) * pw - 6, 288);
+
+    // Update UI
+    document.getElementById('lblGx').textContent = 'x = ' + gxVal.toFixed(1) + ' m';
+    document.getElementById('rdGe').textContent = curE.toFixed(2) + ' V/m';
+    var dirEl = document.getElementById('rdGdir');
+    if (Math.abs(curE) < 0.08) {
+      dirEl.textContent = '最高点切线水平 → E = 0！'; dirEl.style.color = '#10b981';
+    } else if (curE < 0) {
+      dirEl.textContent = '上坡(电势升) → E 沿 -x (向左)'; dirEl.style.color = '#38bdf8';
+    } else {
+      dirEl.textContent = '下坡(电势降) → E 沿 +x (向右)'; dirEl.style.color = '#ef4444';
+    }
+  }
+
+  // ===== TAB 3: 曲线轨迹 =====
+  var cT = document.getElementById('cTraj'), sT = { ctx: null, w: 320, h: 235 };
+  var tStep = 0;
+  var tTips = [
+    '<b>情景：</b>虚线是等势面（左高右低：10V→2V），某粒子仅受电场力沿实线从 A 弯向 B。依次点上方按钮秒杀！',
+    '<b>① 速度与场强：</b>速度 v 沿轨迹<b>切线方向</b>；电场线垂直等势面由高指向低，所以 <b>E 水平向右</b>！',
+    '<b>② 凹侧定受力与电性：</b>轨迹往<b>左上方弯曲</b>，所以电场力 F 一定指向凹侧（<b>水平向左</b>）！F 与 E 方向相反 → 粒子带<b>负电</b>！',
+    '<b>③ 夹角判做功：</b>看 F（向左）与速度 v（向右上）的夹角为<b>钝角</b> → 电场力做<b>负功</b> → 动能减小、电势能增大！（A 点速度比 B 大！）'
+  ];
+  document.querySelectorAll('[data-tstep]').forEach(function(b) {
+    b.addEventListener('click', function() {
+      tStep = parseInt(b.getAttribute('data-tstep'), 10);
+      document.querySelectorAll('[data-tstep]').forEach(function(x) { x.classList.remove('active-btn'); });
+      b.classList.add('active-btn');
+      document.getElementById('trajTip').innerHTML = tTips[tStep];
+      renderTraj();
+    });
+  });
+
+  function renderTraj() {
+    var ctx = sT.ctx, w = sT.w, h = sT.h;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+
+    // Equipotential lines (vertical dashed)
+    var vs = ['10V', '8V', '6V', '4V', '2V'];
+    for (var i = 0; i < 5; i++) {
+      var lx = 36 + i * ((w - 72) / 4);
+      ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(lx, 26); ctx.lineTo(lx, h - 28); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(vs[i], lx, h - 10);
+    }
+    ctx.textAlign = 'left';
+
+    // Particle curve: bends to the LEFT (concave left) as it goes from bottom-center A to top-left B
+    var ax = w * 0.56, ay = h - 46;
+    var cx = w * 0.72, cy = h * 0.45;
+    var bx = w * 0.34, by = 38;
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(cx, cy, bx, by); ctx.stroke();
+
+    // Point A & B
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(ax, ay, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(bx, by, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('A', ax + 8, ay + 4); ctx.fillText('B', bx - 16, by + 4);
+
+    // Midpoint P on curve (t=0.42)
+    var tt = 0.42;
+    var px = (1 - tt) * (1 - tt) * ax + 2 * (1 - tt) * tt * cx + tt * tt * bx;
+    var py = (1 - tt) * (1 - tt) * ay + 2 * (1 - tt) * tt * cy + tt * tt * by;
+    var vx = 2 * (1 - tt) * (cx - ax) + 2 * tt * (bx - cx);
+    var vy = 2 * (1 - tt) * (cy - ay) + 2 * tt * (by - cy);
+    var vlen = Math.hypot(vx, vy);
+    vx /= vlen; vy /= vlen;
+
+    if (tStep >= 1) {
+      drawArrow(ctx, w * 0.14, 42, w * 0.14 + 52, 42, '#10b981', 2.8);
+      ctx.fillStyle = '#34d399'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('E →', w * 0.14 + 56, 46);
+      drawArrow(ctx, px, py, px + vx * 52, py + vy * 52, '#38bdf8', 2.8);
+      ctx.fillStyle = '#7dd3fc'; ctx.fillText('v (切线)', px + vx * 52 + 6, py + vy * 52);
+    }
+    if (tStep >= 2) {
+      drawArrow(ctx, px, py, px - 58, py, '#ef4444', 3.4);
+      ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('← F电 (指凹侧)', px - 135, py - 8);
+    }
+    if (tStep >= 3) {
+      // Obtuse angle arc between (-1, 0) and (vx, vy)
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(px, py, 20, Math.atan2(vy, vx), Math.PI); ctx.stroke();
+      ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('钝角 → 负功！', px - 86, py - 24);
+    }
+
+    ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // ===== TAB 4: Quiz =====
+  document.querySelectorAll('#t4 .opts').forEach(function(g) {
+    var q = g.getAttribute('data-q'), ans = g.getAttribute('data-ans');
+    var btns = g.querySelectorAll('.opt-btn');
+    btns.forEach(function(b) {
+      b.addEventListener('click', function() {
+        var v = b.getAttribute('data-v');
+        btns.forEach(function(x) {
+          x.classList.remove('correct', 'wrong');
+          if (x.getAttribute('data-v') === ans) x.classList.add('correct');
+          else if (x === b && v !== ans) x.classList.add('wrong');
+        });
+        document.getElementById('a' + q).classList.add('show');
+      });
+    });
+  });
+
+  function resizeAll() {
+    if (activeTab === 't1') { sPot = setupCanvas(cPot, 190); renderPot(); sBis = setupCanvas(cBis, 205); renderBisect(); }
+    if (activeTab === 't2') { sG = setupCanvas(cG, 295); renderGraph(); }
+    if (activeTab === 't3') { sT = setupCanvas(cT, 235); renderTraj(); }
+  }
+  window.addEventListener('resize', resizeAll);
+  resizeAll();
+  updatePotUI();
+})();
+</script>
+</body>
+</html>
