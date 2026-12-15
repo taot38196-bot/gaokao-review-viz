@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>直线与圆 · 高考 4 大高频模型交互图解</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --accent: #ea580c;
+    --accent-soft: #fff7ed;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --purple: #7c3aed;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.65; overflow-x: hidden;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 12px 12px 34px; }
+  .hero {
+    background: linear-gradient(135deg, #0369a1 0%, #2563eb 100%);
+    color: #fff; border-radius: var(--radius); padding: 15px 16px; margin-bottom: 12px;
+  }
+  .hero-tag {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    background: rgba(255,255,255,0.22); padding: 2px 8px; border-radius: 999px; margin-bottom: 5px;
+  }
+  .hero h1 { font-size: 18px; font-weight: 700; margin-bottom: 3px; }
+  .hero p { font-size: 12.5px; opacity: 0.94; }
+
+  .card {
+    background: var(--card); border-radius: var(--radius); padding: 14px;
+    margin-bottom: 12px; border: 1px solid var(--line);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+
+  .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 10px; }
+  .tab-btn {
+    border: 1.5px solid var(--line); background: #f8fafc; color: var(--ink);
+    border-radius: 10px; padding: 8px 9px; font-size: 12px; font-weight: 700;
+    text-align: left; cursor: pointer;
+  }
+  .tab-btn span { display: block; font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+  .tab-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+  .tab-btn.active span { color: #1d4ed8; }
+
+  .stage-wrap {
+    position: relative; width: 100%; aspect-ratio: 4 / 3;
+    min-height: 270px; max-height: 360px;
+    background: #ffffff;
+    border-radius: 12px; border: 1px solid #dbeafe;
+    overflow: hidden; margin-bottom: 10px;
+  }
+  canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+  .status-badge {
+    position: absolute; right: 10px; top: 8px; font-size: 11px; font-weight: 700;
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    border: 1px solid #fed7aa; pointer-events: none;
+  }
+
+  .slider-box {
+    background: #f8fafc; border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
+  }
+  .slider-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12.5px; font-weight: 700; margin-bottom: 6px; gap: 6px;
+  }
+  .snap-btn {
+    font-size: 11px; font-weight: 700; color: #fff; background: var(--accent);
+    border: none; border-radius: 6px; padding: 3px 8px; cursor: pointer;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--primary); height: 6px; cursor: pointer; }
+
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .metric {
+    background: var(--primary-soft); border: 1px solid #dbeafe;
+    border-radius: 10px; padding: 8px 6px; text-align: center;
+  }
+  .metric.hi { background: var(--accent-soft); border-color: #fed7aa; }
+  .metric-k { font-size: 11px; color: var(--muted); }
+  .metric-v { font-size: 14px; font-weight: 800; color: var(--ink); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .metric.hi .metric-v { color: var(--accent); }
+
+  .explain-box {
+    background: #f8fafc; border-left: 3px solid var(--primary);
+    border-radius: 0 8px 8px 0; padding: 10px 12px; font-size: 13.5px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-tag">解析几何第 1 站 · 直线与圆动态交互</div>
+    <h1>4 大高考高频模型：一拖就懂</h1>
+    <p>把切线漏解、最长/最短弦、点线距离最值、切线长最值全做成可拖动动图</p>
+  </div>
+
+  <div class="card">
+    <div class="tabs" id="modeTabs">
+      <button class="tab-btn active" data-id="m1">1. 切线漏解陷阱<span>为什么会漏掉竖直线 x=2</span></button>
+      <button class="tab-btn" data-id="m2">2. 过圆内定点的弦长<span>旋转看最长弦与最短弦</span></button>
+      <button class="tab-btn" data-id="m3">3. 圆上点到直线距离<span>最大 d+r / 最小 d−r</span></button>
+      <button class="tab-btn" data-id="m4">4. 切线长最小值<span>动点 P 移到垂足最短</span></button>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="scene"></canvas>
+      <div class="status-badge" id="statusBadge"></div>
+    </div>
+
+    <div class="slider-box">
+      <div class="slider-head">
+        <span id="sLabel">拖动调节</span>
+        <button class="snap-btn" id="snapBtn">一键跳到关键点</button>
+      </div>
+      <input type="range" id="slider" min="0" max="100" step="0.5" value="50">
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><div class="metric-k" id="m1k">--</div><div class="metric-v" id="m1v">--</div></div>
+      <div class="metric"><div class="metric-k" id="m2k">--</div><div class="metric-v" id="m2v">--</div></div>
+      <div class="metric hi"><div class="metric-k" id="m3k">--</div><div class="metric-v" id="m3v">--</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot"></span>考场秒杀结论</div>
+    <div class="explain-box" id="explainBox"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  let cur = 'm1';
+  let val = 2.0; // parameter
+
+  const slider = document.getElementById('slider');
+  const sLabel = document.getElementById('sLabel');
+  const snapBtn = document.getElementById('snapBtn');
+  const badge = document.getElementById('statusBadge');
+  const explainBox = document.getElementById('explainBox');
+  const m1k = document.getElementById('m1k'), m1v = document.getElementById('m1v');
+  const m2k = document.getElementById('m2k'), m2v = document.getElementById('m2v');
+  const m3k = document.getElementById('m3k'), m3v = document.getElementById('m3v');
+
+  function setupMode() {
+    if (cur === 'm1') {
+      slider.min = 1.2; slider.max = 3.4; slider.step = 0.02; val = 2.0; slider.value = val;
+      sLabel.textContent = '左右移动圆外点 P(x₀, 3)';
+      snapBtn.textContent = '跳到陷阱点 P(2, 3)';
+      explainBox.innerHTML = '<strong>为什么点斜式会漏掉 x = 2？</strong>圆 (x−1)² + y² = 1 的最右边缘刚好在 x = 2 处！当点 P 移到 (2, 3) 时，右侧那条红色切线是<strong>完全竖直的 x = 2（斜率不存在）</strong>，点斜式 y−3 = k(x−2) 永远算不出竖直线，所以必须补上！';
+    } else if (cur === 'm2') {
+      slider.min = 0; slider.max = 180; slider.step = 1; val = 90; slider.value = val;
+      sLabel.textContent = '旋转过定点 M(3, 0) 的直线';
+      snapBtn.textContent = '跳到最短弦 (90°)';
+      explainBox.innerHTML = '<strong>过圆内定点 M 的弦长最值：</strong>当直线经过圆心 C 时，弦就是<strong>直径（最长 = 2r = 10）</strong>；当直线垂直于 CM 时，圆心到直线距离 d = |CM| 达到最大，此时<strong>弦最短 = 2√(r² − |CM|²) = 8</strong>！';
+    } else if (cur === 'm3') {
+      slider.min = 0; slider.max = 360; slider.step = 1; val = 45; slider.value = val;
+      sLabel.textContent = '沿圆周拖动动点 Q';
+      snapBtn.textContent = '跳到最近点 (d − r)';
+      explainBox.innerHTML = '<strong>圆上动点 Q 到定直线 l 的距离最值：</strong>先算圆心 C 到直线 l 的距离 d（图中 d = 4.24），再加减半径 r = 1.5：<strong>最小距离 = d − r</strong>，<strong>最大距离 = d + r</strong>，最值点一定落在过圆心作 l 的垂线上！';
+    } else if (cur === 'm4') {
+      slider.min = -3.5; slider.max = 3.5; slider.step = 0.05; val = 0; slider.value = val;
+      sLabel.textContent = '沿直线 l 拖动圆外点 P';
+      snapBtn.textContent = '跳到垂足 (切线最短)';
+      explainBox.innerHTML = '<strong>切线长与四边形面积最值：</strong>由勾股定理，切线长 <strong>|PT| = √(|PC|² − r²)</strong>。半径 r 不变，所以当 <strong>PC ⊥ 直线 l</strong>（|PC| 取最小值 d）时，切线长 |PT| 和四边形 PACB 面积同时取最小值！';
+    }
+  }
+
+  function makeCoord(w, h, xmin, xmax, ymin, ymax) {
+    const sx = w / (xmax - xmin), sy = h / (ymax - ymin);
+    const s = Math.min(sx, sy);
+    const cx = w / 2 - ((xmin + xmax) / 2) * s;
+    const cy = h / 2 + ((ymin + ymax) / 2) * s;
+    return {
+      tx: x => cx + x * s,
+      ty: y => cy - y * s,
+      s: s
+    };
+  }
+
+  function drawGrid(c, w, h) {
+    ctx.save();
+    ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 1;
+    for (let x = -8; x <= 8; x++) {
+      ctx.beginPath(); ctx.moveTo(c.tx(x), 0); ctx.lineTo(c.tx(x), h); ctx.stroke();
+    }
+    for (let y = -8; y <= 8; y++) {
+      ctx.beginPath(); ctx.moveTo(0, c.ty(y)); ctx.lineTo(w, c.ty(y)); ctx.stroke();
+    }
+    // Axes
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(0, c.ty(0)); ctx.lineTo(w, c.ty(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(c.tx(0), 0); ctx.lineTo(c.tx(0), h); ctx.stroke();
+    ctx.restore();
+  }
+
+  function dot(c, x, y, col, r, txt, ox, oy) {
+    const px = c.tx(x), py = c.ty(y);
+    ctx.save(); ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI*2);
+    ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+    if (txt) {
+      ctx.font = '700 12px -apple-system, sans-serif'; ctx.fillStyle = col;
+      ctx.fillText(txt, px + (ox || 7), py + (oy || -6));
+    }
+    ctx.restore();
+  }
+
+  function seg(c, x1, y1, x2, y2, col, lw, dash) {
+    ctx.save(); ctx.beginPath();
+    if (dash) ctx.setLineDash(dash);
+    ctx.moveTo(c.tx(x1), c.ty(y1)); ctx.lineTo(c.tx(x2), c.ty(y2));
+    ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.stroke(); ctx.restore();
+  }
+
+  function render() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    if (canvas.width !== Math.round(rect.width*dpr) || canvas.height !== Math.round(rect.height*dpr)) {
+      canvas.width = Math.round(rect.width*dpr); canvas.height = Math.round(rect.height*dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const w = rect.width, h = rect.height;
+    ctx.clearRect(0, 0, w, h);
+
+    if (cur === 'm1') {
+      const c = makeCoord(w, h, -1.2, 4.4, -1.6, 3.8);
+      drawGrid(c, w, h);
+      // Circle (x-1)^2 + y^2 = 1
+      ctx.save(); ctx.beginPath(); ctx.arc(c.tx(1), c.ty(0), 1 * c.s, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(37,99,235,0.10)'; ctx.fill();
+      ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.2; ctx.stroke(); ctx.restore();
+
+      const px = val, py = 3.0;
+      const dx = px - 1, dy = py - 0;
+      const dist = Math.hypot(dx, dy);
+      const baseAng = Math.atan2(dy, dx);
+      const alpha = Math.acos(1 / dist);
+      // Two tangent points
+      const t1 = [1 + Math.cos(baseAng + alpha), Math.sin(baseAng + alpha)];
+      const t2 = [1 + Math.cos(baseAng - alpha), Math.sin(baseAng - alpha)];
+
+      // Draw extended tangent lines
+      [t1, t2].forEach((t, idx) => {
+        const vx = t[0] - px, vy = t[1] - py;
+        const isVert = Math.abs(vx) < 0.03;
+        seg(c, px - vx*0.4, py - vy*0.4, px + vx*1.8, py + vy*1.8, isVert ? '#dc2626' : '#ea580c', isVert ? 3.0 : 2.2, null);
+        dot(c, t[0], t[1], isVert ? '#dc2626' : '#ea580c', 4.2, idx===0 ? '切点T₁' : '切点T₂', idx===0 ? -42 : 7, 12);
+      });
+      dot(c, 1, 0, '#2563eb', 4, 'C(1,0)', -18, 16);
+      dot(c, px, py, '#1e293b', 5, 'P(' + px.toFixed(2) + ', 3)', 8, -4);
+
+      const isTrap = Math.abs(px - 2.0) < 0.03;
+      badge.textContent = isTrap ? '触发陷阱！右侧红线 x=2 斜率不存在' : '两条切线斜率都存在';
+      badge.style.background = isTrap ? '#fef2f2' : '#ecfdf5';
+      badge.style.color = isTrap ? '#dc2626' : '#059669';
+      m1k.textContent = '点 P 坐标'; m1v.textContent = '(' + px.toFixed(2) + ', 3)';
+      m2k.textContent = '切线条数'; m2v.textContent = '恒为 2 条';
+      m3k.textContent = '右侧切线'; m3v.textContent = isTrap ? 'x = 2 (无k!)' : '斜率存在';
+    }
+    else if (cur === 'm2') {
+      const c = makeCoord(w, h, -6.2, 6.2, -5.8, 5.8);
+      drawGrid(c, w, h);
+      const R = 5;
+      ctx.save(); ctx.beginPath(); ctx.arc(c.tx(0), c.ty(0), R * c.s, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(37,99,235,0.08)'; ctx.fill();
+      ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.2; ctx.stroke(); ctx.restore();
+
+      const ang = val * Math.PI / 180;
+      const ux = Math.cos(ang), uy = Math.sin(ang);
+      // Line through M(3,0) with direction (ux, uy): distance from C(0,0) is d = |3*uy|
+      const d = Math.abs(3 * uy);
+      const halfChord = Math.sqrt(Math.max(0, R*R - d*d));
+      // Foot H of perpendicular from C to line: H = M - (M·u)u = (3 - 3ux^2, -3ux*uy)
+      const hx = 3 - 3*ux*ux, hy = -3*ux*uy;
+      const A = [hx + halfChord*ux, hy + halfChord*uy];
+      const B = [hx - halfChord*ux, hy - halfChord*uy];
+
+      seg(c, A[0], A[1], B[0], B[1], '#ea580c', 3.2, null);
+      seg(c, 0, 0, hx, hy, '#059669', 2.0, [4,3]);
+      seg(c, 0, 0, 3, 0, '#94a3b8', 1.4, [3,3]);
+      dot(c, 0, 0, '#2563eb', 4, 'C(0,0)', -22, 16);
+      dot(c, 3, 0, '#dc2626', 4.5, 'M(3,0)', 7, 14);
+      dot(c, A[0], A[1], '#ea580c', 4, 'A', 6, -5);
+      dot(c, B[0], B[1], '#ea580c', 4, 'B', -14, 12);
+
+      const chord = 2 * halfChord;
+      const isMin = Math.abs(val - 90) <= 2;
+      const isMax = val <= 2 || val >= 178;
+      badge.textContent = isMin ? '最短弦！垂直 CM，长 = 8' : (isMax ? '最长弦！过圆心，长 = 10' : '弦长 = 2√(r² − d²)');
+      m1k.textContent = '圆心距 d'; m1v.textContent = d.toFixed(2);
+      m2k.textContent = '半径 r'; m2v.textContent = '5.00';
+      m3k.textContent = '弦长 |AB|'; m3v.textContent = chord.toFixed(2);
+    }
+    else if (cur === 'm3') {
+      const c = makeCoord(w, h, -3.5, 6.5, -3.0, 5.5);
+      drawGrid(c, w, h);
+      const R = 1.5;
+      // Circle at (0,0), r=1.5; line x + y = 6 -> d = 6/sqrt(2) = 4.2426
+      ctx.save(); ctx.beginPath(); ctx.arc(c.tx(0), c.ty(0), R * c.s, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(37,99,235,0.10)'; ctx.fill();
+      ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.2; ctx.stroke(); ctx.restore();
+      seg(c, -1, 7, 7, -1, '#1e293b', 2.4, null); // x + y = 6
+
+      // Perpendicular from C(0,0) to x+y=6 hits (3,3)
+      seg(c, -1.5/Math.SQRT2, -1.5/Math.SQRT2, 3, 3, '#059669', 1.8, [4,3]);
+
+      const th = val * Math.PI / 180;
+      const qx = R * Math.cos(th), qy = R * Math.sin(th);
+      const distQ = Math.abs(qx + qy - 6) / Math.SQRT2;
+      // Foot of Q on x+y=6
+      const tFoot = (6 - qx - qy) / 2;
+      const fx = qx + tFoot, fy = qy + tFoot;
+      seg(c, qx, qy, fx, fy, '#ea580c', 2.8, null);
+
+      dot(c, 0, 0, '#2563eb', 4, 'C', -14, 14);
+      dot(c, qx, qy, '#ea580c', 5, 'Q(动点)', -22, -10);
+      dot(c, fx, fy, '#ea580c', 3.5, null);
+
+      const dC = 6 / Math.SQRT2;
+      badge.textContent = Math.abs(distQ - (dC - R)) < 0.08 ? '最近！距离 = d − r' : (Math.abs(distQ - (dC + R)) < 0.08 ? '最远！距离 = d + r' : '拖动 Q 找最近/最远点');
+      m1k.textContent = '圆心距 d'; m1v.textContent = dC.toFixed(2);
+      m2k.textContent = '范围 [d−r, d+r]'; m2v.textContent = (dC-R).toFixed(2) + '~' + (dC+R).toFixed(2);
+      m3k.textContent = '当前距离'; m3v.textContent = distQ.toFixed(2);
+    }
+    else if (cur === 'm4') {
+      const c = makeCoord(w, h, -4.5, 4.5, -2.5, 4.8);
+      drawGrid(c, w, h);
+      const R = 1.5;
+      // Circle at (0,0), r=1.5; horizontal line y = 3.5 (so foot is (0, 3.5))
+      ctx.save(); ctx.beginPath(); ctx.arc(c.tx(0), c.ty(0), R * c.s, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(37,99,235,0.10)'; ctx.fill();
+      ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.2; ctx.stroke(); ctx.restore();
+      seg(c, -4.5, 3.5, 4.5, 3.5, '#1e293b', 2.2, null);
+
+      const px = val, py = 3.5;
+      const dist = Math.hypot(px, py);
+      const tanL = Math.sqrt(dist*dist - R*R);
+      const baseAng = Math.atan2(py, px);
+      const alpha = Math.acos(R / dist);
+      const t1 = [R*Math.cos(baseAng + alpha), R*Math.sin(baseAng + alpha)];
+      const t2 = [R*Math.cos(baseAng - alpha), R*Math.sin(baseAng - alpha)];
+
+      // Quad PACB fill
+      ctx.save(); ctx.beginPath();
+      ctx.moveTo(c.tx(px), c.ty(py)); ctx.lineTo(c.tx(t1[0]), c.ty(t1[1]));
+      ctx.lineTo(c.tx(0), c.ty(0)); ctx.lineTo(c.tx(t2[0]), c.ty(t2[1]));
+      ctx.closePath(); ctx.fillStyle = 'rgba(234,88,12,0.12)'; ctx.fill(); ctx.restore();
+
+      seg(c, px, py, t1[0], t1[1], '#ea580c', 2.6, null);
+      seg(c, px, py, t2[0], t2[1], '#ea580c', 2.6, null);
+      seg(c, 0, 0, px, py, '#059669', 2.0, [4,3]);
+      seg(c, 0, 0, t1[0], t1[1], '#2563eb', 1.6, null);
+      dot(c, 0, 0, '#2563eb', 4, 'C', -14, 14);
+      dot(c, px, py, '#dc2626', 5, 'P(动点)', 8, -8);
+      dot(c, t1[0], t1[1], '#ea580c', 4, 'T₁', -22, 6);
+      dot(c, t2[0], t2[1], '#ea580c', 4, 'T₂', 7, 6);
+
+      const isMin = Math.abs(px) < 0.08;
+      badge.textContent = isMin ? 'PC ⊥ l！切线长达到最小值' : '向中间垂足移动 P';
+      m1k.textContent = '距离 |PC|'; m1v.textContent = dist.toFixed(2);
+      m2k.textContent = '切线长 |PT|'; m2v.textContent = tanL.toFixed(2);
+      m3k.textContent = '面积 r·|PT|'; m3v.textContent = (R * tanL).toFixed(2);
+    }
+  }
+
+  document.getElementById('modeTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    cur = btn.dataset.id;
+    setupMode();
+    render();
+  });
+
+  slider.addEventListener('input', e => { val = parseFloat(e.target.value); render(); });
+  snapBtn.addEventListener('click', () => {
+    if (cur === 'm1') val = 2.0;
+    else if (cur === 'm2') val = 90;
+    else if (cur === 'm3') val = 45;
+    else if (cur === 'm4') val = 0;
+    slider.value = val;
+    render();
+  });
+
+  window.addEventListener('resize', render);
+  setupMode();
+  render();
+})();
+</script>
+</body>
+</html>
