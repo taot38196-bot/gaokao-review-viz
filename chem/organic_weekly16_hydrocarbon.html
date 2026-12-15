@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>高三周测卷(十六)·烃 保姆级可视化全解析</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+    --radius: 14px;
+    --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    line-height: 1.62;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 14px 12px 48px; }
+  .hero {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 52%, #7c3aed 100%);
+    color: #fff;
+    border-radius: 18px;
+    padding: 18px 16px;
+    box-shadow: 0 8px 22px rgba(37, 99, 235, 0.24);
+    margin-bottom: 12px;
+  }
+  .hero-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.2);
+    padding: 3px 9px;
+    border-radius: 99px;
+    margin-bottom: 8px;
+  }
+  .hero h1 { margin: 0 0 6px; font-size: 19.5px; line-height: 1.3; }
+  .hero p { margin: 0; font-size: 12.8px; opacity: 0.93; }
+
+  /* Quick answer strip */
+  .ans-strip {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    font-size: 12.5px;
+    box-shadow: var(--shadow);
+  }
+  .ans-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 4px;
+    margin-top: 6px;
+    text-align: center;
+  }
+  .ans-cell {
+    background: var(--primary-soft);
+    border-radius: 7px;
+    padding: 4px 2px;
+    font-weight: 800;
+    color: #1e40af;
+    font-size: 12px;
+  }
+  .ans-cell span { display: block; font-size: 10px; color: var(--muted); font-weight: 600; }
+
+  .nav-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(244, 246, 251, 0.95);
+    backdrop-filter: blur(8px);
+    padding: 8px 0;
+    margin-bottom: 10px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .nav-btn {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    font-size: 11.8px;
+    font-weight: 700;
+    padding: 9px 3px;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.24);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 15px 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(226, 232, 240, 0.85);
+  }
+  .q-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .q-title { font-size: 15px; font-weight: 800; color: #0f172a; }
+  .ans-badge {
+    background: var(--green);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 99px;
+    flex-shrink: 0;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    margin-right: 5px;
+  }
+  .tag.red { background: var(--red-soft); color: var(--red); }
+  .tag.amber { background: var(--amber-soft); color: var(--amber); }
+  .tag.purple { background: var(--purple-soft); color: var(--purple); }
+  .tag.green { background: var(--green-soft); color: var(--green); }
+
+  .stage {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 9px 6px;
+    margin: 8px 0;
+    text-align: center;
+  }
+  .stage svg { width: 100%; height: auto; display: block; margin: 0 auto; }
+
+  .step-box {
+    background: #f8fafc;
+    border-left: 3.5px solid var(--primary);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 13px;
+    color: #1e293b;
+    margin-top: 7px;
+  }
+  .warn-box {
+    background: var(--red-soft);
+    border-left: 3.5px solid var(--red);
+    border-radius: 8px;
+    padding: 8px 11px;
+    font-size: 12.6px;
+    color: #7f1d1d;
+    margin-top: 8px;
+  }
+  .ok-row { color: #065f46; font-weight: 700; }
+  .err-row { color: #991b1b; }
+  .sub-q {
+    border-top: 1px dashed var(--line);
+    padding-top: 10px;
+    margin-top: 10px;
+    font-size: 13px;
+  }
+  .sub-q:first-of-type { border-top: none; padding-top: 0; margin-top: 4px; }
+  .math-line {
+    background: #eff6ff;
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 12.5px;
+    color: #1e3a8a;
+    margin: 5px 0;
+    word-break: break-word;
+  }
+
+  .why-box {
+    background: #fffbeb;
+    border-left: 3.5px solid #d97706;
+    border-radius: 8px;
+    padding: 8px 11px;
+    font-size: 12.6px;
+    color: #78350f;
+    margin-top: 6px;
+  }
+  .cond-pill {
+    display: inline-block;
+    background: #eef2ff;
+    color: #3730a3;
+    border: 1px solid #c7d2fe;
+    border-radius: 6px;
+    padding: 1px 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    margin: 0 2px;
+  }
+  .step-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 8px 0 6px;
+  }
+  .step-tab-btn {
+    flex: 1 1 auto;
+    min-width: 72px;
+    border: 1px solid var(--line);
+    background: #f8fafc;
+    color: #475569;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 6px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .step-tab-btn.active {
+    background: #1e40af;
+    color: #fff;
+    border-color: #1e40af;
+    box-shadow: 0 2px 6px rgba(30, 64, 175, 0.25);
+  }
+  .mech-panel { display: none; }
+  .mech-panel.active { display: block; animation: fadeIn 0.2s ease; }
+  .ans-hl {
+    display: inline-block;
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    border-radius: 6px;
+    padding: 1px 7px;
+    font-weight: 800;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-badge">2027 高三每周一测 · 化学卷(十六)《烃》</div>
+    <h1>整卷保姆级可视化精讲（第 1~12 题）</h1>
+    <p>全卷详细分子结构图 + 断键成键标注 + 不跳步计算与同分异构体穷举</p>
+  </div>
+
+  <!-- 选择题答案速查条 -->
+  <div class="ans-strip">
+    <div style="font-weight:800; color:#0f172a;">📌 选择题速核答案（每题 6 分，共 54 分）</div>
+    <div class="ans-grid">
+      <div class="ans-cell"><span>1</span>C</div>
+      <div class="ans-cell"><span>2</span>A</div>
+      <div class="ans-cell"><span>3</span>C</div>
+      <div class="ans-cell"><span>4</span>B</div>
+      <div class="ans-cell"><span>5</span>A</div>
+      <div class="ans-cell"><span>6</span>B</div>
+      <div class="ans-cell"><span>7</span>C</div>
+      <div class="ans-cell"><span>8</span>B</div>
+      <div class="ans-cell"><span>9</span>B</div>
+    </div>
+  </div>
+
+  <div class="nav-bar" role="tablist">
+    <button class="nav-btn active" onclick="switchTab(0, this)">选择 1~5</button>
+    <button class="nav-btn" onclick="switchTab(1, this)">选择 6~9</button>
+    <button class="nav-btn" onclick="switchTab(2, this)">大题 10~11</button>
+    <button class="nav-btn" onclick="switchTab(3, this)">压轴 12 题</button>
+  </div>
+
+  <!-- ==================== TAB 1: 选择题 1~5 ==================== -->
+  <section id="tab-0" class="tab-panel active">
+    <!-- Q1 -->
+    <div class="card">
+      <div class="q-head">
+        <div class="q-title">第 1 题 · 有机物与无机物辨析</div>
+        <span class="ans-badge">答案：C</span>
+      </div>
+      <div class="step-box">
+        • <b>A 西瓜皮</b>（含纤维素等糖类）、<b>B 玉米</b>（含淀粉）、<b>D 挂面</b>（含淀粉和蛋白质）均属于有机物；<br>
+        • <span class="ok-row">C 水晶</span>的主要成分是 <b>SiO₂（二氧化硅）</b>，不含碳元素，属于无机非金属材料！
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="card">
+      <div class="q-head">
+        <div class="q-title">第 2 题 · 分类与官能团结构精准核对</div>
+        <span class="ans-badge">答案：A</span>
+      </div>
+      <div class="stage">
+        <svg viewBox="0 0 600 138" aria-label="第2题四个选项官能团对错图解">
+          <rect x="6" y="8" width="140" height="122" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+          <text x="76" y="29" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="800">A. 乙酸 ✅</text>
+          <text x="76" y="62" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800">-C(=O)-OH</text>
+          <text x="76" y="92" text-anchor="middle" fill="#059669" font-size="11.5" font-weight="700">羧酸 · 羧基完整</text>
+
+          <rect x="155" y="8" width="140" height="122" rx="9" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+          <text x="225" y="29" text-anchor="middle" fill="#991b1b" font-size="12.5" font-weight="800">B. 苯甲醇 ❌</text>
+          <text x="225" y="62" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="800">Ar-CH₂-OH</text>
+          <text x="225" y="90" text-anchor="middle" fill="#dc2626" font-size="11">-OH 连在侧链碳上</text>
+          <text x="225" y="109" text-anchor="middle" fill="#991b1b" font-size="11" font-weight="700">属【醇】不是酚！</text>
+
+          <rect x="304" y="8" width="140" height="122" rx="9" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+          <text x="374" y="29" text-anchor="middle" fill="#991b1b" font-size="12.5" font-weight="800">C. 乙酰胺 ❌</text>
+          <text x="374" y="62" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="800">CH₃-CONH₂</text>
+          <text x="374" y="90" text-anchor="middle" fill="#dc2626" font-size="11">官能团是【酰胺基】</text>
+          <text x="374" y="109" text-anchor="middle" fill="#991b1b" font-size="11" font-weight="700">-CONH₂，不是-NH₂</text>
+
+          <rect x="453" y="8" width="140" height="122" rx="9" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+          <text x="523" y="29" text-anchor="middle" fill="#991b1b" font-size="12.5" font-weight="800">D. 乙醛 ❌</text>
+          <text x="523" y="62" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800">图漏了 -H！</text>
+          <text x="523" y="90" text-anchor="middle" fill="#dc2626" font-size="11">图画成了酮羰基</text>
+          <text x="523" y="109" text-anchor="middle" fill="#991b1b" font-size="11" font-weight="700">醛基必带 -H (-CHO)</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="card">
+      <div class="q-head">
+        <div class="q-title">第 3 题 · 2,2,3,3-四甲基戊烷结构简式</div>
+        <span class="ans-badge">答案：C</span>
+      </div>
+      <div class="stage">
+        <svg viewBox="0 0 600 138" aria-label="2,2,3,3-四甲基戊烷主链编号图">
+          <!-- Main chain 5C -->
+          <line x1="90" y1="70" x2="510" y2="70" stroke="#2563eb" stroke-width="4"/>
+          <!-- Substituents on C2(195) and C3(300) -->
+          <line x1="195" y1="70" x2="195" y2="26" stroke="#dc2626" stroke-width="3"/>
+          <line x1="195" y1="70" x2="195" y2="114" stroke="#dc2626" stroke-width="3"/>
+          <line x1="300" y1="70" x2="300" y2="26" stroke="#dc2626" stroke-width="3"/>
+          <line x1="300" y1="70" x2="300" y2="114" stroke="#dc2626" stroke-width="3"/>
+          <!-- Nodes -->
+          <rect x="64" y="54" width="52" height="32" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="90" y="75" text-anchor="middle" font-size="13" font-weight="800">CH₃(1)</text>
+          <rect x="174" y="54" width="42" height="32" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="195" y="75" text-anchor="middle" font-size="13" font-weight="800">C(2)</text>
+          <rect x="279" y="54" width="42" height="32" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="300" y="75" text-anchor="middle" font-size="13" font-weight="800">C(3)</text>
+          <rect x="378" y="54" width="54" height="32" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="405" y="75" text-anchor="middle" font-size="13" font-weight="800">CH₂(4)</text>
+          <rect x="484" y="54" width="52" height="32" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="510" y="75" text-anchor="middle" font-size="13" font-weight="800">CH₃(5)</text>
+          <!-- Methyls -->
+          <rect x="173" y="10" width="44" height="24" rx="6" fill="#fef2f2" stroke="#dc2626"/><text x="195" y="26" text-anchor="middle" fill="#b91c1c" font-size="12" font-weight="800">CH₃</text>
+          <rect x="173" y="106" width="44" height="24" rx="6" fill="#fef2f2" stroke="#dc2626"/><text x="195" y="122" text-anchor="middle" fill="#b91c1c" font-size="12" font-weight="800">CH₃</text>
+          <rect x="278" y="10" width="44" height="24" rx="6" fill="#fef2f2" stroke="#dc2626"/><text x="300" y="26" text-anchor="middle" fill="#b91c1c" font-size="12" font-weight="800">CH₃</text>
+          <rect x="278" y="106" width="44" height="24" rx="6" fill="#fef2f2" stroke="#dc2626"/><text x="300" y="122" text-anchor="middle" fill="#b91c1c" font-size="12" font-weight="800">CH₃</text>
+        </svg>
+      </div>
+      <div class="step-box">
+        把 C(1) 和 C(2) 上两个甲基合并成 <b>(CH₃)₃C-</b>，中间 C(3) 写成 <b>-C(CH₃)₂-</b>，右边 C(4)-C(5) 写成 <b>-CH₂CH₃</b> → 合并为 <b>(CH₃)₃CC(CH₃)₂CH₂CH₃</b>（选 C）！<br>
+        （A 是 2,2,3-三甲基丁烷；B 是 2,2,4,4-四甲基戊烷；D 是 2,2,3,3-四甲基丁烷）
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="card">
+      <div class="q-head">
+        <div class="q-title">第 4 题 · 有机反应类型辨析</div>
+        <span class="ans-badge">答案：B</span>
+      </div>
+      <div class="step-box">
+        • A 错：甲烷与 Cl₂ 光照（<b>取代</b>） vs 乙烯使溴的 CCl₄ 褪色（<b>加成</b>）；<br>
+        • <span class="ok-row">B 对：乙烷燃烧与乙烯燃烧都属于【氧化反应】！</span><br>
+        • C 错：乙烯使溴的 CCl₄ 褪色（<b>加成</b>） vs 使酸性 KMnO₄ 褪色（<b>氧化</b>）；<br>
+        • D 错：乙烯 + HCl（<b>加成</b>） vs 乙烷 + Cl₂（<b>取代</b>）。
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="card">
+      <div class="q-head">
+        <div class="q-title">第 5 题 · 同系物判定 + 15原子最多共面拆解</div>
+        <span class="ans-badge">答案：A</span>
+      </div>
+      <div class="stage">
+        <svg viewBox="0 0 600 148" aria-label="第5题B选项间甲基苯乙炔15原子共面透视">
+          <!-- Benzene ring centered (250, 78) -->
+          <polygon points="210,55 250,32 290,55 290,101 250,124 210,101" fill="#ecfdf5" stroke="#059669" stroke-width="2.6"/>
+          <circle cx="250" cy="78" r="22" fill="none" stroke="#059669" stroke-width="2"/>
+          <!-- Methyl at left-top (210,55) -->
+          <line x1="210" y1="55" x2="162" y2="38" stroke="#2563eb" stroke-width="2.6"/>
+          <rect x="92" y="20" width="70" height="34" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+          <text x="127" y="42" text-anchor="middle" fill="#1e40af" font-size="13.5" font-weight="800">H₃C</text>
+          <text x="127" y="72" text-anchor="middle" fill="#2563eb" font-size="11" font-weight="700">C 必入面(+1)</text>
+          <text x="127" y="88" text-anchor="middle" fill="#d97706" font-size="11" font-weight="800">旋转最多入 1 个H!</text>
+
+          <!-- Ethynyl -C≡CH at right-top (290,55) straight line! -->
+          <line x1="290" y1="55" x2="345" y2="38" stroke="#059669" stroke-width="2.8"/>
+          <rect x="345" y="18" width="110" height="36" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+          <text x="400" y="41" text-anchor="middle" fill="#065f46" font-size="14" font-weight="800">C≡C—H</text>
+          <text x="415" y="72" text-anchor="middle" fill="#059669" font-size="11.5" font-weight="800">直线形3原子全入面(+3)!</text>
+
+          <rect x="330" y="96" width="256" height="40" rx="9" fill="#0f172a"/>
+          <text x="458" y="114" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="800">一定共面：苯环10 + 甲基C(1) + 乙炔基(3) = 14</text>
+          <text x="458" y="130" text-anchor="middle" fill="#4ade80" font-size="11.5" font-weight="800">最多共面：14 + 甲基转入 1 个H = 15 个！</text>
+        </svg>
+      </div>
+      <div class="step-box">
+        • <span class="err-row"><b>A 错（选 A）：</b></span>正己烷和 2,2-二甲基丁烷的分子式<b>都是 C₆H₁₄</b>，它们互为<b>同分异构体</b>，绝不是同系物（同系物必须相差 n 个 CH₂）！<br>
+        • B 对（如上图精准算出最多 15 原子共面）；C 对（支链越多沸点越低；乙醇含氢键沸点高于二甲醚）；D 对（苯环活化甲基）。
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: 选择题 6~9 ==================== -->
+  <section id="tab-1" class="tab-panel">
+    <!-- Q6 -->
+    <div class="card">
+      <div class="q-head">
+        <div class="q-title">第 6 题 · 1,8-萜二烯（柠檬烯）结构与不饱和度</div>
+        <span class="ans-badge">答案：B</span>
+      </div>
+      <div class="stage">
+        <svg viewBox="0 0 600 132" aria-label="1,8-萜二烯详细键线式与不饱和度拆解">
+          <!-- Cyclohexene ring centered (235, 68) -->
+          <polygon points="195,68 215,34 255,34 275,68 255,102 215,102" fill="#eff6ff" stroke="#2563eb" stroke-width="2.6"/>
+          <!-- Double bond inside ring (top 215,34 to 255,34) -->
+          <line x1="219" y1="42" x2="251" y2="42" stroke="#dc2626" stroke-width="2.6"/>
+          <!-- Left methyl -->
+          <line x1="195" y1="68" x2="148" y2="68" stroke="#334155" stroke-width="2.6"/>
+          <text x="132" y="73" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="800">CH₃</text>
+          <!-- Right isopropenyl -C(CH3)=CH2 -->
+          <line x1="275" y1="68" x2="322" y2="68" stroke="#334155" stroke-width="2.6"/>
+          <line x1="322" y1="68" x2="358" y2="42" stroke="#dc2626" stroke-width="2.8"/>
+          <line x1="327" y1="74" x2="363" y2="48" stroke="#dc2626" stroke-width="2.8"/>
+          <line x1="322" y1="68" x2="358" y2="96" stroke="#334155" stroke-width="2.6"/>
+          <text x="378" y="42" fill="#dc2626" font-size="12.5" font-weight="800">=CH₂</text>
+          <text x="378" y="102" fill="#1e293b" font-size="12.5" font-weight="800">CH₃</text>
+
+          <rect x="424" y="18" width="166" height="96" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+          <text x="507" y="42" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="800">数碳：共 10 个 C</text>
+          <text x="507" y="66" text-anchor="middle" fill="#dc2626" font-size="12.5" font-weight="800">Ω = 1环 + 2双键 = 3</text>
+          <text x="507" y="90" text-anchor="middle" fill="#059669" font-size="13" font-weight="800">分子式：C₁₀H₁₆</text>
+        </svg>
+      </div>
+      <div class="step-box">
+        • A 错：分子式是 <b>C₁₀H₁₆</b>（2×10 + 2 − 2×3 = 16），不是 C₁₀H₁₄；<br>
+        • <span class="ok-row">B 对：只含 C、H 属于烃，难溶于水易溶于有机溶剂，可用有机溶剂萃取提取！</span><br>
+        • C 错：与<b>溴水</b>发生的是<b>加成反应</b>，不是氧化反应！<br>
+        • D 错：含 1 个苯环至少需要 <b>Ω ≥ 4</b>，该分子只有 Ω = 3，<b>不可能</b>有含苯环的同分异构体！
+      </div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="card">
+      <div class="q-head">
+        <div class="q-title">第 7 题 · 金刚烷合成（饱和环烷烃 vs 不饱和烃）</div>
+        <span class="ans-badge">答案：C</span>
+      </div>
+      <div class="step-box">
+        • A 对：2 分子环戊二烯（a, C₅H₆）发生双烯合成环加成生成双环戊二烯（b, C₁₀H₁₂），属于加成反应；<br>
+        • B 对：a 含碳碳双键使溴的 CCl₄ 褪色，c 完全加氢后全是单键不褪色，可区分；<br>
+        • <span class="err-row"><b>C 错（选 C）：</b></span>c 和 d（金刚烷）分子式虽为 C₁₀H₁₆（Ω=3 是因为有 <b>3 个环</b>！），但分子中<b>全部是碳碳单键</b>，没有双键或三键，属于<b>饱和烃（多环烷烃）</b>，不是不饱和烃！<br>
+        • D 对（严密验算）：b（C₁₀H₁₂, Ω=5）含 1 个苯环（6C, Ω=4）→ 剩余 <b>4C、1 个双键</b>分成 2 个非环侧链：<br>
+        ① 甲基（-CH₃）+ 丙烯基（3 种：-CH=CHCH₃、-CH₂CH=CH₂、-C(CH₃)=CH₂）→ 3 × 邻间对(3) = <b>9 种</b>；<br>
+        ② 乙基（-CH₂CH₃）+ 乙烯基（-CH=CH₂）→ 1 × 邻间对(3) = <b>3 种</b>；合计 9 + 3 = <b>12 种</b>！
+      </div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="card">
+      <div class="q-head">
+        <div class="q-title">第 8 题 · 实验室制 1,2-二溴乙烷装置与安全瓶</div>
+        <span class="ans-badge">答案：B</span>
+      </div>
+      <div class="step-box">
+        • A 对：乙醇在浓硫酸作用下 <b>170℃</b> 发生消去反应生成乙烯（温度计插液面下）；<br>
+        • <span class="err-row"><b>B 错（选 B）：</b></span>装置乙是<b>安全瓶（检压瓶）</b>。1,2-二溴乙烷熔点为 <b>9℃</b>，温度偏低极易凝结堵塞装置丁的导管！当乙的玻璃管中<b>水柱急剧上升</b>时，说明后续装置已发生<b>堵塞</b>、气压骤增，此时仅“减小反应速率”无法解除危险，必须<b>立即停止加热并检查/疏通堵塞</b>！<br>
+        • C 对：浓硫酸副反应生成 SO₂、CO₂，装置丙中 NaOH 溶液吸收 SO₂，防止 SO₂ 与液溴反应干扰产物；<br>
+        • D 对：常温下 1,2-二溴乙烷不与 NaOH 水溶液反应且密度（2.2）大于水，加 NaOH 溶液洗涤（Br₂ + 2NaOH = NaBr + NaBrO + H₂O）再分液即可除去溴单质。
+      </div>
+    </div>
+
+    <!-- Q9 -->
+    <div class="card">
+      <div class="q-head">
+        <div class="q-title">第 9 题 · 乙苯 → 苯乙烯 → 聚苯乙烯流程</div>
+        <span class="ans-badge">答案：B</span>
+      </div>
+      <div class="step-box">
+        • A 错：苯环与乙烯基之间以单键相连，单键可旋转，故所有原子是“<b>最多</b>共面”，不是“<b>一定</b>共面”！<br>
+        • <span class="ok-row">B 对：乙苯（α-C 有 H）和苯乙烯（含双键）都能被酸性 KMnO₄ 氧化成苯甲酸而使溶液褪色！</span><br>
+        • C 错：乙烯和苯乙烯都含碳碳双键，都会使溴的 CCl₄ 溶液褪色，无法鉴别；<br>
+        • D 错：反应①（苯 + 乙烯 → 乙苯）是加成反应；但反应②（乙苯脱去 H₂ 变苯乙烯）是<b>消去反应</b>（或氧化反应），不是取代反应！
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: 大题 10 & 11 ==================== -->
+  <section id="tab-2" class="tab-panel">
+    <!-- Q10 -->
+    <div class="card">
+      <div class="q-head">
+        <div class="q-title">第 10 题（14 分）· 隐形眼镜材料 PMMA 合成保姆级拆解</div>
+        <span class="ans-badge">逐步断键</span>
+      </div>
+      <div style="font-size:12.5px; color:var(--muted); margin-bottom:6px;">
+        👆 点击下方 <b>5 个反应步骤</b>，逐帧看清每个分子的真实结构、<b>哪里断键✂️、哪里成键✨</b> 以及 <b>为什么要写这些条件</b>！
+      </div>
+
+      <div class="step-tabs" data-group="q10">
+        <button class="step-tab-btn active" onclick="showMech('q10', 0, this)">① 认识原料 A</button>
+        <button class="step-tab-btn" onclick="showMech('q10', 1, this)">② A → B 氧化</button>
+        <button class="step-tab-btn" onclick="showMech('q10', 2, this)">③ B → C 氧化</button>
+        <button class="step-tab-btn" onclick="showMech('q10', 3, this)">④ C → D 酯化✂️</button>
+        <button class="step-tab-btn" onclick="showMech('q10', 4, this)">⑤ D → X 加聚🤝</button>
+      </div>
+
+      <!-- Q10 Step 0: A -->
+      <div class="mech-panel active" data-group="q10" data-idx="0">
+        <div class="stage">
+          <svg viewBox="0 0 600 155" aria-label="原料A 2-甲基丙烯结构拆解">
+            <!-- C=C double bond -->
+            <text x="92" y="82" text-anchor="middle" fill="#dc2626" font-size="16" font-weight="800">H₂C</text>
+            <text x="72" y="54" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="800">1号碳</text>
+            <line x1="122" y1="71" x2="188" y2="71" stroke="#dc2626" stroke-width="3.2"/>
+            <line x1="122" y1="81" x2="188" y2="81" stroke="#dc2626" stroke-width="3.2"/>
+            <text x="155" y="60" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="800">碳碳双键</text>
+
+            <circle cx="212" cy="76" r="18" fill="#eff6ff" stroke="#2563eb" stroke-width="2.4"/>
+            <text x="212" y="82" text-anchor="middle" fill="#1e40af" font-size="16" font-weight="800">C</text>
+            <text x="212" y="114" text-anchor="middle" fill="#2563eb" font-size="11" font-weight="800">2号碳</text>
+
+            <!-- Top CH3 (3号碳) -->
+            <line x1="212" y1="58" x2="212" y2="30" stroke="#334155" stroke-width="2.4"/>
+            <rect x="180" y="6" width="64" height="26" rx="7" fill="#f1f5f9" stroke="#64748b"/>
+            <text x="212" y="24" text-anchor="middle" fill="#0f172a" font-size="13.5" font-weight="800">CH₃</text>
+
+            <!-- Right CH3 (甲基支链) -->
+            <line x1="230" y1="76" x2="275" y2="76" stroke="#2563eb" stroke-width="2.6"/>
+            <rect x="275" y="58" width="76" height="34" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="313" y="81" text-anchor="middle" fill="#1e40af" font-size="14" font-weight="800">CH₃</text>
+            <text x="313" y="108" text-anchor="middle" fill="#2563eb" font-size="11" font-weight="700">2号位甲基</text>
+
+            <!-- Right explanation -->
+            <rect x="372" y="16" width="218" height="122" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="481" y="40" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800">A：2-甲基丙烯（C₄H₈）</text>
+            <text x="481" y="64" text-anchor="middle" fill="#2563eb" font-size="11.5" font-weight="700">1. 主链含双键最长 3 个碳 → 丙烯</text>
+            <text x="481" y="86" text-anchor="middle" fill="#dc2626" font-size="11.5" font-weight="700">2. 从离双键最近一端编号（1,2,3）</text>
+            <text x="481" y="108" text-anchor="middle" fill="#059669" font-size="11.5" font-weight="700">3. 与乙烯(C₂H₄)相差 2 个 CH₂</text>
+            <text x="481" y="128" text-anchor="middle" fill="#059669" font-size="11.5" font-weight="800">→ 互为同系物！</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Q10 Step 1: A -> B -->
+      <div class="mech-panel" data-group="q10" data-idx="1">
+        <div class="stage">
+          <svg viewBox="0 0 600 155" aria-label="A到B催化氧化断键示意图">
+            <!-- A side -->
+            <text x="46" y="78" text-anchor="middle" fill="#dc2626" font-size="14" font-weight="800">H₂C=C</text>
+            <line x1="78" y1="62" x2="78" y2="34" stroke="#334155" stroke-width="2"/>
+            <text x="78" y="26" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="800">CH₃</text>
+            <line x1="92" y1="74" x2="122" y2="74" stroke="#334155" stroke-width="2"/>
+            <rect x="122" y="56" width="84" height="36" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-dasharray="4 3" stroke-width="2"/>
+            <text x="164" y="79" text-anchor="middle" fill="#991b1b" font-size="13" font-weight="800">C—H₃</text>
+            <text x="164" y="108" text-anchor="middle" fill="#dc2626" font-size="10.5" font-weight="700">✂️ 脱2个H，加1个O</text>
+
+            <!-- Arrow -->
+            <line x1="220" y1="74" x2="294" y2="74" stroke="#334155" stroke-width="2.4"/>
+            <polygon points="292,68 302,74 292,80" fill="#334155"/>
+            <text x="258" y="58" text-anchor="middle" fill="#d97706" font-size="12" font-weight="800">O₂</text>
+            <text x="258" y="96" text-anchor="middle" fill="#64748b" font-size="11.5" font-weight="700">催化剂</text>
+
+            <!-- B side -->
+            <text x="348" y="78" text-anchor="middle" fill="#dc2626" font-size="14" font-weight="800">H₂C=C</text>
+            <line x1="380" y1="62" x2="380" y2="34" stroke="#334155" stroke-width="2"/>
+            <text x="380" y="26" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="800">CH₃</text>
+            <line x1="394" y1="74" x2="424" y2="74" stroke="#059669" stroke-width="2.4"/>
+            <rect x="424" y="48" width="96" height="52" rx="9" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.2"/>
+            <text x="472" y="70" text-anchor="middle" fill="#5b21b6" font-size="14" font-weight="800">C=O</text>
+            <text x="472" y="90" text-anchor="middle" fill="#5b21b6" font-size="13.5" font-weight="800">| H</text>
+            <text x="556" y="78" text-anchor="middle" fill="#059669" font-size="12" font-weight="800">+ H₂O</text>
+            <text x="472" y="122" text-anchor="middle" fill="#7c3aed" font-size="11.5" font-weight="800">B：含【碳碳双键】和【醛基】</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Q10 Step 2: B -> C -->
+      <div class="mech-panel" data-group="q10" data-idx="2">
+        <div class="stage">
+          <svg viewBox="0 0 600 155" aria-label="B到C醛基氧化为羧基示意图">
+            <text x="72" y="78" text-anchor="middle" fill="#dc2626" font-size="14" font-weight="800">H₂C=C(CH₃)—</text>
+            <rect x="134" y="54" width="84" height="40" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.2"/>
+            <text x="176" y="79" text-anchor="middle" fill="#5b21b6" font-size="14" font-weight="800">C(=O)H</text>
+            <text x="176" y="112" text-anchor="middle" fill="#7c3aed" font-size="11" font-weight="700">B 的醛基（-CHO）</text>
+
+            <line x1="230" y1="74" x2="314" y2="74" stroke="#334155" stroke-width="2.4"/>
+            <polygon points="312,68 322,74 312,80" fill="#334155"/>
+            <text x="272" y="56" text-anchor="middle" fill="#d97706" font-size="12" font-weight="800">O₂（加氧！）</text>
+            <text x="272" y="96" text-anchor="middle" fill="#64748b" font-size="11.5" font-weight="700">催化剂</text>
+
+            <text x="384" y="78" text-anchor="middle" fill="#dc2626" font-size="14" font-weight="800">H₂C=C(CH₃)—</text>
+            <rect x="446" y="54" width="112" height="40" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2.4"/>
+            <text x="502" y="79" text-anchor="middle" fill="#065f46" font-size="14" font-weight="800">C(=O)OH</text>
+            <text x="502" y="112" text-anchor="middle" fill="#059669" font-size="11.5" font-weight="800">C：羧基（C₄H₆O₂）</text>
+            <text x="300" y="140" text-anchor="middle" fill="#d97706" font-size="11.5" font-weight="800">💡 有机“加氧”即氧化！双键没动，仅 -CHO 插入一个 O 变 -COOH</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Q10 Step 3: C -> D (Esterification!) -->
+      <div class="mech-panel" data-group="q10" data-idx="3">
+        <div class="stage">
+          <svg viewBox="0 0 600 170" aria-label="C到D酯化反应酸脱羟基醇脱氢动画图">
+            <!-- Acid C -->
+            <text x="64" y="64" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800">H₂C=C(CH₃)—C</text>
+            <line x1="116" y1="48" x2="116" y2="26" stroke="#059669" stroke-width="2"/>
+            <line x1="122" y1="48" x2="122" y2="26" stroke="#059669" stroke-width="2"/>
+            <text x="119" y="21" text-anchor="middle" fill="#059669" font-size="12" font-weight="800">O</text>
+
+            <line x1="130" y1="60" x2="152" y2="60" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="3 2"/>
+            <rect x="152" y="42" width="44" height="34" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+            <text x="174" y="64" text-anchor="middle" fill="#dc2626" font-size="13.5" font-weight="800">OH</text>
+            <text x="142" y="34" text-anchor="middle" fill="#dc2626" font-size="13">✂️</text>
+
+            <text x="208" y="64" text-anchor="middle" fill="#334155" font-size="15" font-weight="800">+</text>
+
+            <!-- Alcohol CH3OH -->
+            <rect x="220" y="42" width="32" height="34" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+            <text x="236" y="64" text-anchor="middle" fill="#dc2626" font-size="13.5" font-weight="800">H</text>
+            <line x1="252" y1="60" x2="274" y2="60" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="3 2"/>
+            <text x="263" y="34" text-anchor="middle" fill="#dc2626" font-size="13">✂️</text>
+            <text x="306" y="64" text-anchor="middle" fill="#2563eb" font-size="13.5" font-weight="800">OCH₃</text>
+
+            <!-- Bracket showing H2O -->
+            <path d="M174 78 L174 96 L236 96 L236 78" fill="none" stroke="#dc2626" stroke-width="2"/>
+            <text x="205" y="114" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="800">酸脱—OH，醇脱—H → 结合成 H₂O！</text>
+
+            <!-- Reversible Arrow -->
+            <line x1="344" y1="56" x2="424" y2="56" stroke="#334155" stroke-width="2"/>
+            <polygon points="418,51 426,56 418,56" fill="#334155"/>
+            <line x1="344" y1="64" x2="424" y2="64" stroke="#334155" stroke-width="2"/>
+            <polygon points="352,69 344,64 352,64" fill="#334155"/>
+            <text x="384" y="42" text-anchor="middle" fill="#7c3aed" font-size="11" font-weight="800">浓H₂SO₄</text>
+            <text x="384" y="84" text-anchor="middle" fill="#dc2626" font-size="11.5" font-weight="800">Δ</text>
+
+            <!-- Product D -->
+            <rect x="434" y="34" width="160" height="52" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+            <text x="514" y="58" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="800">H₂C=C(CH₃)COOCH₃</text>
+            <text x="514" y="76" text-anchor="middle" fill="#059669" font-size="11.5" font-weight="800">+ H₂O（别漏水！）</text>
+
+            <text x="300" y="146" text-anchor="middle" fill="#1e40af" font-size="11.5" font-weight="800">✨ 羧酸 C 与醇的 O 之间连出新 C—O 单键，生成酯 D（C₅H₈O₂）</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Q10 Step 4: D -> X (Polymerization!) -->
+      <div class="mech-panel" data-group="q10" data-idx="4">
+        <div class="stage">
+          <svg viewBox="0 0 600 175" aria-label="D发生加聚反应双键打开牵左右手形成链节">
+            <!-- Monomer D -->
+            <text x="108" y="32" text-anchor="middle" fill="#64748b" font-size="11.5" font-weight="800">单体 D（把支链翻到上下方！）</text>
+            <text x="64" y="92" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="800">CH₂</text>
+            <line x1="84" y1="82" x2="132" y2="82" stroke="#dc2626" stroke-width="3"/>
+            <line x1="84" y1="91" x2="132" y2="91" stroke="#dc2626" stroke-width="3" stroke-dasharray="4 3"/>
+            <text x="108" y="72" text-anchor="middle" fill="#dc2626" font-size="10.5" font-weight="800">π键断1根✂️</text>
+            <text x="148" y="92" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="800">C</text>
+            <!-- Top CH3 -->
+            <line x1="148" y1="74" x2="148" y2="54" stroke="#2563eb" stroke-width="2"/>
+            <text x="148" y="48" text-anchor="middle" fill="#2563eb" font-size="12.5" font-weight="800">CH₃</text>
+            <!-- Bottom COOCH3 -->
+            <line x1="148" y1="100" x2="148" y2="122" stroke="#059669" stroke-width="2"/>
+            <text x="148" y="138" text-anchor="middle" fill="#059669" font-size="12.5" font-weight="800">COOCH₃</text>
+
+            <!-- Arrow -->
+            <line x1="204" y1="86" x2="278" y2="86" stroke="#334155" stroke-width="2.4"/>
+            <polygon points="276,80 286,86 276,92" fill="#334155"/>
+            <text x="242" y="72" text-anchor="middle" fill="#7c3aed" font-size="11.5" font-weight="800">加聚反应</text>
+            <text x="242" y="106" text-anchor="middle" fill="#64748b" font-size="11">一定条件</text>
+
+            <!-- Repeating unit (链节) -->
+            <text x="444" y="32" text-anchor="middle" fill="#059669" font-size="11.5" font-weight="800">链节（重复单元：不写 [ ] 和 n！）</text>
+            <rect x="300" y="42" width="288" height="106" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+            <!-- Left extending bond -->
+            <line x1="316" y1="88" x2="366" y2="88" stroke="#059669" stroke-width="3.2"/>
+            <text x="340" y="76" text-anchor="middle" fill="#059669" font-size="10.5" font-weight="800">✨伸手</text>
+            <text x="388" y="94" text-anchor="middle" fill="#0f172a" font-size="15.5" font-weight="800">CH₂</text>
+            <line x1="412" y1="88" x2="458" y2="88" stroke="#0f172a" stroke-width="2.8"/>
+            <text x="472" y="94" text-anchor="middle" fill="#0f172a" font-size="15.5" font-weight="800">C</text>
+            <!-- Right extending bond -->
+            <line x1="488" y1="88" x2="544" y2="88" stroke="#059669" stroke-width="3.2"/>
+            <text x="518" y="76" text-anchor="middle" fill="#059669" font-size="10.5" font-weight="800">✨伸手</text>
+            <!-- Top CH3 -->
+            <line x1="472" y1="74" x2="472" y2="58" stroke="#2563eb" stroke-width="2"/>
+            <text x="472" y="54" text-anchor="middle" fill="#2563eb" font-size="12.5" font-weight="800">CH₃</text>
+            <!-- Bottom COOCH3 -->
+            <line x1="472" y1="102" x2="472" y2="122" stroke="#059669" stroke-width="2"/>
+            <text x="472" y="138" text-anchor="middle" fill="#059669" font-size="12.5" font-weight="800">COOCH₃</text>
+
+            <text x="300" y="166" text-anchor="middle" fill="#dc2626" font-size="11.5" font-weight="800">⚠️ 易错：横写必须用括号分清支链：—CH₂—C(CH₃)(COOCH₃)—</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Q10 保姆级逐问精解 -->
+      <div class="sub-q">
+        <b>(1)</b> A 的名称：<span class="ans-hl">2-甲基丙烯</span>（或 2-甲基-1-丙烯）；A 与乙烯互为：<span class="ans-hl">同系物</span>；B 中官能团名称：<span class="ans-hl">碳碳双键、醛基</span>。
+        <div class="why-box">
+          💡 <b>为什么这样写：</b>① 含碳碳双键的有机物，选主链必须包含双键（3碳→丙烯），且从离双键最近端编号（1号碳为 CH₂=），甲基在2号位；② 官能团写名称时不能简写为“双键”，必须写全称<b>“碳碳双键”</b>！
+        </div>
+      </div>
+
+      <div class="sub-q">
+        <b>(2)</b> B → C 的反应类型：<span class="ans-hl">氧化反应</span>。
+        <div class="why-box">
+          💡 <b>为什么：</b>B（CH₂=C(CH₃)CHO）到 C（C₄H₆O₂）分子式正好<b>多了 1 个 O 原子</b>，是醛基（—CHO）被 O₂ 催化氧化为羧基（—COOH）。有机化学中“加氧”或“去氢”均属氧化反应。
+        </div>
+      </div>
+
+      <div class="sub-q">
+        <b>(3)</b> C → D 的化学方程式：
+        <div class="math-line">CH₂=C(CH₃)COOH + CH₃OH ⇌(浓硫酸, Δ) CH₂=C(CH₃)COOCH₃ + H₂O</div>
+        <div class="why-box">
+          💡 <b>条件与符号为什么不能漏：</b>① <b>浓硫酸</b>既是催化剂又是吸水剂（促进平衡右移）；② <b>Δ（加热）</b>加快反应；③ 酯化反应是可逆反应，必须写可逆符号 <b>⇌</b>；④ 酸脱羟基、醇脱氢生成的小分子 <b>+ H₂O</b> 千万别漏！
+        </div>
+      </div>
+
+      <div class="sub-q">
+        <b>(4)</b> 与 B 具有相同官能团的 B 的同分异构体（共 2 种）：<span class="ans-hl">CH₃CH=CHCHO</span>、<span class="ans-hl">CH₂=CHCH₂CHO</span>。
+        <div class="why-box">
+          💡 <b>防漏推导法：</b>B 为 CH₂=C(CH₃)CHO（4个碳，含1个碳碳双键 + 1个醛基，主链 3 碳）。找同官能团异构体，只能改变碳链骨架：把支链拉直成 <b>4 碳直链</b>（C—C—C—CHO），再移动双键位置：<br>
+          • 双键在 2,3 位 → <b>CH₃CH=CHCHO</b><br>
+          • 双键在 3,4 位 → <b>CH₂=CHCH₂CHO</b>（若放在 1,2 位则醛基碳超 4 价，不存在！）
+        </div>
+      </div>
+
+      <div class="sub-q">
+        <b>(5)</b> 聚合物 X 分子中的链节：<span class="ans-hl">—CH₂—C(CH₃)(COOCH₃)—</span>。
+        <div class="why-box">
+          💡 <b>为什么不带 [ ] 和 n：</b>“高聚物结构简式”才写 -[…]-ₙ；题目问的是<b>“链节”</b>（构成高分子的最小重复结构单元），只画左右两根伸出的半键，<b>绝对不能加中括号 [ ] 和右下角 n</b>！
+        </div>
+      </div>
+    </div>
+
+    <!-- Q11 -->
+    <div class="card">
+      <div class="q-head">
+        <div class="q-title">第 11 题（16 分）· 甲苯氧化制苯甲酸实验 + 滴定保姆级全解</div>
+        <span class="ans-badge">纯度 86.0%</span>
+      </div>
+
+      <!-- 实验装置 + 流程因果图 -->
+      <div class="stage">
+        <div style="font-size:12px; font-weight:800; color:#1e40af; margin-bottom:4px;">
+          ⚗️ 实验核心装置（三颈烧瓶回流）与 5 步操作因果链
+        </div>
+        <svg viewBox="0 0 600 205" aria-label="甲苯氧化制苯甲酸三颈烧瓶装置与步骤因果图">
+          <!-- Left: Three-neck flask -->
+          <circle cx="110" cy="142" r="46" fill="#eff6ff" stroke="#2563eb" stroke-width="2.4"/>
+          <!-- Liquid inside ~40.6% -->
+          <path d="M68 154 Q110 148 152 154 A46 46 0 0 1 68 154 Z" fill="#a855f7" opacity="0.32"/>
+          <!-- Oil droplets on top -->
+          <ellipse cx="95" cy="148" rx="7" ry="3" fill="#eab308"/>
+          <ellipse cx="122" cy="149" rx="6" ry="2.5" fill="#eab308"/>
+          <text x="110" y="168" text-anchor="middle" fill="#4c1d95" font-size="10" font-weight="800">101.5 mL (占40.6%)</text>
+          <text x="110" y="198" text-anchor="middle" fill="#1e40af" font-size="11.5" font-weight="800">250 mL 三颈烧瓶</text>
+
+          <!-- Three necks -->
+          <rect x="103" y="76" width="14" height="22" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+          <line x1="110" y1="22" x2="110" y2="145" stroke="#475569" stroke-width="2"/>
+          <text x="110" y="16" text-anchor="middle" fill="#475569" font-size="10" font-weight="700">搅拌器</text>
+
+          <!-- Left neck: Thermometer -->
+          <line x1="78" y1="106" x2="54" y2="54" stroke="#dc2626" stroke-width="2"/>
+          <text x="48" y="46" text-anchor="middle" fill="#dc2626" font-size="10" font-weight="700">温度计</text>
+
+          <!-- Right neck: Condenser -->
+          <rect x="136" y="40" width="18" height="58" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+          <line x1="145" y1="24" x2="145" y2="105" stroke="#2563eb" stroke-width="1.8"/>
+          <text x="176" y="54" fill="#2563eb" font-size="9.5" font-weight="700">冷凝管</text>
+          <text x="176" y="68" fill="#059669" font-size="9" font-weight="700">下进上出</text>
+          <text x="176" y="88" fill="#d97706" font-size="9" font-weight="800">← 倒NaHSO₃</text>
+
+          <!-- Right: Flow boxes -->
+          <rect x="234" y="12" width="356" height="34" rx="8" fill="#f5f3ff" stroke="#7c3aed"/>
+          <text x="412" y="33" text-anchor="middle" fill="#5b21b6" font-size="11.5" font-weight="800">① 加热回流至油珠消失 → 甲苯(不溶)全变苯甲酸钾(易溶)</text>
+
+          <rect x="234" y="54" width="356" height="34" rx="8" fill="#fffbeb" stroke="#d97706"/>
+          <text x="412" y="75" text-anchor="middle" fill="#92400e" font-size="11.5" font-weight="800">② 加饱和 NaHSO₃ → 还原除尽过量 KMnO₄，防酸化产 Cl₂!</text>
+
+          <rect x="234" y="96" width="356" height="34" rx="8" fill="#fef2f2" stroke="#dc2626"/>
+          <text x="412" y="117" text-anchor="middle" fill="#991b1b" font-size="11.5" font-weight="800">③ 趁热过滤 + 热水洗 → 滤渣是 MnO₂，防产品冷却损失</text>
+
+          <rect x="234" y="138" width="356" height="48" rx="8" fill="#ecfdf5" stroke="#059669"/>
+          <text x="412" y="157" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="800">④ 冰水浴 + 浓HCl → 强酸制弱酸析出苯甲酸(微溶于冷水)</text>
+          <text x="412" y="176" text-anchor="middle" fill="#047857" font-size="11" font-weight="700">⑤ 冷水洗 + 沸水浴干燥(≤100℃，防苯甲酸升华挥发!)</text>
+        </svg>
+      </div>
+
+      <div class="sub-q">
+        <b>(1)</b> 甲苯制苯甲酸钾的反应类型：<span class="ans-hl">氧化反应</span>（甲基 —CH₃ 被 KMnO₄ 氧化为 —COOK）。
+      </div>
+
+      <div class="sub-q">
+        <b>(2)</b> 三颈烧瓶最适宜规格：<span class="ans-hl">B（250 mL）</span>。
+        <div class="why-box">
+          💡 <b>为什么选 B：</b>反应液总体积 = 1.5 mL 甲苯 + 100 mL 水 = <b>101.5 mL</b>。加热回流时，烧瓶内液体体积应控制在容积的 <b>1/3 ~ 2/3</b>：<br>
+          • 100 mL 装不下；500 mL 的 1/3 为 167 mL（101.5 mL 太少）；<b>250 mL</b> 的 1/3~2/3 为 83~167 mL，101.5 mL 正合适！
+        </div>
+      </div>
+
+      <div class="sub-q">
+        <b>(3)</b> 不再出现油珠即可判断反应完成的理由：<span class="ans-hl">甲苯不溶于水（呈油珠状），生成的苯甲酸钾易溶于水，不再出现油珠说明甲苯已完全反应</span>。
+      </div>
+
+      <div class="sub-q">
+        <b>(4)</b> 加入适量饱和亚硫酸氢钠（NaHSO₃）溶液的目的：<span class="ans-hl">除去（还原）过量的 KMnO₄，防止后续加入浓盐酸酸化时发生反应生成有毒的 Cl₂</span>。
+        <div class="why-box">
+          💡 <b>为什么会产 Cl₂：</b>实验中 4.8 g（约 0.03 mol）KMnO₄ 是过量的（1.5 mL 甲苯仅约 0.014 mol）。如果不先用还原剂 NaHSO₃ 除掉，后面一加<b>浓盐酸</b>，KMnO₄ 就会把 Cl⁻ 氧化成剧毒氯气 Cl₂！
+        </div>
+      </div>
+
+      <div class="sub-q">
+        <b>(5)</b> 滤渣的主要成分：<span class="ans-hl">MnO₂</span>（二氧化锰，KMnO₄ 的还原产物）。
+        <div class="why-box">
+          💡 <b>为什么“用少量热水洗涤滤渣”：</b>把粘附在 MnO₂ 滤渣表面的苯甲酸钾洗下来并入滤液，减少产品损失；用“少量”是为了避免后续水太多不利于析晶。
+        </div>
+      </div>
+
+      <div class="sub-q">
+        <b>(6)</b> 干燥温度过高可能出现的结果：<span class="ans-hl">苯甲酸升华挥发，导致产率降低（产品损失）</span>。
+        <div class="why-box">
+          💡 <b>审题盯表格：</b>题干表格明确给出苯甲酸“<b>100℃ 左右开始升华</b>”！所以步骤Ⅱ才特意强调在<b>沸水浴（最高 100℃）</b>上干燥，温度再高就直接升华跑光了！
+        </div>
+      </div>
+
+      <div class="sub-q">
+        <b>(7)</b> 滴定纯度保姆级不跳步计算：<span class="ans-hl">86.0%</span>（或 86%）。
+        <div class="math-line">
+          ① 反应比例：C₆H₅COOH（一元酸）+ KOH = C₆H₅COOK + H₂O → 1 : 1<br>
+          ② 25.00 mL 移液管中：n(苯甲酸) = n(KOH) = 0.01000 mol/L × 0.02150 L = 2.150×10⁻⁴ mol<br>
+          ③ <b>千万别忘 ×4！</b>100 mL 容量瓶中总物质的量 = (100 ÷ 25.00) × 2.150×10⁻⁴ = 8.600×10⁻⁴ mol<br>
+          ④ 纯苯甲酸质量 = 8.600×10⁻⁴ mol × 122 g/mol = 0.10492 g<br>
+          ⑤ 样品纯度 = (0.10492 g ÷ 0.122 g) × 100% = <b>86.0%</b>
+        </div>
+      </div>
+
+      <div class="sub-q">
+        <b>(8)</b> KOH 标准液应放入：<span class="ans-hl">碱式</span> 滴定管（KOH 为强碱，会腐蚀酸式滴定管的玻璃活塞：SiO₂ + 2OH⁻ = SiO₃²⁻ + H₂O）。
+      </div>
+
+      <div class="sub-q">
+        <b>(9)</b> 提纯粗苯甲酸的方法：在水中 <span class="ans-hl">重结晶</span>（看表：苯甲酸微溶于冷水、易溶于热水，溶解度随温度变化极大）。
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: 压轴大题 12 ==================== -->
+  <section id="tab-3" class="tab-panel">
+    <div class="card">
+      <div class="q-head">
+        <div class="q-title">第 12 题（16 分）· 非洛地平合成全路线保姆级精讲</div>
+        <span class="ans-badge">压轴全透视</span>
+      </div>
+      <div style="font-size:12.5px; color:var(--muted); margin-bottom:6px;">
+        👆 点击下方 <b>4 个阶段</b>，逐一拆解合成路线里每一步的<b>真实结构、反应机理、为什么加这个试剂</b>！
+      </div>
+
+      <div class="step-tabs" data-group="q12">
+        <button class="step-tab-btn active" onclick="showMech('q12', 0, this)">① 路线 I→II→III</button>
+        <button class="step-tab-btn" onclick="showMech('q12', 1, this)">② 路线 III→IV→V→VI</button>
+        <button class="step-tab-btn" onclick="showMech('q12', 2, this)">③ 第(3)问 VII 耗 5 H₂</button>
+        <button class="step-tab-btn" onclick="showMech('q12', 3, this)">④ 第(5)问 20种异构体</button>
+      </div>
+
+      <!-- Q12 Panel 0: I -> II -> III -->
+      <div class="mech-panel active" data-group="q12" data-idx="0">
+        <div class="stage">
+          <svg viewBox="0 0 600 185" aria-label="I到II硝化及II到III水解除保护示意图">
+            <!-- Molecule I -->
+            <polygon points="36,80 54,50 88,50 106,80 88,110 54,110" fill="#eff6ff" stroke="#2563eb" stroke-width="2.2"/>
+            <circle cx="71" cy="80" r="16" fill="none" stroke="#2563eb" stroke-width="1.6"/>
+            <line x1="71" y1="50" x2="71" y2="30" stroke="#334155" stroke-width="2"/>
+            <text x="71" y="24" text-anchor="middle" fill="#d97706" font-size="12.5" font-weight="800">NO₂</text>
+            <line x1="106" y1="80" x2="120" y2="80" stroke="#334155" stroke-width="2"/>
+            <text x="150" y="85" text-anchor="middle" fill="#7c3aed" font-size="11" font-weight="800">NHCOCH₃</text>
+            <!-- H at position 2 -->
+            <circle cx="88" cy="50" r="9" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+            <text x="88" y="54" text-anchor="middle" fill="#dc2626" font-size="10.5" font-weight="800">H</text>
+            <text x="71" y="132" text-anchor="middle" fill="#1e40af" font-size="11.5" font-weight="800">I (C₈H₈N₂O₃)</text>
+
+            <!-- Arrow 1 -->
+            <line x1="184" y1="80" x2="254" y2="80" stroke="#334155" stroke-width="2.2"/>
+            <polygon points="252,75 260,80 252,85" fill="#334155"/>
+            <text x="220" y="64" text-anchor="middle" fill="#dc2626" font-size="10.5" font-weight="800">浓HNO₃</text>
+            <text x="220" y="96" text-anchor="middle" fill="#64748b" font-size="10" font-weight="700">浓H₂SO₄, Δ</text>
+            <text x="220" y="114" text-anchor="middle" fill="#dc2626" font-size="10" font-weight="700">硝化(-H₂O)</text>
+
+            <!-- Molecule II -->
+            <polygon points="266,80 284,50 318,50 336,80 318,110 284,110" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
+            <circle cx="301" cy="80" r="16" fill="none" stroke="#d97706" stroke-width="1.6"/>
+            <line x1="301" y1="50" x2="301" y2="30" stroke="#334155" stroke-width="2"/>
+            <text x="301" y="24" text-anchor="middle" fill="#d97706" font-size="12.5" font-weight="800">NO₂</text>
+            <line x1="318" y1="50" x2="334" y2="34" stroke="#dc2626" stroke-width="2.2"/>
+            <text x="352" y="34" text-anchor="middle" fill="#dc2626" font-size="12.5" font-weight="800">NO₂</text>
+            <line x1="336" y1="80" x2="350" y2="80" stroke="#334155" stroke-width="2"/>
+            <text x="382" y="85" text-anchor="middle" fill="#7c3aed" font-size="11" font-weight="800">NHCOCH₃</text>
+            <text x="301" y="132" text-anchor="middle" fill="#b45309" font-size="11.5" font-weight="800">II (C₈H₇N₃O₅)</text>
+
+            <!-- Arrow 2 -->
+            <line x1="418" y1="80" x2="482" y2="80" stroke="#334155" stroke-width="2.2"/>
+            <polygon points="480,75 488,80 480,85" fill="#334155"/>
+            <text x="450" y="62" text-anchor="middle" fill="#059669" font-size="10" font-weight="800">i) H₂SO₄</text>
+            <text x="450" y="96" text-anchor="middle" fill="#059669" font-size="10" font-weight="800">ii) NaOH</text>
+            <text x="450" y="114" text-anchor="middle" fill="#7c3aed" font-size="10" font-weight="700">酰胺水解✂️</text>
+
+            <!-- Molecule III -->
+            <polygon points="494,80 510,52 542,52 558,80 542,108 510,108" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+            <circle cx="526" cy="80" r="15" fill="none" stroke="#059669" stroke-width="1.6"/>
+            <line x1="526" y1="52" x2="526" y2="34" stroke="#334155" stroke-width="2"/>
+            <text x="526" y="28" text-anchor="middle" fill="#d97706" font-size="12" font-weight="800">NO₂</text>
+            <line x1="542" y1="52" x2="556" y2="38" stroke="#dc2626" stroke-width="2"/>
+            <text x="572" y="38" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="800">NO₂</text>
+            <line x1="558" y1="80" x2="570" y2="80" stroke="#334155" stroke-width="2"/>
+            <text x="584" y="84" text-anchor="middle" fill="#2563eb" font-size="12" font-weight="800">NH₂</text>
+            <text x="526" y="132" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="800">III</text>
+
+            <text x="300" y="166" text-anchor="middle" fill="#7c3aed" font-size="11.5" font-weight="800">💡 为什么要绕一圈？—NHCOCH₃ 保护氨基防被浓硝酸氧化，还能把新 —NO₂ 精准导进 2 号位！</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Q12 Panel 1: III -> IV -> V -> VI -->
+      <div class="mech-panel" data-group="q12" data-idx="1">
+        <div class="stage">
+          <svg viewBox="0 0 600 185" aria-label="III到IV到V到VI结构变化全图">
+            <!-- III -->
+            <polygon points="18,80 34,54 62,54 78,80 62,106 34,106" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+            <circle cx="48" cy="80" r="13" fill="none" stroke="#64748b" stroke-width="1.5"/>
+            <text x="48" y="46" text-anchor="middle" fill="#d97706" font-size="11" font-weight="800">NO₂</text>
+            <text x="76" y="50" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="800">NO₂</text>
+            <text x="92" y="84" text-anchor="middle" fill="#2563eb" font-size="11" font-weight="800">NH₂</text>
+            <text x="48" y="128" text-anchor="middle" fill="#475569" font-size="11.5" font-weight="800">III</text>
+
+            <line x1="106" y1="80" x2="152" y2="80" stroke="#334155" stroke-width="2"/>
+            <polygon points="150,75 158,80 150,85" fill="#334155"/>
+            <text x="130" y="60" text-anchor="middle" fill="#059669" font-size="9.5" font-weight="800">NaNO₂,HCl</text>
+            <text x="130" y="96" text-anchor="middle" fill="#059669" font-size="9.5" font-weight="800">CuCl(取代)</text>
+
+            <!-- IV -->
+            <polygon points="164,80 180,54 208,54 224,80 208,106 180,106" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <circle cx="194" cy="80" r="13" fill="none" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="194" y="46" text-anchor="middle" fill="#d97706" font-size="11" font-weight="800">NO₂</text>
+            <text x="220" y="50" text-anchor="middle" fill="#059669" font-size="11.5" font-weight="800">Cl</text>
+            <text x="234" y="84" text-anchor="middle" fill="#059669" font-size="11.5" font-weight="800">Cl</text>
+            <text x="194" y="128" text-anchor="middle" fill="#1e40af" font-size="11.5" font-weight="800">IV</text>
+
+            <line x1="246" y1="80" x2="292" y2="80" stroke="#334155" stroke-width="2"/>
+            <polygon points="290,75 298,80 290,85" fill="#334155"/>
+            <text x="270" y="64" text-anchor="middle" fill="#7c3aed" font-size="10.5" font-weight="800">Fe, HCl</text>
+            <text x="270" y="96" text-anchor="middle" fill="#7c3aed" font-size="10" font-weight="700">(还原NO₂!)</text>
+
+            <!-- V -->
+            <polygon points="304,80 320,54 348,54 364,80 348,106 320,106" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.2"/>
+            <circle cx="334" cy="80" r="13" fill="none" stroke="#7c3aed" stroke-width="1.5"/>
+            <text x="334" y="46" text-anchor="middle" fill="#2563eb" font-size="11.5" font-weight="800">NH₂</text>
+            <text x="360" y="50" text-anchor="middle" fill="#059669" font-size="11.5" font-weight="800">Cl</text>
+            <text x="374" y="84" text-anchor="middle" fill="#059669" font-size="11.5" font-weight="800">Cl</text>
+            <text x="334" y="128" text-anchor="middle" fill="#5b21b6" font-size="11" font-weight="800">V (C₆H₅NCl₂)</text>
+
+            <line x1="386" y1="80" x2="452" y2="80" stroke="#334155" stroke-width="2"/>
+            <polygon points="450,75 458,80 450,85" fill="#334155"/>
+            <text x="420" y="60" text-anchor="middle" fill="#2563eb" font-size="9.5" font-weight="800">i)NaNO₂,HCl</text>
+            <text x="420" y="96" text-anchor="middle" fill="#2563eb" font-size="9.5" font-weight="800">ii)CH₂=N-OH</text>
+
+            <!-- VI -->
+            <polygon points="464,80 480,54 508,54 524,80 508,106 480,106" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+            <circle cx="494" cy="80" r="13" fill="none" stroke="#059669" stroke-width="1.5"/>
+            <text x="494" y="46" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="800">CHO</text>
+            <text x="520" y="50" text-anchor="middle" fill="#059669" font-size="11.5" font-weight="800">Cl</text>
+            <text x="534" y="84" text-anchor="middle" fill="#059669" font-size="11.5" font-weight="800">Cl</text>
+            <text x="494" y="128" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="800">VI（醛基！）</text>
+
+            <text x="300" y="166" text-anchor="middle" fill="#1e40af" font-size="11.5" font-weight="800">🔑 关键模板：IV→V(硝基变氨基)→VI(氨基变醛基)，就是第(6)问苯合成苯甲醛的标准答案！</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Q12 Panel 2: VII + 5 H2 -->
+      <div class="mech-panel" data-group="q12" data-idx="2">
+        <div class="stage">
+          <svg viewBox="0 0 600 175" aria-label="化合物VII详细展开结构与5mol氢气加成透视图">
+            <!-- Benzene ring -->
+            <polygon points="75,86 95,52 135,52 155,86 135,120 95,120" fill="rgba(37,99,235,0.14)" stroke="#2563eb" stroke-width="2.6"/>
+            <circle cx="115" cy="86" r="20" fill="none" stroke="#2563eb" stroke-width="2"/>
+            <text x="115" y="142" text-anchor="middle" fill="#2563eb" font-size="12" font-weight="800">苯环 (+3 mol H₂)</text>
+            <line x1="95" y1="52" x2="80" y2="30" stroke="#334155" stroke-width="2.2"/>
+            <text x="72" y="26" fill="#059669" font-size="13" font-weight="800">Cl</text>
+            <line x1="75" y1="86" x2="46" y2="86" stroke="#334155" stroke-width="2.2"/>
+            <text x="32" y="91" fill="#059669" font-size="13" font-weight="800">Cl</text>
+
+            <!-- CH=C -->
+            <line x1="155" y1="86" x2="188" y2="86" stroke="#334155" stroke-width="2.4"/>
+            <rect x="188" y="64" width="96" height="44" rx="9" fill="#fef2f2" stroke="#dc2626" stroke-width="2.4"/>
+            <text x="236" y="92" text-anchor="middle" fill="#dc2626" font-size="15" font-weight="800">CH = C</text>
+            <text x="236" y="128" text-anchor="middle" fill="#dc2626" font-size="11.5" font-weight="800">碳碳双键 (+1 H₂)</text>
+
+            <!-- Top-right: Ester -C(=O)-OCH3 -->
+            <line x1="284" y1="74" x2="326" y2="48" stroke="#64748b" stroke-width="2.2"/>
+            <rect x="326" y="18" width="136" height="46" rx="9" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3"/>
+            <text x="394" y="46" text-anchor="middle" fill="#475569" font-size="13.5" font-weight="800">C(=O)—OCH₃</text>
+            <text x="530" y="38" text-anchor="middle" fill="#dc2626" font-size="11.5" font-weight="800">❌ 酯基不加 H₂</text>
+            <text x="530" y="54" text-anchor="middle" fill="#64748b" font-size="10" font-weight="700">(p-π共轭太稳定!)</text>
+
+            <!-- Bottom-right: Ketone -C(=O)-CH3 -->
+            <line x1="284" y1="98" x2="326" y2="124" stroke="#7c3aed" stroke-width="2.4"/>
+            <rect x="326" y="104" width="136" height="46" rx="9" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.4"/>
+            <text x="394" y="132" text-anchor="middle" fill="#5b21b6" font-size="14" font-weight="800">C(=O)—CH₃</text>
+            <text x="530" y="130" text-anchor="middle" fill="#7c3aed" font-size="12" font-weight="800">✅ 酮羰基 (+1 H₂)</text>
+
+            <text x="300" y="168" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">总账：3(苯环) + 1(C=C) + 1(酮羰基) + 0(酯基) = 5 mol H₂</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Q12 Panel 3: 20 Isomers Matrix -->
+      <div class="mech-panel" data-group="q12" data-idx="3">
+        <div class="stage">
+          <svg viewBox="0 0 600 185" aria-label="苯环三全异取代10种位置定二移一矩阵图">
+            <text x="300" y="20" text-anchor="middle" fill="#1e40af" font-size="12.5" font-weight="800">
+              “定二移一”防漏秘籍：先固定 —NO₂(▲) 和 —NH₂(●)，再放第 3 个基团 R(★)
+            </text>
+
+            <!-- Ortho (4 positions) -->
+            <rect x="14" y="34" width="180" height="106" rx="10" fill="#eff6ff" stroke="#2563eb"/>
+            <text x="104" y="54" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="800">① 邻位固定 → 4 种</text>
+            <polygon points="74,94 88,70 118,70 132,94 118,118 88,118" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+            <text x="88" y="66" text-anchor="middle" fill="#d97706" font-size="11" font-weight="800">▲</text>
+            <text x="118" y="66" text-anchor="middle" fill="#2563eb" font-size="11" font-weight="800">●</text>
+            <text x="140" y="98" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="800">★1</text>
+            <text x="122" y="130" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="800">★2</text>
+            <text x="84" y="130" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="800">★3</text>
+            <text x="64" y="98" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="800">★4</text>
+
+            <!-- Meta (4 positions) -->
+            <rect x="210" y="34" width="180" height="106" rx="10" fill="#fffbeb" stroke="#d97706"/>
+            <text x="300" y="54" text-anchor="middle" fill="#92400e" font-size="12" font-weight="800">② 间位固定 → 4 种</text>
+            <polygon points="270,94 284,70 314,70 328,94 314,118 284,118" fill="#fff" stroke="#d97706" stroke-width="2"/>
+            <text x="284" y="66" text-anchor="middle" fill="#d97706" font-size="11" font-weight="800">▲</text>
+            <text x="336" y="98" text-anchor="middle" fill="#2563eb" font-size="11" font-weight="800">●</text>
+            <text x="316" y="66" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="800">★1</text>
+            <text x="316" y="130" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="800">★2</text>
+            <text x="280" y="130" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="800">★3</text>
+            <text x="260" y="98" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="800">★4</text>
+
+            <!-- Para (2 positions) -->
+            <rect x="406" y="34" width="180" height="106" rx="10" fill="#ecfdf5" stroke="#059669"/>
+            <text x="496" y="54" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">③ 对位固定 → 2 种</text>
+            <polygon points="466,94 480,70 510,70 524,94 510,118 480,118" fill="#fff" stroke="#059669" stroke-width="2"/>
+            <text x="495" y="65" text-anchor="middle" fill="#d97706" font-size="11" font-weight="800">▲</text>
+            <text x="495" y="132" text-anchor="middle" fill="#2563eb" font-size="11" font-weight="800">●</text>
+            <text x="534" y="88" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="800">★1</text>
+            <text x="534" y="106" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="800">★2</text>
+
+            <text x="300" y="168" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="800">每种 R 占 4 + 4 + 2 = 10 种；合格 R 有 —COCH₃ 与 —CH₂CHO（2种）→ 2 × 10 = 20 种！</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 第 12 题逐问保姆级拆解 -->
+      <div class="sub-q">
+        <b>(1)</b> 非洛地平中含氧官能团：<span class="ans-hl">酯基</span>；V 的分子式：<span class="ans-hl">C₆H₅NCl₂</span>（或 C₆H₅Cl₂N）。
+        <div class="why-box">
+          💡 <b>不丢分怎么数 V：</b>V 是 2,3-二氯苯胺，苯环 6 个碳上挂了 1 个 <b>—NH₂</b>（2H, 1N）和 2 个 <b>—Cl</b>，剩下的 3 个苯环顶点各带 1 个 H → 共 6C、5H（3+2）、1N、2Cl → <b>C₆H₅NCl₂</b>！
+        </div>
+      </div>
+
+      <div class="sub-q">
+        <b>(2)</b> III → IV 的反应类型：<span class="ans-hl">取代反应</span>。
+        <div class="why-box">
+          💡 <b>为什么：</b>对比 III 和 IV 的结构，苯环上的 —NH₂ 和 2 号位 —NO₂ 均被 —Cl 原子替换，属于取代反应。
+        </div>
+      </div>
+
+      <div class="sub-q">
+        <b>(3)</b> 1 mol VII 最多消耗 H₂：<span class="ans-hl">5</span> mol（苯环 3 + 碳碳双键 1 + 酮羰基 1 + 酯基 0 = 5）。
+      </div>
+
+      <div class="sub-q">
+        <b>(4)</b> I → II 的化学方程式：
+        <div class="math-line">间硝基乙酰苯胺 + HNO₃(浓) —(浓H₂SO₄, Δ)→ 2,3-二硝基乙酰苯胺(II) + H₂O</div>
+        <div class="why-box">
+          💡 <b>为什么硝基进 2 号位 & 为什么别漏 H₂O：</b>① 对比 III 的结构（两个硝基邻位、氨基和其中1个硝基相邻），反推 II 必是新 —NO₂ 进入 —NO₂ 与 —NHCOCH₃ 中间的 2 号位；② 苯环上 2 号位的 H 与 HNO₃ 提供的 —OH 结合脱去，<b>+ H₂O 千万不能漏写</b>，条件必写 <b>浓H₂SO₄, Δ</b>！
+        </div>
+      </div>
+
+      <div class="sub-q">
+        <b>(5)</b> 符合条件的同分异构体共 <span class="ans-hl">20</span> 种；5 组峰面积比 3:2:1:1:1 的结构简式（任写一种含 —COCH₃ 的三取代苯）：<span class="ans-hl">1-硝基-2-氨基-4-乙酰基苯</span>（建议答题卡画苯环结构简式）。
+        <div class="why-box">
+          💡 <b>为什么只有 2 种第 3 取代基 & 为什么 5 组峰必选 —COCH₃：</b><br>
+          ① I（C₈H₈N₂O₃，Ω=6）减去苯环(6C, Ω=4)、—NO₂(Ω=1)、—NH₂，剩碎片 <b>—C₂H₃O（Ω=1）</b>；<br>
+          ② 要求“含 3 种官能团”，已有 2 种（硝基、氨基），故 —C₂H₃O <b>只能含 1 种官能团</b>！排除烯醇（题干提示不稳定）和含“醚键+双键”2种官能团的 —O—CH=CH₂，只剩 <b>—COCH₃（酮羰基）</b> 和 <b>—CH₂CHO（醛基）</b>，各 10 种排布 → 共 20 种；<br>
+          ③ 峰面积 <b>3:2:1:1:1</b> 必须有 3 个等效 H（甲基 —CH₃），所以第 3 取代基必为 <b>—COCH₃</b>（3H），再加 —NH₂（2H）和苯环 3 个不同环境 H（1:1:1）！
+        </div>
+      </div>
+
+      <div class="sub-q">
+        <b>(6)</b> 以苯为原料制备苯甲醛（3 步满分合成路线）：
+        <div class="stage" style="margin-bottom:4px;">
+          <svg viewBox="0 0 600 112" aria-label="苯三步合成苯甲醛完整路线图">
+            <polygon points="22,52 34,32 58,32 70,52 58,72 34,72" fill="#eff6ff" stroke="#2563eb" stroke-width="2.2"/>
+            <circle cx="46" cy="52" r="11" fill="none" stroke="#2563eb" stroke-width="1.6"/>
+            <text x="46" y="92" text-anchor="middle" fill="#1e40af" font-size="11.5" font-weight="800">苯</text>
+
+            <path d="M76 52 L152 52" stroke="#334155" stroke-width="2"/>
+            <polygon points="150,47 158,52 150,57" fill="#334155"/>
+            <text x="115" y="34" text-anchor="middle" fill="#dc2626" font-size="10.5" font-weight="800">浓HNO₃</text>
+            <text x="115" y="70" text-anchor="middle" fill="#64748b" font-size="10">浓H₂SO₄, Δ</text>
+
+            <polygon points="164,52 176,32 200,32 212,52 200,72 176,72" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
+            <circle cx="188" cy="52" r="11" fill="none" stroke="#d97706" stroke-width="1.6"/>
+            <line x1="212" y1="52" x2="226" y2="52" stroke="#334155" stroke-width="2"/>
+            <text x="244" y="57" text-anchor="middle" fill="#b45309" font-size="12.5" font-weight="800">NO₂</text>
+            <text x="206" y="92" text-anchor="middle" fill="#92400e" font-size="11.5" font-weight="800">硝基苯</text>
+
+            <path d="M266 52 L322 52" stroke="#334155" stroke-width="2"/>
+            <polygon points="320,47 328,52 320,57" fill="#334155"/>
+            <text x="295" y="40" text-anchor="middle" fill="#059669" font-size="11" font-weight="800">Fe, HCl</text>
+            <text x="295" y="68" text-anchor="middle" fill="#64748b" font-size="9.5">(抄 IV→V)</text>
+
+            <polygon points="334,52 346,32 370,32 382,52 370,72 346,72" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.2"/>
+            <circle cx="358" cy="52" r="11" fill="none" stroke="#7c3aed" stroke-width="1.6"/>
+            <line x1="382" y1="52" x2="394" y2="52" stroke="#334155" stroke-width="2"/>
+            <text x="412" y="57" text-anchor="middle" fill="#5b21b6" font-size="12.5" font-weight="800">NH₂</text>
+            <text x="374" y="92" text-anchor="middle" fill="#5b21b6" font-size="11.5" font-weight="800">苯胺</text>
+
+            <path d="M432 52 L506 52" stroke="#334155" stroke-width="2"/>
+            <polygon points="504,47 512,52 504,57" fill="#334155"/>
+            <text x="469" y="34" text-anchor="middle" fill="#2563eb" font-size="9.5" font-weight="800">i)NaNO₂, HCl</text>
+            <text x="469" y="70" text-anchor="middle" fill="#2563eb" font-size="9.5" font-weight="800">ii)CH₂=N-OH</text>
+
+            <polygon points="516,52 526,35 546,35 556,52 546,69 526,69" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+            <circle cx="536" cy="52" r="9.5" fill="none" stroke="#059669" stroke-width="1.5"/>
+            <line x1="556" y1="52" x2="565" y2="52" stroke="#334155" stroke-width="2"/>
+            <text x="582" y="57" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">CHO</text>
+            <text x="556" y="92" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="800">苯甲醛</text>
+          </svg>
+        </div>
+        <div class="why-box">
+          💡 <b>逆推思维 3 秒破题：</b>目标产物是苯甲醛（—CHO）。① 看题干谁能变 —CHO？只有 <b>V → VI</b>（苯胺 → 苯甲醛）；② 谁能变苯胺？看 <b>IV → V</b>（硝基苯用 Fe/HCl 还原）；③ 怎么从苯变硝基苯？教材经典硝化（浓HNO₃ / 浓H₂SO₄, Δ）！三步连起来一分不扣！
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+function switchTab(idx, btn) {
+  document.querySelectorAll('.tab-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showMech(group, idx, btn) {
+  document.querySelectorAll('.mech-panel[data-group="' + group + '"]').forEach(p => {
+    p.classList.toggle('active', Number(p.dataset.idx) === idx);
+  });
+  const bar = btn.parentElement;
+  bar.querySelectorAll('.step-tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
