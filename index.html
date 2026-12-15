@@ -320,7 +320,7 @@
     <div class="hero-top">
       <div>
         <h1>2027 高三冲刺作战台</h1>
-        <p>每日作战 · 六科一轮进度 · 50 份交互可视化</p>
+        <p>每日作战 · 六科一轮进度 · 58 份交互可视化</p>
       </div>
       <button id="cache-btn" class="cache-btn">离线缓存全站</button>
     </div>
@@ -333,9 +333,9 @@
     </div>
   </div>
 
-  <div style="margin:14px 0;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#312e81,#1e40af);border:2px solid rgba(129,140,248,0.85);box-shadow:0 0 24px rgba(99,102,241,0.35);color:#f8fafc;">   <div style="font-size:18px;font-weight:800;margin-bottom:8px;">🎯 今日战报 · 2026-12-14</div>   <div style="font-size:14px;line-height:1.7;color:#e2e8f0;">     <div>· 生物战区一自检全对，推进体液+免疫调节；物理静电场第2讲电势与等势面，新增可视化实验室；数学基础小卷04解析、英语杭州卷D篇+七选五。</div>     <div>· 明日主攻：查漏补缺+作文，顺延生物/物理自检与光学欠账。</div>          <div></div>   </div> </div> <div class="main-tabs" id="main-tabs">
+  <div style="margin:14px 0;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#312e81,#1e40af);border:2px solid rgba(129,140,248,0.85);box-shadow:0 0 24px rgba(99,102,241,0.35);color:#f8fafc;">   <div style="font-size:18px;font-weight:800;margin-bottom:8px;">🎯 今日战报 · 2026-12-15</div>   <div style="font-size:14px;line-height:1.7;color:#e2e8f0;">     <div>今日：物理静电场第3/4讲+查漏补缺、振动波双图特训；几何立几收官转直线与圆；有机合成推断+周测卷十六；生物进战区三植物激素；英语杭州卷完形+应用文。</div>     <div>明日主攻：物理光学速通（月考范围内还没开始）+双图4关收尾，数学椭圆入门+概率分布列自检。</div>          <div></div>   </div> </div> <div class="main-tabs" id="main-tabs">
     <button class="main-tab active" data-view="dash">📋 今日作战 &amp; 进度</button>
-    <button class="main-tab" data-view="viz">🧊 可视化合集 (50)</button>
+    <button class="main-tab" data-view="viz">🧊 可视化合集 (58)</button>
   </div>
 
   <!-- VIEW 1: 2027 高三冲刺作战台 -->
@@ -394,7 +394,7 @@
     </div>
   </div>
 
-  <!-- VIEW 2: 可视化合集 (50) -->
+  <!-- VIEW 2: 可视化合集 (58) -->
   <div id="view-viz" class="view-panel">
     <div id="recent-sec" class="recent-sec">
       <div class="sec-label">最近刚看</div>
@@ -406,10 +406,10 @@
     </div>
 
     <div class="tabs" id="tabs">
-      <button class="tab active" data-sub="all">全部 (50)</button>
-      <button class="tab" data-sub="math">数学 (18)</button>
-      <button class="tab" data-sub="physics">物理 (22)</button>
-      <button class="tab" data-sub="chem">化学 (9)</button><button class="tab" data-sub="biology">生物 (1)</button>
+      <button class="tab active" data-sub="all">全部 (58)</button>
+      <button class="tab" data-sub="math">数学 (20)</button>
+      <button class="tab" data-sub="physics">物理 (26)</button>
+      <button class="tab" data-sub="chem">化学 (11)</button><button class="tab" data-sub="biology">生物 (1)</button>
     </div>
 
     <div class="status-tabs" id="status-tabs">
@@ -426,7 +426,7 @@
 </div>
 
 <script>
-const ITEMS = [ {subject:'physics', subjectName:'物理 · 静电场', href:'./physics/electrostatic_field_02_potential.html', title:'静电场第2讲 · 电势、等势面与图像', desc:'电势、等势面与图像可视化实验室：电势差、电势能与等势面分布交互探索。', tags:['静电场','电势','等势面'], topic:'静电场', date:'2026-12-14'}, {subject:'chem', subjectName:'化学 · 有机一轮', href:'./chem/organic_functional_groups_reactions.html', title:'有机化合物综合应用：官能团性质与反应类型 · 一轮可视化总攻', desc:'官能团性质与反应类型综合应用：有机选择题 1–9 解析思路与一轮总攻。', tags:['有机化学','官能团','反应类型'], topic:'有机化学', date:'2026-12-13'}, {subject:'physics', subjectName:'物理 · 静电场', href:'./physics/electrostatic_field_ch9_practice.html', title:'第9章 静电场练习 · 可视化保姆级精讲', desc:'静电场第 9 章练习精讲：库仑定律、电场强度、电势能与电容器综合应用。', tags:['静电场','电场强度','电容器'], topic:'静电场', date:'2026-12-13'}, {"subject":"physics","subjectName":"物理 · 机械振动与机械波","title":"机械振动与机械波 · 母题直观解析与全章速查卡","desc":"母题动画解析、振动避坑图解与全章速查卡：波形/振动图像、波速波长周期、干涉与多解。","tags":["机械波","母题解析","全章速查"],"date":"2026-12-12","href":"./physics/wave_master_cheatsheet.html","topic":"机械振动与机械波"}, {"subject":"physics","subjectName":"物理 · 机械振动与机械波","title":"机械振动与机械波 · 图像专项可视化训练营","desc":"4大必考题型闯关：双图联动、实虚多解、干涉计数、实验图像，选完解锁动态演示与逐行解析。","tags":["图像专项","双图联动","干涉"],"date":"2026-12-12","href":"./physics/wave_graph_training.html","topic":"机械振动与机械波"}, {"subject":"physics","subjectName":"物理 · 静电场","title":"静电场第1讲 · 库仑定律与电场强度可视化实验室","desc":"库仑定律、等量电荷电场分布、场强公式辨析与叠加，手拖探针看场强。","tags":["静电场","库仑定律","电场强度"],"date":"2026-12-12","href":"./physics/electrostatic_field_01.html","topic":"静电场"}, {"subject":"biology","subjectName":"生物 · 稳态与调节","title":"内环境稳态与神经调节 · 交互式可视化实验室","desc":"内环境稳态、静息/动作电位、突触传递与反射弧交互演示。","tags":["内环境稳态","动作电位","突触传递"],"date":"2026-12-12","href":"./biology/neural_regulation_lab.html","topic":"稳态与调节"}, {"subject":"math","subjectName":"数学 · 圆与方程","title":"第13题几何直观图","desc":"切点弦决定 |OP|=5：原圆与点P轨迹圆、射影定理直观图（图片）。","tags":["圆的切线","切点弦","射影定理"],"date":"2026-12-12","href":"./math/problem13_geometry.png","topic":"圆与方程"}, { "subject": "physics", "subjectName": "物理 · 机械波", "title": "机械波可视化实验室", "desc": "机械波传播、振动图像与波的图像可视化实验室，波长、周期与波速关系一图看清。", "tags": ["机械波", "波的图像", "振动图像"], "date": "2026-12-12", "href": "physics/mechanical_wave_lab.html", "topic": "机械振动与机械波" }, { "subject": "chem", "subjectName": "化学 · 有机一轮", "title": "醛酮羧酸酯酰胺精讲", "desc": "醛酮、羧酸、酯与酰胺官能团性质与转化关系精讲，有机合成推断断键与成键一图打通。", "tags": ["醛酮", "羧酸酯", "酰胺"], "date": "2026-12-12", "href": "chem/organic_ch3_aldehyde_ketone_acid_ester_amide.html", "topic": "醛酮羧酸酯与有机合成推断" }, { "subject": "math", "subjectName": "数学 · 空间向量", "title": "空间向量建系选轴3D图解", "desc": "空间直角坐标系建系选轴与平面法向量方向 3D 图解，立体几何大题建系第一步不踩坑。", "tags": ["空间向量", "建系选轴", "法向量"], "date": "2026-12-12", "href": "math/space_vector_axis_normal_3d.html", "topic": "几何体图鉴 · 空间向量与大题" },
+const ITEMS = [   {subject:'math',subjectName:'数学·空间向量',href:'./math/space_vector_problem2_practice.html',title:'空间向量大题第二问实战·2024新课标I卷#17 & 动点参数化',desc:'二面角正弦值反求棱长、动点设参数 λ：选原点让坐标最少带根号，3D 演练拖动滑块看动点',tags:['空间向量','二面角','动点参数化'],topic:'空间向量',date:'2026-12-15'},   {subject:'math',subjectName:'数学·解析几何',href:'./math/line_circle_4models.html',title:'直线与圆·高考4大高频模型交互图解',desc:'切线漏解（竖直线 x=2）、圆内定点弦长、圆上点到直线距离、切线长最小值，一拖就懂',tags:['直线与圆','切线','弦长'],topic:'直线与圆',date:'2026-12-15'},   {subject:'physics',subjectName:'物理·静电场',href:'./physics/electrostatic_field_03_capacitor.html',title:'静电场第3讲·静电平衡与电容器动态分析实验室',desc:'平行板电容器动态分析：接电源 U 不变 vs 断电源 Q 不变、接地与 P 点电势、静电屏蔽',tags:['静电场','电容器','静电平衡'],topic:'静电场',date:'2026-12-15'},   {subject:'physics',subjectName:'物理·静电场',href:'./physics/electrostatic_field_04_particle_deflection.html',title:'静电场第4讲·粒子偏转、交变电场与等效重力场',desc:'示波管偏转、反向延长线过中点、等效重力场与交变电场，整章静电场极速查卡收尾',tags:['静电场','粒子偏转','等效重力场'],topic:'静电场',date:'2026-12-15'},   {subject:'physics',subjectName:'物理·静电场',href:'./physics/electrostatic_review_camp.html',title:'静电场查漏补缺·4大压轴死角可视化训练营',desc:'相似三角形、二级管电容、镜像法与球壳、能量图像：4 道静电场专项闯关题逐题解析',tags:['静电场','查漏补缺','压轴题'],topic:'静电场',date:'2026-12-15'},   {subject:'physics',subjectName:'物理·机械振动与机械波',href:'./physics/vibration_wave_double_graph.html',title:'双图综合应用·终极可视化特训营（振动图像与波的图像）',desc:'非零时刻双图联动、双振动图反推波、写振动方程、参考圆秒算，4 大综合题型逐个击破',tags:['双图联动','振动图像','波的图像'],topic:'机械振动与机械波',date:'2026-12-15'},   {subject:'chem',subjectName:'化学·有机一轮',href:'./chem/organic_synthesis_inference.html',title:'有机合成与推断大题全通关·高考一轮可视化终极篇',desc:'陌生信息反应变与不变、官能团保护与逆合成、完整结构图高考压轴大题一站打通',tags:['有机合成','推断','官能团'],topic:'有机化学',date:'2026-12-15'},   {subject:'chem',subjectName:'化学·有机一轮',href:'./chem/organic_weekly16_hydrocarbon.html',title:'高三周测卷(十六)·烃 保姆级可视化全解析',desc:'周测卷十六烃的性质与转化全卷解析：大题逐帧图解、断键成键演示、压轴 12 题保姆级拆解',tags:['烃','有机化学','周测卷'],topic:'有机化学',date:'2026-12-15'}, {subject:'physics', subjectName:'物理 · 静电场', href:'./physics/electrostatic_field_02_potential.html', title:'静电场第2讲 · 电势、等势面与图像', desc:'电势、等势面与图像可视化实验室：电势差、电势能与等势面分布交互探索。', tags:['静电场','电势','等势面'], topic:'静电场', date:'2026-12-14'}, {subject:'chem', subjectName:'化学 · 有机一轮', href:'./chem/organic_functional_groups_reactions.html', title:'有机化合物综合应用：官能团性质与反应类型 · 一轮可视化总攻', desc:'官能团性质与反应类型综合应用：有机选择题 1–9 解析思路与一轮总攻。', tags:['有机化学','官能团','反应类型'], topic:'有机化学', date:'2026-12-13'}, {subject:'physics', subjectName:'物理 · 静电场', href:'./physics/electrostatic_field_ch9_practice.html', title:'第9章 静电场练习 · 可视化保姆级精讲', desc:'静电场第 9 章练习精讲：库仑定律、电场强度、电势能与电容器综合应用。', tags:['静电场','电场强度','电容器'], topic:'静电场', date:'2026-12-13'}, {"subject":"physics","subjectName":"物理 · 机械振动与机械波","title":"机械振动与机械波 · 母题直观解析与全章速查卡","desc":"母题动画解析、振动避坑图解与全章速查卡：波形/振动图像、波速波长周期、干涉与多解。","tags":["机械波","母题解析","全章速查"],"date":"2026-12-12","href":"./physics/wave_master_cheatsheet.html","topic":"机械振动与机械波"}, {"subject":"physics","subjectName":"物理 · 机械振动与机械波","title":"机械振动与机械波 · 图像专项可视化训练营","desc":"4大必考题型闯关：双图联动、实虚多解、干涉计数、实验图像，选完解锁动态演示与逐行解析。","tags":["图像专项","双图联动","干涉"],"date":"2026-12-12","href":"./physics/wave_graph_training.html","topic":"机械振动与机械波"}, {"subject":"physics","subjectName":"物理 · 静电场","title":"静电场第1讲 · 库仑定律与电场强度可视化实验室","desc":"库仑定律、等量电荷电场分布、场强公式辨析与叠加，手拖探针看场强。","tags":["静电场","库仑定律","电场强度"],"date":"2026-12-12","href":"./physics/electrostatic_field_01.html","topic":"静电场"}, {"subject":"biology","subjectName":"生物 · 稳态与调节","title":"内环境稳态与神经调节 · 交互式可视化实验室","desc":"内环境稳态、静息/动作电位、突触传递与反射弧交互演示。","tags":["内环境稳态","动作电位","突触传递"],"date":"2026-12-12","href":"./biology/neural_regulation_lab.html","topic":"稳态与调节"}, {"subject":"math","subjectName":"数学 · 圆与方程","title":"第13题几何直观图","desc":"切点弦决定 |OP|=5：原圆与点P轨迹圆、射影定理直观图（图片）。","tags":["圆的切线","切点弦","射影定理"],"date":"2026-12-12","href":"./math/problem13_geometry.png","topic":"圆与方程"}, { "subject": "physics", "subjectName": "物理 · 机械波", "title": "机械波可视化实验室", "desc": "机械波传播、振动图像与波的图像可视化实验室，波长、周期与波速关系一图看清。", "tags": ["机械波", "波的图像", "振动图像"], "date": "2026-12-12", "href": "physics/mechanical_wave_lab.html", "topic": "机械振动与机械波" }, { "subject": "chem", "subjectName": "化学 · 有机一轮", "title": "醛酮羧酸酯酰胺精讲", "desc": "醛酮、羧酸、酯与酰胺官能团性质与转化关系精讲，有机合成推断断键与成键一图打通。", "tags": ["醛酮", "羧酸酯", "酰胺"], "date": "2026-12-12", "href": "chem/organic_ch3_aldehyde_ketone_acid_ester_amide.html", "topic": "醛酮羧酸酯与有机合成推断" }, { "subject": "math", "subjectName": "数学 · 空间向量", "title": "空间向量建系选轴3D图解", "desc": "空间直角坐标系建系选轴与平面法向量方向 3D 图解，立体几何大题建系第一步不踩坑。", "tags": ["空间向量", "建系选轴", "法向量"], "date": "2026-12-12", "href": "math/space_vector_axis_normal_3d.html", "topic": "几何体图鉴 · 空间向量与大题" },
   {
     "subject": "math",
     "subjectName": "数学 · 立体几何",
