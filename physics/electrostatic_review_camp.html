@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>静电场查漏补缺 · 4大压轴死角可视化训练营</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --sub: #64748b;
+    --border: #e2e8f0;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --red: #ef4444;
+    --red-soft: #fef2f2;
+    --green: #10b981;
+    --green-soft: #ecfdf5;
+    --amber: #f59e0b;
+    --amber-soft: #fffbeb;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 14px 12px 44px; }
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #991b1b 55%, #d97706 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 20px rgba(153, 27, 27, 0.22);
+  }
+  .hero h1 { margin: 0 0 4px; font-size: 19px; line-height: 1.3; }
+  .hero p { margin: 0; font-size: 13px; opacity: 0.92; }
+  .score-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #fff; border: 1px solid var(--border);
+    border-radius: 12px; padding: 9px 12px; margin-bottom: 12px;
+    font-size: 13px; font-weight: 700;
+  }
+  .nav-tabs {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+    background: #e2e8f0; padding: 4px; border-radius: 12px;
+    margin-bottom: 14px; position: sticky; top: 8px; z-index: 20;
+  }
+  .nav-tab {
+    border: none; background: transparent; color: #475569;
+    font-size: 12px; font-weight: 700; padding: 8px 2px;
+    border-radius: 9px; cursor: pointer;
+  }
+  .nav-tab.active { background: #fff; color: var(--blue); box-shadow: 0 2px 6px rgba(15,23,42,0.08); }
+  .nav-tab.done { color: var(--green); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--card); border-radius: 16px; padding: 15px 14px;
+    margin-bottom: 14px; border: 1px solid var(--border);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+  }
+  .sec-title {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 15.5px; font-weight: 700; margin: 0 0 10px; color: #0f172a;
+  }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: var(--blue-soft); color: var(--blue);
+  }
+  .badge.red { background: var(--red-soft); color: var(--red); }
+  .badge.green { background: var(--green-soft); color: var(--green); }
+  .badge.amber { background: var(--amber-soft); color: #b45309; }
+  .canvas-box { background: #0f172a; border-radius: 12px; padding: 8px; margin-bottom: 10px; }
+  canvas { display: block; width: 100%; border-radius: 8px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+  .btn {
+    border: 1px solid #cbd5e1; background: #fff; color: #1e293b;
+    font-size: 12.5px; font-weight: 700; padding: 8px 8px; border-radius: 10px;
+    cursor: pointer; flex: 1; min-width: 74px; text-align: center;
+  }
+  .btn.active-btn { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+  .btn.red-btn { background: var(--red-soft); border-color: #fca5a5; color: #b91c1c; }
+  .btn.green-btn { background: var(--green-soft); border-color: #6ee7b7; color: #065f46; }
+  .slider-row {
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 12px; margin-bottom: 10px;
+  }
+  .slider-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 3px; }
+  input[type="range"] { width: 100%; height: 6px; accent-color: var(--blue); }
+  .tip-box {
+    background: var(--blue-soft); border-left: 4px solid var(--blue);
+    border-radius: 8px; padding: 10px 12px; font-size: 13.5px; margin-top: 8px;
+  }
+  .tip-box.red { background: var(--red-soft); border-left-color: var(--red); }
+  .tip-box.green { background: var(--green-soft); border-left-color: var(--green); }
+  .tip-box.amber { background: var(--amber-soft); border-left-color: var(--amber); }
+  .tip-box.purple { background: var(--purple-soft); border-left-color: var(--purple); }
+  .p-line { margin: 0 0 7px; font-size: 13.8px; }
+  .p-line:last-child { margin-bottom: 0; }
+  .pill {
+    display: inline-block; background: #f1f5f9; border: 1px solid #cbd5e1;
+    border-radius: 6px; padding: 1px 6px; font-weight: 700; font-size: 12.8px;
+  }
+  .opts { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+  .opt-btn {
+    text-align: left; border: 1.5px solid #cbd5e1; background: #f8fafc;
+    color: #1e293b; font-size: 13.5px; padding: 9px 12px; border-radius: 10px;
+    cursor: pointer; line-height: 1.45;
+  }
+  .opt-btn.correct { background: var(--green-soft); border-color: var(--green); color: #065f46; font-weight: 700; }
+  .opt-btn.wrong { background: var(--red-soft); border-color: var(--red); color: #991b1b; }
+  .ans-box {
+    display: none; margin-top: 8px; padding-top: 8px;
+    border-top: 1.5px dashed #cbd5e1; font-size: 13.5px;
+  }
+  .ans-box.show { display: block; }
+  .verdict { font-size: 13.5px; font-weight: 800; padding: 7px 10px; border-radius: 8px; margin-bottom: 8px; }
+  .verdict.ok { background: var(--green-soft); color: #065f46; }
+  .verdict.err { background: var(--red-soft); color: #991b1b; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>静电场查漏补缺 · 4 大拉分死角训练营</h1>
+    <p>把相似三角形、二极管电容器、镜像法与能量图像全部可视化演活，静电场直接封顶 100%！</p>
+  </div>
+
+  <div class="score-bar">
+    <span>补缺通关进度：<span id="progTxt" style="color:var(--blue)">0 / 4</span></span>
+    <span id="accTxt" style="color:var(--green)">先玩动画再选答案！</span>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-tab="t1">1. 相似三角形</button>
+    <button class="nav-tab" data-tab="t2">2. 二极管电容</button>
+    <button class="nav-tab" data-tab="t3">3. 镜像与球壳</button>
+    <button class="nav-tab" data-tab="t4">4. 能量图像</button>
+  </div>
+
+  <!-- ================= TAB 1: 相似三角形动态平衡 ================= -->
+  <div class="panel active" id="t1">
+    <div class="card">
+      <div class="sec-title">
+        <span>死角 1：库仑力 + 力学动态平衡（相似三角形）</span>
+        <span class="badge red">拉分常客</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="cSim" height="230"></canvas>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head">
+          <span>拖动模拟小球 B 电量缓慢漏失（慢慢往下摆）</span>
+          <span id="lblAngle1" style="color:var(--amber)">摆角 θ = 55°</span>
+        </div>
+        <input type="range" id="slSim" min="18" max="70" step="1" value="55">
+      </div>
+
+      <div class="tip-box green">
+        <b>盯紧右边那个力三角形！</b>左边几何三角形 ΔOAB 的三条边（H、L、r）与右边力三角形的三条边（mg、F<sub>T</sub>、F<sub>库</sub>）严格平行相似：<br>
+        <span class="pill">mg / H = F<sub>T</sub> / L = F<sub>库</sub> / r</span><br>
+        因为 mg、H、L 全是死定值 → 无论漏多少电，<b>绿色拉力 F<sub>T</sub> 长度纹丝不动！</b>而 r 变短 → <b>红色库仑力 F<sub>库</sub> 跟着变小！</b>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>第 1 关自测：电荷漏失动态平衡</span>
+        <span class="badge">选完看逐行解析</span>
+      </div>
+      <p class="p-line">如上图，固定电荷 A 位于悬点 O 正下方 H 处，带同种电荷的小球 B 用长为 L 的绝缘轻绳拴在 O 点处于静止。若 B 的电量缓慢漏失，导致 B 缓慢下摆、AB 间距 r 逐渐减小，则下摆过程中：</p>
+      <div class="opts" data-q="1" data-ans="B">
+        <button class="opt-btn" data-v="A">A. 绳子拉力 F<sub>T</sub> 增大，库仑力 F<sub>库</sub> 减小</button>
+        <button class="opt-btn" data-v="B">B. 绳子拉力 F<sub>T</sub> 不变，库仑力 F<sub>库</sub> 减小</button>
+        <button class="opt-btn" data-v="C">C. 绳子拉力 F<sub>T</sub> 减小，库仑力 F<sub>库</sub> 增大</button>
+        <button class="opt-btn" data-v="D">D. 绳子拉力 F<sub>T</sub> 不变，库仑力 F<sub>库</sub> 增大</button>
+      </div>
+      <div class="ans-box" id="a1">
+        <div class="verdict" id="v1"></div>
+        <p class="p-line"><b>【保姆级逐行解析】</b></p>
+        <p class="p-line">① 对小球 B 受力分析：受竖直向下重力 mg、沿 BO 方向的拉力 F<sub>T</sub>、沿 AB 方向的库仑斥力 F<sub>库</sub>，三力平衡构成封闭矢量三角形。</p>
+        <p class="p-line">② 找对应相似边：mg ∥ OA(长度 H)，F<sub>T</sub> ∥ OB(绳长 L)，F<sub>库</sub> ∥ AB(间距 r)，由三角形相似得：<span class="pill">F<sub>T</sub> = mg·(L/H)</span>，<span class="pill">F<sub>库</sub> = mg·(r/H)</span>。</p>
+        <p class="p-line">③ 下摆时 H、L、mg 均不变 → <b>F<sub>T</sub> 严格不变</b>；间距 r 减小 → <b>F<sub>库</sub> 一定减小</b>！选 B！</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 2: 二极管电容器 ================= -->
+  <div class="panel" id="t2">
+    <div class="card">
+      <div class="sec-title">
+        <span>死角 2：电源 + 理想二极管 + 电容器（单向阀！）</span>
+        <span class="badge red">最阴变式</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="cDiode" height="225"></canvas>
+      </div>
+
+      <div class="controls">
+        <button class="btn active-btn" data-dact="0">初始平衡态</button>
+        <button class="btn" data-dact="1">拉大 d (C 减小 → 撞红灯!)</button>
+        <button class="btn" data-dact="2">缩小 d (C 增大 → 亮绿灯!)</button>
+      </div>
+
+      <div class="tip-box red" id="diodeTip">
+        <b>把二极管当成“单向止回阀”：</b>只许电源往电容器里<b>充电（Q 只能增）</b>，严禁电容器往回<b>放电（Q 绝不减）</b>！点上面两个按钮看红绿灯状态变化！
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>第 2 关自测：含理想二极管的油滴平衡</span>
+        <span class="badge">选完看逐行解析</span>
+      </div>
+      <p class="p-line">直流电源、理想二极管与平行板电容器串联，板间有一带电油滴恰好悬浮静止。若将两极板间距 d 缓慢<b>拉大</b>一小段距离，下列说法<b>正确</b>的是：</p>
+      <div class="opts" data-q="2" data-ans="B">
+        <button class="opt-btn" data-v="A">A. 电容器放电，电量 Q 减小，油滴向下运动</button>
+        <button class="opt-btn" data-v="B">B. 二极管阻止放电，Q 不变，场强 E 不变，油滴仍静止</button>
+        <button class="opt-btn" data-v="C">C. 两极板电压 U 不变，场强 E 减小，油滴向下运动</button>
+        <button class="opt-btn" data-v="D">D. 电容器充电，Q 增大，油滴向上加速</button>
+      </div>
+      <div class="ans-box" id="a2">
+        <div class="verdict" id="v2"></div>
+        <p class="p-line"><b>【保姆级逐行解析】</b></p>
+        <p class="p-line">① 先看电容变化：拉大板距 d → <span class="pill">C = ε<sub>r</sub>S / (4πkd)</span> <b>减小</b>。</p>
+        <p class="p-line">② 判断充放电趋势：如果没有二极管，Q = CU 本来该减小（放电）；但理想二极管<b>单向截止，把放电回路彻底堵死</b> → 强行变成<b>电量 Q 不变</b>！</p>
+        <p class="p-line">③ 套 Q 不变二级结论：<span class="pill">E = 4πkQ / (ε<sub>r</sub>S)</span>，公式里没 d → <b>场强 E 不变</b>！油滴受力 qE = mg 仍平衡，<b>静止不动</b>！选 B！</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 3: 镜像法与带电球壳 ================= -->
+  <div class="panel" id="t3">
+    <div class="card">
+      <div class="sec-title">
+        <span>死角 3：镜像法（点电荷 + 无限大接地金属板）</span>
+        <span class="badge amber">神级等效</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="cMirror" height="220"></canvas>
+      </div>
+
+      <div class="controls">
+        <button class="btn active-btn" id="btnMirOff">原题：接地金属板 + (+Q)</button>
+        <button class="btn" id="btnMirOn">开启透视眼：等效镜像 (-Q) ✓</button>
+      </div>
+
+      <div class="tip-box purple">
+        <b>1 秒秒杀镜像法：</b>点电荷 +Q 放在无限大接地金属板右侧距离 d 处，金属板右侧的电场分布，与把金属板拆掉、在左侧对称位置放一个 <b>-Q 镜像电荷</b>（相距 <b>2d</b>）<b>完全一模一样</b>！<br>
+        顺带补齐<b>均匀带电球壳</b>：球壳<b>内部处处 E = 0</b>；球壳<b>外部等效于全部电量集中在球心</b>（E = kQ/r²）。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>第 3 关自测：镜像法求引力与板面场强</span>
+        <span class="badge">选完看逐行解析</span>
+      </div>
+      <p class="p-line">在无限大接地金属板右侧距离为 d 处固定一点电荷 +Q。则金属板上感应电荷对 +Q 的静电吸引力大小，以及 +Q 到金属板垂足 O 紧邻右侧处的合场强大小分别为：</p>
+      <div class="opts" data-q="3" data-ans="B">
+        <button class="opt-btn" data-v="A">A. kQ²/d²，kQ/d²</button>
+        <button class="opt-btn" data-v="B">B. kQ²/(4d²)，2kQ/d²</button>
+        <button class="opt-btn" data-v="C">C. kQ²/(4d²)，kQ/d²</button>
+        <button class="opt-btn" data-v="D">D. kQ²/(2d²)，2kQ/d²</button>
+      </div>
+      <div class="ans-box" id="a3">
+        <div class="verdict" id="v3"></div>
+        <p class="p-line"><b>【保姆级逐行解析】</b></p>
+        <p class="p-line">① 开启镜像等效：在金属板左侧距离 d 处补一个镜像电荷 <b>-Q</b>，它与 +Q 的总间距为 <b>2d</b>。</p>
+        <p class="p-line">② 算引力：感应电荷对 +Q 的引力 = 镜像电荷 -Q 对 +Q 的引力 = <span class="pill">F = kQ² / (2d)² = kQ² / (4d²)</span>！</p>
+        <p class="p-line">③ 算 O 点合场强：O 点离 +Q 和 -Q 的距离都是 d，且 +Q 在 O 点场强向左、-Q 在 O 点场强也向左（同向叠加！）→ <span class="pill">E<sub>O</sub> = kQ/d² + kQ/d² = 2kQ/d²</span>！选 B！</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 4: 能量图像 Ek-x / Ep-x ================= -->
+  <div class="panel" id="t4">
+    <div class="card">
+      <div class="sec-title">
+        <span>死角 4：能量图像斜率 = 力（三图防混终极对比）</span>
+        <span class="badge green">一网打尽</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="cEnergy" height="225"></canvas>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head">
+          <span>拖动探针 x（对比 x₁ 最陡处 vs x₂ 水平处！）</span>
+          <span id="lblEx4" style="color:var(--amber)">x = 2.0 m</span>
+        </div>
+        <input type="range" id="slEx4" min="0.2" max="5.0" step="0.1" value="2.0">
+      </div>
+
+      <div class="tip-box amber">
+        <b>考场三张图像斜率对照表（死背不混！）：</b><br>
+        ① <b>φ - x 图：</b>斜率绝对值 = <b>场强 E</b>（E = |Δφ/Δx|）<br>
+        ② <b>E<sub>p</sub> - x 图：</b>斜率绝对值 = <b>电场力 F<sub>电</sub></b>（ΔE<sub>p</sub> = -F<sub>电</sub>Δx）<br>
+        ③ <b>E<sub>k</sub> - x 图：</b>斜率绝对值 = <b>合外力 F<sub>合</sub></b>（ΔE<sub>k</sub> = F<sub>合</sub>Δx）<br>
+        仅受电场力时，E<sub>k</sub> + E<sub>p</sub> 守恒，两条线上下完全镜像对称！
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>第 4 关自测：E<sub>k</sub> - x 图像判场强与电势能</span>
+        <span class="badge">选完看逐行解析</span>
+      </div>
+      <p class="p-line">一带电粒子仅在电场力作用下沿 x 轴正方向运动，其动能 E<sub>k</sub> 随 x 变化如上图红线（先变陡、后变缓的递增曲线，在 x₁ 处切线最陡，在 x₂ 处切线变为水平）。下列说法<b>正确</b>的是：</p>
+      <div class="opts" data-q="4" data-ans="B">
+        <button class="opt-btn" data-v="A">A. 从 0 到 x₂ 过程中，粒子电势能一直增大</button>
+        <button class="opt-btn" data-v="B">B. x₁ 处电场强度最大，x₂ 处电场强度为 0</button>
+        <button class="opt-btn" data-v="C">C. x₂ 处电场强度最大，粒子速度为 0</button>
+        <button class="opt-btn" data-v="D">D. 该静电场一定是匀强电场</button>
+      </div>
+      <div class="ans-box" id="a4">
+        <div class="verdict" id="v4"></div>
+        <p class="p-line"><b>【保姆级逐行解析】</b></p>
+        <p class="p-line">A 错：E<sub>k</sub> 一路递增，说明电场力一路做正功 → 电势能 E<sub>p</sub> 一路<b>减小</b>。</p>
+        <p class="p-line">B 对、C 错：仅受电场力时，E<sub>k</sub> - x 图切线斜率 <span class="pill">k = F<sub>电</sub> = qE</span>！所以斜率最陡的 <b>x₁ 处场强最大</b>；切线水平的 <b>x₂ 处斜率为 0 → 场强 E = 0</b>（此时动能最大，速度最大，绝不是速度为 0！）。</p>
+        <p class="p-line">D 错：斜率在不断变化，说明场强 E 在变，不是匀强电场。选 B！</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var tabs = document.querySelectorAll('.nav-tab');
+  var panels = document.querySelectorAll('.panel');
+  var activeTab = 't1';
+  var answered = {}, correctCount = 0;
+
+  tabs.forEach(function(b) {
+    b.addEventListener('click', function() {
+      activeTab = b.getAttribute('data-tab');
+      tabs.forEach(function(x) { x.classList.remove('active'); });
+      panels.forEach(function(p) { p.classList.remove('active'); });
+      b.classList.add('active');
+      document.getElementById(activeTab).classList.add('active');
+      resizeAll();
+    });
+  });
+
+  document.querySelectorAll('.opts').forEach(function(g) {
+    var q = g.getAttribute('data-q'), ans = g.getAttribute('data-ans');
+    var btns = g.querySelectorAll('.opt-btn');
+    btns.forEach(function(b) {
+      b.addEventListener('click', function() {
+        var v = b.getAttribute('data-v');
+        if (!answered[q]) {
+          answered[q] = v;
+          if (v === ans) correctCount++;
+          document.querySelector('.nav-tab[data-tab="t' + q + '"]').classList.add('done');
+          var done = Object.keys(answered).length;
+          document.getElementById('progTxt').textContent = done + ' / 4';
+          document.getElementById('accTxt').textContent = done === 4
+            ? ('全补齐！答对 ' + correctCount + ' / 4 题 🎉')
+            : ('已答对 ' + correctCount + ' / ' + done + ' 题');
+        }
+        btns.forEach(function(x) {
+          x.classList.remove('correct', 'wrong');
+          if (x.getAttribute('data-v') === ans) x.classList.add('correct');
+          else if (x === b && v !== ans) x.classList.add('wrong');
+        });
+        var vb = document.getElementById('v' + q);
+        if (v === ans) { vb.className = 'verdict ok'; vb.textContent = '✓ 选对了！答案就是 ' + ans; }
+        else { vb.className = 'verdict err'; vb.textContent = '✗ 踩坑啦！你选了 ' + v + '，正确答案是 ' + ans; }
+        document.getElementById('a' + q).classList.add('show');
+      });
+    });
+  });
+
+  function setupCanvas(canvas, h) {
+    var dpr = window.devicePixelRatio || 1;
+    var w = Math.max(280, Math.floor(canvas.parentElement.getBoundingClientRect().width - 16));
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, col, lw) {
+    var dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    if (len < 3) return;
+    var ang = Math.atan2(dy, dx), head = Math.min(8, len * 0.42);
+    ctx.save();
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw || 2.2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - head * Math.cos(ang - 0.5), y2 - head * Math.sin(ang - 0.5));
+    ctx.lineTo(x2 - head * Math.cos(ang + 0.5), y2 - head * Math.sin(ang + 0.5));
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  // ===== TAB 1: Similar Triangle =====
+  var cSim = document.getElementById('cSim'), sSim = { ctx: null, w: 320, h: 230 };
+  var simDeg = 55;
+  document.getElementById('slSim').addEventListener('input', function() {
+    simDeg = parseFloat(this.value);
+    document.getElementById('lblAngle1').textContent = '摆角 θ = ' + simDeg + '°（越漏电越小）';
+    renderSim();
+  });
+
+  function renderSim() {
+    var ctx = sSim.ctx, w = sSim.w, h = sSim.h;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+
+    // Left: Geometry triangle OAB
+    var ox = w * 0.18, oy = 32;
+    var H = 138, L = 122;
+    var rad = simDeg * Math.PI / 180;
+    var ax = ox, ay = oy + H;
+    var bx = ox + L * Math.sin(rad), by = oy + L * Math.cos(rad);
+
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText('左：几何三角形 ΔOAB', 10, 18);
+    ctx.fillText('右：相似力三角形 (FT 长度不变!)', w * 0.52, 18);
+
+    // Wall OA (H)
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ax, ay); ctx.stroke();
+    // Rope OB (L)
+    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.8;
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(bx, by); ctx.stroke();
+    // Distance AB (r)
+    ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.restore();
+
+    ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px sans-serif';
+    ctx.fillText('O', ox - 14, oy + 4); ctx.fillText('H', ox - 14, oy + H / 2);
+    ctx.fillStyle = '#34d399'; ctx.fillText('L', (ox + bx) / 2 + 6, (oy + by) / 2 - 4);
+    ctx.fillStyle = '#fca5a5'; ctx.fillText('r', (ax + bx) / 2 + 4, (ay + by) / 2 + 12);
+
+    // Balls A & B
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath(); ctx.arc(ax, ay, 7.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(bx, by, 7.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif';
+    ctx.fillText('A', ax - 18, ay + 4); ctx.fillText('B', bx + 10, by + 4);
+
+    // Right: Force triangle scaled 0.85x of OAB
+    var sc = 0.85;
+    var fx0 = w * 0.64, fy0 = 42;
+    var fmg = H * sc;
+    var ftx = -L * Math.sin(rad) * sc, fty = -L * Math.cos(rad) * sc; // B -> O
+    // Close triangle: start at top (fx0, fy0), mg down to (fx0, fy0+fmg), then F_coulomb parallel to A->B, then F_T parallel to B->O back to top!
+    var pTop = { x: fx0, y: fy0 };
+    var pBot = { x: fx0, y: fy0 + fmg };
+    var pMid = { x: fx0 + (bx - ax) * sc, y: fy0 + fmg + (by - ay) * sc };
+
+    drawArrow(ctx, pTop.x, pTop.y, pBot.x, pBot.y, '#94a3b8', 2.8); // mg
+    drawArrow(ctx, pBot.x, pBot.y, pMid.x, pMid.y, '#ef4444', 2.8); // F_coulomb
+    drawArrow(ctx, pMid.x, pMid.y, pTop.x, pTop.y, '#10b981', 3.2); // F_T
+
+    ctx.fillStyle = '#cbd5e1'; ctx.fillText('mg(定)', pTop.x - 42, pTop.y + fmg / 2);
+    ctx.fillStyle = '#34d399'; ctx.fillText('FT(不变!)', (pMid.x + pTop.x) / 2 + 5, (pMid.y + pTop.y) / 2 - 4);
+    ctx.fillStyle = '#fca5a5'; ctx.fillText('F库(变小)', (pBot.x + pMid.x) / 2 + 4, (pBot.y + pMid.y) / 2 + 12);
+  }
+
+  // ===== TAB 2: Diode Capacitor =====
+  var cDi = document.getElementById('cDiode'), sDi = { ctx: null, w: 320, h: 225 };
+  var dAct = 0; // 0: init, 1: d bigger (blocked!), 2: d smaller (charging!)
+  var dTips = [
+    '<b>初始平衡态：</b>电源 U 给电容器充满电，板间油滴受 qE = mg 刚好悬浮静止。',
+    '<b>拉大 d → 撞上红灯！</b>C 减小本来想往回放电，但二极管<b>单向截止彻底堵死</b> → 强行变成 <b>Q 不变</b> → 场强 E = 4πkQ/(ε<sub>r</sub>S) <b>不变</b>，油滴稳稳悬浮不动！',
+    '<b>缩小 d → 绿灯放行！</b>C 增大需要充电，电流顺着二极管<b>正向导通</b> → 保持 <b>U 不变</b> → E = U/d <b>增大</b>，qE > mg，油滴<b>向上加速飞起</b>！'
+  ];
+  document.querySelectorAll('[data-dact]').forEach(function(b) {
+    b.addEventListener('click', function() {
+      dAct = parseInt(b.getAttribute('data-dact'), 10);
+      document.querySelectorAll('[data-dact]').forEach(function(x) { x.classList.remove('active-btn', 'red-btn', 'green-btn'); });
+      b.classList.add(dAct === 1 ? 'red-btn' : (dAct === 2 ? 'green-btn' : 'active-btn'));
+      document.getElementById('diodeTip').innerHTML = dTips[dAct];
+      renderDiode();
+    });
+  });
+
+  function renderDiode() {
+    var ctx = sDi.ctx, w = sDi.w, h = sDi.h;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+
+    var cy = h / 2 + 12;
+    var bx = 34;
+    var plL = w * 0.44, plW = Math.min(130, w * 0.44);
+    var gap = dAct === 1 ? 86 : (dAct === 2 ? 42 : 62);
+    var topY = cy - gap / 2, botY = cy + gap / 2;
+
+    // Status banner
+    ctx.fillStyle = dAct === 1 ? '#fca5a5' : (dAct === 2 ? '#6ee7b7' : '#94a3b8');
+    ctx.font = 'bold 12px sans-serif';
+    var st = dAct === 1 ? '🔴 二极管反向截止：禁止放电！Q 锁定 → E 不变！'
+      : (dAct === 2 ? '🟢 二极管正向导通：正常充电！U 不变 → E 变大！' : '电源 + 理想二极管（单向阀）+ 电容器');
+    ctx.fillText(st, 10, 18);
+
+    // Circuit wires
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(bx, cy - 12); ctx.lineTo(bx, topY); ctx.lineTo(plL, topY);
+    ctx.moveTo(bx, cy + 12); ctx.lineTo(bx, botY); ctx.lineTo(plL, botY);
+    ctx.stroke();
+
+    // Battery
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(bx - 12, cy - 12); ctx.lineTo(bx + 12, cy - 12); ctx.stroke();
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3.8;
+    ctx.beginPath(); ctx.moveTo(bx - 6, cy + 12); ctx.lineTo(bx + 6, cy + 12); ctx.stroke();
+    ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px sans-serif'; ctx.fillText('电源U', bx - 16, cy + 30);
+
+    // Diode on top wire (pointing RIGHT -> allows charging to top plate)
+    var dx = (bx + plL) / 2;
+    ctx.fillStyle = dAct === 1 ? '#ef4444' : (dAct === 2 ? '#10b981' : '#f59e0b');
+    ctx.beginPath();
+    ctx.moveTo(dx - 10, topY - 9); ctx.lineTo(dx - 10, topY + 9); ctx.lineTo(dx + 8, topY); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(dx + 8, topY - 9); ctx.lineTo(dx + 8, topY + 9); ctx.stroke();
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '10.5px sans-serif';
+    ctx.fillText('二极管', dx - 16, topY - 14);
+
+    // Plates
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(plL, topY - 4, plW, 8);
+    ctx.fillStyle = '#38bdf8'; ctx.fillRect(plL, botY - 4, plW, 8);
+
+    // Field lines & Oil drop
+    var numL = dAct === 2 ? 7 : 4;
+    for (var i = 0; i < numL; i++) {
+      var lx = plL + ((i + 0.5) / numL) * plW;
+      drawArrow(ctx, lx, topY + 6, lx, botY - 6, 'rgba(56,189,248,0.45)', 1.5);
+    }
+
+    var ox = plL + plW / 2, oy = dAct === 2 ? cy - 8 : cy;
+    drawArrow(ctx, ox, oy, ox, oy + 20, '#94a3b8', 2.2);
+    drawArrow(ctx, ox, oy, ox, oy - (dAct === 2 ? 32 : 20), '#f59e0b', 2.6);
+    ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(ox, oy, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = dAct === 2 ? '#6ee7b7' : '#fcd34d'; ctx.font = 'bold 11px sans-serif';
+    ctx.fillText(dAct === 2 ? '向上飞 ↑' : '仍静止 ✓', ox + 10, oy + 4);
+  }
+
+  // ===== TAB 3: Mirror Method =====
+  var cMir = document.getElementById('cMirror'), sMir = { ctx: null, w: 320, h: 220 };
+  var mirOn = false;
+  var btnMirOff = document.getElementById('btnMirOff'), btnMirOn = document.getElementById('btnMirOn');
+  btnMirOff.addEventListener('click', function() {
+    mirOn = false; btnMirOff.classList.add('active-btn'); btnMirOn.classList.remove('active-btn'); renderMirror();
+  });
+  btnMirOn.addEventListener('click', function() {
+    mirOn = true; btnMirOn.classList.add('active-btn'); btnMirOff.classList.remove('active-btn'); renderMirror();
+  });
+
+  function renderMirror() {
+    var ctx = sMir.ctx, w = sMir.w, h = sMir.h;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+
+    var mx = w / 2, cy = h / 2 + 8, dPx = Math.min(90, w * 0.28);
+    var qx = mx + dPx, imgX = mx - dPx;
+
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText(mirOn ? '等效镜像：左侧补 -Q（与 +Q 相距 2d）' : '原题：无限大接地金属板右侧 d 处放 +Q', 10, 18);
+
+    // Metal plate
+    ctx.fillStyle = mirOn ? 'rgba(148,163,184,0.3)' : '#64748b';
+    ctx.fillRect(mx - 4, 30, 8, h - 46);
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '11px sans-serif';
+    ctx.fillText('接地金属板', mx - 28, h - 4);
+
+    // Real +Q
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(qx, cy, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('+Q', qx, cy + 5);
+
+    // Point O on plate
+    ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(mx + 4, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fcd34d'; ctx.fillText('O', mx + 14, cy - 8);
+
+    // Distance label d
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(mx + 4, cy + 36); ctx.lineTo(qx, cy + 36); ctx.stroke();
+    ctx.fillStyle = '#cbd5e1'; ctx.fillText('d', (mx + qx) / 2, cy + 50);
+
+    // Curved field lines on right side
+    ctx.strokeStyle = 'rgba(56,189,248,0.55)'; ctx.lineWidth = 1.6;
+    [-44, 0, 44].forEach(function(off) {
+      ctx.beginPath();
+      ctx.moveTo(qx - 12, cy + off * 0.2);
+      ctx.quadraticCurveTo(mx + dPx * 0.45, cy + off, mx + 4, cy + off);
+      ctx.stroke();
+    });
+
+    if (mirOn) {
+      // Virtual image -Q
+      ctx.save(); ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(imgX, cy, 13, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('-Q(镜像)', imgX, cy + 5);
+
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(imgX, cy + 36); ctx.lineTo(mx - 4, cy + 36); ctx.stroke();
+      ctx.fillStyle = '#fcd34d'; ctx.fillText('d (总距 2d)', (imgX + mx) / 2, cy + 50);
+
+      // Force arrow on +Q
+      drawArrow(ctx, qx - 14, cy - 22, qx - 52, cy - 22, '#f59e0b', 2.8);
+      ctx.fillText('F=kQ²/4d²', qx - 32, cy - 30);
+    }
+    ctx.textAlign = 'left';
+  }
+
+  // ===== TAB 4: Energy Graph =====
+  var cEn = document.getElementById('cEnergy'), sEn = { ctx: null, w: 320, h: 225 };
+  var ex4 = 2.0;
+  document.getElementById('slEx4').addEventListener('input', function() {
+    ex4 = parseFloat(this.value);
+    document.getElementById('lblEx4').textContent = 'x = ' + ex4.toFixed(1) + ' m';
+    renderEnergy();
+  });
+
+  // S-curve Ek(x) = 8 / (1 + exp(-1.6*(x - 2.0))) -> steepest at x1=2.0, nearly flat at x2=5.0
+  function ekFn(x) { return 8 / (1 + Math.exp(-1.5 * (x - 2.0))); }
+  function ekSlope(x) {
+    var e = Math.exp(-1.5 * (x - 2.0));
+    return 8 * 1.5 * e / ((1 + e) * (1 + e));
+  }
+
+  function renderEnergy() {
+    var ctx = sEn.ctx, w = sEn.w, h = sEn.h;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+
+    var padL = 32, padR = 16, pw = w - padL - padR, baseY = h - 30, scY = 16;
+
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText('红线 Ek-x（斜率 = F电 = qE），蓝虚线 Ep-x（镜像对称）', 10, 18);
+
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(padL, baseY); ctx.lineTo(w - padR, baseY);
+    ctx.moveTo(padL, 28); ctx.lineTo(padL, baseY + 6);
+    ctx.stroke();
+
+    // Ep curve (9 - Ek)
+    ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (var i = 0; i <= 100; i++) {
+      var x = (i / 100) * 5.2;
+      var cx = padL + (x / 5.2) * pw, cy = baseY - (8.8 - ekFn(x)) * scY;
+      if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+    }
+    ctx.stroke(); ctx.restore();
+
+    // Ek curve
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    for (var j = 0; j <= 100; j++) {
+      var x2 = (j / 100) * 5.2;
+      var cx2 = padL + (x2 / 5.2) * pw, cy2 = baseY - ekFn(x2) * scY;
+      if (j === 0) ctx.moveTo(cx2, cy2); else ctx.lineTo(cx2, cy2);
+    }
+    ctx.stroke();
+
+    // Markers x1=2.0, x2=5.0
+    var x1s = padL + (2.0 / 5.2) * pw, x2s = padL + (5.0 / 5.2) * pw;
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11px sans-serif';
+    ctx.fillText('x₁(最陡)', x1s - 18, baseY + 16);
+    ctx.fillText('x₂(水平)', x2s - 22, baseY + 16);
+
+    // Probe tangent on Ek
+    var px = padL + (ex4 / 5.2) * pw, py = baseY - ekFn(ex4) * scY;
+    var sl = ekSlope(ex4);
+    var dx = 28, dy = -sl * (dx / (pw / 5.2)) * scY;
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(px - dx, py - dy); ctx.lineTo(px + dx, py + dy); ctx.stroke();
+
+    ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText('斜率 F电 = ' + sl.toFixed(2), Math.min(w - 95, px + 8), Math.max(40, py - 10));
+  }
+
+  function resizeAll() {
+    if (activeTab === 't1') { sSim = setupCanvas(cSim, 230); renderSim(); }
+    if (activeTab === 't2') { sDi = setupCanvas(cDi, 225); renderDiode(); }
+    if (activeTab === 't3') { sMir = setupCanvas(cMir, 220); renderMirror(); }
+    if (activeTab === 't4') { sEn = setupCanvas(cEn, 225); renderEnergy(); }
+  }
+  window.addEventListener('resize', resizeAll);
+  resizeAll();
+})();
+</script>
+</body>
+</html>

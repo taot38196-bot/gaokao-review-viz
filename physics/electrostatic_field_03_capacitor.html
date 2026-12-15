@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>静电场第3讲 · 静电平衡与电容器动态分析实验室</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --sub: #64748b;
+    --border: #e2e8f0;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --red: #ef4444;
+    --red-soft: #fef2f2;
+    --green: #10b981;
+    --green-soft: #ecfdf5;
+    --amber: #f59e0b;
+    --amber-soft: #fffbeb;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 14px 12px 44px; }
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #0f766e 55%, #0284c7 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 20px rgba(15, 118, 110, 0.2);
+  }
+  .hero h1 { margin: 0 0 4px; font-size: 19px; line-height: 1.3; }
+  .hero p { margin: 0; font-size: 13px; opacity: 0.9; }
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    background: #e2e8f0;
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    position: sticky;
+    top: 8px;
+    z-index: 20;
+  }
+  .nav-tab {
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 2px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .nav-tab.active {
+    background: #fff;
+    color: var(--blue);
+    box-shadow: 0 2px 6px rgba(15,23,42,0.08);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 15px 14px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+  }
+  .sec-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15.5px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    color: #0f172a;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+  .badge.red { background: var(--red-soft); color: var(--red); }
+  .badge.green { background: var(--green-soft); color: var(--green); }
+  .badge.amber { background: var(--amber-soft); color: #b45309; }
+  .canvas-box {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 8px;
+    margin-bottom: 10px;
+  }
+  canvas { display: block; width: 100%; border-radius: 8px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+  .btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #1e293b;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 8px 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    flex: 1;
+    min-width: 74px;
+    text-align: center;
+  }
+  .btn.active-btn { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+  .btn.red-btn { background: var(--red-soft); border-color: #fca5a5; color: #b91c1c; }
+  .slider-row {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+  }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  input[type="range"] { width: 100%; height: 6px; accent-color: var(--blue); }
+  .metrics4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .m-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 4px;
+    text-align: center;
+  }
+  .m-box .k { font-size: 11px; color: var(--sub); font-weight: 700; }
+  .m-box .v { font-size: 14px; font-weight: 800; color: #0f172a; margin-top: 2px; }
+  .m-box .t { font-size: 10.5px; font-weight: 700; margin-top: 1px; }
+  .tip-box {
+    background: var(--blue-soft);
+    border-left: 4px solid var(--blue);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    margin-top: 8px;
+  }
+  .tip-box.red { background: var(--red-soft); border-left-color: var(--red); }
+  .tip-box.green { background: var(--green-soft); border-left-color: var(--green); }
+  .tip-box.amber { background: var(--amber-soft); border-left-color: var(--amber); }
+  .p-line { margin: 0 0 7px; font-size: 13.8px; }
+  .p-line:last-child { margin-bottom: 0; }
+  .pill {
+    display: inline-block;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 1px 6px;
+    font-weight: 700;
+    font-size: 12.8px;
+  }
+  .opts { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+  .opt-btn {
+    text-align: left;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 13.5px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    line-height: 1.45;
+  }
+  .opt-btn.correct { background: var(--green-soft); border-color: var(--green); color: #065f46; font-weight: 700; }
+  .opt-btn.wrong { background: var(--red-soft); border-color: var(--red); color: #991b1b; }
+  .ans-box {
+    display: none;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1.5px dashed #cbd5e1;
+    font-size: 13.5px;
+  }
+  .ans-box.show { display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>静电场第 3 讲：静电平衡与电容器动态分析</h1>
+    <p>亲手拉极板、插介质、断电源，一眼看透“Q 不变改 d 时 E 为啥不变”与接地极板电势坑。</p>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-tab="t1">1. 电容器动态</button>
+    <button class="nav-tab" data-tab="t2">2. 接地与P点</button>
+    <button class="nav-tab" data-tab="t3">3. 静电屏蔽</button>
+    <button class="nav-tab" data-tab="t4">4. 练题与速查</button>
+  </div>
+
+  <!-- ================= TAB 1: 电容器两类动态分析 ================= -->
+  <div class="panel active" id="t1">
+    <div class="card">
+      <div class="sec-title">
+        <span>平行板电容器动态实验室（带悬浮油滴）</span>
+        <span class="badge red">逢考必出</span>
+      </div>
+
+      <div class="controls">
+        <button class="btn active-btn" id="btnModeU">模式 A：始终接电源 (U 不变)</button>
+        <button class="btn" id="btnModeQ">模式 B：断开电源 (Q 不变)</button>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="cCap" height="220"></canvas>
+      </div>
+
+      <div class="metrics4">
+        <div class="m-box"><div class="k">电容 C</div><div class="v" id="mC">1.00</div><div class="t" id="tC">基准</div></div>
+        <div class="m-box"><div class="k">电量 Q</div><div class="v" id="mQ">1.00</div><div class="t" id="tQ">基准</div></div>
+        <div class="m-box"><div class="k">电压 U</div><div class="v" id="mU">1.00</div><div class="t" id="tU">锁定</div></div>
+        <div class="m-box"><div class="k">场强 E</div><div class="v" id="mE">1.00</div><div class="t" id="tE">基准</div></div>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head"><span>拉大/缩小 板间距 d</span><span id="lblD" style="color:var(--blue)">d = 1.0 d₀</span></div>
+        <input type="range" id="slD" min="0.6" max="1.8" step="0.1" value="1.0">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>错开极板改变 正对面积 S</span><span id="lblS" style="color:var(--blue)">S = 1.0 S₀</span></div>
+        <input type="range" id="slS" min="0.5" max="1.0" step="0.05" value="1.0">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>插入电介质 介电常数 ε<sub>r</sub></span><span id="lblEr" style="color:var(--blue)">εr = 1.0 (空气)</span></div>
+        <input type="range" id="slEr" min="1.0" max="2.5" step="0.25" value="1.0">
+      </div>
+
+      <div class="tip-box red" id="capTip">
+        <b>强烈建议试一下：</b>切到<b>“模式 B：断开电源 (Q 不变)”</b>，然后疯狂拖动<b>板间距 d</b>！盯紧最右边场强 E 和板间那颗油滴——<b>E 纹丝不动，油滴稳稳悬空！</b>因为 Q 不变时 <span class="pill">E = 4πkQ / (εr S)</span>，公式里压根没有 d！
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 2: 接地极板与定点 P 电势 ================= -->
+  <div class="panel" id="t2">
+    <div class="card">
+      <div class="sec-title">
+        <span>高频变式：极板移动时，板间定点 P 的电势怎么变？</span>
+        <span class="badge amber">易错杀手</span>
+      </div>
+
+      <div class="controls">
+        <button class="btn active-btn" id="btnGndU">始终接电源 (U = 12V)</button>
+        <button class="btn" id="btnGndQ">断开电源 (Q 不变)</button>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="cGnd" height="225"></canvas>
+      </div>
+
+      <div class="controls">
+        <button class="btn active-btn" data-gact="0">初始位置</button>
+        <button class="btn" data-gact="1">上极板上移</button>
+        <button class="btn" data-gact="2">下极板(接地)下移</button>
+      </div>
+
+      <div class="tip-box green" id="gndTip">
+        <b>死记破题铁律：</b>要求定点 P 的电势 φ<sub>P</sub>，先找<b>离 P 距离不变的那块定电势极板</b>（通常是接地极板 φ=0，或接电源极板 φ=U），直接套 <b>U<sub>P板</sub> = E · d<sub>P板</sub></b> 秒杀！
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 3: 静电平衡与静电屏蔽 ================= -->
+  <div class="panel" id="t3">
+    <div class="card">
+      <div class="sec-title">
+        <span>静电平衡与静电屏蔽：接不接地有什么区别？</span>
+        <span class="badge">概念必考</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="cShield" height="215"></canvas>
+      </div>
+
+      <div class="controls">
+        <button class="btn active-btn" data-smode="0">屏蔽外电场 (球内E=0)</button>
+        <button class="btn" data-smode="1">腔内+Q (不接地)</button>
+        <button class="btn" data-smode="2">腔内+Q (外壳接地 ✓)</button>
+      </div>
+
+      <div class="tip-box" id="shieldTip">
+        <b>屏蔽外电场：</b>把导体放进外电场，表面感应电荷会产生反向电场 E<sub>感</sub>，刚好把外电场抵消，所以<b>导体内部合场强处处为 0</b>，整个导体是等势体！
+      </div>
+
+      <div class="tip-box amber">
+        <b>静电平衡 4 条铁律：</b>① 内部合场强 E = 0（E<sub>感</sub> 与 E<sub>外</sub> 等大反向）；② 整个导体是等势体；③ 净电荷只分布在<b>外表面</b>（尖端更密）；④ 屏蔽外电场无需接地，<b>屏蔽内电场必须把金属外壳接地</b>！
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 4: 2道高考真题级自测 + 速查卡 ================= -->
+  <div class="panel" id="t4">
+    <div class="card">
+      <div class="sec-title">
+        <span>即时练题 1：断开电源 + 悬浮油滴</span>
+        <span class="badge red">经典母题</span>
+      </div>
+      <p class="p-line">平行板电容器充电后<b>断开电源</b>，下极板接地，两板间悬浮着一颗带电油滴 P。现将<b>上极板向上平移一小段距离</b>，下列说法<b>正确</b>的是：</p>
+      <div class="opts" data-q="1" data-ans="C">
+        <button class="opt-btn" data-v="A">A. 板间电场强度 E 减小</button>
+        <button class="opt-btn" data-v="B">B. 带电油滴 P 将向下加速运动</button>
+        <button class="opt-btn" data-v="C">C. 两极板间电压 U 增大，油滴仍静止不动</button>
+        <button class="opt-btn" data-v="D">D. P 点电势升高</button>
+      </div>
+      <div class="ans-box" id="a1">
+        <p class="p-line"><b>【答案】C</b></p>
+        <p class="p-line"><b>【逐行解析】</b></p>
+        <p class="p-line">① 断开电源 → <b>Q 不变</b>；上板上移 → d 增大 → C = ε<sub>r</sub>S / (4πkd) 减小 → U = Q/C <b>增大</b>。</p>
+        <p class="p-line">② 直接套二级结论 <span class="pill">E = 4πkQ / (εr S)</span>，与 d 无关 → <b>E 不变</b>！油滴受力 qE = mg 仍平衡，<b>静止不动</b>！</p>
+        <p class="p-line">③ P 到下极板（接地 0V）的距离 d<sub>P地</sub> 不变，E 不变 → φ<sub>P</sub> = E · d<sub>P地</sub> <b>不变</b>。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>即时练题 2：接通电源 + 接地极板 + 负电荷电势能</span>
+        <span class="badge green">综合提升</span>
+      </div>
+      <p class="p-line">平行板电容器<b>始终与电源相连</b>，下极板接地，上极板带正电，板间 P 点固定一<b>负点电荷</b>。若将<b>上极板向上平移一小段距离</b>，则：</p>
+      <div class="opts" data-q="2" data-ans="D">
+        <button class="opt-btn" data-v="A">A. 电容器带电量增大，板间场强增大</button>
+        <button class="opt-btn" data-v="B">B. P 点电势升高，负电荷电势能减小</button>
+        <button class="opt-btn" data-v="C">C. P 点电势降低，负电荷电势能减小</button>
+        <button class="opt-btn" data-v="D">D. P 点电势降低，负电荷电势能增大</button>
+      </div>
+      <div class="ans-box" id="a2">
+        <p class="p-line"><b>【答案】D</b></p>
+        <p class="p-line"><b>【逐行解析】</b></p>
+        <p class="p-line">① 接通电源 → <b>U 不变</b>；d 增大 → C 减小 → Q = CU 减小，且 <span class="pill">E = U / d</span> <b>减小</b>。</p>
+        <p class="p-line">② P 到下极板（接地 0V）距离 d<sub>P地</sub> 不变，E 减小 → φ<sub>P</sub> = E · d<sub>P地</sub> <b>降低</b>。</p>
+        <p class="p-line">③ 负电荷 Ep = qφ<sub>P</sub>（q &lt; 0），电势降低 → 负电荷电势能反而<b>增大</b>！</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>本讲必背速查卡</span>
+        <span class="badge green">截图收藏</span>
+      </div>
+      <div class="tip-box">
+        <b>① 三大公式：</b>C = Q/U（与 Q、U 无关）；C = ε<sub>r</sub>S / (4πkd)；E = U/d。<br>
+        <b>② 始终接电源 (U 不变)：</b>C 随结构变 → Q = CU 跟着 C 变；E = U/d 只看 d（改 S 或插介质 E 都不变！）。<br>
+        <b>③ 断开电源 (Q 不变)：</b>U = Q/C 与 C 反向；<b>E = 4πkQ/(ε<sub>r</sub>S) 与 d 无关（只改 d 时 E 绝对不变！）</b>。<br>
+        <b>④ 静电计与屏蔽：</b>静电计测电压 U（且相当于断开电源 Q 不变）；屏蔽内电场必须把金属外壳接地。
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var tabs = document.querySelectorAll('.nav-tab');
+  var panels = document.querySelectorAll('.panel');
+  var activeTab = 't1';
+
+  tabs.forEach(function(b) {
+    b.addEventListener('click', function() {
+      activeTab = b.getAttribute('data-tab');
+      tabs.forEach(function(x) { x.classList.remove('active'); });
+      panels.forEach(function(p) { p.classList.remove('active'); });
+      b.classList.add('active');
+      document.getElementById(activeTab).classList.add('active');
+      resizeAll();
+    });
+  });
+
+  function setupCanvas(canvas, h) {
+    var dpr = window.devicePixelRatio || 1;
+    var w = Math.max(280, Math.floor(canvas.parentElement.getBoundingClientRect().width - 16));
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, col, lw) {
+    var dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    if (len < 3) return;
+    var ang = Math.atan2(dy, dx), head = Math.min(8, len * 0.42);
+    ctx.save();
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw || 2.2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - head * Math.cos(ang - 0.5), y2 - head * Math.sin(ang - 0.5));
+    ctx.lineTo(x2 - head * Math.cos(ang + 0.5), y2 - head * Math.sin(ang + 0.5));
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  // ===== TAB 1: Capacitor Lab =====
+  var cCap = document.getElementById('cCap'), sCap = { ctx: null, w: 320, h: 220 };
+  var modeU = true; // true: U=1 fixed; false: Q=1 fixed
+  var dVal = 1.0, sVal = 1.0, erVal = 1.0;
+
+  var btnModeU = document.getElementById('btnModeU');
+  var btnModeQ = document.getElementById('btnModeQ');
+  var slD = document.getElementById('slD'), slS = document.getElementById('slS'), slEr = document.getElementById('slEr');
+
+  function setTrend(elId, val, locked) {
+    var el = document.getElementById(elId);
+    if (locked) { el.textContent = '锁定不变'; el.style.color = '#64748b'; return; }
+    if (Math.abs(val - 1) < 0.02) { el.textContent = '不变'; el.style.color = '#10b981'; }
+    else if (val > 1) { el.textContent = '增大 ↑'; el.style.color = '#ef4444'; }
+    else { el.textContent = '减小 ↓'; el.style.color = '#2563eb'; }
+  }
+
+  function updateCap() {
+    document.getElementById('lblD').textContent = 'd = ' + dVal.toFixed(1) + ' d₀';
+    document.getElementById('lblS').textContent = 'S = ' + sVal.toFixed(2) + ' S₀';
+    document.getElementById('lblEr').textContent = 'εr = ' + erVal.toFixed(2) + (erVal === 1 ? ' (空气)' : ' (已插介质)');
+
+    var C = (erVal * sVal) / dVal;
+    var U = modeU ? 1.0 : (1.0 / C);
+    var Q = modeU ? C : 1.0;
+    var E = U / dVal;
+
+    document.getElementById('mC').textContent = C.toFixed(2);
+    document.getElementById('mQ').textContent = Q.toFixed(2);
+    document.getElementById('mU').textContent = U.toFixed(2);
+    document.getElementById('mE').textContent = E.toFixed(2);
+
+    setTrend('tC', C, false);
+    setTrend('tQ', Q, !modeU);
+    setTrend('tU', U, modeU);
+    setTrend('tE', E, false);
+
+    renderCap(C, Q, U, E);
+  }
+
+  btnModeU.addEventListener('click', function() {
+    modeU = true; btnModeU.classList.add('active-btn'); btnModeQ.classList.remove('red-btn'); updateCap();
+  });
+  btnModeQ.addEventListener('click', function() {
+    modeU = false; btnModeQ.classList.add('red-btn'); btnModeU.classList.remove('active-btn'); updateCap();
+  });
+  slD.addEventListener('input', function() { dVal = parseFloat(this.value); updateCap(); });
+  slS.addEventListener('input', function() { sVal = parseFloat(this.value); updateCap(); });
+  slEr.addEventListener('input', function() { erVal = parseFloat(this.value); updateCap(); });
+
+  function renderCap(C, Q, U, E) {
+    var ctx = sCap.ctx, w = sCap.w, h = sCap.h;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+
+    var plateW = Math.min(180, w * 0.56);
+    var gap = 58 * dVal;
+    var cy = h / 2 + 6;
+    var topY = cy - gap / 2;
+    var botY = cy + gap / 2;
+    var baseLeft = (w - plateW) / 2 - 18;
+    var shiftX = (1 - sVal) * plateW * 0.65;
+
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText(modeU ? '模式 A：始终接电源（电压 U 锁定不变）' : '模式 B：断开电源（电量 Q 锁定，右连静电计）', 10, 16);
+
+    // Overlap region
+    var ovL = baseLeft + shiftX, ovR = baseLeft + plateW;
+
+    // Dielectric slab
+    if (erVal > 1.01) {
+      var alpha = Math.min(0.45, (erVal - 1) * 0.25 + 0.12);
+      ctx.fillStyle = 'rgba(124, 58, 237, ' + alpha + ')';
+      ctx.fillRect(ovL, topY + 5, ovR - ovL, gap - 10);
+      ctx.fillStyle = '#c4b5fd'; ctx.font = '10.5px sans-serif';
+      ctx.fillText('电介质 εr=' + erVal.toFixed(2), ovL + 6, topY + 18);
+    }
+
+    // Field lines proportional to E
+    var numLines = Math.max(2, Math.min(11, Math.round(E * 5)));
+    for (var i = 0; i < numLines; i++) {
+      var lx = ovL + ((i + 0.5) / numLines) * (ovR - ovL);
+      drawArrow(ctx, lx, topY + 6, lx, botY - 6, 'rgba(56,189,248,0.45)', 1.5);
+    }
+
+    // Top plate (+Q)
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(baseLeft + shiftX, topY - 4, plateW, 8);
+    // Bottom plate (-Q)
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(baseLeft, botY - 4, plateW, 8);
+
+    // Floating oil drop in middle of overlap
+    var ox = (ovL + ovR) / 2, oy = cy;
+    var mgLen = 24, qeLen = Math.min(44, 24 * E);
+    drawArrow(ctx, ox, oy, ox, oy + mgLen, '#94a3b8', 2.4);
+    drawArrow(ctx, ox, oy, ox, oy - qeLen, '#f59e0b', 2.6);
+    ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(ox, oy, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.stroke();
+
+    var dropState = Math.abs(E - 1) < 0.03 ? '油滴悬浮静止 ✓' : (E > 1 ? 'qE > mg 向上飞 ↑' : 'qE < mg 向下掉 ↓');
+    ctx.fillStyle = Math.abs(E - 1) < 0.03 ? '#34d399' : '#fcd34d';
+    ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText(dropState, ox + 12, oy + 4);
+
+    // Right side indicator: Battery or Electrometer
+    var rx = w - 42;
+    if (modeU) {
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(baseLeft + shiftX + plateW, topY); ctx.lineTo(rx, topY); ctx.lineTo(rx, cy - 10);
+      ctx.moveTo(baseLeft + plateW, botY); ctx.lineTo(rx, botY); ctx.lineTo(rx, cy + 10);
+      ctx.stroke();
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(rx - 12, cy - 10); ctx.lineTo(rx + 12, cy - 10); ctx.stroke();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(rx - 6, cy + 10); ctx.lineTo(rx + 6, cy + 10); ctx.stroke();
+      ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 10.5px sans-serif';
+      ctx.fillText('电源U', rx - 15, cy + 26);
+    } else {
+      // Electrometer dial
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(rx, cy, 22, 0, Math.PI * 2); ctx.stroke();
+      var ang = -Math.PI / 2 + Math.min(1.2, U * 0.55);
+      drawArrow(ctx, rx, cy, rx + 18 * Math.cos(ang), cy + 18 * Math.sin(ang), '#ef4444', 2.2);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 10px sans-serif';
+      ctx.fillText('静电计', rx - 15, cy + 35);
+    }
+  }
+
+  // ===== TAB 2: 接地与 P 点电势 =====
+  var cGnd = document.getElementById('cGnd'), sGnd = { ctx: null, w: 320, h: 225 };
+  var gndModeU = true, gAct = 0; // 0: init, 1: top up, 2: bot down
+  var btnGndU = document.getElementById('btnGndU'), btnGndQ = document.getElementById('btnGndQ');
+
+  function updateGnd() {
+    var tip = document.getElementById('gndTip');
+    if (gndModeU) {
+      if (gAct === 0) tip.innerHTML = '<b>初始态 (U=12V 恒定)：</b>下极板接地 (0V)，上极板 +12V，P 在正中间，所以 <b>φ<sub>P</sub> = 6.0 V</b>。';
+      if (gAct === 1) tip.innerHTML = '<b>上极板上移 (U 不变)：</b>d 变大 → E = U/d <b>减小</b>；P 到下极板(接地0V)的距离 d<sub>P地</sub> 不变 → <b>φ<sub>P</sub> = E · d<sub>P地</sub> 降低 (6V → 4V)</b>！';
+      if (gAct === 2) tip.innerHTML = '<b>下极板下移 (U 不变，超级大坑！)：</b>d 变大 → E 减小；此时 P 到<b>上极板(+12V)</b>的距离不变 → U<sub>上P</sub> = E · d<sub>上P</sub> 减小 → <b>φ<sub>P</sub> = 12V - U<sub>上P</sub> 反而升高 (6V → 8V)</b>！';
+    } else {
+      if (gAct === 0) tip.innerHTML = '<b>初始态 (断开电源 Q 不变)：</b>下极板接地 (0V)，初始 φ<sub>P</sub> = 6.0 V，此时板间场强 E 恒定！';
+      if (gAct === 1) tip.innerHTML = '<b>上极板上移 (Q 不变)：</b>只改 d 时 <b>E 绝对不变</b>！P 到接地极板的距离 d<sub>P地</sub> 也不变 → <b>φ<sub>P</sub> = E · d<sub>P地</sub> 纹丝不动 (仍是 6.0V)</b>！';
+      if (gAct === 2) tip.innerHTML = '<b>下极板下移 (Q 不变)：</b>只改 d 时 <b>E 绝对不变</b>，但 P 到接地极板的距离 d<sub>P地</sub> 变大了 → <b>φ<sub>P</sub> = E · d<sub>P地</sub> 升高 (6V → 12V)</b>！';
+    }
+    renderGnd();
+  }
+
+  btnGndU.addEventListener('click', function() {
+    gndModeU = true; btnGndU.classList.add('active-btn'); btnGndQ.classList.remove('red-btn'); updateGnd();
+  });
+  btnGndQ.addEventListener('click', function() {
+    gndModeU = false; btnGndQ.classList.add('red-btn'); btnGndU.classList.remove('active-btn'); updateGnd();
+  });
+  document.querySelectorAll('[data-gact]').forEach(function(b) {
+    b.addEventListener('click', function() {
+      gAct = parseInt(b.getAttribute('data-gact'), 10);
+      document.querySelectorAll('[data-gact]').forEach(function(x) { x.classList.remove('active-btn'); });
+      b.classList.add('active-btn');
+      updateGnd();
+    });
+  });
+
+  function renderGnd() {
+    var ctx = sGnd.ctx, w = sGnd.w, h = sGnd.h;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+
+    var px = w / 2, py = 112; // P is FIXED in space!
+    var topY = gAct === 1 ? 36 : 72;
+    var botY = gAct === 2 ? 188 : 152;
+    var pw = Math.min(200, w * 0.62);
+    var pl = px - pw / 2;
+
+    var dInit = 80;
+    var dCur = botY - topY;
+    var dPBot = botY - py;
+    var phiP = gndModeU ? (12 * (dPBot / dCur)) : (12 * (dPBot / dInit));
+
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText('固定空间点 P 的当前电势：φP = ' + phiP.toFixed(1) + ' V', 10, 18);
+
+    // Top plate
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(pl, topY - 4, pw, 8);
+    ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 11px sans-serif';
+    ctx.fillText(gndModeU ? '上极板 (+12V)' : '上极板 (+Q)', pl + pw + 6, topY + 4);
+
+    // Bottom grounded plate
+    ctx.fillStyle = '#38bdf8'; ctx.fillRect(pl, botY - 4, pw, 8);
+    ctx.fillStyle = '#7dd3fc';
+    ctx.fillText('下极板 (接地 0V)', pl + pw + 6, botY + 4);
+
+    // Ground symbol
+    var gx = pl - 16;
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(pl, botY); ctx.lineTo(gx, botY); ctx.lineTo(gx, botY + 14);
+    ctx.moveTo(gx - 9, botY + 14); ctx.lineTo(gx + 9, botY + 14);
+    ctx.moveTo(gx - 5, botY + 18); ctx.lineTo(gx + 5, botY + 18);
+    ctx.stroke();
+
+    // Distance guide from P to bottom
+    ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, botY - 4); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#fcd34d'; ctx.font = '11px sans-serif';
+    ctx.fillText('dP地', px + 6, (py + botY) / 2 + 4);
+
+    // Fixed Point P
+    ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(px, py, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('P (定点)', px + 10, py + 4);
+  }
+
+  // ===== TAB 3: 静电屏蔽 =====
+  var cS = document.getElementById('cShield'), sS = { ctx: null, w: 320, h: 215 };
+  var sMode = 0;
+  var sTips = [
+    '<b>屏蔽外电场：</b>把导体放进外电场，表面感应电荷产生反向场强 E<sub>感</sub> 抵消 E<sub>外</sub> → <b>内部合场强 E = 0</b>，无需接地即可屏蔽外电场！',
+    '<b>腔内放 +Q（不接地）：</b>内表面感应出 -Q，但<b>外表面会感应出 +Q</b> → 外界依然存在向外辐射的电场（<b>没屏蔽住！</b>）。',
+    '<b>腔内放 +Q（外壳接地 ✓）：</b>大地电子跑上来把外表面 +Q 彻底中和 → <b>外表面无净电荷、外界场强 = 0</b>，完美屏蔽内电场！'
+  ];
+  document.querySelectorAll('[data-smode]').forEach(function(b) {
+    b.addEventListener('click', function() {
+      sMode = parseInt(b.getAttribute('data-smode'), 10);
+      document.querySelectorAll('[data-smode]').forEach(function(x) { x.classList.remove('active-btn'); });
+      b.classList.add('active-btn');
+      document.getElementById('shieldTip').innerHTML = sTips[sMode];
+      renderShield();
+    });
+  });
+
+  function renderShield() {
+    var ctx = sS.ctx, w = sS.w, h = sS.h;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+    var cx = w / 2, cy = h / 2 + 8, R = 56, rIn = 38;
+
+    // Shell ring
+    ctx.fillStyle = '#334155'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.arc(cx, cy, rIn, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    if (sMode === 0) {
+      // External field arrows
+      for (var fy = cy - 40; fy <= cy + 40; fy += 40) {
+        drawArrow(ctx, 18, fy, cx - R - 10, fy, '#38bdf8', 2.2);
+        drawArrow(ctx, cx + R + 10, fy, w - 18, fy, '#38bdf8', 2.2);
+      }
+      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('−', cx - R + 5, cy - 16); ctx.fillText('−', cx - R + 5, cy + 20);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillText('+', cx + R - 13, cy - 16); ctx.fillText('+', cx + R - 13, cy + 20);
+      ctx.fillStyle = '#34d399'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('E内 = 0', cx, cy + 5); ctx.textAlign = 'left';
+    } else {
+      // Inner +Q
+      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('+Q', cx, cy + 4); ctx.textAlign = 'left';
+
+      // Inner surface induced -Q
+      for (var a = 0; a < 6; a++) {
+        var ang = a * Math.PI / 3;
+        ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 12px sans-serif';
+        ctx.fillText('−', cx + (rIn + 6) * Math.cos(ang) - 4, cy + (rIn + 6) * Math.sin(ang) + 4);
+      }
+
+      if (sMode === 1) {
+        // Outer +Q & outside field
+        for (var b = 0; b < 6; b++) {
+          var ang2 = b * Math.PI / 3;
+          drawArrow(ctx, cx + (R + 4) * Math.cos(ang2), cy + (R + 4) * Math.sin(ang2),
+            cx + (R + 30) * Math.cos(ang2), cy + (R + 30) * Math.sin(ang2), '#ef4444', 2);
+        }
+        ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 11.5px sans-serif';
+        ctx.fillText('外界仍有电场！', 10, 18);
+      } else {
+        // Grounded: no outside field
+        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx + R, cy); ctx.lineTo(cx + R + 32, cy); ctx.lineTo(cx + R + 32, cy + 24);
+        ctx.moveTo(cx + R + 22, cy + 24); ctx.lineTo(cx + R + 42, cy + 24);
+        ctx.moveTo(cx + R + 26, cy + 29); ctx.lineTo(cx + R + 38, cy + 29);
+        ctx.stroke();
+        ctx.fillStyle = '#34d399'; ctx.font = 'bold 11.5px sans-serif';
+        ctx.fillText('外壳接地 → 外界 E = 0（彻底屏蔽 ✓）', 10, 18);
+      }
+    }
+  }
+
+  // ===== TAB 4: Quiz =====
+  document.querySelectorAll('#t4 .opts').forEach(function(g) {
+    var q = g.getAttribute('data-q'), ans = g.getAttribute('data-ans');
+    var btns = g.querySelectorAll('.opt-btn');
+    btns.forEach(function(b) {
+      b.addEventListener('click', function() {
+        var v = b.getAttribute('data-v');
+        btns.forEach(function(x) {
+          x.classList.remove('correct', 'wrong');
+          if (x.getAttribute('data-v') === ans) x.classList.add('correct');
+          else if (x === b && v !== ans) x.classList.add('wrong');
+        });
+        document.getElementById('a' + q).classList.add('show');
+      });
+    });
+  });
+
+  function resizeAll() {
+    if (activeTab === 't1') { sCap = setupCanvas(cCap, 220); updateCap(); }
+    if (activeTab === 't2') { sGnd = setupCanvas(cGnd, 225); updateGnd(); }
+    if (activeTab === 't3') { sS = setupCanvas(cShield, 215); renderShield(); }
+  }
+  window.addEventListener('resize', resizeAll);
+  resizeAll();
+})();
+</script>
+</body>
+</html>

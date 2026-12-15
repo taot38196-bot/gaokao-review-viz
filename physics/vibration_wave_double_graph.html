@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>双图综合应用 · 终极可视化特训营</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --sub: #64748b;
+    --border: #e2e8f0;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --red: #ef4444;
+    --red-soft: #fef2f2;
+    --green: #10b981;
+    --green-soft: #ecfdf5;
+    --amber: #f59e0b;
+    --amber-soft: #fffbeb;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 14px 12px 44px; }
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0891b2 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 20px rgba(29, 78, 216, 0.2);
+  }
+  .hero h1 { margin: 0 0 4px; font-size: 19px; line-height: 1.3; }
+  .hero p { margin: 0; font-size: 13px; opacity: 0.92; }
+  .score-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #fff; border: 1px solid var(--border);
+    border-radius: 12px; padding: 9px 12px; margin-bottom: 12px;
+    font-size: 13px; font-weight: 700;
+  }
+  .nav-tabs {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+    background: #e2e8f0; padding: 4px; border-radius: 12px;
+    margin-bottom: 14px; position: sticky; top: 8px; z-index: 20;
+  }
+  .nav-tab {
+    border: none; background: transparent; color: #475569;
+    font-size: 12px; font-weight: 700; padding: 8px 2px;
+    border-radius: 9px; cursor: pointer;
+  }
+  .nav-tab.active { background: #fff; color: var(--blue); box-shadow: 0 2px 6px rgba(15,23,42,0.08); }
+  .nav-tab.done { color: var(--green); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--card); border-radius: 16px; padding: 15px 14px;
+    margin-bottom: 14px; border: 1px solid var(--border);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+  }
+  .sec-title {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 15.5px; font-weight: 700; margin: 0 0 10px; color: #0f172a;
+  }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: var(--blue-soft); color: var(--blue);
+  }
+  .badge.red { background: var(--red-soft); color: var(--red); }
+  .badge.green { background: var(--green-soft); color: var(--green); }
+  .badge.amber { background: var(--amber-soft); color: #b45309; }
+  .canvas-box { background: #0f172a; border-radius: 12px; padding: 8px; margin-bottom: 10px; }
+  canvas { display: block; width: 100%; border-radius: 8px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+  .btn {
+    border: 1px solid #cbd5e1; background: #fff; color: #1e293b;
+    font-size: 12.5px; font-weight: 700; padding: 8px 6px; border-radius: 10px;
+    cursor: pointer; flex: 1; min-width: 70px; text-align: center;
+  }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.active-btn { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+  .slider-row {
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 12px; margin-bottom: 10px;
+  }
+  .slider-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 3px; }
+  input[type="range"] { width: 100%; height: 6px; accent-color: var(--blue); }
+  .tip-box {
+    background: var(--blue-soft); border-left: 4px solid var(--blue);
+    border-radius: 8px; padding: 10px 12px; font-size: 13.5px; margin-top: 8px;
+  }
+  .tip-box.red { background: var(--red-soft); border-left-color: var(--red); }
+  .tip-box.green { background: var(--green-soft); border-left-color: var(--green); }
+  .tip-box.amber { background: var(--amber-soft); border-left-color: var(--amber); }
+  .tip-box.purple { background: var(--purple-soft); border-left-color: var(--purple); }
+  .p-line { margin: 0 0 7px; font-size: 13.8px; }
+  .p-line:last-child { margin-bottom: 0; }
+  .pill {
+    display: inline-block; background: #f1f5f9; border: 1px solid #cbd5e1;
+    border-radius: 6px; padding: 1px 6px; font-weight: 700; font-size: 12.8px;
+  }
+  .opts { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+  .opt-btn {
+    text-align: left; border: 1.5px solid #cbd5e1; background: #f8fafc;
+    color: #1e293b; font-size: 13.5px; padding: 9px 12px; border-radius: 10px;
+    cursor: pointer; line-height: 1.45;
+  }
+  .opt-btn.correct { background: var(--green-soft); border-color: var(--green); color: #065f46; font-weight: 700; }
+  .opt-btn.wrong { background: var(--red-soft); border-color: var(--red); color: #991b1b; }
+  .ans-box {
+    display: none; margin-top: 8px; padding-top: 8px;
+    border-top: 1.5px dashed #cbd5e1; font-size: 13.5px;
+  }
+  .ans-box.show { display: block; }
+  .verdict { font-size: 13.5px; font-weight: 800; padding: 7px 10px; border-radius: 8px; margin-bottom: 8px; }
+  .verdict.ok { background: var(--green-soft); color: #065f46; }
+  .verdict.err { background: var(--red-soft); color: #991b1b; }
+  .eq-banner {
+    background: #0f172a; color: #fcd34d; border-radius: 10px;
+    padding: 10px 12px; font-size: 15px; font-weight: 800;
+    text-align: center; margin-bottom: 10px; letter-spacing: 0.3px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>振动图像 &amp; 波动图像 · 终极综合特训</h1>
+    <p>4 大高考综合压轴变式全拆透：非零时刻联动、双振动图反推波、写振动方程、参考圆算时间。</p>
+  </div>
+
+  <div class="score-bar">
+    <span>综合特训通关：<span id="progTxt" style="color:var(--blue)">0 / 4</span></span>
+    <span id="accTxt" style="color:var(--green)">4 大题型逐个击破！</span>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-tab="t1">1. 非零双图</button>
+    <button class="nav-tab" data-tab="t2">2. 双y-t反推</button>
+    <button class="nav-tab" data-tab="t3">3. 写振动方程</button>
+    <button class="nav-tab" data-tab="t4">4. 参考圆秒算</button>
+  </div>
+
+  <!-- ================= TAB 1: 非零时刻双图联动 ================= -->
+  <div class="panel active" id="t1">
+    <div class="card">
+      <div class="sec-title">
+        <span>题型 1：非零时刻双图联动 + 追踪另一质点 Q</span>
+        <span class="badge red">高考必考</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="c1" height="290"></canvas>
+      </div>
+
+      <div class="controls">
+        <button class="btn primary" id="btnP1Play">播放联动</button>
+        <button class="btn active-btn" id="btnP1T02">定格 t=0.2s (审题态)</button>
+        <button class="btn" id="btnP1T04">定格 t=0.4s (看Q!)</button>
+      </div>
+
+      <div class="tip-box">
+        <b>审题防坑流程（三步死守）：</b><br>
+        ① <b>先锁时间：</b>题目给的是 <b>t = 0.2 s</b> 的波形，所以去图乙（P 的心电图）必须找 <b>t = 0.2 s</b>（千万别看 t=0！），看出 P 在下坡 → <b>向下 (-y)</b>。<br>
+        ② <b>邻居定波向：</b>回图甲看 P(x=1m)，左边 x=0 是波谷（比 P 低），P 向下就是模仿左边邻居 → 波<b>向右 (+x) 传</b>！<br>
+        ③ <b>推 Q 的状态：</b>t=0.2s 时 Q(x=2m) 在波峰，再过 0.2s (= ¼T) 到 t=0.4s，Q 恰好落回<b>平衡位置且向下 (-y) 运动</b>！
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>第 1 关实战自测</span>
+        <span class="badge">选完看逐行解析</span>
+      </div>
+      <p class="p-line">如上图，图甲为简谐横波在 <b>t = 0.2 s</b> 时刻的波形图（λ = 4 m），图乙为质点 P (x = 1 m) 的振动图像（T = 0.8 s）。下列说法<b>正确</b>的是：</p>
+      <div class="opts" data-q="1" data-ans="B">
+        <button class="opt-btn" data-v="A">A. 波沿 x 轴负方向传播，波速为 5 m/s</button>
+        <button class="opt-btn" data-v="B">B. 波沿 x 轴正方向传播，t = 0.4 s 时质点 Q 在平衡位置向 -y 方向运动</button>
+        <button class="opt-btn" data-v="C">C. 波沿 x 轴正方向传播，t = 0.4 s 时质点 Q 在波谷</button>
+        <button class="opt-btn" data-v="D">D. 从 t = 0.2 s 到 t = 0.4 s，质点 P 向右移动了 1 m</button>
+      </div>
+      <div class="ans-box" id="a1">
+        <div class="verdict" id="v1"></div>
+        <p class="p-line"><b>【保姆级逐行解析】</b></p>
+        <p class="p-line">① 图乙 t = 0.2 s 处切线向下 → P 向下 (-y) 运动；图甲中 P 左边 x=0 是波谷，模仿左边邻居 → 波沿 <b>+x（向右）传播</b>，v = λ/T = 4 ÷ 0.8 = 5 m/s（排除 A）。</p>
+        <p class="p-line">② 点上方“定格 t=0.4s”亲眼看绿球 Q：t=0.2s 时 Q 在波峰，经过 Δt = 0.2 s = ¼T，恰好回到<b>平衡位置并继续向 -y 方向运动</b>（B 对，C 错）。</p>
+        <p class="p-line">③ 质点绝不随波横向移动（D 错）。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 2: 双 y-t 图反推波形 ================= -->
+  <div class="panel" id="t2">
+    <div class="card">
+      <div class="sec-title">
+        <span>题型 2：给 P、Q 两张振动图，反推波长与波速！</span>
+        <span class="badge red">压轴最阴</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="c2" height="255"></canvas>
+      </div>
+
+      <div class="controls">
+        <button class="btn active-btn" data-n2="0">n=0：¼λ (λ=24m 最大)</button>
+        <button class="btn" data-n2="1">n=1：1¼λ (λ=4.8m)</button>
+        <button class="btn" data-n2="2">n=2：2¼λ (λ=2.67m)</button>
+      </div>
+
+      <div class="tip-box red">
+        <b>秒杀套路（三步直接出通式）：</b><br>
+        ① <b>找同一时刻的状态：</b>看 t = 0，P 在<b>波峰</b>，Q 在<b>平衡位置且向上 (+y) 运动</b>。<br>
+        ② <b>画最简波形数波数：</b>波从 P 向右传到 Q，Q 向上动说明 Q 左边邻居比它高！从 P（波峰）往右滑 <b>¼λ</b> 正好落到平衡位置，且左边就是波峰（比它高）→ 最短距离就是 <b>¼λ</b>！<br>
+        ③ <b>加 n 个整波长：</b><span class="pill">Δx = (n + ¼)λ = 6 m</span> → <span class="pill">λ = 24 / (4n + 1) m</span>（点上面按钮看 n=0,1,2 三种波形，P 和 Q 状态竟然一模一样！）。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>第 2 关实战自测</span>
+        <span class="badge">选完看逐行解析</span>
+      </div>
+      <p class="p-line">一列简谐横波沿直线由 P 向 Q 传播，P、Q 相距 <b>6 m</b>，周期 <b>T = 0.4 s</b>。t = 0 时刻 P 位于波峰，Q 位于平衡位置且正在向 +y 方向运动。则该波的<b>最大波长</b>和<b>最大波速</b>分别为：</p>
+      <div class="opts" data-q="2" data-ans="C">
+        <button class="opt-btn" data-v="A">A. λ<sub>max</sub> = 8 m，v<sub>max</sub> = 20 m/s</button>
+        <button class="opt-btn" data-v="B">B. λ<sub>max</sub> = 12 m，v<sub>max</sub> = 30 m/s</button>
+        <button class="opt-btn" data-v="C">C. λ<sub>max</sub> = 24 m，v<sub>max</sub> = 60 m/s</button>
+        <button class="opt-btn" data-v="D">D. λ<sub>max</sub> = 4.8 m，v<sub>max</sub> = 12 m/s</button>
+      </div>
+      <div class="ans-box" id="a2">
+        <div class="verdict" id="v2"></div>
+        <p class="p-line"><b>【保姆级逐行解析】</b></p>
+        <p class="p-line">① 由上面波形推导，波由 P 向 Q 传时，PQ 间距满足：<span class="pill">6 = (n + ¼)λ</span>（n = 0, 1, 2…）。</p>
+        <p class="p-line">② 化简得 <span class="pill">λ = 24 ÷ (4n + 1)</span>。要让波长最大，取 <b>n = 0</b> → <b>λ<sub>max</sub> = 24 m</b>！</p>
+        <p class="p-line">③ 最大波速：<span class="pill">v<sub>max</sub> = λ<sub>max</sub> ÷ T = 24 ÷ 0.4 = 60 m/s</span>！选 C！（易错提醒：如果题目把传播方向改成由 Q 向 P，最短距离就变成 ¾λ，最大波长就变成 8 m！）</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 3: 由波形图直接写振动方程 ================= -->
+  <div class="panel" id="t3">
+    <div class="card">
+      <div class="sec-title">
+        <span>题型 3：看波形图 5 秒写出任意质点的振动方程</span>
+        <span class="badge green">套路极简</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="c3" height="235"></canvas>
+      </div>
+
+      <div class="controls">
+        <button class="btn" data-pt3="0">x=0 (向下)</button>
+        <button class="btn" data-pt3="1">x=1m (波峰)</button>
+        <button class="btn active-btn" data-pt3="2">x=2m (向上)</button>
+        <button class="btn" data-pt3="3">x=3m (波谷)</button>
+      </div>
+
+      <div class="eq-banner" id="eqBanner">x = 2 m 质点振动方程：y = 5 sin(10πt) cm</div>
+
+      <div class="tip-box green">
+        <b>写振动方程 3 步铁公式（y = A sin(ωt + φ₀)）：</b><br>
+        ① <b>算 ω：</b>由 λ 和 v 算出 T = λ/v，再得 <span class="pill">ω = 2π / T</span>。<br>
+        ② <b>定 t = 0 时刻位置与方向：</b><br>
+        · 平衡位置且<b>向上</b> → <b>φ₀ = 0</b>（直接写 <b>A sin(ωt)</b>）<br>
+        · 平衡位置且<b>向下</b> → <b>φ₀ = π</b>（直接写 <b>-A sin(ωt)</b>）<br>
+        · 正好在<b>波峰 (+A)</b> → <b>φ₀ = π/2</b>（直接写 <b>A cos(ωt)</b>）<br>
+        · 正好在<b>波谷 (-A)</b> → <b>φ₀ = -π/2</b>（直接写 <b>-A cos(ωt)</b>）
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>第 3 关实战自测</span>
+        <span class="badge">选完看逐行解析</span>
+      </div>
+      <p class="p-line">如上图，t = 0 时刻波形为正弦曲线（A = 5 cm，λ = 4 m），波速 v = 20 m/s 且沿 <b>+x 方向（向右）</b>传播。则位于 <b>x = 2 m</b> 处质点 M 的振动方程为：</p>
+      <div class="opts" data-q="3" data-ans="A">
+        <button class="opt-btn" data-v="A">A. y = 5 sin(10πt) cm</button>
+        <button class="opt-btn" data-v="B">B. y = -5 sin(10πt) cm</button>
+        <button class="opt-btn" data-v="C">C. y = 5 cos(10πt) cm</button>
+        <button class="opt-btn" data-v="D">D. y = 5 sin(5πt) cm</button>
+      </div>
+      <div class="ans-box" id="a3">
+        <div class="verdict" id="v3"></div>
+        <p class="p-line"><b>【保姆级逐行解析】</b></p>
+        <p class="p-line">① 先求角频率：T = λ ÷ v = 4 ÷ 20 = 0.2 s → <span class="pill">ω = 2π ÷ 0.2 = 10π rad/s</span>（排除 D）。</p>
+        <p class="p-line">② 再看 t = 0 时 x = 2 m 质点 M 的状态：处于平衡位置 (y = 0)，它左边 x = 1 m 是波峰（比 M 高），波向右传 → M 模仿左边邻居，<b>向上 (+y) 运动</b>！</p>
+        <p class="p-line">③ 从 0 向上起振对应标准正弦函数 → <b>y = 5 sin(10πt) cm</b>！选 A！</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 4: 参考圆法算非特殊位置时间 ================= -->
+  <div class="panel" id="t4">
+    <div class="card">
+      <div class="sec-title">
+        <span>题型 4：参考圆法——专治“从 ½A 到波峰花多久”</span>
+        <span class="badge amber">秒杀神器</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="c4" height="225"></canvas>
+      </div>
+
+      <div class="controls">
+        <button class="btn primary" id="btnC4Play">暂停旋转</button>
+        <button class="btn" id="btnC4Half">定格 y = +½A (30°)</button>
+      </div>
+
+      <div class="tip-box purple">
+        <b>看左边那个匀速旋转的圆！</b>简谐运动其实就是匀速圆周运动在竖直轴上的影子：<br>
+        · 从 <b>0 走到 +½A</b>：圆上只转了 <b>30°</b> → 仅花 <span class="pill">T / 12</span>（高速路段！）<br>
+        · 从 <b>+½A 走到 +A（波峰）</b>：圆上要转整整 <b>60°</b> → 要花 <span class="pill">T / 6</span>（减速路段，时间是前一段的 2 倍！）<br>
+        以后碰到任何 ½A、√2/2 A、√3/2 A 问时间，画个圆量角度：<b>时间 = (转过角度 ÷ 360°) × T</b>，100% 不错！
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>第 4 关实战自测</span>
+        <span class="badge">选完看逐行解析</span>
+      </div>
+      <p class="p-line">某质点做简谐运动，振幅 A = 10 cm，周期 T = 1.2 s。t = 0 时刻质点位于 <b>y = +5 cm</b>（即 +½A）处且正在向 <b>+y 方向（朝波峰）</b>运动。请问从 t = 0 开始，质点<b>第一次到达波峰</b>需要多长时间？</p>
+      <div class="opts" data-q="4" data-ans="B">
+        <button class="opt-btn" data-v="A">A. 0.15 s (T/8)</button>
+        <button class="opt-btn" data-v="B">B. 0.20 s (T/6)</button>
+        <button class="opt-btn" data-v="C">C. 0.10 s (T/12)</button>
+        <button class="opt-btn" data-v="D">D. 0.30 s (T/4)</button>
+      </div>
+      <div class="ans-box" id="a4">
+        <div class="verdict" id="v4"></div>
+        <p class="p-line"><b>【保姆级逐行解析】</b></p>
+        <p class="p-line">① 严防大坑：千万别以为“走一半振幅就花 ¼T 的一半 = T/8”！因为越靠近波峰速度越慢！</p>
+        <p class="p-line">② 上参考圆：y = +5 cm = +½A = A sin(30°)，对应相位角 <b>30°</b>；波峰 +A 对应 <b>90°</b>。</p>
+        <p class="p-line">③ 需要转过 90° - 30° = <b>60°</b>（占整圈 360° 的 <b>1/6</b>）→ 耗时 <span class="pill">t = T ÷ 6 = 1.2 ÷ 6 = 0.20 s</span>！选 B！</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var tabs = document.querySelectorAll('.nav-tab');
+  var panels = document.querySelectorAll('.panel');
+  var activeTab = 't1';
+  var answered = {}, correctCount = 0;
+
+  tabs.forEach(function(b) {
+    b.addEventListener('click', function() {
+      activeTab = b.getAttribute('data-tab');
+      tabs.forEach(function(x) { x.classList.remove('active'); });
+      panels.forEach(function(p) { p.classList.remove('active'); });
+      b.classList.add('active');
+      document.getElementById(activeTab).classList.add('active');
+      resizeAll();
+    });
+  });
+
+  document.querySelectorAll('.opts').forEach(function(g) {
+    var q = g.getAttribute('data-q'), ans = g.getAttribute('data-ans');
+    var btns = g.querySelectorAll('.opt-btn');
+    btns.forEach(function(b) {
+      b.addEventListener('click', function() {
+        var v = b.getAttribute('data-v');
+        if (!answered[q]) {
+          answered[q] = v;
+          if (v === ans) correctCount++;
+          document.querySelector('.nav-tab[data-tab="t' + q + '"]').classList.add('done');
+          var done = Object.keys(answered).length;
+          document.getElementById('progTxt').textContent = done + ' / 4';
+          document.getElementById('accTxt').textContent = done === 4
+            ? ('特训全通关！答对 ' + correctCount + ' / 4 题 🎉')
+            : ('已答对 ' + correctCount + ' / ' + done + ' 题');
+        }
+        btns.forEach(function(x) {
+          x.classList.remove('correct', 'wrong');
+          if (x.getAttribute('data-v') === ans) x.classList.add('correct');
+          else if (x === b && v !== ans) x.classList.add('wrong');
+        });
+        var vb = document.getElementById('v' + q);
+        if (v === ans) { vb.className = 'verdict ok'; vb.textContent = '✓ 选对了！答案就是 ' + ans; }
+        else { vb.className = 'verdict err'; vb.textContent = '✗ 踩坑啦！你选了 ' + v + '，正确答案是 ' + ans; }
+        document.getElementById('a' + q).classList.add('show');
+      });
+    });
+  });
+
+  function setupCanvas(canvas, h) {
+    var dpr = window.devicePixelRatio || 1;
+    var w = Math.max(280, Math.floor(canvas.parentElement.getBoundingClientRect().width - 16));
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, col, lw) {
+    var dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    if (len < 3) return;
+    var ang = Math.atan2(dy, dx), head = Math.min(8, len * 0.42);
+    ctx.save();
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw || 2.2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - head * Math.cos(ang - 0.5), y2 - head * Math.sin(ang - 0.5));
+    ctx.lineTo(x2 - head * Math.cos(ang + 0.5), y2 - head * Math.sin(ang + 0.5));
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  // ===== TAB 1: Non-zero time dual graph =====
+  var c1 = document.getElementById('c1'), s1 = { ctx: null, w: 320, h: 290 };
+  var t1 = 0.2, p1Play = false;
+  document.getElementById('btnP1Play').addEventListener('click', function() {
+    p1Play = !p1Play; this.textContent = p1Play ? '暂停联动' : '播放联动';
+  });
+  document.getElementById('btnP1T02').addEventListener('click', function() {
+    p1Play = false; t1 = 0.2; document.getElementById('btnP1Play').textContent = '播放联动';
+  });
+  document.getElementById('btnP1T04').addEventListener('click', function() {
+    p1Play = false; t1 = 0.4; document.getElementById('btnP1Play').textContent = '播放联动';
+  });
+
+  function renderT1() {
+    var ctx = s1.ctx, w = s1.w, h = s1.h;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+    var padL = 32, padR = 16, pw = w - padL - padR;
+
+    // Right-moving: y(x,t) = sin(pi/2 * x - 2.5*pi*t)
+    var m1 = 76, a1 = 42;
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText('图甲：波形图 y-x（当前 t = ' + t1.toFixed(2) + ' s，波向右传 →）', 10, 16);
+
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, m1); ctx.lineTo(w - padR, m1);
+    ctx.moveTo(padL, m1 - a1 - 10); ctx.lineTo(padL, m1 + a1 + 10); ctx.stroke();
+
+    ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif';
+    for (var gx = 0; gx <= 4; gx++) ctx.fillText(gx + 'm', padL + (gx / 4) * pw - 6, m1 + a1 + 20);
+
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (var i = 0; i <= 120; i++) {
+      var xm = (i / 120) * 4;
+      var yv = Math.sin((Math.PI / 2) * xm - 2.5 * Math.PI * t1);
+      var cx = padL + (xm / 4) * pw, cy = m1 - yv * a1;
+      if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+    }
+    ctx.stroke();
+
+    // P(1m) & Q(2m)
+    var yp = Math.sin(Math.PI / 2 - 2.5 * Math.PI * t1);
+    var vp = -Math.cos(Math.PI / 2 - 2.5 * Math.PI * t1);
+    var pxp = padL + 0.25 * pw, pyp = m1 - yp * a1;
+    if (Math.abs(vp) > 0.1) drawArrow(ctx, pxp, pyp, pxp, pyp - vp * 26, '#f59e0b', 2.4);
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(pxp, pyp, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 11.5px sans-serif'; ctx.fillText('P', pxp + 8, pyp - 4);
+
+    var yq = Math.sin(Math.PI - 2.5 * Math.PI * t1);
+    var vq = -Math.cos(Math.PI - 2.5 * Math.PI * t1);
+    var pxq = padL + 0.5 * pw, pyq = m1 - yq * a1;
+    if (Math.abs(vq) > 0.1) drawArrow(ctx, pxq, pyq, pxq, pyq - vq * 26, '#34d399', 2.4);
+    ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(pxq, pyq, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#6ee7b7'; ctx.fillText('Q', pxq + 8, pyq + 4);
+
+    // Lower: y-t of P
+    var m2 = 216, a2 = 42;
+    ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText('图乙：质点 P (x=1m) 的振动图像 y-t（T = 0.8 s）', 10, 158);
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, m2); ctx.lineTo(w - padR, m2);
+    ctx.moveTo(padL, m2 - a2 - 10); ctx.lineTo(padL, m2 + a2 + 10); ctx.stroke();
+
+    ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif';
+    for (var gt = 0; gt <= 4; gt++) ctx.fillText((gt * 0.2).toFixed(1) + 's', padL + (gt / 4) * pw - 10, m2 + a2 + 20);
+
+    ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (var j = 0; j <= 120; j++) {
+      var tm = (j / 120) * 0.8;
+      var ypt = Math.cos(2.5 * Math.PI * tm);
+      var tcx = padL + (tm / 0.8) * pw, tcy = m2 - ypt * a2;
+      if (j === 0) ctx.moveTo(tcx, tcy); else ctx.lineTo(tcx, tcy);
+    }
+    ctx.stroke();
+
+    var tMod = t1 % 0.8;
+    var curTx = padL + (tMod / 0.8) * pw, curTy = m2 - Math.cos(2.5 * Math.PI * tMod) * a2;
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(curTx, curTy, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+
+  // ===== TAB 2: Dual y-t -> Waveforms =====
+  var c2 = document.getElementById('c2'), s2 = { ctx: null, w: 320, h: 255 };
+  var n2 = 0;
+  document.querySelectorAll('[data-n2]').forEach(function(b) {
+    b.addEventListener('click', function() {
+      n2 = parseInt(b.getAttribute('data-n2'), 10);
+      document.querySelectorAll('[data-n2]').forEach(function(x) { x.classList.remove('active-btn'); });
+      b.classList.add('active-btn');
+      renderT2();
+    });
+  });
+
+  function renderT2() {
+    var ctx = s2.ctx, w = s2.w, h = s2.h;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+
+    // Top row: Mini y-t of P (left) and Q (right)
+    var halfW = w / 2 - 14;
+    function drawMiniYT(x0, title, isP) {
+      var mid = 64, amp = 24;
+      ctx.fillStyle = isP ? '#fca5a5' : '#6ee7b7';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText(title, x0, 18);
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x0, mid); ctx.lineTo(x0 + halfW, mid);
+      ctx.moveTo(x0, mid - amp - 6); ctx.lineTo(x0, mid + amp + 6); ctx.stroke();
+
+      ctx.strokeStyle = isP ? '#ef4444' : '#10b981'; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (var i = 0; i <= 60; i++) {
+        var ph = (i / 60) * 2 * Math.PI;
+        var y = isP ? Math.cos(ph) : Math.sin(ph);
+        var cx = x0 + (i / 60) * halfW, cy = mid - y * amp;
+        if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+      }
+      ctx.stroke();
+
+      // t=0 dot
+      var y0 = isP ? 1 : 0;
+      ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(x0, mid - y0 * amp, 4.5, 0, Math.PI * 2); ctx.fill();
+    }
+    drawMiniYT(12, 'P 的 y-t（t=0 在波峰）', true);
+    drawMiniYT(w / 2 + 6, 'Q 的 y-t（t=0 在0向上↑）', false);
+
+    // Bottom: Reconstructed waveform between P and Q for chosen n2
+    var padL = 36, padR = 36, pw = w - padL - padR;
+    var midW = 186, ampW = 42;
+    var cycles = n2 + 0.25;
+    var lam = 6 / cycles;
+    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText('还原 t=0 波形（PQ=6m 包含 ' + cycles + ' 个波长 → λ=' + lam.toFixed(2) + 'm）', 10, 124);
+
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(16, midW); ctx.lineTo(w - 16, midW); ctx.stroke();
+
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (var j = 0; j <= 160; j++) {
+      var frac = j / 160;
+      var ang = frac * cycles * 2 * Math.PI;
+      var wx = padL + frac * pw, wy = midW - Math.cos(ang) * ampW;
+      if (j === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+    }
+    ctx.stroke();
+
+    // P at left (peak), Q at right (0, moving UP)
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(padL, midW - ampW, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('P(波峰)', padL - 18, midW + 20);
+
+    var qx = padL + pw, qy = midW;
+    drawArrow(ctx, qx, qy, qx, qy - 28, '#f59e0b', 2.6);
+    ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(qx, qy, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#6ee7b7'; ctx.fillText('Q(↑)', qx - 12, midW + 20);
+  }
+
+  // ===== TAB 3: Write Vibration Equation =====
+  var c3 = document.getElementById('c3'), s3 = { ctx: null, w: 320, h: 235 };
+  var pt3 = 2;
+  var eqTexts = [
+    'x = 0 m（平衡位置向下）：y = -5 sin(10πt) cm',
+    'x = 1 m（正好在波峰）：y = 5 cos(10πt) cm',
+    'x = 2 m（平衡位置向上）：y = 5 sin(10πt) cm',
+    'x = 3 m（正好在波谷）：y = -5 cos(10πt) cm'
+  ];
+  document.querySelectorAll('[data-pt3]').forEach(function(b) {
+    b.addEventListener('click', function() {
+      pt3 = parseInt(b.getAttribute('data-pt3'), 10);
+      document.querySelectorAll('[data-pt3]').forEach(function(x) { x.classList.remove('active-btn'); });
+      b.classList.add('active-btn');
+      document.getElementById('eqBanner').textContent = eqTexts[pt3];
+      renderT3();
+    });
+  });
+
+  function renderT3() {
+    var ctx = s3.ctx, w = s3.w, h = s3.h;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+    var padL = 28, padR = 16, pw = w - padL - padR;
+
+    // Upper: t=0 wave y = 5 sin(pi/2 * x), right-moving
+    var m1 = 68, a1 = 36;
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText('t = 0 波形图（A=5cm，λ=4m，波向右传 →）', 10, 16);
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, m1); ctx.lineTo(w - padR, m1); ctx.stroke();
+
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (var i = 0; i <= 120; i++) {
+      var xm = (i / 120) * 4;
+      var cx = padL + (xm / 4) * pw, cy = m1 - Math.sin((Math.PI / 2) * xm) * a1;
+      if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+    }
+    ctx.stroke();
+
+    var selX = padL + (pt3 / 4) * pw;
+    var selY = m1 - Math.sin((Math.PI / 2) * pt3) * a1;
+    var selV = -Math.cos((Math.PI / 2) * pt3);
+    if (Math.abs(selV) > 0.1) drawArrow(ctx, selX, selY, selX, selY - selV * 24, '#f59e0b', 2.4);
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(selX, selY, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // Lower: Generated y-t of selected point
+    var m2 = 178, a2 = 34;
+    ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText('该质点对应的 y-t 曲线（T = 0.2 s，ω = 10π）', 10, 130);
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, m2); ctx.lineTo(w - padR, m2); ctx.stroke();
+
+    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (var j = 0; j <= 120; j++) {
+      var tm = (j / 120) * 0.4;
+      var yv = Math.sin((Math.PI / 2) * pt3 - 10 * Math.PI * tm);
+      var tx = padL + (tm / 0.4) * pw, ty = m2 - yv * a2;
+      if (j === 0) ctx.moveTo(tx, ty); else ctx.lineTo(tx, ty);
+    }
+    ctx.stroke();
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(padL, m2 - Math.sin((Math.PI / 2) * pt3) * a2, 5.5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // ===== TAB 4: Reference Circle =====
+  var c4 = document.getElementById('c4'), s4 = { ctx: null, w: 320, h: 225 };
+  var ang4 = Math.PI / 6, play4 = true;
+  document.getElementById('btnC4Play').addEventListener('click', function() {
+    play4 = !play4; this.textContent = play4 ? '暂停旋转' : '继续旋转';
+  });
+  document.getElementById('btnC4Half').addEventListener('click', function() {
+    play4 = false; ang4 = Math.PI / 6; document.getElementById('btnC4Play').textContent = '继续旋转';
+  });
+
+  function renderT4() {
+    var ctx = s4.ctx, w = s4.w, h = s4.h;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+
+    var r = 64, cx = 86, cy = h / 2 + 10;
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText('左：匀速参考圆（30°=T/12，60°=T/6）   右：竖直投影', 10, 18);
+
+    // Circle
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+
+    // 30° sector (0 to 30°) and 60° sector (30° to 90°)
+    ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, 0, -Math.PI / 6, true); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, -Math.PI / 6, -Math.PI / 2, true); ctx.closePath(); ctx.fill();
+
+    // Guides
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx - r - 8, cy); ctx.lineTo(w - 14, cy);
+    ctx.moveTo(cx, cy - r - 8); ctx.lineTo(cx, cy + r + 8); ctx.stroke();
+
+    // +0.5A horizontal dashed guide
+    ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = '#64748b';
+    ctx.beginPath(); ctx.moveTo(cx, cy - r * 0.5); ctx.lineTo(w - 14, cy - r * 0.5); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#94a3b8'; ctx.font = '10px sans-serif';
+    ctx.fillText('+½A', cx - 28, cy - r * 0.5 + 3);
+    ctx.fillText('+A', cx - 20, cy - r + 3);
+
+    // Rotating point on circle
+    var bx = cx + r * Math.cos(ang4), by = cy - r * Math.sin(ang4);
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(bx, by); ctx.stroke();
+    ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(bx, by, 5.5, 0, Math.PI * 2); ctx.fill();
+
+    // Right: Sine projection
+    var sx0 = cx + r + 24, sw = w - sx0 - 14;
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (var i = 0; i <= 100; i++) {
+      var p = (i / 100) * 2 * Math.PI;
+      var x = sx0 + (i / 100) * sw, y = cy - r * Math.sin(p);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    var normA = ((ang4 % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    var px = sx0 + (normA / (2 * Math.PI)) * sw;
+    ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = '#ef4444';
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(px, by); ctx.stroke(); ctx.restore();
+
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(px, by, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    var deg = Math.round(normA * 180 / Math.PI);
+    ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText('相位 = ' + deg + '°', cx - 26, h - 8);
+  }
+
+  function resizeAll() {
+    if (activeTab === 't1') s1 = setupCanvas(c1, 290);
+    if (activeTab === 't2') { s2 = setupCanvas(c2, 255); renderT2(); }
+    if (activeTab === 't3') { s3 = setupCanvas(c3, 235); renderT3(); }
+    if (activeTab === 't4') s4 = setupCanvas(c4, 225);
+  }
+  window.addEventListener('resize', resizeAll);
+  resizeAll();
+
+  var last = performance.now();
+  function loop(now) {
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (activeTab === 't1') {
+      if (p1Play) t1 = (t1 + dt * 0.25) % 0.8;
+      renderT1();
+    } else if (activeTab === 't4') {
+      if (play4) ang4 += dt * 1.4;
+      renderT4();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

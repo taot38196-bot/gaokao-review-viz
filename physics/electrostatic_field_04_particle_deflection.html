@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>静电场第4讲 · 粒子偏转、交变电场与等效重力场</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --sub: #64748b;
+    --border: #e2e8f0;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --red: #ef4444;
+    --red-soft: #fef2f2;
+    --green: #10b981;
+    --green-soft: #ecfdf5;
+    --amber: #f59e0b;
+    --amber-soft: #fffbeb;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 14px 12px 44px; }
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #4338ca 55%, #0284c7 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 20px rgba(67, 56, 202, 0.2);
+  }
+  .hero h1 { margin: 0 0 4px; font-size: 19px; line-height: 1.3; }
+  .hero p { margin: 0; font-size: 13px; opacity: 0.9; }
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    background: #e2e8f0;
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    position: sticky;
+    top: 8px;
+    z-index: 20;
+  }
+  .nav-tab {
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 2px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .nav-tab.active {
+    background: #fff;
+    color: var(--blue);
+    box-shadow: 0 2px 6px rgba(15,23,42,0.08);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 15px 14px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+  }
+  .sec-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15.5px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    color: #0f172a;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+  .badge.red { background: var(--red-soft); color: var(--red); }
+  .badge.green { background: var(--green-soft); color: var(--green); }
+  .badge.amber { background: var(--amber-soft); color: #b45309; }
+  .canvas-box {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 8px;
+    margin-bottom: 10px;
+  }
+  canvas { display: block; width: 100%; border-radius: 8px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+  .btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #1e293b;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 8px 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    flex: 1;
+    min-width: 74px;
+    text-align: center;
+  }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.active-btn { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+  .slider-row {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+  }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  input[type="range"] { width: 100%; height: 6px; accent-color: var(--blue); }
+  .readout-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .readout {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .readout .k { font-size: 11.5px; color: var(--sub); }
+  .readout .v { font-size: 13.5px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+  .tip-box {
+    background: var(--blue-soft);
+    border-left: 4px solid var(--blue);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    margin-top: 8px;
+  }
+  .tip-box.red { background: var(--red-soft); border-left-color: var(--red); }
+  .tip-box.green { background: var(--green-soft); border-left-color: var(--green); }
+  .tip-box.amber { background: var(--amber-soft); border-left-color: var(--amber); }
+  .p-line { margin: 0 0 7px; font-size: 13.8px; }
+  .p-line:last-child { margin-bottom: 0; }
+  .pill {
+    display: inline-block;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 1px 6px;
+    font-weight: 700;
+    font-size: 12.8px;
+  }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    font-size: 12px; color: #475569; margin: 4px 0 8px;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .opts { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+  .opt-btn {
+    text-align: left;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 13.5px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    line-height: 1.45;
+  }
+  .opt-btn.correct { background: var(--green-soft); border-color: var(--green); color: #065f46; font-weight: 700; }
+  .opt-btn.wrong { background: var(--red-soft); border-color: var(--red); color: #991b1b; }
+  .ans-box {
+    display: none;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1.5px dashed #cbd5e1;
+    font-size: 13.5px;
+  }
+  .ans-box.show { display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>静电场第 4 讲：粒子偏转与等效重力场</h1>
+    <p>亲眼看三种不同粒子轨迹完全重合砸在同一点、反延长线精准过中点，彻底吃透压轴大题！</p>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-tab="t1">1. 示波管偏转</button>
+    <button class="nav-tab" data-tab="t2">2. 等效重力场</button>
+    <button class="nav-tab" data-tab="t3">3. 交变电场</button>
+    <button class="nav-tab" data-tab="t4">4. 练题与总卡</button>
+  </div>
+
+  <!-- ================= TAB 1: 加速 + 偏转示波管 ================= -->
+  <div class="panel active" id="t1">
+    <div class="card">
+      <div class="sec-title">
+        <span>示波管实验室：三粒子同时发射，轨迹为何重合？</span>
+        <span class="badge red">压轴神结论</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="cScope" height="225"></canvas>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot" style="background:#ef4444"></i>质子 H⁺ (最快)</span>
+        <span><i class="dot" style="background:#38bdf8"></i>α粒子 (中速)</span>
+        <span><i class="dot" style="background:#10b981"></i>重离子 (最慢)</span>
+        <span><i class="dot" style="background:#f59e0b"></i>黄虚线：过中点 L/2</span>
+      </div>
+
+      <div class="controls">
+        <button class="btn primary" id="btnFire">同时发射 3 种粒子！</button>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head"><span>加速电压 U₁（越大跑得越直）</span><span id="lblU1" style="color:var(--blue)">U₁ = 100 V</span></div>
+        <input type="range" id="slU1" min="50" max="200" step="10" value="100">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>偏转电压 U₂（越大弯得越狠）</span><span id="lblU2" style="color:var(--red)">U₂ = 80 V</span></div>
+        <input type="range" id="slU2" min="20" max="160" step="10" value="80">
+      </div>
+
+      <div class="tip-box red">
+        <b>盯紧两大神级二级结论（必背！）：</b><br>
+        ① <b>轨迹与 q、m 无关：</b>从静止经 U₁ 加速再进 U₂ 偏转，<span class="pill">y = U₂L² / (4U₁d)</span>，<span class="pill">tanθ = U₂L / (2U₁d)</span>！点“发射”看三颗球一快一慢，却<b>严丝合缝走同一条路、砸在荧光屏同一点</b>！<br>
+        ② <b>中点射出推论：</b>出射速度反向延长（黄虚线）永远精准穿过<b>偏转极板水平中点 L/2</b>！
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 2: 等效重力场 ================= -->
+  <div class="panel" id="t2">
+    <div class="card">
+      <div class="sec-title">
+        <span>等效重力场：把“重力+电场力”合二为一！</span>
+        <span class="badge amber">压轴大题</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="cEqG" height="250"></canvas>
+      </div>
+
+      <div class="controls">
+        <button class="btn" data-ratio="0">纯重力 (qE=0)</button>
+        <button class="btn active-btn" data-ratio="0.75">3:4:5 (qE=0.75mg)</button>
+        <button class="btn" data-ratio="1">45° (qE=mg)</button>
+      </div>
+
+      <div class="readout-grid">
+        <div class="readout">
+          <div class="k">等效重力加速度 g<sub>效</sub></div>
+          <div class="v" id="rdGeq" style="color:var(--amber)">1.25 g (偏角 37°)</div>
+        </div>
+        <div class="readout">
+          <div class="k">绳模型过等效最高点最小速度</div>
+          <div class="v" id="rdVmin" style="color:var(--red)">v_min = √(1.25 gR)</div>
+        </div>
+      </div>
+
+      <div class="tip-box green">
+        <b>一眼看破等效重力场：</b>别再傻傻分竖直和水平了！把 mg 和 qE 合成一个斜着的<b>等效重力 G' = mg<sub>效</sub></b>，然后把脑袋歪 37°——<b>等效最低点</b>就是速度最大、拉力最大的点；<b>等效最高点</b>就是临界最小速度 <b>v<sub>min</sub> = √(g<sub>效</sub>R)</b> 的点！
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 3: 交变电场 v-t 法 ================= -->
+  <div class="panel" id="t3">
+    <div class="card">
+      <div class="sec-title">
+        <span>交变电场不靠猜：画 v-t 图一眼看穿单向还是往复！</span>
+        <span class="badge">图像秒杀</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="cAC" height="235"></canvas>
+      </div>
+
+      <div class="controls">
+        <button class="btn active-btn" data-ac="0">t = 0 释放 (一直向右)</button>
+        <button class="btn" data-ac="1">t = ¼T 释放 (原地往复)</button>
+        <button class="btn" data-ac="2">t = ⅛T 释放 (进三退一)</button>
+      </div>
+
+      <div class="tip-box" id="acTip">
+        <b>t = 0 释放：</b>前半周期匀加速向右，后半周期匀减速向右但速度始终 ≥ 0！v-t 图全在时间轴上方 → 粒子<b>一直向右单向奔跑</b>！
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 4: 练题 + 静电场全章终极速查卡 ================= -->
+  <div class="panel" id="t4">
+    <div class="card">
+      <div class="sec-title">
+        <span>即时练题 1：示波管双粒子对比</span>
+        <span class="badge red">高考真题母题</span>
+      </div>
+      <p class="p-line">质子（质量 m、电量 e）和 α 粒子（质量 4m、电量 2e）从静止经同一加速电场 U₁ 加速后，垂直射入同一偏转电场 U₂（均未撞板）。它们离开偏转电场时的<b>侧移量之比 y₁:y₂</b> 和 <b>动能之比 E<sub>k1</sub>:E<sub>k2</sub></b> 分别为：</p>
+      <div class="opts" data-q="1" data-ans="B">
+        <button class="opt-btn" data-v="A">A. y₁:y₂ = 1:2，E<sub>k1</sub>:E<sub>k2</sub> = 1:2</button>
+        <button class="opt-btn" data-v="B">B. y₁:y₂ = 1:1，E<sub>k1</sub>:E<sub>k2</sub> = 1:2</button>
+        <button class="opt-btn" data-v="C">C. y₁:y₂ = 1:1，E<sub>k1</sub>:E<sub>k2</sub> = 1:1</button>
+        <button class="opt-btn" data-v="D">D. y₁:y₂ = 2:1，E<sub>k1</sub>:E<sub>k2</sub> = 1:4</button>
+      </div>
+      <div class="ans-box" id="a1">
+        <p class="p-line"><b>【答案】B</b></p>
+        <p class="p-line"><b>【逐行解析】</b></p>
+        <p class="p-line">① 直接套神级结论 <span class="pill">y = U₂L² / (4U₁d)</span>：与 q、m 无关 → <b>y₁ : y₂ = 1 : 1</b>！</p>
+        <p class="p-line">② 全程动能定理：<span class="pill">E<sub>k</sub> = qU₁ + qEy</span>。因为 U₁、E、y 全相同，所以 <b>E<sub>k</sub> ∝ q</b> → E<sub>k1</sub> : E<sub>k2</sub> = e : 2e = <b>1 : 2</b>！（注意：虽然轨迹重合，但时间不同，t₁ : t₂ = 1 : √2！）</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>即时练题 2：等效重力场临界最小速度</span>
+        <span class="badge amber">压轴突破</span>
+      </div>
+      <p class="p-line">质量为 m、带电量为 +q 的小球用长为 R 的轻绳拴在竖直面内，空间存在水平向右匀强电场，已知 <b>qE = 0.75 mg</b>。若小球恰好能在竖直面内做完整圆周运动，运动过程中的最小速度为：</p>
+      <div class="opts" data-q="2" data-ans="C">
+        <button class="opt-btn" data-v="A">A. √(gR)</button>
+        <button class="opt-btn" data-v="B">B. √(0.75 gR)</button>
+        <button class="opt-btn" data-v="C">C. √(1.25 gR)</button>
+        <button class="opt-btn" data-v="D">D. √(1.75 gR)</button>
+      </div>
+      <div class="ans-box" id="a2">
+        <p class="p-line"><b>【答案】C</b></p>
+        <p class="p-line"><b>【逐行解析】</b></p>
+        <p class="p-line">① 勾股合成等效重力：G' = √[(mg)² + (0.75mg)²] = <b>1.25 mg</b> → 等效重力加速度 <span class="pill">g<sub>效</sub> = 1.25 g</span>。</p>
+        <p class="p-line">② 轻绳圆周运动恰好过<b>等效最高点</b>时拉力为 0，仅由 G' 提供向心力：<span class="pill">mg<sub>效</sub> = m v² / R</span> → <b>v<sub>min</sub> = √(1.25 gR)</b>！</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>《静电场》全章 4 讲终极速查卡</span>
+        <span class="badge green">整章闭环 · 截图收藏</span>
+      </div>
+      <div class="tip-box">
+        <b>第 1 讲（力与场）：</b>F = kq₁q₂/r²（真空点电荷，靠太近同斥力小异引力大）；三电荷平衡（三点共线、两同夹异、两大夹小、近小远大）；等量同种中点 E=0、中垂线先增后减；等量异种中点 E 最小不为 0、中垂线 O 点最大单调减且为零等势线。<br>
+        <b>第 2 讲（能与图）：</b>W = qU = -ΔEp；负电荷电势越低电势能越大；匀强电场 U=Ed、平行等长电势差相等、等分法找等势线；φ-x 斜率 = E（极值点 E=0，下坡向右、上坡向左）；E-x 面积 = U；轨迹凹侧必是电场力。<br>
+        <b>第 3 讲（电容器）：</b>C = Q/U = ε<sub>r</sub>S/(4πkd)；接电源 U 不变；断电源 Q 不变且 <b>E = 4πkQ/(ε<sub>r</sub>S) 与 d 无关</b>；屏蔽内电场必须外壳接地。<br>
+        <b>第 4 讲（粒子运动）：</b>先 U₁ 加速再 U₂ 偏转 → y = U₂L²/(4U₁d)、tanθ = U₂L/(2U₁d) 与 q、m 无关，反延长必过 L/2 中点；交变电场画 v-t 图；重力+电场用等效重力 g<sub>效</sub> 破圆周极值！
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var tabs = document.querySelectorAll('.nav-tab');
+  var panels = document.querySelectorAll('.panel');
+  var activeTab = 't1';
+
+  tabs.forEach(function(b) {
+    b.addEventListener('click', function() {
+      activeTab = b.getAttribute('data-tab');
+      tabs.forEach(function(x) { x.classList.remove('active'); });
+      panels.forEach(function(p) { p.classList.remove('active'); });
+      b.classList.add('active');
+      document.getElementById(activeTab).classList.add('active');
+      resizeAll();
+    });
+  });
+
+  function setupCanvas(canvas, h) {
+    var dpr = window.devicePixelRatio || 1;
+    var w = Math.max(280, Math.floor(canvas.parentElement.getBoundingClientRect().width - 16));
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, col, lw) {
+    var dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    if (len < 3) return;
+    var ang = Math.atan2(dy, dx), head = Math.min(8, len * 0.42);
+    ctx.save();
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw || 2.2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - head * Math.cos(ang - 0.5), y2 - head * Math.sin(ang - 0.5));
+    ctx.lineTo(x2 - head * Math.cos(ang + 0.5), y2 - head * Math.sin(ang + 0.5));
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  // ===== TAB 1: Scope =====
+  var cScope = document.getElementById('cScope'), sScope = { ctx: null, w: 320, h: 225 };
+  var U1 = 100, U2 = 80;
+  var fireT = 0, firing = true;
+  document.getElementById('btnFire').addEventListener('click', function() { fireT = 0; firing = true; });
+  document.getElementById('slU1').addEventListener('input', function() {
+    U1 = parseFloat(this.value); document.getElementById('lblU1').textContent = 'U₁ = ' + U1 + ' V'; fireT = 0; firing = true;
+  });
+  document.getElementById('slU2').addEventListener('input', function() {
+    U2 = parseFloat(this.value); document.getElementById('lblU2').textContent = 'U₂ = ' + U2 + ' V'; fireT = 0; firing = true;
+  });
+
+  function renderScope() {
+    var ctx = sScope.ctx, w = sScope.w, h = sScope.h;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+
+    var cy = h / 2 + 8;
+    var xAcc0 = 18, xAcc1 = w * 0.20;
+    var xPl0 = w * 0.25, xPl1 = w * 0.62, L = xPl1 - xPl0;
+    var dHalf = 48; // half plate gap
+    var xScr = w - 24;
+
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11px sans-serif';
+    ctx.fillText('加速区 U₁', xAcc0, 18);
+    ctx.fillText('偏转极板 U₂ (长 L)', xPl0 + 8, 18);
+    ctx.fillText('荧光屏', xScr - 24, 18);
+
+    // Accel zone
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(xAcc0, cy - 34); ctx.lineTo(xAcc0, cy + 34);
+    ctx.moveTo(xAcc1, cy - 34); ctx.lineTo(xAcc1, cy - 8);
+    ctx.moveTo(xAcc1, cy + 8); ctx.lineTo(xAcc1, cy + 34);
+    ctx.stroke();
+
+    // Deflection plates
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(xPl0, cy - dHalf - 5, L, 5);
+    ctx.fillStyle = '#38bdf8'; ctx.fillRect(xPl0, cy + dHalf, L, 5);
+
+    // Center axis
+    ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(xAcc0, cy); ctx.lineTo(xScr, cy); ctx.stroke(); ctx.restore();
+
+    // Screen
+    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(xScr, 26); ctx.lineTo(xScr, h - 14); ctx.stroke();
+
+    // Physics trajectory (independent of q/m!):
+    // y(s) = k * s^2 inside plates, where y(L) = (U2 / (4*U1)) * L^2 / d (scaled)
+    var yExit = (U2 / (4 * U1)) * (L * L) / (dHalf * 2) * 0.85;
+    var hitPlate = yExit > dHalf - 3;
+    var sMax = hitPlate ? L * Math.sqrt((dHalf - 3) / yExit) : L;
+
+    // Draw full shared trajectory curve
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(xAcc0, cy); ctx.lineTo(xPl0, cy);
+    for (var i = 1; i <= 40; i++) {
+      var s = (i / 40) * sMax;
+      var dy = yExit * (s / L) * (s / L);
+      ctx.lineTo(xPl0 + s, cy + dy);
+    }
+    if (!hitPlate) {
+      var slope = (2 * yExit) / L;
+      var yScr = yExit + slope * (xScr - xPl1);
+      ctx.lineTo(xScr, cy + yScr);
+    }
+    ctx.stroke();
+
+    // Midpoint back-extension (amber dashed)
+    if (!hitPlate) {
+      var slope2 = (2 * yExit) / L;
+      var yScr2 = yExit + slope2 * (xScr - xPl1);
+      ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(xPl0 + L / 2, cy);
+      ctx.lineTo(xScr, cy + yScr2);
+      ctx.stroke(); ctx.restore();
+
+      ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(xPl0 + L / 2, cy, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 10.5px sans-serif';
+      ctx.fillText('中点 L/2', xPl0 + L / 2 - 20, cy - 8);
+    } else {
+      ctx.fillStyle = '#ef4444'; ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('⚠ 偏转过大，撞到下极板！', xPl0 + 10, h - 8);
+    }
+
+    // Animate 3 particles with different speeds (v ratio: 1.41 : 1.0 : 0.72) along SAME path!
+    var parts = [
+      { spd: 1.45, col: '#ef4444', r: 5 },
+      { spd: 1.0, col: '#38bdf8', r: 5.5 },
+      { spd: 0.7, col: '#10b981', r: 6 }
+    ];
+    var totalEndX = hitPlate ? (xPl0 + sMax) : xScr;
+    parts.forEach(function(p) {
+      var curX = xAcc0 + fireT * p.spd * (w * 0.42);
+      if (curX > totalEndX) curX = totalEndX;
+      var curY = cy;
+      if (curX > xPl0 && curX <= xPl1) {
+        var s = curX - xPl0;
+        curY = cy + yExit * (s / L) * (s / L);
+      } else if (curX > xPl1 && !hitPlate) {
+        var slope3 = (2 * yExit) / L;
+        curY = cy + yExit + slope3 * (curX - xPl1);
+      }
+      ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(curX, curY, p.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.stroke();
+    });
+  }
+
+  // ===== TAB 2: Equivalent Gravity =====
+  var cEqG = document.getElementById('cEqG'), sEqG = { ctx: null, w: 320, h: 250 };
+  var eqRatio = 0.75; // qE / mg
+  var eqAngT = 0;
+
+  document.querySelectorAll('[data-ratio]').forEach(function(b) {
+    b.addEventListener('click', function() {
+      eqRatio = parseFloat(b.getAttribute('data-ratio'));
+      document.querySelectorAll('[data-ratio]').forEach(function(x) { x.classList.remove('active-btn'); });
+      b.classList.add('active-btn');
+      var geq = Math.hypot(1, eqRatio);
+      var deg = Math.round(Math.atan(eqRatio) * 180 / Math.PI);
+      document.getElementById('rdGeq').textContent = geq.toFixed(2) + ' g (偏右 ' + deg + '°)';
+      document.getElementById('rdVmin').textContent = 'v_min = √(' + geq.toFixed(2) + ' gR)';
+    });
+  });
+
+  function renderEqG() {
+    var ctx = sEqG.ctx, w = sEqG.w, h = sEqG.h;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+
+    var cx = w / 2, cy = h / 2 + 4, R = 74;
+    var alpha = Math.atan(eqRatio); // angle from straight down toward right
+
+    // Background E field lines
+    if (eqRatio > 0.01) {
+      for (var fy = 36; fy <= h - 30; fy += 46) {
+        drawArrow(ctx, 18, fy, w - 18, fy, 'rgba(56,189,248,0.22)', 1.4);
+      }
+    }
+
+    // Circle orbit
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+    // Tilted Equivalent Vertical Axis
+    var dx = Math.sin(alpha), dy = Math.cos(alpha);
+    ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(cx - dx * (R + 18), cy - dy * (R + 18));
+    ctx.lineTo(cx + dx * (R + 18), cy + dy * (R + 18));
+    ctx.stroke(); ctx.restore();
+
+    // Equivalent Lowest & Highest points
+    var lx = cx + dx * R, ly = cy + dy * R;
+    var hx = cx - dx * R, hy = cy - dy * R;
+
+    ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(lx, ly, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#34d399'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText('等效最低点 (v最大)', lx + 8, ly + 8);
+
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(hx, hy, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fca5a5';
+    ctx.fillText('等效最高点 (v最小)', hx - 108, hy - 6);
+
+    // Moving bob orbiting around O
+    var phi = eqAngT; // full rotation
+    var bx = cx + R * Math.sin(phi), by = cy + R * Math.cos(phi);
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(bx, by); ctx.stroke();
+
+    // Force parallelogram at center O (clear legend)
+    var fScale = 36;
+    drawArrow(ctx, cx, cy, cx, cy + fScale, '#94a3b8', 2.2);
+    if (eqRatio > 0.01) drawArrow(ctx, cx, cy, cx + eqRatio * fScale, cy, '#38bdf8', 2.2);
+    drawArrow(ctx, cx, cy, cx + eqRatio * fScale, cy + fScale, '#f59e0b', 3);
+    ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 11px sans-serif';
+    ctx.fillText("G'", cx + eqRatio * fScale + 5, cy + fScale + 4);
+
+    // Bob
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(bx, by, 7.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+
+    // Center O
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, cy, 3.5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // ===== TAB 3: AC Electric Field v-t =====
+  var cAC = document.getElementById('cAC'), sAC = { ctx: null, w: 320, h: 235 };
+  var acMode = 0, acT = 0;
+  var acTips = [
+    '<b>t = 0 释放：</b>前半周期匀加速向右，后半周期匀减速向右到 0，v-t 图全在正半轴 → 粒子<b>一直向右单向奔跑</b>！',
+    '<b>t = ¼T 释放：</b>先向右加速 ¼T、减速 ¼T 停下，再向左加速 ¼T、减速 ¼T 回到起点！正负面积完全抵消 → <b>原地来回往复振荡</b>！',
+    '<b>t = ⅛T 释放：</b>向右走的面积大、向左退的面积小 → <b>进三步退一步，总体仍向右移动</b>！'
+  ];
+  document.querySelectorAll('[data-ac]').forEach(function(b) {
+    b.addEventListener('click', function() {
+      acMode = parseInt(b.getAttribute('data-ac'), 10); acT = 0;
+      document.querySelectorAll('[data-ac]').forEach(function(x) { x.classList.remove('active-btn'); });
+      b.classList.add('active-btn');
+      document.getElementById('acTip').innerHTML = acTips[acMode];
+    });
+  });
+
+  function acAccel(t) {
+    // Square wave E: +1 for [0, 0.5), -1 for [0.5, 1.0)
+    return (t % 1) < 0.5 ? 1 : -1;
+  }
+
+  function renderAC() {
+    var ctx = sAC.ctx, w = sAC.w, h = sAC.h;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+
+    var t0 = acMode === 0 ? 0 : (acMode === 1 ? 0.25 : 0.125);
+    var padL = 30, padR = 16, pw = w - padL - padR;
+
+    // Top track: real particle motion
+    var trackY = 44;
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText('上方：粒子真实运动轨迹（盯紧它单向跑还是来回晃）', 10, 18);
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(padL, trackY); ctx.lineTo(w - padR, trackY); ctx.stroke();
+
+    // Integrate v(t) and x(t) numerically for 2 periods
+    var N = 200, dt = 2.0 / N;
+    var vs = [0], xs = [0];
+    var v = 0, x = 0;
+    for (var i = 1; i <= N; i++) {
+      var tt = t0 + (i - 0.5) * dt;
+      var a = acAccel(tt);
+      v += a * dt;
+      x += v * dt;
+      vs.push(v); xs.push(x);
+    }
+
+    var idx = Math.min(N, Math.floor((acT / 2.0) * N));
+    var curX = xs[idx];
+    var maxX = acMode === 0 ? 0.55 : (acMode === 1 ? 0.12 : 0.35);
+    var pxStart = acMode === 1 ? (w / 2 - 20) : (padL + 16);
+    var bx = pxStart + (curX / maxX) * (pw * 0.72);
+    bx = Math.max(padL + 6, Math.min(w - padR - 6, bx));
+
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(bx, trackY, 7.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+
+    // Bottom: v-t graph
+    var baseV = 152, scV = 95;
+    ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText('下方：速度-时间图像 v-t（阴影面积 = 位移）', 10, 82);
+
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(padL, baseV); ctx.lineTo(w - padR, baseV);
+    ctx.moveTo(padL, 94); ctx.lineTo(padL, 214);
+    ctx.stroke();
+
+    // Shaded area up to idx
+    for (var j = 1; j <= idx; j++) {
+      var x1 = padL + ((j - 1) / N) * pw, x2 = padL + (j / N) * pw;
+      var y1 = baseV - vs[j - 1] * scV, y2 = baseV - vs[j] * scV;
+      ctx.fillStyle = (vs[j] + vs[j - 1] >= 0) ? 'rgba(16,185,129,0.28)' : 'rgba(239,68,68,0.28)';
+      ctx.beginPath(); ctx.moveTo(x1, baseV); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x2, baseV); ctx.closePath(); ctx.fill();
+    }
+
+    // Full v-t curve
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (var k = 0; k <= N; k++) {
+      var cx = padL + (k / N) * pw, cy = baseV - vs[k] * scV;
+      if (k === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+    }
+    ctx.stroke();
+
+    // Current dot
+    var dotX = padL + (idx / N) * pw, dotY = baseV - vs[idx] * scV;
+    ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(dotX, dotY, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif';
+    ctx.fillText('0', padL - 3, 224); ctx.fillText('T', padL + pw / 2 - 4, 224); ctx.fillText('2T', padL + pw - 10, 224);
+  }
+
+  // ===== TAB 4: Quiz =====
+  document.querySelectorAll('#t4 .opts').forEach(function(g) {
+    var q = g.getAttribute('data-q'), ans = g.getAttribute('data-ans');
+    var btns = g.querySelectorAll('.opt-btn');
+    btns.forEach(function(b) {
+      b.addEventListener('click', function() {
+        var v = b.getAttribute('data-v');
+        btns.forEach(function(x) {
+          x.classList.remove('correct', 'wrong');
+          if (x.getAttribute('data-v') === ans) x.classList.add('correct');
+          else if (x === b && v !== ans) x.classList.add('wrong');
+        });
+        document.getElementById('a' + q).classList.add('show');
+      });
+    });
+  });
+
+  function resizeAll() {
+    if (activeTab === 't1') sScope = setupCanvas(cScope, 225);
+    if (activeTab === 't2') sEqG = setupCanvas(cEqG, 250);
+    if (activeTab === 't3') sAC = setupCanvas(cAC, 235);
+  }
+  window.addEventListener('resize', resizeAll);
+  resizeAll();
+
+  var last = performance.now();
+  function loop(now) {
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (activeTab === 't1') {
+      if (firing) {
+        fireT += dt;
+        if (fireT > 3.6) fireT = 0;
+      }
+      renderScope();
+    } else if (activeTab === 't2') {
+      eqAngT += dt * 1.8;
+      renderEqG();
+    } else if (activeTab === 't3') {
+      acT += dt * 0.65;
+      if (acT > 2.2) acT = 0;
+      renderAC();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
